@@ -1,4 +1,5 @@
 import { ClaudeControlRequestError } from '../../sdk-transport/claude-agent-sdk-control-requests'
+import { keptClaudeAgentRelay } from '../../relay/claude-kept-agent-connection'
 import {
   AgentSessionOptionRejectedError,
   ClaudeEffortValidationError
@@ -9,6 +10,7 @@ import {
   readClaudeSettingsFastMode
 } from './claude-structured-session-options'
 import type { ClaudeSession } from '../claude-structured-session-state'
+import { withClaudeRemoteControlCommands } from '../../remote-control/claude-remote-control'
 import type { ClaudeStructuredSessionEvent } from '../lifecycle/claude-structured-session-event'
 import type { StructuredAgentSessionAdapter } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import { decodeStructuredAgentSessionOptionValue } from '../../../../shared/agent-session/options/selection/structured-agent-session-option-codec'
@@ -37,8 +39,10 @@ export function claudeModelTransitionRestart(
     const model = input.executionOptions?.model
     const opened = session?.firstRootInit?.permissionMode
     const requested = session?.launchIntent?.permissionMode
+    // A kept agent takes a model pick live (set_model); it is never replaced for one.
     return Boolean(
       session?.fence === input.fence &&
+      !keptClaudeAgentRelay(session.connection) &&
       model !== undefined &&
       model !== session.launchIntent?.model &&
       requested !== undefined &&
@@ -256,6 +260,7 @@ async function confirmClaudeOption(
   }
 }
 
-// Overhedge: reached through this module's namespace import in claude-structured-session-adapter.ts,
-// which sits at its line budget.
-export { withClaudeRemoteControlCommands } from '../../remote-control/claude-remote-control'
+// Overhedge: the adapter's readCommands (adds /rc and /remote-control), reached through this
+// module's namespace import in claude-structured-session-adapter.ts, which sits at its line budget.
+export const claudeReadCommands = (sessions: Map<string, ClaudeSession>) => (id: string) =>
+  withClaudeRemoteControlCommands(sessions.get(id))

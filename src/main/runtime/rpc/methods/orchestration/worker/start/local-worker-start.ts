@@ -1,5 +1,5 @@
 import { createLocalWorkerStartDispatch } from './local-worker-start-dispatch'
-import { resolveLocalWorkerStartLaunch } from './launch/worker-opencode-model-preflight'
+import { resolveLocalWorkerStartLaunchWithClaudeAccount } from './worker-start-claude-account'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import type {
@@ -21,6 +21,7 @@ import { EXISTING_WORKTREE_SETUP, placeWorkerAgent } from './placement/worker-st
 import { resolveExistingWorkerWorkspace } from './placement/folder-worktree-placement'
 import { resolveWorkerWorktreeCreationTarget } from './placement/worker-worktree-creation'
 import type { WorkerStartInput } from './worker-start-input'
+import type { CoordinatorChatPermission } from './worker-chat-permission'
 import {
   persistGatedSetupSpawnFailure,
   persistWorkerReadinessStage
@@ -39,7 +40,6 @@ import {
 } from '../release/retried-worker-terminal-release'
 import { requireWorkerAuthority } from './placement/worker-placement-topology'
 import { joinWorkerStartWarnings } from './launch/worker-launch-preferences'
-import { withLocalWorkerClaudeAccount } from './worker-start-claude-account'
 import { deliverAndSettleWorkerStartReadiness } from './readiness/worker-start-readiness-settlement'
 import { handOverWhenReady, wakeReusedSleptAgent } from './readiness/placed-worker-readiness'
 import type { WorkerStartMutation } from './worker-start-mutation'
@@ -63,6 +63,7 @@ export async function startLocalWorker(args: {
   orchestrationMutation?: WorkerStartMutation
   /** Settings-driven; the executing host still gets to refuse below. */
   mode: WorkerStartModeReceipt
+  parentPermission: CoordinatorChatPermission | undefined
   /** Stamped on the Dispatch so the workers this one starts start as chats too. */
   chatLineage?: boolean
   /** Set when a worker starts its own helper; the helper reports to this Dispatch. */
@@ -98,20 +99,17 @@ export async function startLocalWorker(args: {
     agent,
     launch,
     warning: retryLaunchWarning
-  } = withLocalWorkerClaudeAccount(
-    await resolveLocalWorkerStartLaunch({
-      params,
-      createsWorktree,
-      existingWorktree,
-      targetLabel,
-      runtime,
-      resolveTarget: async () =>
-        createsWorktree
-          ? { repo: (await creationTargetFor(coordinatorWorktreeId)).repoSelector }
-          : { worktree: existingWorktree }
-    }),
-    args
-  )
+  } = await resolveLocalWorkerStartLaunchWithClaudeAccount(args, {
+    params,
+    createsWorktree,
+    existingWorktree,
+    targetLabel,
+    runtime,
+    resolveTarget: async () =>
+      createsWorktree
+        ? { repo: (await creationTargetFor(coordinatorWorktreeId)).repoSelector }
+        : { worktree: existingWorktree }
+  })
 
   const creationTarget = createsWorktree
     ? await creationTargetFor(coordinatorWorktreeId)
@@ -196,6 +194,7 @@ export async function startLocalWorker(args: {
       orchestrationRunId: run.id,
       resolvedWorktree,
       mode,
+      parentPermission: args.parentPermission,
       agent,
       launch,
       effects,

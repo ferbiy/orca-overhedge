@@ -2,7 +2,7 @@
 // Stream-json Claude does not register /remote-control, but accepts the `remote_control` control
 // request; the Agent SDK exposes it as the undeclared Query.enableRemoteControl.
 
-import type { Query } from '@anthropic-ai/claude-agent-sdk'
+import type { ClaudeControlQuery } from '../sdk-transport/claude-agent-sdk-control-requests'
 import type { AgentSessionSlashCommand } from '../../../shared/agent-session/agent-session-wire'
 import type {
   OrcaSlashArguments,
@@ -84,14 +84,35 @@ function readRemoteControlResponse(value: unknown): ClaudeRemoteControlResponse 
   }
 }
 
-/** Runtime check: enableRemoteControl is absent from Query's declaration. */
+/** Runtime check: enableRemoteControl is absent from Query's declaration (the kept-agent query
+ * over the relay has it too). */
 export function claudeQueryRemoteControl(
-  query: Query
+  query: ClaudeControlQuery
 ): ((enabled: boolean, name?: string) => Promise<ClaudeRemoteControlResponse>) | null {
   const enable = 'enableRemoteControl' in query ? query.enableRemoteControl : null
   return typeof enable === 'function'
     ? async (enabled, name) => readRemoteControlResponse(await enable.call(query, enabled, name))
     : null
+}
+
+export type ClaudeRemoteControlRequest = (
+  enabled: boolean,
+  name?: string,
+  options?: { timeoutMs?: number }
+) => Promise<ClaudeRemoteControlResponse>
+
+/** The control surface's `remoteControl` entry, run under its request deadline (`run`). */
+export function claudeRemoteControlControls(
+  query: ClaudeControlQuery,
+  run: <T>(subtype: string, work: () => Promise<T>, timeoutMs?: number | null) => Promise<T>
+): { remoteControl?: ClaudeRemoteControlRequest } {
+  const remoteControl = claudeQueryRemoteControl(query)
+  return remoteControl
+    ? {
+        remoteControl: (enabled, name, options) =>
+          run('remote_control', () => remoteControl(enabled, name), options?.timeoutMs)
+      }
+    : {}
 }
 
 // The composer offers these after `/rc ` (orca-command-arguments.ts); any other word is a name.

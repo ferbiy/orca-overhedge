@@ -70,7 +70,7 @@ export function PluginTaskSourcePage({
             <Button
               variant="ghost"
               size="icon"
-              className="size-7 rounded-full"
+              className="size-7"
               onClick={closeTaskPage}
               aria-label={t('overhedge.taskSources.close', 'Close tasks')}
             >
@@ -97,7 +97,9 @@ export function PluginTaskSourcePage({
             {t('overhedge.taskSources.builtIn', 'GitHub, GitLab, Linear and Jira')}
           </TooltipContent>
         </Tooltip>
-        <PluginTaskSourceButtons activeKey={source.key} />
+        <div className="flex shrink-0 items-center rounded-md border border-border p-0.5">
+          <PluginTaskSourceButtons activeKey={source.key} />
+        </div>
         <span className="ml-1 truncate text-sm font-medium text-foreground">{source.title}</span>
         <div className="ml-auto flex items-center gap-2">
           {list.board ? (
