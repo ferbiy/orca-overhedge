@@ -70,7 +70,7 @@ export function PluginTaskSourcePage({
             <Button
               variant="ghost"
               size="icon"
-              className="size-7 rounded-full"
+              className="size-7"
               onClick={closeTaskPage}
               aria-label={t('overhedge.taskSources.close', 'Close tasks')}
             >

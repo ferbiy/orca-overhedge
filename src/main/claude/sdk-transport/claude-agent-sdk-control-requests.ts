@@ -8,16 +8,7 @@ import {
   providerDiagnostic,
   withProviderDiagnostic
 } from '../../../shared/agent-session/failures/agent-session-failure'
-import {
-  claudeQueryRemoteControl,
-  type ClaudeRemoteControlResponse
-} from '../remote-control/claude-remote-control'
-
-type ClaudeRemoteControlRequest = (
-  enabled: boolean,
-  name?: string,
-  options?: ClaudeControlOptions
-) => Promise<ClaudeRemoteControlResponse>
+import * as overhedgeRc from '../remote-control/claude-remote-control'
 
 export class ClaudeControlRequestError extends Error {
   constructor(
@@ -245,7 +236,7 @@ export type ClaudeControlSurface = {
   /** Stops or restarts the CLI generating prompt suggestions; a new process starts unpaused. */
   setPromptSuggestionsPaused?: (paused: boolean, options?: ClaudeControlOptions) => Promise<void>
   /** overhedge: absent when this SDK has no enableRemoteControl. */
-  remoteControl?: ClaudeRemoteControlRequest
+  remoteControl?: overhedgeRc.ClaudeRemoteControlRequest
 }
 
 type InterruptingQuery = {
@@ -255,13 +246,9 @@ type InterruptingQuery = {
 }
 
 export function createClaudeControlSurface(query: ClaudeControlQuery): ClaudeControlSurface {
-  const remoteControl = claudeQueryRemoteControl(query)
   return {
     mcp: createClaudeMcpControls(query),
-    ...(remoteControl && {
-      remoteControl: (enabled, name, options) =>
-        runClaudeControl('remote_control', () => remoteControl(enabled, name), options?.timeoutMs)
-    }),
+    ...overhedgeRc.claudeRemoteControlControls(query, runClaudeControl),
     interrupt: (options) =>
       runClaudeControl(
         'interrupt',

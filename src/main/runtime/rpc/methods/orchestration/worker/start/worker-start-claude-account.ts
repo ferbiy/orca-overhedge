@@ -17,6 +17,7 @@ import { resolveDispatchCreator } from '../../runs/dispatch-creator'
 import type { RpcContext } from '../../../../core'
 import { claudeAccountPinDenial } from '../../../agent-launch/agent-launch-claude-account'
 import type { WorkerStartInput } from './worker-start-input'
+import { resolveLocalWorkerStartLaunch } from './launch/worker-opencode-model-preflight'
 
 const NOTHING = { effectsApplied: false }
 
@@ -118,6 +119,17 @@ export function withLocalWorkerClaudeAccount<
 ): Omit<R, 'launch'> & { launch: R['launch'] & { claudeAccountId: string | null } } {
   const claudeAccountId = workerClaudeAccountFor(claudeAccountStart, prepared.agent)
   return { ...prepared, launch: { ...prepared.launch, claudeAccountId } }
+}
+
+/** startLocalWorker's `resolveLocalWorkerStartLaunch`, with the worker's account attached. */
+export async function resolveLocalWorkerStartLaunchWithClaudeAccount(
+  claudeAccountStart: Parameters<typeof workerClaudeAccountFor>[0],
+  input: Parameters<typeof resolveLocalWorkerStartLaunch>[0]
+) {
+  return withLocalWorkerClaudeAccount(
+    await resolveLocalWorkerStartLaunch(input),
+    claudeAccountStart
+  )
 }
 
 /** worker-start's call: explicit `--account` (already resolved to an account id by

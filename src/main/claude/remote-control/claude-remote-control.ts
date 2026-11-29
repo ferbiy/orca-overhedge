@@ -95,6 +95,26 @@ export function claudeQueryRemoteControl(
     : null
 }
 
+export type ClaudeRemoteControlRequest = (
+  enabled: boolean,
+  name?: string,
+  options?: { timeoutMs?: number }
+) => Promise<ClaudeRemoteControlResponse>
+
+/** The control surface's `remoteControl` entry, run under its request deadline (`run`). */
+export function claudeRemoteControlControls(
+  query: ClaudeControlQuery,
+  run: <T>(subtype: string, work: () => Promise<T>, timeoutMs?: number | null) => Promise<T>
+): { remoteControl?: ClaudeRemoteControlRequest } {
+  const remoteControl = claudeQueryRemoteControl(query)
+  return remoteControl
+    ? {
+        remoteControl: (enabled, name, options) =>
+          run('remote_control', () => remoteControl(enabled, name), options?.timeoutMs)
+      }
+    : {}
+}
+
 // The composer offers these after `/rc ` (orca-command-arguments.ts); any other word is a name.
 const REMOTE_CONTROL_ARGUMENTS: OrcaSlashArguments = {
   positions: [

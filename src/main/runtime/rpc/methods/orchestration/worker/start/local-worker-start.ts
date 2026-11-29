@@ -1,5 +1,5 @@
 import { createLocalWorkerStartDispatch } from './local-worker-start-dispatch'
-import { resolveLocalWorkerStartLaunch } from './launch/worker-opencode-model-preflight'
+import { resolveLocalWorkerStartLaunchWithClaudeAccount } from './worker-start-claude-account'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import type {
@@ -40,7 +40,6 @@ import {
 } from '../release/retried-worker-terminal-release'
 import { requireWorkerAuthority } from './placement/worker-placement-topology'
 import { joinWorkerStartWarnings } from './launch/worker-launch-preferences'
-import { withLocalWorkerClaudeAccount } from './worker-start-claude-account'
 import { deliverAndSettleWorkerStartReadiness } from './readiness/worker-start-readiness-settlement'
 import { handOverWhenReady, wakeReusedSleptAgent } from './readiness/placed-worker-readiness'
 import type { WorkerStartMutation } from './worker-start-mutation'
@@ -100,20 +99,17 @@ export async function startLocalWorker(args: {
     agent,
     launch,
     warning: retryLaunchWarning
-  } = withLocalWorkerClaudeAccount(
-    await resolveLocalWorkerStartLaunch({
-      params,
-      createsWorktree,
-      existingWorktree,
-      targetLabel,
-      runtime,
-      resolveTarget: async () =>
-        createsWorktree
-          ? { repo: (await creationTargetFor(coordinatorWorktreeId)).repoSelector }
-          : { worktree: existingWorktree }
-    }),
-    args
-  )
+  } = await resolveLocalWorkerStartLaunchWithClaudeAccount(args, {
+    params,
+    createsWorktree,
+    existingWorktree,
+    targetLabel,
+    runtime,
+    resolveTarget: async () =>
+      createsWorktree
+        ? { repo: (await creationTargetFor(coordinatorWorktreeId)).repoSelector }
+        : { worktree: existingWorktree }
+  })
 
   const creationTarget = createsWorktree
     ? await creationTargetFor(coordinatorWorktreeId)

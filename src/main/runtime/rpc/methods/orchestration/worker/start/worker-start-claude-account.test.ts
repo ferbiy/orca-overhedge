@@ -173,6 +173,7 @@ function place(
     resolvedWorktree: args.existing ? { id: 'wt_existing', repoId: 'repo_1' } : undefined,
     mode: args.mode,
     agent: 'claude',
+    parentPermission: undefined,
     launch: {
       preferences: undefined,
       receipt: createWorkerLaunchReceipt({ agent: 'claude' }),
