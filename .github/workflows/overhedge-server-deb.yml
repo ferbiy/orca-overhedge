@@ -69,7 +69,6 @@ jobs:
     uses: ./.github/workflows/qualified-orcad-template.yml
     with:
       ref: ${{ needs.resolve.outputs.sha }}
-      fast_runners: false
 
   deb:
     needs: [resolve, orcad-template]
