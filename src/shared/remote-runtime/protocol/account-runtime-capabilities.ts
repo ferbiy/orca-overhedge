@@ -32,6 +32,10 @@ export const HOST_ACCOUNT_REAUTH_RUNTIME_CAPABILITY = 'accounts.host-sign-in-rea
 // Why separate: the two above shipped before phones could call the sign-in; Windows hosts never advertise it.
 export const MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY =
   'accounts.mobile-host-sign-in.v1' as const
+// Overhedge: agent.launch `claudeAccount` and orchestration.workerStart `account` pin the new
+// Claude chat before it starts. Older hosts strip both fields, so the CLI refuses without this.
+export const CLAUDE_LAUNCH_ACCOUNT_RUNTIME_CAPABILITY =
+  'overhedge.claude-launch-account.v1' as const
 
 export const ACCOUNT_RUNTIME_CAPABILITIES = [
   ACCOUNT_IMPORT_RUNTIME_CAPABILITY,
@@ -49,5 +53,6 @@ export const ACCOUNT_RUNTIME_CAPABILITIES = [
   USAGE_CREDENTIALS_RUNTIME_CAPABILITY,
   HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY,
   HOST_ACCOUNT_REAUTH_RUNTIME_CAPABILITY,
-  MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY
+  MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY,
+  CLAUDE_LAUNCH_ACCOUNT_RUNTIME_CAPABILITY
 ] as const

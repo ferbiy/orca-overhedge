@@ -1,0 +1,754 @@
+# Overhedge fork: server and macOS builds, rollout
+
+The server (`orca-ide`, Ubuntu 24.04, headless `orca serve` from the `orca-ide` .deb) runs patched
+code; from 1.4.273 on the fork also builds an ad-hoc-signed macOS app from the same branch (see
+"macOS app" below). Base: upstream tag `v1.4.280`; the patched code is `overhedge/main`, the
+fork's default branch.
+
+Branches, tags and releases (since 2026-11-26):
+
+- `overhedge/main`: the patched Orca now; builds and releases come from it. A port re-applies the
+  patch onto the new upstream tag and moves `overhedge/main` with a merge commit whose tree is the
+  new port (no force push; `git log --first-parent overhedge/main` lists one "port to vX.Y.Z" per
+  port). The name is not plain `overhedge` because git cannot have a ref `overhedge` next to
+  `overhedge/ci`.
+- `overhedge/ci`: the CI workflows and the update tooling (`tools/overhedge/`,
+  `docs/overhedge/UPDATE-RUNBOOK.md`). `main` mirrors upstream `main` and is never pushed by us.
+- Tags: `overhedge-port/vX.Y.Z` = the head of each port (linear history on the upstream tag:
+  `overhedge-port/v1.4.280`, `v1.4.278`, `v1.4.273`, `v1.4.266`); `vX.Y.Z-overhedge.<n>` = a GitHub Release
+  (<https://github.com/ferbiy/orca-overhedge/releases>), `<n>` = the server deb's build number;
+  `archive/overhedge/<name>` = every former branch (`base-*`, `patch-*`, `patch` for 1.4.251,
+  `peers`, `accounts-migration`, `remote-control`, `task-sources`, `status-colors`,
+  `task-board`, `chat-send`), so `git log archive/overhedge/patch-273` still works. Branch names
+  in the port notes below are the names those branches had at the time.
+
+Port 278 -> 280 (2026-11-27, automated run; upstream 279, 280): the squashed
+`v1.4.278..overhedge/main` diff was re-applied onto v1.4.280 with a 3-way apply. Seven conflicts,
+no behavior change. Upstream wrapped many Main/Shared zod schemas in `lazyZodSchema` (#50007 and
+follow-ups); in five of ours (`plugin-declarative-catalog.ts`, `plugin-host-api-panel-methods.ts`,
+`plugin-host-api-workspace-methods.ts`, `agent-launch-params.ts`,
+`orchestration-worker-start-params.ts`) upstream's lazy version was taken and our fields re-added
+inside it (Badge `color`, `agents.list` `hostId`, `project.list` `hostLabel`/`unreachableHostIds`,
+`agent.launch` `claudeAccount`, worker-start `account`). `worker-launch-handler.ts`: both imports
+kept. `local-worker-start.ts`: upstream's `--retry-of` now keeps the retried worker's agent, model
+and effort (#50091) and moved launch prep into `resolveLocalWorkerStartLaunch`; our worker account
+is attached to its result (`withLocalWorkerClaudeAccount`, replacing
+`prepareLocalWorkerStartWithClaudeAccount`), still before the Run is bound, so a retried Claude
+worker without `--account` follows its coordinator's pin like a new one. Upstream's relaunch of a
+Claude terminal on an account switch got sturdier (#50362, #50449: it keeps the old terminal when
+it cannot relaunch in the pane); `account migrate --restart` uses that code and gains it, and
+reports the new `saved_layout_differs` refusal like the others (nothing stopped, manual command
+printed). Upstream's new `zod-prefer-lazy-schema` ratchet (#50160) made us wrap our own Main/Shared
+schemas in `lazyZodSchema` too; the paired server answer schemas moved to
+`plugin-host-paired-server-answers.ts` (file length limit). No behavior change from either.
+
+Port 273 -> 278 (2026-11-26, automated run; upstream 274, 277, 278): the squashed
+`base-273..patch-273` diff (task sources, status colours and task board included) was re-applied
+onto v1.4.278 with a 3-way apply. Two conflicts: the structured-session account home (upstream
+added a before-first-turn catalog read for providers that follow the selection until the first
+turn; our Claude pin check now sits ahead of it, so a pinned chat still resolves to its pin), and
+the generated `orca-testing.mjs` (took upstream's, regenerated with
+`pnpm generate:plugin-declarative-runtime`). Upstream 1.4.278 (#45478) now restarts idle native
+Claude chats on a newly selected host-wide account; it decides "on another account" through the
+same launch account home, so pinned chats are left on their pin (see "Overlap").
+
+Port 266 -> 273 (2026-11-24): the squashed `base-266..patch-266` diff was re-applied onto v1.4.273
+with a 3-way apply (no merge of the 266 release branch). Hand-resolved conflicts: worker-start
+params/spec/handler/method (upstream added `--for` and chat lineage), the structured-session
+account home (upstream dropped the bot flag), replay-turn resolution (upstream's answered-turn
+identity), and process listing (upstream builds the chat host's deps in a factory). Upstream
+dropped the Claude session test support in #46786; the two files are restored from 266 for our
+Remote Control test. Then the `overhedge/peers` code commits were cherry-picked (`-x`).
+
+## What the patch adds
+
+- `/rc` and `/remote-control [on [name]|<name>|off|status]` in native Claude chats: Orca toggles
+  Claude Code Remote Control on the chat's live Claude child (Agent SDK `enableRemoteControl`) and
+  answers with a status row; nothing reaches Claude (a malformed form gets a usage row). While it is
+  on, prompts typed in claude.ai or the Claude app show in the Orca chat as user rows, and their
+  replies as normal turns (`claude-remote-control-user-turn.ts`).
+- The slash menu of a Claude chat lists `/rc`, `/remote-control` (live child only),
+  `/orca-account` and `/orca-migrate`, appended to the catalog the server already reports. After
+  `/<command> ` the menu offers the arguments: the host's managed accounts and `auto`, then
+  `--with-workers`; `on`, `off`, `status`. `/orca-account` and `/orca-migrate` also exist in
+  terminal Claude, as Claude Code custom commands Orca installs. See "Arguments of our commands".
+- Per-chat Claude account pins: `/orca-account [<account>|auto]` and
+  `/orca-migrate <account>|auto [--with-workers]` in a Claude chat; `orca account migrate` on the
+  CLI (with opt-in `--restart` for terminal Claude tabs: on a headless server, once the turn has
+  ended, upstream's restart-in-place stops the tab's terminal and resumes the conversation in a new
+  terminal in the same pane, which the pin routes to the account). Workers inherit their
+  coordinator's pin.
+- `--account <id|email>` on `orca agent launch`, `orca worktree create --agent claude` and
+  `orca orchestration worker-start`: the new Claude chat or terminal is pinned before it starts.
+  This differs from upstream's `orca account select --agent claude --account ...` (new in 1.4.266),
+  which changes the host-wide selection for every later launch.
+- The fork's desktop builds never update themselves to an official release:
+  `releaseUpdatesEnabled(installMode)` (`src/main/updater/overhedge-release-updates.ts`) is false
+  for a darwin or linux build whose version carries `+overhedge.`, and the updater's checks,
+  downloads, nudges and pinned/local-build picks go through it
+  (`UpdaterScheduling.releaseUpdatesAllowed()`). Exception: Linux `orca serve` (install mode
+  `supervised-headless-serve`/`unsupported-headless-serve`, i.e. the team server) keeps upstream's
+  behavior, which never installs a release on its own (see "Server facts"). See "Linux desktop app".
+- Plugin chat send: `chat.list` / `chat.send` behind a new `chat:send` capability. See "Plugin
+  chat send" below.
+- Cross-account Claude peers: every Claude chat or terminal on the host lists and messages every
+  other one (ListAgents / SendMessage), whatever managed account or System default it runs under.
+  See "Cross-account Claude peers" below.
+- Plugin task sources: a plugin's `taskSource.<id>.*` worker commands become its own tab on the
+  Tasks page (used by our ClickUp plugin). See "Plugin task sources" below.
+- Plugin status colours: a task source's status and options, and a components panel Badge, can
+  carry a `#rgb`/`#rrggbb` colour that Orca draws like Linear's state pill. See "Plugin status
+  colours" below.
+- Plugin task board: a task source can offer a Kanban board (status columns, drag and drop to
+  change status) beside its list. See "Plugin task board" below.
+- Plugin projects on paired servers: in the desktop app, a plugin's `project.list` also lists the
+  projects of each paired Orca server, `workspace.create` for one of them makes the workspace
+  (and starts its agent) on that server, and `agents.list` reads its agents there. See "Plugin projects on paired servers" below.
+- Chat mentions of open chats: the `@` menu of a native chat has an "Open chats" group listing
+  every open chat and agent terminal on this computer and on each paired Orca server, by the
+  name the user gave it; picking one inserts upstream's agent pill, and the sent message tells the
+  agent exactly how to reach that chat. See "Chat mentions of open chats" below.
+
+## Overlap with upstream (checked against v1.4.280)
+
+- Remote Control in native Claude chats (`/rc`, `/remote-control`, phone prompts shown in the
+  chat): not in upstream (re-checked in 1.4.280). Upstream has no `enableRemoteControl` call; its
+  `remoteControl` strings are Codex app-server status, runtime-environment diagnostics and Claude
+  settings keys carried between profiles. Still needed.
+- Slash-menu entries for our commands: still needed (upstream lists the provider's catalog only;
+  1.4.280 adds installed and Antigravity skills before the first message, #49906, #50262).
+- Idle native chats after a host-wide account switch (new in 1.4.278, #45478): upstream stops each
+  idle Claude chat whose agent runs on another account than the new selection, so its next turn
+  resumes on the selected account (`structured-agent-session-account-switch.ts`,
+  `retireStructuredAgentSessionChildOnOtherAccount`). "Other account" is measured against the
+  launch account home, which our patch resolves to the pin for a pinned chat, so pinned chats keep
+  their agent and pin; unpinned chats follow upstream. Compatible, nothing to change.
+- Chat mentions of open chats: upstream 1.4.280's `@` menu lists this chat's crew (its manager,
+  workers and peers) only. On each port check whether upstream widened crew mentions to every
+  open chat (`useNativeChatComposerMentions`, `crewAgentMentions`); if it did, drop ours.
+- Plugin chat send (`chat.list`/`chat.send`) and Badge/status colours: not in upstream 1.4.280
+  (no `chat:send` capability; Badge has no `color`; `ui.catalog` still 4).
+- Per-chat account pins and `--account` on launches: not in upstream. Upstream's account model is
+  host-wide: `orca account select`, the status-bar switcher and Settings -> Claude ("add accounts
+  only if you want quick switching without moving chat sessions"; all present since 1.4.266).
+  1.4.273 adds usage/sign-in fixes (#47834, #46099, #46002, #42644) and auto-continue of
+  usage-limited chats after an account switch or relaunch (#47079, #47221), not per-chat accounts.
+  1.4.278 makes a selection change atomic with a restore on failure
+  (`claude-account-selection-sync.ts`) and adds the idle-chat move above; still host-wide.
+  1.4.280 only polishes account rows; its notes list "Auto account switching" under "Coming soon"
+  (re-check when it ships: it may move chats between accounts on its own). Still needed.
+- Terminal restart on an account change: upstream restarts running terminal Claude tabs when the
+  host-wide account switches (Settings "When you switch accounts while Claude is running in
+  terminals": Ask / Always restart / Never restart; `claude-running-pane-account-move.ts`,
+  `restart-agent-pane-in-place.ts`; #44057, #44431, #44931 in 1.4.266, #45674 and #44661 in 1.4.273,
+  #50362 and #50449 in 1.4.280).
+  That covers the restart mechanism but not a per-chat move. So `orca account migrate --restart`
+  now uses upstream's `restartAgentPaneInPlace` (stop the terminal, resume the conversation in a
+  new terminal in the same pane, which our pane pin routes to the account) instead of our own
+  `/exit`-typing sequence; the screen proof, exclusive input hold and our edit to
+  `terminal-input-admission.ts` are gone. Partly covered -> adapted.
+- Cross-session/peer messaging: upstream 1.4.273 adds paired-host peer questions
+  (`peer_questions_out`, orchestration schema 50); it does not share Claude's `sessions` folder
+  across accounts. Our peers change stays.
+- Plugin task sources on the Tasks page: not in upstream (1.4.280 still keeps
+  `contributes.taskSources` reserved and empty; 1.4.278 adds plugin-contributed MCP servers, a
+  different contribution point); community PR #26282 (still open on 2026-11-27) would add it. On every port check
+  `git grep -n taskSources v<new> -- src` and whether #26282 or a similar change landed: if
+  upstream ships plugin task sources, the founder decides whether our plugin moves to upstream's
+  contract (our item/filter/detail shapes follow #26282, so that should be a small change).
+
+## Plugin task sources
+
+Merged into `overhedge/patch-273` from `overhedge/task-sources` (2026-11-25); a port carries it
+like the rest of the patch.
+
+A plugin can add its own tab to the Tasks page next to GitHub, GitLab, Linear and Jira (made for
+our ClickUp plugin). Upstream keeps `contributes.taskSources` reserved and empty (community PR
+#26282 is open, unreviewed); this is a small stand-in until upstream ships one.
+
+Contract for a plugin (`execution: "trusted-worker"`, a `main` worker):
+
+- Declare worker commands in `contributes.commands`: `taskSource.<id>.list` (required; its
+  `title` is the tab's title), `taskSource.<id>.get` and `taskSource.<id>.action` (optional).
+  `<id>` is letters/digits with `-`/`_`. The manifest stays valid on stock Orca, where these are
+  just palette commands; on the fork they leave the palette and become the tab. The tab's icon is
+  the plugin's first panel icon.
+- Register them with `orca.commands.register(id, (args) => result)`:
+  - `list({ query, filters, cursor? })` -> `{ items, nextCursor?, filters?, notice? }`
+  - `get({ itemId })` -> `{ item, bodyMarkdown?, actions? }`
+  - `action({ itemId, actionId, value? })` -> `{ message?, detail? }`
+- `item`: `{ id, title, status?: { label, tone: open|active|blocked|review|done|closed, color? },
+  priority?, owner?, labels?, updatedAt?, summary?, url? }` (http(s) only). Items, filters and
+  details are the shapes of PR #26282; unknown fields are dropped, so a #26282 `start` recipe does
+  no harm. `filters`: `[{ id (kebab), label, options: [{ value, label }], defaultValue? }]`; the
+  selected values come back in `list` params.
+- `actions`: `[{ id (kebab), label, options?, value?, primary? }]`. Without `options` it is a
+  button; with them a menu (e.g. `set-status` with the list's statuses and the current `value`;
+  `start` with projects from `project.list`, whose handler calls `workspace.create({ projectId,
+  hostId, name, agent, prompt, open: true })`). Return `detail` to repaint at once.
+- The renderer validates every answer (`src/shared/plugins/tasks/plugin-task-source-schema.ts`)
+  and shows the plugin's error text. A demo source for tests:
+  `src/shared/plugins/tasks/demo-plugin-task-source.fake.ts`.
+
+The worker runs in the desktop's main process, like every plugin worker, so with a paired Orca
+server the tracker is called from the desktop; `workspace.create` with a `runtime:` host creates
+the workspace on the server. Upstream files touched: `TaskPage.tsx` (wrapped, 3 lines),
+`SourceBar.tsx` (2), `plugin-list-projection.ts` (3), `plugin-list-entry.ts` (3), `en.json`
+(one block at the top). Everything else is in `components/task-page/plugin-sources/` and
+`src/shared/plugins/tasks/`.
+
+## Plugin status colours (former branch `overhedge/status-colors`)
+
+Made for our ClickUp plugin (0.4.2), whose statuses have their own colours. A plugin colour is
+untrusted, so it is accepted only as `#rgb` or `#rrggbb` (`^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$`:
+no names, alpha, `var()`, functions, spaces or `;`) and only ever reaches a React `style` object,
+through Linear's own pill helpers (`getLinearStatePillStyle`, `getLinearStateMarkerStyle`: tinted
+background and border, text and dot mixed toward `--foreground`, so it reads in light and dark).
+The renderer checks it again right before use (`plugin-status-color-style.ts`).
+
+- Tasks page: optional `color` on an item's `status` and on action and filter `options`. An invalid
+  value is dropped (`.catch(undefined)`); the rest of the answer still shows. With a colour the
+  status pill drops its tone classes and gets the tinted pill plus a dot; status menu items, the
+  menu button's current value and filter options get a dot. Without one, the tone pill as before.
+  The page sends `features: ['status-color']` in every command's params (list, get, action), so a
+  plugin can send plain labels plus `color` and keep its own fallback for older builds.
+- Components panels: `Badge` takes an optional `color` beside `tone`. A valid one draws an outline
+  badge in that colour with a dot; an invalid one is dropped with the usual "ignored invalid color"
+  warning, and the tone badge shows. A plugin feature-detects it with `ui.has('Badge', 'color')`
+  (the props table in `plugin-declarative-message-names.ts` that `ui.has` reads). The catalog
+  version (`ui.catalog`, 4) is not bumped: upstream owns that number and may give 5 a different
+  meaning. Stock Orca drops the prop with a warning, so plugins should check `ui.has` first.
+- Component fixtures for both: `components/plugins/status-color/PluginStatusColor.fixture.tsx`
+  (`pnpm fixtures:shot 'PluginStatusColor*' --theme both`).
+
+Upstream files touched: `plugin-declarative-catalog.ts` (Badge schema, 3 lines),
+`plugin-declarative-message-names.ts` (Badge props, 2), `PluginDeclarativeView.tsx` (Badge case
+and import, 6), `orca-components.d.ts` (`BadgeProps`, 5), plus the regenerated
+`orca-runtime.mjs`, `orca-testing.mjs`, `skill-guides/.../components.md` and
+`bundled-skill-guides.ts` (rerun `pnpm generate:plugin-declarative-runtime` and
+`pnpm generate:plugin-authoring-skill-references` after a port). Everything else is in new files
+(`src/shared/plugins/tasks/plugin-status-color.ts`, `src/renderer/src/components/plugins/status-color/`)
+or in our task-source files.
+
+## Plugin task board (former branch `overhedge/task-board`)
+
+Made for our ClickUp plugin (0.5.0): a **List / Board** switch on a plugin task source tab,
+remembered per source (`localStorage` `overhedge.tasks.pluginSource.view`, at most 20 sources).
+
+Contract (feature-detected like `status-color`; the page now sends `features: ['status-color',
+'board']` with every command, from `src/shared/plugins/tasks/plugin-task-source-features.ts`):
+
+- `list` may answer `board: { columns: [{ value, label, tone, color? }], moveActionId }`: the
+  columns for the current filters in the order to show (1..50, unique `value`s; `color` checked
+  like a status colour), and the kebab id of the action a drop runs. A malformed `board` is dropped
+  (`.catch(undefined)`) and the tab stays list-only, as for a source without one. The switch shows
+  only when the last answer had a board.
+- An item's `status` may carry `value`, the column it sits in; without it the label is matched (any
+  case). Items whose status no column names get extra lanes after the columns (not drop targets),
+  so nothing listed disappears.
+- A drop (or the card's Move menu) calls `action({ itemId, actionId: moveActionId, value:
+  column.value })`, the same command and status path as the detail pane's menu. The card moves at
+  once; the answer's `detail.item` replaces it; an error puts it back (only while it still shows the
+  move, so a refresh in between wins) and shows the source's message in a toast. A card cannot be
+  dragged again while its move runs.
+- Paging: the board shows the list's items. Each column has **Load more** while the list has a next
+  page or the column its own: `list({ ..., column: value, cursor? })` asks for that column only, with
+  its own cursor (a failure is a toast; the board stays). Requests happen only on a click, so the
+  board costs a source no more than the list.
+
+Renderer: `PluginTaskBoard.tsx` (columns side by side in the Jira board's look: `w-72` lanes,
+status pill header, Jira-style cards with id, priority, title and assignees), using Jira's drag
+payload (`writeJiraBoardIssueDragData`/`readJiraBoardIssueDragData`, HTML5 drag and drop with the
+Electron hidden-`getData` fallback), `PluginTaskBoardPane.tsx` (moves, pending cards, toasts),
+`plugin-task-board-columns.ts` (sections, move and revert), `plugin-task-board-move.ts`,
+`plugin-task-view-mode.ts`, `PluginTaskViewToggle.tsx` (Linear toolbar's switch look). The detail
+pane opens beside the board with a close button. Tests: `plugin-task-board-columns.test.ts`,
+`plugin-task-board-move.test.ts` (with the demo source: optimistic move, rollback, refresh during a
+move), `plugin-task-view-mode.test.ts`, and the board cases in `plugin-task-source-client.test.ts`
+and `plugin-task-source-schema.test.ts`. Fixture: `PluginTaskBoard.fixture.tsx`
+(`pnpm fixtures:shot 'task-page/plugin-sources/PluginTaskBoard*' --theme both`), the demo source
+behind a stubbed `window.api.plugins.invokeCommand`.
+
+Upstream files touched: `en.json` only (new keys inside our `overhedge` block). Everything else is in
+our task-source files and new files. Not reused: Jira's lane reorder (`useJiraBoardColumnOrder`):
+columns keep the source's order.
+
+## Plugin chat send (former branch `overhedge/chat-send`)
+
+A plugin with the `chat:send` capability can list the open Orca chats (native chats, not terminal
+agents) on this computer and on paired Orca servers, and send a message into one, as the person
+would type it. Made for our ClickUp plugin's "Send to chat" (a short prepared text with the task
+link, into a chat the person picks). Upstream has no plugin method that sends into an existing
+chat: `agent.launch`/`workspace.create` start a new agent, `agent.resume` takes no prompt, and
+`terminal.sendText` types into terminals (which native chats are not).
+
+- `chat.list({ hostId? })` -> `{ chats: [{ chatId, hostId, hostLabel, agent, title, workspace,
+  project, state, updatedAt }], unreachableHostIds, truncated }`. Rows come from the runtime's
+  `agent.list` (what `orca agent list` reads), only `kind: chat`, with the chat session id taken from
+  the pane key; the last reply is dropped. Paired servers are the runtime environments the desktop
+  has saved (`listEnvironments`), minus ones the person disconnected in Orca; each is asked with
+  `agent.list` and its rows (which it answers as `local`) are re-addressed to `runtime:<environmentId>`.
+- `chat.send({ chatId, hostId, text })` -> `{ status: sent|queued }`. The chat must be in that
+  host's listing now (never a closed chat, which a send would reopen, a terminal agent, or a new
+  chat), and a remote host must be one the desktop has saved. It reads the chat's fence with
+  `agentSession.history` and sends `agentSession.send` with `delivery: 'queue-if-active'` and a
+  text-only user body, the same calls the chat composer makes (operation id in the host's
+  `<ms>-<hex>` form). Text: at most 4000 characters, lines of plain text (no control, bidi or invisible characters), and not starting with `/` (a chat runs
+  that as a command, ours included).
+- Local calls run in process (`pluginRuntimeRpc`, the CLI's identity; the send through
+  `pluginHostEffect`, so approval is re-checked right before it and the plugin is recorded as
+  the caller). Paired-server calls use `callRuntimeEnvironment`, the transport the desktop window
+  uses for that server's chats (`runtimeEnvironments:call`), and are refused for a server the person
+  disconnected in Orca. Desktop only: headless serve has no paired transport.
+- No confirmation dialog: the plugin's own preview is the confirmation. `services.confirm` is there
+  if one is wanted later. Every send is in the plugin audit log (host, chat id, length).
+- Fork-only methods at the current host API minor (10), so no upstream minor is claimed; the
+  capability's `since` is 1.4.273. A plugin guards with `orca.host.has('chat.send')`. A manifest
+  that asks for `chat:send` does not install on stock Orca (closed capability list).
+
+Upstream files touched: `plugin-capabilities.ts` (kind, since, description: 4 lines),
+`plugin-capability-reach.ts` (1), `plugin-host-api-worker-actions.ts` (2),
+`plugin-host-method-bindings.ts` (2), `plugin-host-methods.ts` (audit summary, 2), plus the
+regenerated plugin reference docs and typings. Everything else is in new files:
+`src/shared/plugins/workers/plugin-host-api-chat.ts`,
+`src/shared/plugins/capabilities/plugin-chat-send-capability.ts` and
+`src/main/plugins/workers/host-api/plugin-{host-chat-bindings,chat-projection,chat-paired-runtime}.ts`.
+
+## Plugin projects on paired servers
+
+Upstream's `project.list` and `workspace.create` read and write this computer's runtime only
+(`repo.list` / `worktree.create` in process), so a desktop paired with an Orca server never showed
+the server's projects to a plugin: our ClickUp plugin's "Start <agent>" menu listed only "(this
+computer)" projects. In the desktop app (`services.desktop`):
+
+- `project.list` adds each paired server's own projects (its `repo.list`, rows it keeps for its own
+  SSH hosts left out) after this computer's, with `hostId: runtime:<environmentId>` and the
+  server's name as `hostLabel`. A server that does not answer within 8 s is named in
+  `unreachableHostIds`; the list still answers. Paired servers are the environments the desktop
+  has saved minus ones the person disconnected, the same set and transport as `chat.list`
+  (`plugin-chat-paired-runtime.ts`), with background calls (a listing does not wake an idle host).
+- `workspace.create` with such a `hostId`, when this computer's catalog has no row of that project
+  for that host, runs on the server: the calls `orca worktree create --agent` makes there
+  (`worktree.list` for a free name, then `agent.launch` with a `create-worktree` target, or
+  `worktree.create` without an agent), never `run`, an approved setup hash or a startup command.
+  It is made in the background; `open: true` is refused (the server has no window to show it).
+  Approval is re-checked right before the write. The returned `workspaceId` and `terminalId` are
+  the server's.
+- `agents.list({ workspaceId, hostId })` with a paired server's `hostId` reads that server's
+  `agent.list` for the workspace (a background poll); `terminalId` is null there (the server's
+  terminals are not this computer's). Without `hostId`, or with `local`, it is upstream's.
+- Not covered: this computer's `workspace.list` and agent events (`agent.status.changed`) still
+  report this computer only, so a plugin follows a server run by polling `agents.list`.
+
+Upstream files touched: `plugin-host-workspace-method-bindings.ts` (`project.list`, 3 lines),
+`plugin-host-workspace-create-bindings.ts` (4 lines), `plugin-host-method-bindings.ts`
+(`agents.list`, 5 lines), `plugin-host-api-workspace-methods.ts` (two optional result fields,
+summary), `plugin-host-api-panel-methods.ts` (optional `hostId` param), plus the regenerated plugin reference docs and typings. The rest
+is in `src/main/plugins/workers/host-api/plugin-host-paired-projects.ts`.
+
+## Arguments of our commands (former branch `overhedge/slash-args`)
+
+UI chats (desktop composer; mobile shows the rows as before, without values):
+
+- `/orca-account ` lists the managed Claude accounts of the host the chat runs on (a server chat:
+  the server's accounts), by email (by id when two share an email), each with its short id; the
+  chat's pinned account is marked `current` (an unpinned chat: its global account `global`, and
+  `auto` `current`), then `auto`. `/orca-migrate ` the same, then `--with-workers`. `/rc ` and
+  `/remote-control ` offer `on [name]`, `off`, `status` (the `on` row says any other word is a
+  session name). Typing filters; Tab, Enter or a click inserts the value and a space; a fully
+  typed value or a word matching nothing closes the menu, so Enter sends. Enter on the
+  `/orca-migrate` row completes it instead of sending the bare (usage-only) command.
+- How: the host puts the values on its catalog rows as `orcaArguments` (`{ positions, required }`;
+  `withOrcaAccountCommands` in `claude-chat-account-slash.ts` with
+  `claude-chat-account-slash-choices.ts`, per chat and recomputed on every catalog read, i.e. each
+  time the menu opens; `CLAUDE_REMOTE_CONTROL_SLASH_COMMANDS` for `/rc`). The composer reads them
+  in `src/shared/native-chat/input/composer/orca-command-arguments.ts`. Upstream has no
+  argument completion (only `argumentHint` text); the extra wire field passes through unchanged
+  (no schema), older clients ignore it.
+- Upstream files touched (one hook each): `native-chat-slash-commands.ts`
+  (`sessionSlashCommandSuggestions` keeps the field), `use-native-chat-picker-state.ts` (`derive`
+  tries ours first; `completeItem` applies our value), `use-native-chat-composer-command-picker.ts`
+  (`interceptPick`: Enter on a row that needs an argument completes it),
+  `structured-agent-session-command-reads.ts` (passes the chat's choices). Tests:
+  `orca-command-arguments.test.ts`, `claude-chat-account-slash-choices.test.ts`, a case in
+  `claude-remote-control.test.ts`.
+
+Terminal Claude (`claude` in an Orca terminal pane):
+
+- `/orca-account [<account>|auto]` and `/orca-migrate <account>|auto [--with-workers]` are Claude
+  Code custom commands (Claude Code completes the name and shows `argument-hint`; it has no value
+  completion). Without arguments Claude runs `orca account list --agent claude` and
+  `orca account migrate --unpin --chat "terminal:$ORCA_PANE_KEY" --dry-run` and lists the
+  accounts with this pane's pin; with an account it runs
+  `orca account migrate --to <account> --chat "terminal:$ORCA_PANE_KEY"` (`--unpin` for `auto`;
+  `--with-workers "terminal:$ORCA_PANE_KEY"` for `/orca-migrate ... --with-workers`), via
+  `${ORCA_CLI_COMMAND:-orca}`. The pin takes effect at the next Claude start in the pane; Claude
+  relays Orca's "type /exit, then run ..." line, or `--restart` from another terminal. It never
+  restarts its own pane (that would wait on its own turn).
+- Installed by account setup on every Claude launch Orca routes (`shareClaudeProfileHistory` ->
+  `installOrcaClaudeCommands`, `claude-profile-orca-commands.ts`): it writes
+  `<default home>/commands/orca-account.md` and `orca-migrate.md` (`~/.claude`, or the user's
+  CLAUDE_CONFIG_DIR), and provisioning links that `commands` folder into every managed account
+  folder, so System default and every account see them. A file without the
+  `orca-managed-command: overhedge` marker is the user's and is never overwritten; Orca's copy is
+  rewritten whenever its text changes. Nothing to install by hand on the server.
+- Only hosts with managed Claude accounts run account setup, so only they get the files (the
+  team server does; the Mac, 2026-11-28, has none, and there the commands would only answer that
+  there is nothing to pin). A terminal of a server workspace runs on the server and reads the
+  server's `~/.claude/commands`. The Mac's own config folders (`~/.claude-team`,
+  `~/.claude-personal`, used by shell aliases, not by Orca) would need a one-time
+  `ln -s ~/.claude/commands ~/.claude-team/commands` (same for `~/.claude-personal`) if that Mac
+  ever gets managed accounts. POSIX shells only (`${ORCA_CLI_COMMAND:-orca}`); not Windows.
+- Shell completion for the `orca` CLI: upstream ships none (no `orca completion`), so nothing to
+  register.
+- Re-apply after an Orca update: part of the patch. If upstream adds its own argument completion,
+  move the values onto it and drop ours.
+
+## Chat mentions of open chats (former branch `overhedge/chat-mentions`)
+
+Built 2026-11-28 (research notes: `decisions/chat-mentions/` in the founder's workspace).
+
+The `@` menu of a native (structured) chat gets an "Open chats" group after the crew agents and
+before the files: every open chat and agent terminal on this computer and, for a chat on this
+computer, on each paired Orca server (a chat on a server lists only that server's: mail from there
+reaches no other host). This chat is left out, and so is an agent the crew group already lists.
+
+- Names: a row shows the name the user gave the chat: an Orca rename or `/rename` of a UI chat
+  (`conversationNameSource: 'user'`), or a `/rename`/`--name` of a terminal Claude (the session's
+  `name` with `nameSource: "user"` in `<claude config>/sessions/<pid>.json`, matched by the session
+  id its hooks report). A chat nobody named shows its Orca title, dimmed, still pickable. A name
+  shared by several rows gets a muted `workspace · host · agent` suffix (and the start of its id
+  if even that repeats); a unique one only notes another host or a non-Claude-chat agent
+  (`Codex chat`, `Claude terminal`). Bare `@` shows the first 6 (this host first, named ones
+  first, then the most recent); typing matches names by word start, never workspaces, so a file
+  path after `@` doesn't pull a chat in.
+- `/rename` in a UI chat needed no change: Claude handles the command itself (it emits
+  `session_title_changed`; checked on 2.1.332 in stream-json mode), upstream names the Orca chat
+  from it with source `user` (`claude-user-rename.ts`), and an Orca rename is pushed to Claude
+  with `rename_session` (`structured-agent-session-provider-naming.ts`). So the name is the same in
+  this menu, the chat's tab and terminal Claude's native `@session` list.
+- On pick, upstream's agent pill (`nativeChatAgentReference`) goes in. Its opaque `hostKey`
+  attribute carries `open-chat:{host, on, hostLabel, workspace, kind, agent, peer}`. On send,
+  upstream's serializer writes `@name` in the body (clashing labels numbered) and, for an open
+  chat, our routing line instead of upstream's:
+  `[Orca chat "MAESTRO" (Claude chat in workspace "maestro" on the paired Orca server orca-ide):
+  orca_session_id:... -- message it with orca orchestration send --to orca_session_id:... --on
+  orca-ide --subject "<topic>" --body "<message>"]`. A terminal is addressed by its `term_...`
+  handle (its Orca session id can't be sent to). When the chat is on the same host and a live
+  Claude session there carries exactly its user-given name, the line adds `; while its Claude runs
+  it is also the Claude Code session "<name>" here, so SendMessage to "<name>" reaches it too`.
+  `--on` is the server's saved name when that is a plain, unique word, else its environment id.
+- Data: `agent.listOpenChats` (new, read-only, `workspace` permission) answers a host's own rows
+  from `worktree.ps`, its session records and the sessions folder (only `<pid>.json`, never the
+  `.key` files; read at most every 2 s). The desktop reads this computer's in process and each
+  paired server's through its own transport with background calls (no idle host is woken, a
+  disconnected one is refused); a server whose Orca predates the method is read with `agent.list`
+  (chats only, titles only, footer "runs an older Orca"). Reads start when `@` opens, are cached
+  10 s per host, and remote rows appear when they arrive; a muted footer names a host still being
+  read or out of reach.
+
+Upstream files touched: `native-chat-composer-room.ts` (merge and rank, about 8 lines),
+`NativeChatComposerPane.tsx` (passes the structured transport, 1 line),
+`NativeChatAutocompleteMenus.tsx` (crew/open-chat split, the "Open chats" group, and the empty
+text of an agents-only menu reads "No matching files" again, about 8 lines),
+`native-chat-agent-reference-send.ts` (our note first, 2 lines), `agent-conversation-methods.ts`
+(registers the method, 3 lines), `en.json` (keys in our `overhedge` block), and the regenerated
+`rpc-params-catalog.generated.ts`. The rest is in `src/renderer/src/components/native-chat/
+open-chat-mentions/`, `src/main/chat-mentions/`, `src/shared/chat-mentions/`,
+`src/shared/rpc-contract/open-chat-list-params.ts` and
+`src/main/runtime/rpc/methods/agent-conversations/open-chat-list-method.ts`.
+
+Not covered: PTY (terminal-hosted) native chats and the mobile composer have no "Open chats"
+group (they don't know their own session and host); delivery to a chat on a paired server goes
+through Orca's own `--on` mail, which was not exercised live here (no real chat was messaged).
+The server lists names only once its deb carries this change.
+
+## Cross-account Claude peers
+
+Claude Code finds its peers in `<CLAUDE_CONFIG_DIR>/sessions/`: one `<pid>.json` per running
+session (pid, session id, cwd, name, status, version, inbox socket path) and one
+`<pid>.<sha256 of socket path>.key` (a per-session random peer token, mode 600). The inbox sockets
+are already shared (`/tmp/cc-socks/<pid>.sock`). Upstream gives each managed account folder
+(`~/.config/orca/claude-profiles/<id>/home`) a private `sessions` and, on every launch, removes a
+link an earlier build made, so a chat sees only peers under the same account.
+
+- What it touches: `src/main/claude-accounts/profiles/setup/claude-profile-shared-sessions.ts`
+  (new) and one call in `claude-profile-history.ts` (`shareClaudeProfileHistory`), which replaces
+  upstream's `unlinkSharedSessions`. Test: `claude-profile-shared-sessions.test.ts`; upstream's
+  "keeps Claude's live sessions per folder" case is removed from `claude-profile-history.test.ts`.
+- Effect: on every Claude launch (chat, terminal, worker, pinned chat, account switch or migrate),
+  account setup links `<profile>/sessions` to `~/.claude/sessions` (or the user's own
+  CLAUDE_CONFIG_DIR's), the folder System default sessions use, moving the records of running
+  sessions there by hard link. Running Claude processes resolve the folder by path, so they follow
+  the link without a restart.
+- Shared: only that one folder, i.e. the session records and peer keys above. The login
+  (`.credentials.json`), `.claude.json`, `daemon*`, `jobs`, `state`, settings and everything else
+  stay per folder, as upstream has them.
+- Re-apply after an Orca update: part of the patch on `overhedge/main`, so a port carries it (the
+  original commits: tag `archive/overhedge/peers`). If upstream changed
+  `shareClaudeProfileHistory`, keep its other steps and put the `shareClaudeProfileSessions` call
+  where the `sessions` step is. Unchanged in v1.4.273, v1.4.278 and v1.4.280. Drop this change if upstream starts
+  sharing `sessions` itself.
+- `~/relink-sessions.sh` on the server (a manual workaround that relinks one account's `sessions`) is no longer
+  needed with this build; its `sessions.plain-*` / `sessions.bak-*` folders are left alone.
+
+## Build a commit
+
+Workflow: `.github/workflows/overhedge-server-deb.yml` (Actions tab: "Overhedge server deb").
+
+```bash
+# Any commit of the fork (full SHA); the workflow file itself is taken from --ref.
+gh workflow run overhedge-server-deb.yml -R ferbiy/orca-overhedge --ref overhedge/ci \
+  -f ref=$(git rev-parse origin/overhedge/main)
+gh run list -R ferbiy/orca-overhedge --workflow overhedge-server-deb.yml -L 1
+gh run watch <run-id> -R ferbiy/orca-overhedge --exit-status
+```
+
+- Refs that do not contain the workflow (e.g. `archive/overhedge/remote-control`) build fine
+  through `-f ref=...` while dispatching from `overhedge/ci`.
+- It runs upstream's `qualified-orcad-template.yml` (the same server-template qualification
+  release-cut uses, on GitHub-hosted runners), then builds and packages the deb only. That reusable
+  workflow, `node-server-tests.yml` and `.github/actions` are taken from `overhedge/ci`, which is
+  synced to v1.4.280; keep them in step with the base when it moves again.
+- No secrets are needed. The build is unsigned and has telemetry compiled to null.
+- Package version: `<package.json version>+overhedge.<run number>.g<sha10>`, e.g.
+  `1.4.280+overhedge.21.g0123456789`. dpkg sorts it above `1.4.280`. The app's own version checks
+  ignore the `+...` part (`src/shared/app-lifecycle/identity/app-version.ts`), so the app still
+  counts as 1.4.280 (also for the chat store's old-journal retirement, which waits for a later
+  version than the one that copied the profile).
+- Use a full 40-character SHA for `-f ref=<sha>`: actions/checkout cannot fetch a short one.
+- Pushing an edit of the workflow file to an `overhedge/**` branch starts a run that skips every
+  job. It exists only so GitHub lists the workflow for dispatch; the workflows that count are the
+  ones on `overhedge/ci`.
+
+## macOS app
+
+Workflow: `.github/workflows/overhedge-mac-app.yml` on `overhedge/ci` ("Overhedge mac app").
+
+```bash
+gh workflow run overhedge-mac-app.yml -R ferbiy/orca-overhedge --ref overhedge/ci \
+  -f ref=<full sha of overhedge/main> -f arch=arm64
+```
+
+- Upstream builds the mac app in `release-mac-build.yml` (dispatched by `release-cut.yml`) with a
+  Developer ID certificate (`MAC_CERTS`), notarization (`APPLE_ID`, app password, team
+  6CX3WHS9HZ) and `ORCA_MAC_RELEASE=1` (hardened runtime, `sign-mac-app.mjs`). We have none of
+  those secrets. The fork workflow runs the same build steps without `ORCA_MAC_RELEASE` and packages
+  a zip with `electron-builder --mac zip --arm64 -c.mac.identity=-`, i.e. an **ad-hoc** signature
+  (an unsigned arm64 app would be killed at launch). Not notarized, no hardened runtime.
+- Same `appId` (`com.stablyai.orca`) and product name, so it uses the same data
+  (`~/Library/Application Support/orca`, `~/.orca`) as the official app.
+- Updates: upstream's updater (electron-updater, feed
+  `https://github.com/stablyai/orca/releases/latest/download`, `latest-mac.yml`, Squirrel.Mac)
+  starts only in a packaged app; the overhedge guard turns it off for this build (above). The
+  workflow refuses a ref without the guard and checks that `app.asar`'s package.json carries the
+  stamped `+overhedge` version the guard keys on.
+- Keychain: Electron safeStorage keeps its key in the login keychain item "Orca Safe Storage",
+  whose access list trusts the official app's designated requirement (Apple anchor + team
+  6CX3WHS9HZ + `com.stablyai.orca`). An ad-hoc app does not match it, so macOS asks once for the
+  login password; **Always Allow** keeps everything readable. Deny leaves Orca-encrypted secrets
+  (saved API keys, connector tokens) unreadable for that run; nothing is re-encrypted. An ad-hoc
+  signature changes with every build, so each new build asks again. Claude Code's own credentials
+  are written and read by the `claude` CLI through `/usr/bin/security`, so they are unaffected.
+  Privacy grants (Files and Folders, Accessibility, Screen Recording for computer use) are tied to
+  the signature too and may need granting again. A stable self-signed certificate (one-time
+  "Always Allow", then quiet across builds) would avoid the repeat prompts; not set up.
+- Install (manual): quit Orca; keep the official app as `Orca-official-<version>.app`; unzip the
+  artifact; `xattr -dr com.apple.quarantine Orca.app`; move it to `/Applications`. Rollback:
+  quit, reinstall the official app from https://github.com/stablyai/orca/releases (or orca.dev).
+  Step by step: [docs/overhedge/install/macos.md](docs/overhedge/install/macos.md).
+
+## Linux desktop app
+
+Same package as the server: the `orca-ide_<ver>+overhedge.<n>.g<sha>_amd64.deb` from "Overhedge
+server deb" is the full Electron desktop app (upstream ships one deb for desktop and headless use).
+The same workflow also packages `Orca-<ver>_overhedge.<n>.g<sha10>-linux-x86_64.AppImage` as a
+separate artifact (`linux-appimage-Orca-<ver>_overhedge.<n>.g<sha10>-linux-x86_64`) for non-Debian
+distros (built as upstream's `orca-linux.AppImage`, then copied to the versioned name); that step is
+`continue-on-error`, so it never blocks the server deb.
+
+- Upstream releases Linux as AppImage + deb + rpm for x64 and arm64 (`release-cut.yml`,
+  `--linux AppImage deb rpm`). We build x64 deb + AppImage only.
+- The deb installs `/opt/Orca`, `/usr/share/applications/orca-ide.desktop` (`StartupWMClass=orca`),
+  hicolor icons and `/usr/bin/orca-ide`; `after-install.sh` sets `chrome-sandbox` to 4755, so the
+  Chromium sandbox works on Ubuntu 24.04's AppArmor userns restriction. Its `depends` include
+  libsecret-1-0 plus the headless helpers (xvfb, xdotool, xclip, python3-gi), harmless on a desktop.
+  Package name `orca-ide`, the same as the official deb: installing ours over it (or the reverse
+  with `--allow-downgrades`) is a normal dpkg upgrade; dpkg sorts `<base>+overhedge.N` above `<base>`.
+- Updates: upstream checks `https://github.com/stablyai/orca/releases/latest/download`
+  (`latest-linux.yml`). On an AppImage it downloads and installs on quit automatically
+  (electron-updater AppImageUpdater, when automatic updates are on); on a deb it offers the update,
+  downloads the official deb and hands the user a `sudo apt install` command
+  (`linux-package-install-command.ts`). Either would replace the
+  fork build, so the guard turns the release updater off for the interactive Linux app. The server
+  is unaffected: `orca-ide serve` from the deb runs on the plain-Node orcad runtime, which has no
+  release updater at all (`updater.getStatus` -> `unsupported-headless-serve`,
+  `updater-unavailable`, identical for the official and the fork deb, checked 2026-11-26). The
+  guard's headless-install-mode exception only keeps an Electron-hosted serve on upstream behavior.
+- Secrets: Electron safeStorage on Linux keeps its key in the Secret Service (gnome-keyring,
+  KWallet; item "Chromium Safe Storage", attribute `application=orca`), looked up by the application
+  name; there is no code signature on Linux. The fork has
+  the same name and app id, so switching official <-> fork keeps everything readable, both ways.
+  Without a keyring Chromium falls back to `basic_text` (built-in key); Orca warns in Settings, and
+  secrets sealed earlier with a keyring stay unreadable until the keyring is back.
+- Data: same `~/.config/orca` and `~/.orca` as the official app.
+- `/usr/bin/orca-ide` is the CLI shim; the window is `/opt/Orca/orca-ide` (the desktop entry's Exec).
+- AppImage: electron-builder's AppRun adds `--no-sandbox` when unprivileged user namespaces are
+  blocked (Ubuntu 24.04 AppArmor), so there it runs without the Chromium sandbox; the deb keeps it
+  (setuid `chrome-sandbox`). Needs the host's GTK/NSS libraries and FUSE (static runtime, no
+  libfuse2). The deb is the recommended install on Debian/Ubuntu.
+- Smoke (2026-11-26, build `1.4.278+overhedge.30.gbce58c734d`, Ubuntu 24.04 container, Xvfb,
+  unlocked gnome-keyring): deb and AppImage start and render the window; `updater.getStatus` reports
+  `interactive` / `updater-unavailable` / `idle` and no feed request, where the official deb logs
+  `[autoUpdater] Checking for update`; the deb created the keyring item above; `orca-ide plugin
+  install ferbiy/orca-clickup-tasks@<sha> --json` returns `approval_required` with the access list
+  (the official deb rejects the manifest: `chat:send` is fork-only). In the container the AppImage
+  fell back to `basic_text` (Orca could not identify the desktop); on such a desktop start it with
+  `--password-store=gnome-libsecret`. Install guide:
+  [docs/overhedge/install/linux-desktop.md](docs/overhedge/install/linux-desktop.md).
+
+## Download a build
+
+Install guides (English and Ukrainian), with checksum check, update, rollback and
+troubleshooting: [docs/overhedge/install/README.md](docs/overhedge/install/README.md) (macOS,
+Linux desktop, server, ClickUp plugin).
+
+Released builds: <https://github.com/ferbiy/orca-overhedge/releases/latest> (server deb, macOS zip,
+Linux desktop AppImage when built, `SHA256SUMS`). Check them with
+`sha256sum -c SHA256SUMS --ignore-missing` (macOS: `shasum -a 256 -c SHA256SUMS --ignore-missing`).
+The release number is the deb's build number; the mac zip's file name carries its own workflow's
+counter, but every file of a release is built from the same commit. Releases never carry updater
+metadata (`latest*.yml`), and Orca's updater reads only stablyai/orca.
+
+A CI run's artifact (builds that were not released):
+
+```bash
+gh run download <run-id> -R ferbiy/orca-overhedge -D ~/orca-debs/
+# -> ~/orca-debs/orca-ide_1.4.280+overhedge.N.g<sha>_amd64/orca-ide_..._amd64.deb (+ .sha256)
+scp ~/orca-debs/orca-ide_*overhedge*/orca-ide_*_amd64.deb orca-ide-ts:/tmp/
+```
+
+## Server facts (read-only inspection, 2026-11-19)
+
+- The package installs to `/opt/Orca`; `/usr/bin/orca-ide` points to it. No apt repo is
+  configured, so nothing updates it on its own. No official .deb is kept on the server.
+- `orca-serve.service`: `ExecStart=/usr/bin/orca-ide serve --port 6768 --pairing-address
+  100.121.247.8 --json` as `ubuntu`. Drop-in `keep-sessions.conf`: `KillMode=process`,
+  `Restart=always`.
+- Processes: the serve CLI (Electron as node, MainPID) starts **orcad**, a plain-Node runtime from
+  `~/.config/orca/orcad-artifacts/linux-x64-glibc/<version>+<hash>/`. orcad starts the PTY
+  daemon (`daemon-v55`). Agents (`claude …`) run in bash shells inside daemon PTYs. A
+  1.4.218 daemon (`daemon-v37`, pid 2503) is still alive with its old shells.
+- Data: `~/.config/orca` (2.3 GB): `agent-session-journal.db` (175 MB, plus -wal/-shm),
+  `orchestration.db`, `orca-devices.json` (paired devices), `orca-e2ee-keypair.json`,
+  `claude-profiles/`, `orcad-artifacts/`, `daemon/`. Also `~/.orca`.
+- The server cannot update itself back to the official build. A deb install reports
+  `manual-service-update-required`
+  (`src/main/updater/lifecycle/updater-remote-status.ts:33-44`). The orcad runtime has no updater
+  and throws `remote_update_manual_required` (`src/main/runtime/remote-server-updater.ts:14-35`).
+  Headless serve downloads are refused too (`updater-install-support.ts` `deferHeadlessServeInstall`).
+
+## What a restart does
+
+- `systemctl restart orca-serve` stops the serve CLI. It forwards SIGTERM to orcad
+  (`src/cli/runtime/serve-update-supervisor.ts`), and the new serve starts orcad from the new
+  package's template. The new template gets a new slot, so **runtime, chat, agent-launch and
+  account code take effect on restart**.
+- The PTY daemons outlive orcad (`KillMode=process`; `orcad-daemon-retirement.ts`: "Daemons
+  outlive orcad"). The new orcad re-adopts the running `daemon-v55`, so terminals and the agents
+  in them keep running, **but on the old daemon code**. Daemon-side (PTY host) changes reach only
+  a new daemon: after all its sessions end, or after the protocol version changes.
+- Desktop and mobile clients drop the websocket for the few seconds of the restart and then
+  reconnect. A structured-chat turn that is streaming during the restart may be interrupted
+  (inferred, not tested).
+
+## What changes between 1.4.278 and 1.4.280 (server and Mac)
+
+- Daemon protocol 62 -> 63 (#47229: a provider relay so a chat agent could outlive the app;
+  groundwork, nothing uses it yet). New terminals start in a `daemon-v63`; the running `daemon-v62`
+  is kept as a legacy daemon, so terminals stay over the upgrade. A rollback to 1.4.278 does not
+  attach `daemon-v63`: terminals started under 280 are lost on rollback.
+- `orchestration.db` schema 51 -> 52 (v52: nullable `progress_note`, `progress_updated_at` on
+  `dispatch_contexts`). Additive; 1.4.278's migrate returns early on a newer `user_version`.
+- Behavior to expect: `worker-start --retry-of` keeps the retried worker's agent, model and effort
+  (#50091); Antigravity (`agy`) is no longer used for the usage meter, avatars or commit messages;
+  agent questions show in the prompt band of the Chat UI.
+
+## What changes between 1.4.273 and 1.4.278 (server and Mac)
+
+- Daemon protocol unchanged (62): running terminals are re-adopted and survive a rollback to 273.
+- `orchestration.db` schema unchanged (51). Chat store: no schema change; stored rows of bot
+  connector replies gain optional fields (`agent-journal-bot-message-fields.ts`) that 1.4.273
+  ignores. 278 and 273 are different versions for the old-journal retirement, as 273 vs 266 were;
+  that only matters for a rollback to 1.4.251.
+- Behavior to expect: a host-wide Claude account switch now restarts idle unpinned native chats on
+  the new account (#45478); pinned chats stay on their pin. Gemini CLI is removed upstream
+  (Antigravity chats run on agy). MCP servers for agents exist behind a switch, off by default.
+
+## What changes between 1.4.266 and 1.4.273 (server and Mac)
+
+- Daemon protocol 61 -> 62. New terminals start in a `daemon-v62`; running `daemon-v61` (and
+  older) are kept as legacy adapters, so terminals stay. A rollback to 1.4.266 does not attach
+  `daemon-v62`: terminals started under 273 are lost on rollback.
+- `orchestration.db` schema 48 -> 51 (v49 indexes, v50 nullable columns + `peer_questions_out`,
+  v51 `chat_lineage`). Additive; 1.4.266's migrate returns early on a newer `user_version`.
+- Chat store `agent-session-domain.db`: schema version unchanged (2); new expression indexes
+  (`journal-submission-window-indexes.ts`, "older builds never name these indexes"), stored rows
+  gain optional fields that 1.4.266's zod schemas strip. 273 counts as later than the 266 copy, so
+  it may retire the old `agent-session-journal.db`; that matters only for a rollback to 1.4.251.
+- Session-search cache: a one-time reread (no schema bump); harmless on rollback.
+
+## What changed between 1.4.251 and 1.4.266 on the server
+
+- Daemon protocol 55 -> 61. The 266 runtime starts a `daemon-v61` for new terminals and keeps
+  older daemons (the running `daemon-v55`, `daemon-v37`) as legacy adapters
+  (`src/main/daemon/providers/routing/daemon-legacy-adapters.ts`), so running terminals stay.
+- Native chats move to a SQLite store, `agent-session-domain.db` (#39256). The first 266 launch
+  copies every chat from `agent-session-journal.db`, which 266 opens read-only and never writes.
+  The old journal is deleted only by a version later than the one that copied it (1.4.266 and
+  1.4.266+overhedge.N compare equal, so neither deletes it).
+- `orchestration.db` schema 46 -> 48 (additive columns, indexes, triggers); 1.4.251 accepts a
+  newer schema without refusing.
+- Some JSON caches (last status, GitHub cache, model catalog, mobile notification dismissals) are
+  converted to SQLite and their JSON removed.
+
+## Rollout (run manually; nothing here has been executed)
+
+The step-by-step plan, hashes and checks live in `decisions/rollout-and-test-plan.md` (outside
+this repo). In short:
+
+```bash
+ssh orca-ide-ts
+sudo systemctl stop orca-serve                      # graceful stop: dbs quiescent, layouts flushed
+ts=$(date +%Y%m%d-%H%M%S)
+tar -C ~/.config -czf ~/orca-debs/orca-config-$ts.tgz \
+  --exclude='orca/orcad-artifacts' --exclude='orca/Cache' --exclude='orca/Code Cache' --exclude='*.sock' orca
+tar -C ~ -czf ~/orca-debs/dot-orca-$ts.tgz .orca
+sudo apt-get install -y ~/overhedge-build/artifacts/orca-ide_1.4.280+overhedge.N.g<sha>_amd64.deb
+sudo systemctl start orca-serve
+dpkg-query -W orca-ide
+journalctl -u orca-serve -n 100 --no-pager
+```
+
+## Rollback
+
+- To the official 1.4.280 (same data format, nothing to undo): `deploy.sh` fetches
+  `orca-ide_1.4.280_amd64.deb` from the release into `artifacts/`; install it with
+  `sudo apt-get install -y --allow-downgrades <deb>` between `systemctl stop` and `start`. Pins
+  (`claude-profiles/`) are ignored by the official build.
+- To the previous install, `artifacts/orca-ide_1.4.278+overhedge.28.g7cc005ec10_amd64.deb`, or the
+  official `artifacts/orca-ide_1.4.278_amd64.deb`: possible (see the 278 -> 280 notes: additive
+  schema; terminals started under 280 in `daemon-v63` are lost).
+- To 1.4.273, `artifacts/orca-ide_1.4.273+overhedge.18.ge5c6fe334d_amd64.deb`, or the
+  official `artifacts/orca-ide_1.4.273_amd64.deb`: as for 1.4.278 (the 273 -> 278 step changed no
+  data format); terminals started under 280 are lost.
+- To 1.4.266, `old/orca-ide_1.4.266+overhedge.14.g327df9075c_amd64.deb`, or the
+  official `old/orca-ide_1.4.266_amd64.deb`: possible (see the 266 -> 273 notes: additive schemas;
+  terminals started under 273 in `daemon-v62` are lost).
+- To the official 1.4.251 (what runs today): possible, with caveats. Stop serve gracefully first,
+  and do not run anything newer than 1.4.266 before (it would delete the old chat journal).
+  1.4.251 reads `agent-session-journal.db` as it was at the upgrade: chats and turns created under
+  266 are not shown (they stay in `agent-session-domain.db` and come back on a later upgrade, a chat
+  continued on both sides showing as two). Terminals started under 266 live in `daemon-v61`, which
+  1.4.251 does not attach; stop it before starting 251. Restoring the pre-upgrade tarball is not
+  needed, and would drop anything written since.
