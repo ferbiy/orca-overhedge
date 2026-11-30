@@ -13,10 +13,19 @@ import {
   type SendToChatHostAccounts
 } from './send-to-chat-accounts'
 
-/** The names the user gave the host's accounts; none when the host's list can't be read. */
+const NAMES_TIMEOUT_MS = 3_000
+
+/** The names the user gave the host's accounts; none when the host's list can't be read in time
+ *  (the rows then show the email's local part, like a pill before its menu opens). */
 async function accountDisplayNames(target: RuntimeClientTarget): Promise<Map<string, string>> {
+  let timer: ReturnType<typeof setTimeout> | undefined
   try {
-    const snapshot = await fetchProviderAccountsSnapshot(target)
+    const snapshot = await Promise.race([
+      fetchProviderAccountsSnapshot(target),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('timeout')), NAMES_TIMEOUT_MS)
+      })
+    ])
     return new Map(
       snapshot.claude.accounts.flatMap((account) =>
         account.displayName?.trim() ? [[account.id, account.displayName.trim()] as const] : []
@@ -24,6 +33,8 @@ async function accountDisplayNames(target: RuntimeClientTarget): Promise<Map<str
     )
   } catch {
     return new Map()
+  } finally {
+    clearTimeout(timer)
   }
 }
 
