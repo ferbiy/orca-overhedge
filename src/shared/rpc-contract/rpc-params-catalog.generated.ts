@@ -352,6 +352,7 @@ import {
   ScreencastUnsubscribe
 } from './browser/browser-screencast-params'
 import { BrowserOpenUrlParams, BrowserTabCreateParams } from './browser/browser-tab-create-params'
+import { ClaudeChatAccountsParams } from './claude-chat-accounts-params'
 import {
   ClientEventsSubscribeParams,
   ClientEventsUnsubscribeParams
@@ -1175,6 +1176,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.antigravitySelect': AntigravityAccountSelectParams,
   'accounts.beginClaudeSignIn': BeginClaudeSignInParams,
   'accounts.cancelClaudeSignIn': FinishClaudeSignInParams,
+  'accounts.claudeChatAccounts': ClaudeChatAccountsParams,
   'accounts.consumeCodexResetCredit': ConsumeCodexResetCreditParams,
   'accounts.finishClaudeSignIn': FinishClaudeSignInParams,
   'accounts.hostSignInCancel': HostAccountSignInFlowParams,
