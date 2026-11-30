@@ -535,7 +535,8 @@ from `ux-codex.md` §§2-3).
 
 Upstream files touched: `NativeChatPaneHeader.tsx` (the header slot, 2 lines: import and element),
 `NativeChatUsageLimitActions.tsx` (the limit hook, 2 lines: import and one assignment), `en.json`
-(keys under `overhedge.chatAccount`).
+(keys under `overhedge.chatAccount`), `rpc-params-catalog.generated.ts` (generated, 2 lines:
+re-run `pnpm generate:rpc-params-catalog` after a port instead of hand-merging).
 
 Not covered: the terminal-pane badge, sidebar badges and the Settings list (P2); the Move dialog
 itself (another branch); no live run against real chats.
