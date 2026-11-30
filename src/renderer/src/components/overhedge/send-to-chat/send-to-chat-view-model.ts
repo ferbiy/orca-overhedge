@@ -51,7 +51,7 @@ export function describeSendToChatSenderProblem(
     case 'remote-chat':
       return translate(
         'overhedge.sendToChat.remoteChat',
-        'This chat runs on a paired server. Send to chat works from a chat on this computer.'
+        'This chat runs on a paired server. Send to chat works from a chat on this computer; a server chat reaches chats here with orca chat send once you allow its server (Cmd+J, Let chats on paired servers message chats here).'
       )
     case 'unknown-host':
       return translate(

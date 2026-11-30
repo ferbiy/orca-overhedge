@@ -121,7 +121,7 @@
       "queuedDetail": "It is running a turn; it reads the message when that turn ends.",
       "quickActionDescription": "Send a message from this chat to another open chat",
       "refused": "Not sent to {{name}} ({{host}})",
-      "remoteChat": "This chat runs on a paired server. Send to chat works from a chat on this computer.",
+      "remoteChat": "This chat runs on a paired server. Send to chat works from a chat on this computer; a server chat reaches chats here with orca chat send once you allow its server (Cmd+J, Let chats on paired servers message chats here).",
       "search": "Send to chat…",
       "send": "Send",
       "sending": "Sending…",
