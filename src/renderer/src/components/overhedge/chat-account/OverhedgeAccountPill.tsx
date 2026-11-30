@@ -77,7 +77,7 @@ export function OverhedgeAccountPill({
               <UserRound className="size-3 shrink-0" aria-hidden />
               <span className="min-w-0 truncate text-[11px] font-medium">{view.short}</span>
               {view.stale ? (
-                <AlertTriangle className="size-3 shrink-0 text-amber-500" aria-hidden />
+                <AlertTriangle className="size-3 shrink-0 text-status-warning" aria-hidden />
               ) : view.switchesAtNextMessage ? (
                 <ArrowRight className="size-3 shrink-0 text-muted-foreground" aria-hidden />
               ) : view.pinned ? (

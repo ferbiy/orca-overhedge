@@ -72,7 +72,7 @@ export function ClaudeChatAccountMenuBody({
           {view.tooltip.slice(2).map((line) => (
             <div key={line} className="flex items-start gap-1 text-foreground/80">
               {view.stale ? (
-                <AlertTriangle className="mt-px size-3 shrink-0 text-amber-500" aria-hidden />
+                <AlertTriangle className="mt-px size-3 shrink-0 text-status-warning" aria-hidden />
               ) : null}
               <span>{line}</span>
             </div>

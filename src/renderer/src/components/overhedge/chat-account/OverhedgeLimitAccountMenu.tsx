@@ -73,7 +73,6 @@ function OverhedgeLimitAccountMenu({
           size="xs"
           aria-busy={busy || undefined}
           data-overhedge-limit-move=""
-          className="gap-1 text-xs"
         >
           {label}
           <ChevronDown className="size-3" aria-hidden />
