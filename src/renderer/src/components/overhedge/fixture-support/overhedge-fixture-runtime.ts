@@ -1,8 +1,8 @@
 // Overhedge: shared helpers for the fork's component fixtures (`*.fixture.tsx`): stand-in runtime
 // answers for our RPCs and small DOM helpers to open a menu before the screenshot. Fixtures only.
 
-type Answer = unknown | { error: string }
-export type FixtureRpcHandlers = Record<string, (params: unknown) => Answer>
+/** The method's result, or `{ error: code }` to answer as that runtime error. */
+export type FixtureRpcHandlers = Record<string, (params: unknown) => unknown>
 
 let original: Window['api']['runtime'] | null = null
 
@@ -14,13 +14,18 @@ export function stubOverhedgeRuntime(methods: FixtureRpcHandlers): void {
   const base = original
   Reflect.set(window.api, 'runtime', {
     ...base,
-    call: async (request: { method: string; params?: unknown }) => {
+    call: async (request: Parameters<typeof base.call>[0]) => {
       const handler = methods[request.method]
       if (!handler) {
-        return base.call(request as Parameters<typeof base.call>[0])
+        return base.call(request)
       }
       const answer = handler(request.params)
-      if (answer && typeof answer === 'object' && 'error' in answer && typeof answer.error === 'string') {
+      if (
+        answer &&
+        typeof answer === 'object' &&
+        'error' in answer &&
+        typeof answer.error === 'string'
+      ) {
         return { id: 'fixture', ok: false, error: { code: answer.error, message: answer.error } }
       }
       return { id: 'fixture', ok: true, result: answer, _meta: { runtimeId: 'fixture' } }
@@ -60,13 +65,18 @@ export async function waitForElement<T extends Element>(
 }
 
 /** Opens a Radix dropdown (pointerdown) or popover (click) trigger the way a mouse would. */
-export async function pressTrigger(element: Element): Promise<void> {
+export async function pressTrigger(element: HTMLElement): Promise<void> {
   element.dispatchEvent(
     new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' })
   )
-  element.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerType: 'mouse' }))
-  if (!element.hasAttribute('aria-haspopup') || element.getAttribute('aria-haspopup') === 'dialog') {
-    ;(element as HTMLElement).click()
+  element.dispatchEvent(
+    new PointerEvent('pointerup', { bubbles: true, button: 0, pointerType: 'mouse' })
+  )
+  if (
+    !element.hasAttribute('aria-haspopup') ||
+    element.getAttribute('aria-haspopup') === 'dialog'
+  ) {
+    element.click()
   }
   await nextFrames()
 }

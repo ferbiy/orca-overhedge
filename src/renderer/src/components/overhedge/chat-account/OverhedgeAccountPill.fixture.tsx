@@ -15,8 +15,16 @@ import {
 
 const LOCAL: RuntimeClientTarget = { kind: 'local' }
 const CHAT = 'fixture-chat-1'
-const WORK = { id: 'aaaa1111-0000-4000-8000-000000000001', label: 'work@example.com', shortId: 'aaaa1111' }
-const TEAM = { id: 'bbbb2222-0000-4000-8000-000000000002', label: 'team@example.com', shortId: 'bbbb2222' }
+const WORK = {
+  id: 'aaaa1111-0000-4000-8000-000000000001',
+  label: 'work@example.com',
+  shortId: 'aaaa1111'
+}
+const TEAM = {
+  id: 'bbbb2222-0000-4000-8000-000000000002',
+  label: 'team@example.com',
+  shortId: 'bbbb2222'
+}
 const SIDE = {
   id: 'cccc3333-0000-4000-8000-000000000003',
   label: 'a-very-long-research-account-name@example.com',

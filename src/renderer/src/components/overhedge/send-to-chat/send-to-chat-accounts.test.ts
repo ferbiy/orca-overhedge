@@ -8,7 +8,11 @@ import {
   sendToChatListingTarget,
   type SendToChatHostAccounts
 } from './send-to-chat-accounts'
-import { filterSendToChatGroups, findSendToChatRow, sendToChatGroups } from './send-to-chat-view-model'
+import {
+  filterSendToChatGroups,
+  findSendToChatRow,
+  sendToChatGroups
+} from './send-to-chat-view-model'
 
 const WORK = { id: 'aaaa1111-work', label: 'work@example.com', shortId: 'aaaa1111' }
 const TEAM = {

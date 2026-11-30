@@ -101,12 +101,18 @@ function setup(): void {
   closeOverhedgeMoveChatsDialog()
   stubOverhedgeRuntime({
     'accounts.migrateClaudeChats': (params) => {
-      const request = (params ?? {}) as MigrateClaudeChatsParams
+      const to =
+        params !== null &&
+        typeof params === 'object' &&
+        'to' in params &&
+        typeof params.to === 'string'
+          ? params.to
+          : undefined
       return {
         ok: true,
         lines: [],
         moved: [],
-        plan: plan(request),
+        plan: plan(to ? { to } : {}),
         accounts: [
           { ...WORK, selected: false },
           { ...TEAM, selected: true }

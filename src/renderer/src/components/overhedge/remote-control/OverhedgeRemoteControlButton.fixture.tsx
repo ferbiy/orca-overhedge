@@ -3,7 +3,11 @@
 import { MoreHorizontal } from 'lucide-react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
 import type { OverhedgeRemoteControlAnswer } from '../../../../../shared/rpc-contract/overhedge-remote-control-params'
 import { OverhedgeRemoteControlButton } from './OverhedgeRemoteControlButton'
 import { OverhedgeRemoteControlMenuItem } from './OverhedgeRemoteControlMenuItem'
@@ -47,11 +51,21 @@ const openPopover = async (frame: HTMLElement): Promise<void> => {
 }
 
 function state(answer: OverhedgeRemoteControlAnswer | { error: string }, width = 360) {
-  return defineFixture({ width, setup: stub(answer), render: () => <Header />, interact: openPopover })
+  return defineFixture({
+    width,
+    setup: stub(answer),
+    render: () => <Header />,
+    interact: openPopover
+  })
 }
 
 export const off = state({ state: 'off', account: ACCOUNT })
-export const starting = state({ state: 'starting', pending: 'on', name: 'maestro-api', account: ACCOUNT })
+export const starting = state({
+  state: 'starting',
+  pending: 'on',
+  name: 'maestro-api',
+  account: ACCOUNT
+})
 export const onWithQr = state({
   state: 'on',
   name: 'maestro-api',

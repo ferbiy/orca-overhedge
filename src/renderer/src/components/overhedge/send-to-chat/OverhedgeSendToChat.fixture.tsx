@@ -20,8 +20,16 @@ import {
 } from '../fixture-support/overhedge-fixture-runtime'
 
 const SELF = '11111111-2222-4333-8444-555555555555'
-const WORK = { id: 'aaaa1111-0000-4000-8000-000000000001', label: 'work@example.com', shortId: 'aaaa1111' }
-const TEAM = { id: 'bbbb2222-0000-4000-8000-000000000002', label: 'team@example.com', shortId: 'bbbb2222' }
+const WORK = {
+  id: 'aaaa1111-0000-4000-8000-000000000001',
+  label: 'work@example.com',
+  shortId: 'aaaa1111'
+}
+const TEAM = {
+  id: 'bbbb2222-0000-4000-8000-000000000002',
+  label: 'team@example.com',
+  shortId: 'bbbb2222'
+}
 
 const row = (address: string, extra: Partial<OpenChatRow>): OpenChatRow => ({
   address,
@@ -160,9 +168,7 @@ export const compose = defineFixture({
   width: 640,
   setup: seed,
   render: () => (
-    <OverhedgeSendToChatDialog
-      open={{ sender, preselectAddress: 'orca_session_id:reviewer' }}
-    />
+    <OverhedgeSendToChatDialog open={{ sender, preselectAddress: 'orca_session_id:reviewer' }} />
   ),
   interact: async (frame) => {
     const box = await waitForElement<HTMLTextAreaElement>(frame.ownerDocument, 'textarea')
@@ -206,7 +212,10 @@ function Receipts(): React.JSX.Element {
   useEffect(() => {
     for (const outcome of OUTCOMES) {
       const words = sendToChatToast(outcome, RECIPIENT)
-      const options = { duration: Number.POSITIVE_INFINITY, ...(words.description ? { description: words.description } : {}) }
+      const options = {
+        duration: Number.POSITIVE_INFINITY,
+        ...(words.description ? { description: words.description } : {})
+      }
       if (words.tone === 'success') {
         toast.success(words.title, options)
       } else if (words.tone === 'error') {

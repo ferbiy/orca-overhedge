@@ -23,7 +23,9 @@ const chat: Tab = {
 const store: Partial<AppState> = {
   activeModal: 'worktree-palette',
   repos: [makeRepo()],
-  worktreesByRepo: { 'repo-1': [makeWorktree(WT, 'overhedge-api', { path: '/work/overhedge-api' })] },
+  worktreesByRepo: {
+    'repo-1': [makeWorktree(WT, 'overhedge-api', { path: '/work/overhedge-api' })]
+  },
   activeWorktreeId: WT,
   unifiedTabsByWorktree: { [WT]: [chat] },
   groupsByWorktree: { [WT]: [makeGroup(WT, [chat.id])] },

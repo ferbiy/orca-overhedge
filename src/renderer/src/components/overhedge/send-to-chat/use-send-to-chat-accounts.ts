@@ -1,6 +1,6 @@
 // Overhedge: reads each listed host's Claude chat accounts for the "Send to chat…" rows, once per
 // set of chats while the dialog is open. See OVERHEDGE.md, "Send to chat".
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { fetchProviderAccountsSnapshot } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
 import type { OpenChatSourceListing } from '../../native-chat/open-chat-mentions/open-chat-mention-rows'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -58,7 +58,6 @@ async function readHost(
 export function useSendToChatAccounts(
   listings: readonly OpenChatSourceListing[]
 ): SendToChatAccounts {
-  // What to ask, as a stable key: only a new chat or host triggers another read.
   const requests = useMemo(
     () =>
       listings.flatMap((listing) => {
@@ -68,12 +67,14 @@ export function useSendToChatAccounts(
       }),
     [listings]
   )
+  // Only a new chat or host changes the key; `requests` is then read from the latest render.
   const requestKey = JSON.stringify(requests)
+  const latestRequests = useRef(requests)
+  latestRequests.current = requests
   const [accounts, setAccounts] = useState<SendToChatAccounts>(() => new Map())
   useEffect(() => {
     let live = true
-    const wanted = JSON.parse(requestKey) as typeof requests
-    for (const request of wanted) {
+    for (const request of latestRequests.current) {
       void readHost(request.target, request.chatIds).then((host) => {
         // A failed read keeps what an earlier one found.
         if (!live || !host) {
