@@ -29,9 +29,7 @@ export type SendToChatSender = {
 /** Why nothing can be sent from where the dialog was opened; null when it can. */
 export type SendToChatSenderProblem = 'no-chat' | 'remote-chat' | 'unknown-host' | null
 
-export function sendToChatSenderProblem(
-  sender: SendToChatSender | null
-): SendToChatSenderProblem {
+export function sendToChatSenderProblem(sender: SendToChatSender | null): SendToChatSenderProblem {
   if (!sender) {
     return 'no-chat'
   }
@@ -84,20 +82,21 @@ export type SendToChatRow = {
 
 export type SendToChatGroup = { hostId: string; hostLabel: string; rows: SendToChatRow[] }
 
-function isSender(sender: SendToChatSender | null, row: { address: string; chatSessionId?: string }) {
+function isSender(
+  sender: SendToChatSender | null,
+  row: { address: string; chatSessionId?: string }
+) {
   if (!sender) {
     return false
   }
   return (
     row.chatSessionId === sender.sessionId ||
-    (isOrcaSessionId(sender.sessionId) && row.address === formatOrcaSessionAddress(sender.sessionId))
+    (isOrcaSessionId(sender.sessionId) &&
+      row.address === formatOrcaSessionAddress(sender.sessionId))
   )
 }
 
-function rowDisabledReason(
-  listing: OpenChatSourceListing,
-  address: string
-): string | undefined {
+function rowDisabledReason(listing: OpenChatSourceListing, address: string): string | undefined {
   if (!isSendToChatRecipient(address)) {
     return translate('overhedge.sendToChat.noAddress', 'This chat has no address mail can reach.')
   }

@@ -39,7 +39,8 @@ function receiptOf(value: unknown): SendToChatReceipt {
   const warnings = field(value, 'warnings')
   const server = field(value, 'server')
   return {
-    messageId: typeof field(value, 'messageId') === 'string' ? String(field(value, 'messageId')) : '',
+    messageId:
+      typeof field(value, 'messageId') === 'string' ? String(field(value, 'messageId')) : '',
     to: typeof field(value, 'to') === 'string' ? String(field(value, 'to')) : '',
     ...(typeof server === 'string' ? { server } : {}),
     warnings: Array.isArray(warnings)

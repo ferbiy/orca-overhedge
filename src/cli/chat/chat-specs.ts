@@ -7,7 +7,8 @@ import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-
 export const OVERHEDGE_CHAT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['chat', 'list'],
-    summary: 'List the open chats and agent terminals you can message, on this host and its paired servers',
+    summary:
+      'List the open chats and agent terminals you can message, on this host and its paired servers',
     usage: 'orca chat list [--host <host>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'host'],
     notes: [

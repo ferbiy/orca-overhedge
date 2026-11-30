@@ -19,7 +19,10 @@ import { useClaudeChatAccount } from './use-claude-chat-account'
 import { useClaudeChatAccountUsage } from './use-claude-chat-account-usage'
 import { useClaudeChatAccountMove } from './use-claude-chat-account-move'
 import { ClaudeChatAccountMenuBody } from './ClaudeChatAccountMenuBody'
-import { claudeChatAccountOptions, claudeChatAccountPillView } from './claude-chat-account-view-model'
+import {
+  claudeChatAccountOptions,
+  claudeChatAccountPillView
+} from './claude-chat-account-view-model'
 import { openMoveChatsDialog, useMoveChatsDialogAvailable } from './move-chats-dialog-bridge'
 
 export function OverhedgeAccountPill({
@@ -35,14 +38,20 @@ export function OverhedgeAccountPill({
   const { state } = useClaudeChatAccount(target, chatId, true)
   const usage = useClaudeChatAccountUsage(target, open)
   const accounts = useMemo(
-    () => (state.kind === 'ready' ? claudeChatAccountOptions(state.accounts, usage.displayNames) : []),
+    () =>
+      state.kind === 'ready' ? claudeChatAccountOptions(state.accounts, usage.displayNames) : [],
     [state, usage.displayNames]
   )
   const { busy, move } = useClaudeChatAccountMove(target, chatId, accounts)
   const openSettings = useOpenClaudeAccountSettings(usage.openSettingsTarget, true)
   const moveDialog = useMoveChatsDialogAvailable()
   if (state.kind === 'loading') {
-    return <span aria-hidden className="mx-1 h-4 w-12 animate-pulse rounded-full bg-muted motion-reduce:animate-none" />
+    return (
+      <span
+        aria-hidden
+        className="mx-1 h-4 w-12 animate-pulse rounded-full bg-muted motion-reduce:animate-none"
+      />
+    )
   }
   const chat = state.kind === 'ready' ? state.chat : null
   const view = state.kind === 'ready' ? claudeChatAccountPillView(t, accounts, chat) : null
@@ -96,7 +105,11 @@ export function OverhedgeAccountPill({
           </div>
         </TooltipContent>
       </Tooltip>
-      <DropdownMenuContent align="end" className="w-80" onClick={(event) => event.stopPropagation()}>
+      <DropdownMenuContent
+        align="end"
+        className="w-80"
+        onClick={(event) => event.stopPropagation()}
+      >
         <ClaudeChatAccountMenuBody
           heading={t('overhedge.chatAccount.heading', 'Account for this chat')}
           accounts={accounts}

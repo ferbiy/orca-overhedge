@@ -138,8 +138,12 @@ export function OverhedgeSendToChatDialog({ open }: { open: SendToChatOpen }): R
         }
       }}
     >
-      <DialogContent size="flush"
-        className="sm:max-w-[560px]" showCloseButton={false} busy={sending}>
+      <DialogContent
+        size="flush"
+        className="sm:max-w-[560px]"
+        showCloseButton={false}
+        busy={sending}
+      >
         <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogDescription className="sr-only">
           {t(

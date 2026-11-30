@@ -10,9 +10,12 @@ const state = vi.hoisted((): { host: unknown; router: unknown } => ({
   host: null,
   router: undefined
 }))
-vi.mock('../../../../native-chat/agent-session-wire/host/structured-agent-session-registry', () => ({
-  getStructuredAgentSessionHost: () => state.host
-}))
+vi.mock(
+  '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry',
+  () => ({
+    getStructuredAgentSessionHost: () => state.host
+  })
+)
 vi.mock('../../../../claude-accounts/profiles/routing/claude-profile-installed-router', () => ({
   getClaudeProfileRouter: () => state.router
 }))

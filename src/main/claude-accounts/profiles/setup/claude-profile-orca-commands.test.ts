@@ -38,7 +38,11 @@ describe('installOrcaClaudeCommands', () => {
     const h = homes()
     expect(await installOrcaClaudeCommands(h)).toBe('synced')
     const folder = join(h.defaultHome, 'commands')
-    expect(readdirSync(folder).sort()).toEqual(['orca-account.md', 'orca-chat.md', 'orca-migrate.md'])
+    expect(readdirSync(folder).sort()).toEqual([
+      'orca-account.md',
+      'orca-chat.md',
+      'orca-migrate.md'
+    ])
     expect(await installOrcaClaudeCommands(h)).toBe('unchanged')
   })
 
@@ -53,7 +57,11 @@ describe('installOrcaClaudeCommands', () => {
       ORCA_CLAUDE_COMMAND_FILES['orca-account.md']
     )
     expect(readFileSync(join(folder, 'orca-migrate.md'), 'utf8')).toBe('my own command')
-    expect(readdirSync(folder).sort()).toEqual(['orca-account.md', 'orca-chat.md', 'orca-migrate.md'])
+    expect(readdirSync(folder).sort()).toEqual([
+      'orca-account.md',
+      'orca-chat.md',
+      'orca-migrate.md'
+    ])
   })
 
   it("also fills an account folder's own commands folder, not a linked one twice", async () => {

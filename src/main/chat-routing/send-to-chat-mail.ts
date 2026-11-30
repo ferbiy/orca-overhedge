@@ -98,7 +98,10 @@ function messageIdOf(result: unknown): string {
 }
 
 function serverOf(result: unknown): string | undefined {
-  return result && typeof result === 'object' && 'server' in result && typeof result.server === 'string'
+  return result &&
+    typeof result === 'object' &&
+    'server' in result &&
+    typeof result.server === 'string'
     ? result.server
     : undefined
 }

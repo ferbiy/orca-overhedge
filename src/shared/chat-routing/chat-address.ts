@@ -25,7 +25,10 @@ function splitHost(text: string): { head: string; host?: string } {
 export function parseChatAddress(input: string): ChatAddressParse {
   const written = input.trim()
   if (!written) {
-    return { ok: false, message: '--to is empty: name a chat, `<name>@<host>` or orca_session_id:<id>.' }
+    return {
+      ok: false,
+      message: '--to is empty: name a chat, `<name>@<host>` or orca_session_id:<id>.'
+    }
   }
   const { head, host } = splitHost(written)
   const withHost = host ? { host } : {}

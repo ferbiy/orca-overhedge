@@ -189,7 +189,9 @@ export function claudeChatMoveSuccessText(
 }
 
 /** The host's own words when a move is refused, without its indentation. */
-export function claudeChatMoveFailureText(lines: readonly string[] | undefined): string | undefined {
+export function claudeChatMoveFailureText(
+  lines: readonly string[] | undefined
+): string | undefined {
   const text = (lines ?? [])
     .map((line) => line.trim())
     .filter(Boolean)

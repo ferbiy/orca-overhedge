@@ -37,7 +37,11 @@ const listings: OpenChatSourceListing[] = [
     sameHost: false,
     selector: 'orca-ide',
     chats: [
-      chat('orca_session_id:server-chat-0001', { userName: 'MAESTRO', workspace: 'maestro', state: 'working' }),
+      chat('orca_session_id:server-chat-0001', {
+        userName: 'MAESTRO',
+        workspace: 'maestro',
+        state: 'working'
+      }),
       chat('orca_session_id:server-chat-0002', { title: 'arbitrager work', agent: 'codex' })
     ]
   },
@@ -52,7 +56,12 @@ const listings: OpenChatSourceListing[] = [
       chat('not-an-address')
     ]
   },
-  { hostId: 'runtime:env-2', hostLabel: 'orca-ide-2', sameHost: false, chats: [chat('orca_session_id:no-route-0001')] }
+  {
+    hostId: 'runtime:env-2',
+    hostLabel: 'orca-ide-2',
+    sameHost: false,
+    chats: [chat('orca_session_id:no-route-0001')]
+  }
 ]
 
 describe('sendToChatGroups', () => {
@@ -113,7 +122,9 @@ describe('sendToChatSenderProblem', () => {
   it('needs a chat on this computer', () => {
     expect(sendToChatSenderProblem(null)).toBe('no-chat')
     expect(sendToChatSenderProblem({ sessionId: SELF, environmentId: 'env-1' })).toBe('remote-chat')
-    expect(sendToChatSenderProblem({ sessionId: SELF, environmentId: undefined })).toBe('unknown-host')
+    expect(sendToChatSenderProblem({ sessionId: SELF, environmentId: undefined })).toBe(
+      'unknown-host'
+    )
     expect(sendToChatSenderProblem(sender)).toBeNull()
   })
 })
@@ -144,7 +155,10 @@ describe('sendToChatComposeState', () => {
   })
 
   it('guards length, a leading slash, an empty message, a missing or disabled recipient', () => {
-    const state = (message: string, extra: Partial<Parameters<typeof sendToChatComposeState>[0]> = {}) =>
+    const state = (
+      message: string,
+      extra: Partial<Parameters<typeof sendToChatComposeState>[0]> = {}
+    ) =>
       sendToChatComposeState({ message, recipient, senderProblem: null, sending: false, ...extra })
     expect(state('x'.repeat(4001))).toMatchObject({ overLimit: true, canSend: false })
     expect(state('/clear').reason).toMatch(/command/)

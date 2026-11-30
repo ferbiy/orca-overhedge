@@ -147,7 +147,12 @@ export function NativeChatPaneHeader({
             </span>
           </TooltipContent>
         </Tooltip>
-        <OverhedgeChatHeaderControls tabId={tabId} worktreeId={worktreeId} nativeChat={nativeChat} focused={focused} />
+        <OverhedgeChatHeaderControls
+          tabId={tabId}
+          worktreeId={worktreeId}
+          nativeChat={nativeChat}
+          focused={focused}
+        />
         <NativeChatSettingsButton />
       </div>
     </div>

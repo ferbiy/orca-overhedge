@@ -37,7 +37,11 @@ describe('buildChatDirectory', () => {
     })
     expect(calls).toEqual(['env-1 agent.listOpenChats', 'env-2 agent.listOpenChats'])
     expect(directory.hosts).toEqual([
-      { hostId: 'local', label: 'mac', chats: [{ ...chat, address: 'term_abc', kind: 'terminal' }] },
+      {
+        hostId: 'local',
+        label: 'mac',
+        chats: [{ ...chat, address: 'term_abc', kind: 'terminal' }]
+      },
       {
         hostId: 'runtime:env-1',
         environmentId: 'env-1',

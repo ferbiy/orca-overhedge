@@ -46,7 +46,8 @@ function OverhedgeLimitAccountMenu({
   const { state } = useClaudeChatAccount(target, chatId, true)
   const usage = useClaudeChatAccountUsage(target, open)
   const accounts = useMemo(
-    () => (state.kind === 'ready' ? claudeChatAccountOptions(state.accounts, usage.displayNames) : []),
+    () =>
+      state.kind === 'ready' ? claudeChatAccountOptions(state.accounts, usage.displayNames) : [],
     [state, usage.displayNames]
   )
   const { busy, move } = useClaudeChatAccountMove(target, chatId, accounts)

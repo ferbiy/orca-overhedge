@@ -153,7 +153,13 @@ export function NativeChatUsageLimitActionsProvider({
       )
     }
   }
-  account = overhedgeLimitAccount({ target: pane.target, sessionId: pane.sessionId, agent: pane.agent, upstream: account, continueUsageLimit: () => view.continueUsageLimit() })
+  account = overhedgeLimitAccount({
+    target: pane.target,
+    sessionId: pane.sessionId,
+    agent: pane.agent,
+    upstream: account,
+    continueUsageLimit: () => view.continueUsageLimit()
+  })
   const openHandOff = useCallback(async (): Promise<void> => {
     if (!canHandOff || !directory || !recovery.epoch || !isTuiAgent(pane.agent)) {
       return

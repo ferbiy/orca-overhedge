@@ -51,7 +51,9 @@ export function matchChatHosts(directory: ChatDirectory, written: string): ChatD
   }
   const exact = directory.hosts.filter(
     (host) =>
-      same(host.hostId, written) || same(host.environmentId, written) || same(host.selector, written)
+      same(host.hostId, written) ||
+      same(host.environmentId, written) ||
+      same(host.selector, written)
   )
   return exact.length > 0 ? exact : directory.hosts.filter((host) => same(host.label, written))
 }

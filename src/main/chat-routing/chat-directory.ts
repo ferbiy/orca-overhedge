@@ -36,17 +36,15 @@ export async function buildChatDirectory(
   ])
   const hosts: ChatDirectoryHost[] = [
     { hostId: 'local', label: sources.localLabel ?? localHostLabel(), chats: local },
-    ...paired.map(
-      (listing): ChatDirectoryHost => ({
-        hostId: listing.hostId,
-        ...(listing.environmentId ? { environmentId: listing.environmentId } : {}),
-        label: listing.label ?? listing.environmentId ?? listing.hostId,
-        ...(listing.selector ? { selector: listing.selector } : {}),
-        chats: listing.chats,
-        ...(listing.unreachable ? { unreachable: true as const } : {}),
-        ...(listing.legacy ? { legacy: true as const } : {})
-      })
-    )
+    ...paired.map((listing): ChatDirectoryHost => ({
+      hostId: listing.hostId,
+      ...(listing.environmentId ? { environmentId: listing.environmentId } : {}),
+      label: listing.label ?? listing.environmentId ?? listing.hostId,
+      ...(listing.selector ? { selector: listing.selector } : {}),
+      chats: listing.chats,
+      ...(listing.unreachable ? { unreachable: true as const } : {}),
+      ...(listing.legacy ? { legacy: true as const } : {})
+    }))
   ]
   return { hosts }
 }

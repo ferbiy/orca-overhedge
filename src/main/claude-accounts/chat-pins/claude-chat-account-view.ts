@@ -77,7 +77,10 @@ function terminalEntry(deps: ClaudeChatAccountDeps, chatId: string): ClaudeChatA
   const entry: ClaudeChatAccountsChat = pinned
     ? { chatId, accountId: pinned.accountId, source: pinned.source }
     : { chatId, accountId: null, source: 'global' }
-  return withWorkers(raw && !known ? { ...entry, stalePinId: raw } : entry, workerCount(deps, chatId))
+  return withWorkers(
+    raw && !known ? { ...entry, stalePinId: raw } : entry,
+    workerCount(deps, chatId)
+  )
 }
 
 function chatEntry(

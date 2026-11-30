@@ -95,7 +95,10 @@ export function OverhedgeRemoteControlButton({
   chatTitle: string | null
 }): React.JSX.Element | null {
   const supported = useRemoteControlSupported(remoteControlHostKey(target))
-  useEffect(() => (supported ? registerRemoteControlButton(chatId) : undefined), [supported, chatId])
+  useEffect(
+    () => (supported ? registerRemoteControlButton(chatId) : undefined),
+    [supported, chatId]
+  )
   if (!supported) {
     return null
   }
@@ -215,9 +218,7 @@ function RemoteControlPanel({
   return (
     <div className="flex flex-col gap-3 text-xs">
       <div className="flex items-center justify-between gap-2">
-        <Label htmlFor={switchId}>
-          {t('overhedge.remoteControl.title', 'Remote Control')}
-        </Label>
+        <Label htmlFor={switchId}>{t('overhedge.remoteControl.title', 'Remote Control')}</Label>
         <Switch
           id={switchId}
           checked={control.checked}

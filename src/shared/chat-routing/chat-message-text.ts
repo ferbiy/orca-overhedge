@@ -1,9 +1,6 @@
 // Overhedge: what `orca chat send` lets through, the same rules as the plugin `chat.send`. See
 // OVERHEDGE.md, "Send to any chat by name".
-import {
-  isPluginChatText,
-  PLUGIN_CHAT_TEXT_MAX
-} from '../plugins/workers/plugin-host-api-chat'
+import { isPluginChatText, PLUGIN_CHAT_TEXT_MAX } from '../plugins/workers/plugin-host-api-chat'
 
 export const CHAT_MESSAGE_TEXT_MAX = PLUGIN_CHAT_TEXT_MAX
 const CHAT_SUBJECT_MAX = 200

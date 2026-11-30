@@ -105,7 +105,10 @@ describe('runChatSend', () => {
 
   it('sends to a chat on this host as local mail, without --on', async () => {
     const h = harness()
-    await runChatSend(request({ to: 'release notes@local', subject: 'Notes', type: 'question' }), h.deps)
+    await runChatSend(
+      request({ to: 'release notes@local', subject: 'Notes', type: 'question' }),
+      h.deps
+    )
     expect(h.reads).toEqual([true])
     expect(h.sent).toEqual([
       {
@@ -123,7 +126,11 @@ describe('runChatSend', () => {
       warnings: [{ code: 'recipient_delivery_held', message: 'Waits for its turn' }]
     })
     const receipt = await runChatSend(request({}), h.deps)
-    expect(receipt).toMatchObject({ status: 'held', messageId: 'msg_2', warnings: ['Waits for its turn'] })
+    expect(receipt).toMatchObject({
+      status: 'held',
+      messageId: 'msg_2',
+      warnings: ['Waits for its turn']
+    })
     expect(formatChatSendReceipt(receipt)).toContain('Warning: Waits for its turn')
   })
 
@@ -159,9 +166,9 @@ describe('runChatSend', () => {
     await expect(runChatSend(request({ body: 'x'.repeat(4001) }), h.deps)).rejects.toMatchObject({
       code: 'invalid_argument'
     })
-    await expect(
-      runChatSend(request({ body: 'hi ‮ there' }), h.deps)
-    ).rejects.toMatchObject({ code: 'invalid_argument' })
+    await expect(runChatSend(request({ body: 'hi ‮ there' }), h.deps)).rejects.toMatchObject({
+      code: 'invalid_argument'
+    })
     expect(h.sent).toEqual([])
   })
 })

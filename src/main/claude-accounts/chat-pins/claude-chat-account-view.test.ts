@@ -59,7 +59,8 @@ function depsFor(
       systemDefaultHome: () => '/home/u/.claude'
     },
     records: () => records,
-    terminals: () => (options.terminals ?? []).map((paneKey) => ({ paneKey, claudeSessionId: null })),
+    terminals: () =>
+      (options.terminals ?? []).map((paneKey) => ({ paneKey, claudeSessionId: null })),
     orchestrationDb: () => ({
       db: {
         prepare: () => ({
@@ -155,10 +156,18 @@ describe('runningClaudeAccountId', () => {
   const none = (): boolean => false
   it('reads managed and System default launches', () => {
     expect(
-      runningClaudeAccountId({ sessionId: 'a', provider: 'claude', acquiredAccount: managed('x') }, none, 'y')
+      runningClaudeAccountId(
+        { sessionId: 'a', provider: 'claude', acquiredAccount: managed('x') },
+        none,
+        'y'
+      )
     ).toBe('x')
     expect(
-      runningClaudeAccountId({ sessionId: 'a', provider: 'claude', acquiredAccount: SYSTEM }, none, 'y')
+      runningClaudeAccountId(
+        { sessionId: 'a', provider: 'claude', acquiredAccount: SYSTEM },
+        none,
+        'y'
+      )
     ).toBeNull()
   })
   it('treats a System default launch of a covered account as that account', () => {
@@ -171,9 +180,15 @@ describe('runningClaudeAccountId', () => {
     ).toBe('y')
   })
   it('is undefined without a readable launch', () => {
-    expect(runningClaudeAccountId({ sessionId: 'a', provider: 'claude' }, none, 'y')).toBeUndefined()
     expect(
-      runningClaudeAccountId({ sessionId: 'a', provider: 'claude', acquiredAccount: { recipe: 1 } }, none, null)
+      runningClaudeAccountId({ sessionId: 'a', provider: 'claude' }, none, 'y')
+    ).toBeUndefined()
+    expect(
+      runningClaudeAccountId(
+        { sessionId: 'a', provider: 'claude', acquiredAccount: { recipe: 1 } },
+        none,
+        null
+      )
     ).toBeUndefined()
   })
 })

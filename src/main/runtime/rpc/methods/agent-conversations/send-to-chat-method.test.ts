@@ -37,9 +37,22 @@ describe('agent.sendToChat', () => {
 
   it.each([
     ['an agent CLI', { caller: { kind: 'local-cli' as const } }],
-    ['a plugin', { caller: { kind: 'desktop' as const }, clientId: 'desktop-renderer', plugin: { key: 'p', name: 'P' } }],
-    ['a phone', { caller: { kind: 'paired-device' as const, deviceId: 'd' }, clientKind: 'mobile' as const }],
-    ['a paired server', { caller: { kind: 'paired-device' as const, deviceId: 'd' }, pairedDeviceId: 'd' }]
+    [
+      'a plugin',
+      {
+        caller: { kind: 'desktop' as const },
+        clientId: 'desktop-renderer',
+        plugin: { key: 'p', name: 'P' }
+      }
+    ],
+    [
+      'a phone',
+      { caller: { kind: 'paired-device' as const, deviceId: 'd' }, clientKind: 'mobile' as const }
+    ],
+    [
+      'a paired server',
+      { caller: { kind: 'paired-device' as const, deviceId: 'd' }, pairedDeviceId: 'd' }
+    ]
   ])('refuses %s, for a probe and a send, before reading any chat', async (_name, overrides) => {
     const context = ctx(overrides)
     await expect(method.handler({ probe: true }, context)).rejects.toMatchObject({

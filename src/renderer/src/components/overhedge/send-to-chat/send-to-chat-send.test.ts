@@ -72,8 +72,12 @@ describe('sendToChat', () => {
   it('reports queued behind a running turn, and held when the gate held it', async () => {
     const working = { ...args, recipient: { ...recipient, state: 'working' } }
     expect(
-      (await sendToChat(vi.fn(async () => ({ messageId: 'm', to: 't', warnings: [] })), working))
-        .delivery
+      (
+        await sendToChat(
+          vi.fn(async () => ({ messageId: 'm', to: 't', warnings: [] })),
+          working
+        )
+      ).delivery
     ).toEqual({ state: 'queued' })
     expect(
       (
@@ -112,7 +116,9 @@ describe('sendToChat', () => {
 
 describe('sendToChatToast', () => {
   it('words each delivery state', () => {
-    expect(sendToChatToast({ delivery: { state: 'delivered' }, keepDraft: false }, recipient)).toEqual({
+    expect(
+      sendToChatToast({ delivery: { state: 'delivered' }, keepDraft: false }, recipient)
+    ).toEqual({
       tone: 'success',
       title: 'Delivered to MAESTRO (orca-ide)'
     })
@@ -120,10 +126,7 @@ describe('sendToChatToast', () => {
       sendToChatToast({ delivery: { state: 'queued' }, keepDraft: false }, recipient).title
     ).toBe('Queued for MAESTRO (orca-ide)')
     expect(
-      sendToChatToast(
-        { delivery: { state: 'refused', reason: 'no' }, keepDraft: true },
-        recipient
-      )
+      sendToChatToast({ delivery: { state: 'refused', reason: 'no' }, keepDraft: true }, recipient)
     ).toMatchObject({ tone: 'error', title: 'Not sent to MAESTRO (orca-ide)', description: 'no' })
   })
 })

@@ -60,7 +60,9 @@ describe('refuseUnlessOwnerDesktop', () => {
 
   it("lets the owner's desktop window through", () => {
     expect(() => refuseUnlessOwnerDesktop(owner)).not.toThrow()
-    expect(() => refuseUnlessOwnerDesktop({ ...owner, callerScope: { kind: 'owner' } })).not.toThrow()
+    expect(() =>
+      refuseUnlessOwnerDesktop({ ...owner, callerScope: { kind: 'owner' } })
+    ).not.toThrow()
   })
 
   it.each([
@@ -75,7 +77,10 @@ describe('refuseUnlessOwnerDesktop', () => {
     ],
     ['a phone', { ...owner, clientKind: 'mobile' as const }],
     ['a mobile scope', { ...owner, callerScope: { kind: 'mobile' as const } }],
-    ['a paired server scope', { ...owner, callerScope: { kind: 'runtime-paired' as const, grants: [] } }]
+    [
+      'a paired server scope',
+      { ...owner, callerScope: { kind: 'runtime-paired' as const, grants: [] } }
+    ]
   ])('refuses %s before anything is sent', (_name, ctx) => {
     let caught: unknown
     try {

@@ -205,12 +205,17 @@ export function formatChatSendReceipt(receipt: ChatSendReceipt): string {
 
 export function formatChatCandidates(candidates: readonly ChatCandidate[]): string {
   return candidates
-    .map((candidate) => `  ${candidate.name} — ${candidate.detail}\n    --to "${candidate.address}"`)
+    .map(
+      (candidate) => `  ${candidate.name} — ${candidate.detail}\n    --to "${candidate.address}"`
+    )
     .join('\n')
 }
 
 /** `--host` for `orca chat list`: the hosts it names, or a refusal naming the ones there are. */
-export function filterChatDirectory(directory: ChatDirectory, host: string | undefined): ChatDirectory {
+export function filterChatDirectory(
+  directory: ChatDirectory,
+  host: string | undefined
+): ChatDirectory {
   if (host === undefined) {
     return directory
   }

@@ -79,7 +79,9 @@ export function ClaudeChatAccountMenuBody({
           ))}
         </div>
       ) : null}
-      <DropdownMenuLabel>{t('overhedge.chatAccount.useThisAccount', 'Use this account')}</DropdownMenuLabel>
+      <DropdownMenuLabel>
+        {t('overhedge.chatAccount.useThisAccount', 'Use this account')}
+      </DropdownMenuLabel>
       {accounts.map((account) => {
         const current = chat.accountId === account.id
         const signIn = usage.needsSignIn.has(account.id)
@@ -122,9 +124,13 @@ export function ClaudeChatAccountMenuBody({
           onSelect={(event) => event.preventDefault()}
           onCheckedChange={(checked) => onWithWorkersChange(checked === true)}
         >
-          {t('overhedge.chatAccount.coordinatorAndWorkers', 'Coordinator and workers ({{value0}})', {
-            value0: workers
-          })}
+          {t(
+            'overhedge.chatAccount.coordinatorAndWorkers',
+            'Coordinator and workers ({{value0}})',
+            {
+              value0: workers
+            }
+          )}
         </DropdownMenuCheckboxItem>
       ) : null}
       <DropdownMenuSeparator />

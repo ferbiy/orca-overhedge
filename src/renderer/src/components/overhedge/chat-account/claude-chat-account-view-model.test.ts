@@ -59,7 +59,9 @@ describe('account names', () => {
 
 describe('claudeChatAccountPillView', () => {
   it('hides without accounts or chat', () => {
-    expect(claudeChatAccountPillView(t, [], { chatId: 'c', accountId: null, source: 'global' })).toBeNull()
+    expect(
+      claudeChatAccountPillView(t, [], { chatId: 'c', accountId: null, source: 'global' })
+    ).toBeNull()
     expect(claudeChatAccountPillView(t, ACCOUNTS, null)).toBeNull()
   })
 
@@ -78,8 +80,11 @@ describe('claudeChatAccountPillView', () => {
       tooltip: ['Personal', 'Pinned to this chat']
     })
     expect(
-      claudeChatAccountPillView(t, ACCOUNTS, { chatId: 'c', accountId: TEAM.id, source: 'coordinator' })
-        ?.sourceText
+      claudeChatAccountPillView(t, ACCOUNTS, {
+        chatId: 'c',
+        accountId: TEAM.id,
+        source: 'coordinator'
+      })?.sourceText
     ).toBe('From coordinator')
     const global = claudeChatAccountPillView(t, ACCOUNTS, {
       chatId: 'c',
@@ -92,7 +97,8 @@ describe('claudeChatAccountPillView', () => {
 
   it('names System default when the host default is no managed account', () => {
     expect(
-      claudeChatAccountPillView(t, ACCOUNTS, { chatId: 'c', accountId: null, source: 'global' })?.short
+      claudeChatAccountPillView(t, ACCOUNTS, { chatId: 'c', accountId: null, source: 'global' })
+        ?.short
     ).toBe('System default')
   })
 
@@ -180,6 +186,8 @@ describe('moves', () => {
     expect(followHostDefaultLabel(t, ACCOUNTS, TEAM.id)).toBe(
       'Follow host default (now: team@example.com)'
     )
-    expect(followHostDefaultLabel(t, ACCOUNTS, null)).toBe('Follow host default (now: System default)')
+    expect(followHostDefaultLabel(t, ACCOUNTS, null)).toBe(
+      'Follow host default (now: System default)'
+    )
   })
 })

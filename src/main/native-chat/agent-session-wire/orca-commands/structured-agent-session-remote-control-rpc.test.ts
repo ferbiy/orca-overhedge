@@ -176,9 +176,7 @@ describe('remoteControlAccountLabel', () => {
   const record = (acquired?: string) => ({
     sessionId: 's',
     provider: 'claude',
-    ...(acquired
-      ? { acquiredAccount: { recipe: { route: 'managed', accountId: acquired } } }
-      : {})
+    ...(acquired ? { acquiredAccount: { recipe: { route: 'managed', accountId: acquired } } } : {})
   })
 
   it('prefers the account the live Claude acquired, then the pin, then the host default', () => {

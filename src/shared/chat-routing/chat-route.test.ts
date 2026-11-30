@@ -129,7 +129,9 @@ describe('resolveChatAddress', () => {
       chat: { address: 'term_abc' },
       route: { kind: 'local' }
     })
-    expect(resolveChatAddress(DIRECTORY, address('paper@runtime:env-1'))).toMatchObject({ ok: true })
+    expect(resolveChatAddress(DIRECTORY, address('paper@runtime:env-1'))).toMatchObject({
+      ok: true
+    })
   })
 
   it('falls back to the Orca title only when no chat carries the name', () => {
