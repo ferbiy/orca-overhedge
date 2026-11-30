@@ -577,6 +577,52 @@ link an earlier build made, so a chat sees only peers under the same account.
 - `~/relink-sessions.sh` on the server (a manual workaround that relinks one account's `sessions`) is no longer
   needed with this build; its `sessions.plain-*` / `sessions.bak-*` folders are left alone.
 
+## Remote Control button (branch `overhedge/rc-button`)
+
+A Remote Control control in the header of every Claude chat (features-ui.md P0 item 3,
+ux-codex.md §3), doing exactly what `/rc` does.
+
+- How to use: the phone icon in a Claude chat's header carries a dot (emerald on, amber turning
+  on/off, red error, grey off). Click it: a "Remote Control" switch, a "Session name" field
+  prefilled with the chat's title (editable; used when turning on), and once on, the session link
+  with Copy and Open and a QR code of it, plus the account the phone must be signed into (the
+  chat's acquired account, else its pin, else the host default; only with Orca-managed accounts).
+  Failures show inline with Retry. Keyboard: the chat's `⋯` pane menu has "Remote Control", which
+  opens the same popover. Works for chats on a paired server (calls go to the chat's own host);
+  the control hides itself on a host whose Orca has no `agentSession.remoteControl`
+  (`method_not_found`) and in non-Claude chats.
+- RPC: `agentSession.remoteControl({ sessionId, action: 'status'|'enable'|'disable', name? })` ->
+  `{ state: 'off'|'starting'|'on'|'no-child'|'error', url?, name?, error?, pending?, wanted?,
+  account? }`. `enable`/`disable` go through `startRemoteControlCommand`, the step `/rc` now also
+  uses: write the chat's status row first, then toggle and revise that row; nothing changes when the
+  row cannot be written. The registry's `snapshot()` answers status (toggles in flight count as
+  `starting`; the last failure is kept as `error` until the next success).
+- Live state: the button re-reads status on open and whenever the chat's transcript gets or
+  revises a Remote Control status row (published by the chat view; no new subscription).
+- Files (new): `src/shared/rpc-contract/overhedge-remote-control-params.ts`,
+  `src/main/native-chat/agent-session-wire/orca-commands/structured-agent-session-remote-control-rpc.ts`
+  (+ `.test.ts`), `src/renderer/src/components/overhedge/remote-control/*` (client, view model +
+  tests, hooks, `OverhedgeRemoteControlButton`, `OverhedgeRemoteControlMenuItem`),
+  `src/renderer/src/components/overhedge/chat-header/OverhedgeChatHeaderControls.tsx` (header
+  slot, shared with the Account pill) and `OverhedgeChatPaneMenuItems.tsx` (`⋯` menu slot).
+  `src/main/claude/remote-control/claude-remote-control-snapshot.ts` (the status answer).
+  Fork files changed: `claude-remote-control-registry.ts` (snapshot, toggling count, lastError),
+  `structured-agent-session-remote-control.ts` (`startRemoteControlCommand` split out of `/rc`),
+  `claude-chat-account-commands.ts` (`acquiredManagedAccountId` exported, 1 line).
+- Upstream files touched (one-line slots/hooks):
+  - `src/main/runtime/rpc/methods/structured-sessions/structured-agent-session.ts`: +3 (import,
+    comment, spread of `STRUCTURED_AGENT_SESSION_REMOTE_CONTROL_METHODS`), -1 (trailing comma).
+  - `src/renderer/src/components/native-chat/pane/actions/NativeChatPaneHeader.tsx`: +2 (import,
+    `<OverhedgeChatHeaderControls …/>`; identical to the Account pill branch's lines).
+  - `src/renderer/src/components/native-chat/pane/actions/NativeChatStructuredPaneMenuItems.tsx`: +2
+    (import, `<OverhedgeChatPaneMenuItems …/>`).
+  - `src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx`: +2 (import,
+    `useOverhedgeRemoteControlRowWatch(...)`).
+  - `src/renderer/src/i18n/locales/en.json`: +22 (`overhedge.remoteControl.*` strings).
+  - `src/shared/rpc-contract/rpc-params-catalog.generated.ts`: +2, from
+    `pnpm generate:rpc-params-catalog` (rerun it after a port instead of merging by hand).
+- QR code: the `qrcode` package upstream already ships (mobile page), so no lockfile change.
+
 ## Build a commit
 
 Workflow: `.github/workflows/overhedge-server-deb.yml` (Actions tab: "Overhedge server deb").
