@@ -65,19 +65,19 @@ function seed(): void {
         hostLabel: 'this Mac',
         chats: [
           row(`orca_session_id:${SELF}`, { userName: 'maestro-api', chatSessionId: SELF }),
-          row('orca_session_id:reviewer', {
+          row('orca_session_id:22222222-0000-4000-8000-000000000001', {
             userName: 'reviewer',
             chatSessionId: 'sess-reviewer',
             state: 'working'
           }),
-          row('orca_session_id:docs', {
+          row('orca_session_id:22222222-0000-4000-8000-000000000002', {
             userName: 'docs writer with a rather long chat name',
             workspace: 'overhedge-docs-and-decisions',
             chatSessionId: 'sess-docs'
           }),
           row('term_paper1', { kind: 'terminal', userName: 'paper', workspace: 'notes' }),
-          row('orca_session_id:codex', { agent: 'codex', userName: 'review bot' }),
-          row('orca_session_id:untitled', {
+          row('orca_session_id:22222222-0000-4000-8000-000000000003', { agent: 'codex', userName: 'review bot' }),
+          row('orca_session_id:22222222-0000-4000-8000-000000000004', {
             title: 'Investigate flaky test',
             chatSessionId: 'sess-untitled',
             state: 'blocked'
@@ -92,8 +92,8 @@ function seed(): void {
         sameHost: false,
         hostLabel: 'orca-ide',
         chats: [
-          row('orca_session_id:server-1', { userName: 'builder', workspace: 'arbitrager' }),
-          row('orca_session_id:server-2', { title: 'Nightly checks', workspace: 'arbitrager' })
+          row('orca_session_id:33333333-0000-4000-8000-000000000001', { userName: 'builder', workspace: 'arbitrager' }),
+          row('orca_session_id:33333333-0000-4000-8000-000000000002', { title: 'Nightly checks', workspace: 'arbitrager' })
         ]
       },
       {
@@ -102,7 +102,7 @@ function seed(): void {
         label: 'old-box',
         sameHost: false,
         hostLabel: 'old-box',
-        chats: [row('orca_session_id:old-1', { title: 'Legacy chat', workspace: 'old' })]
+        chats: [row('orca_session_id:44444444-0000-4000-8000-000000000001', { title: 'Legacy chat', workspace: 'old' })]
       }
     ],
     statuses: [{ hostId: 'runtime:env-x', label: 'staging', state: 'unreachable' }]
@@ -168,7 +168,7 @@ export const compose = defineFixture({
   width: 640,
   setup: seed,
   render: () => (
-    <OverhedgeSendToChatDialog open={{ sender, preselectAddress: 'orca_session_id:reviewer' }} />
+    <OverhedgeSendToChatDialog open={{ sender, preselectAddress: 'orca_session_id:22222222-0000-4000-8000-000000000001' }} />
   ),
   interact: async (frame) => {
     const box = await waitForElement<HTMLTextAreaElement>(frame.ownerDocument, 'textarea')
@@ -182,7 +182,7 @@ export const composeOverLimit = defineFixture({
   width: 640,
   setup: seed,
   render: () => (
-    <OverhedgeSendToChatDialog open={{ sender, preselectAddress: 'orca_session_id:docs' }} />
+    <OverhedgeSendToChatDialog open={{ sender, preselectAddress: 'orca_session_id:22222222-0000-4000-8000-000000000002' }} />
   ),
   interact: async (frame) => {
     const box = await waitForElement<HTMLTextAreaElement>(frame.ownerDocument, 'textarea')
@@ -231,7 +231,7 @@ function Receipts(): React.JSX.Element {
   return (
     <>
       <div className="h-[560px]" />
-      <Toaster expand visibleToasts={5} toastOptions={{ className: 'font-sans text-sm' }} />
+      <Toaster position="top-left" expand visibleToasts={5} toastOptions={{ className: 'font-sans text-sm' }} />
     </>
   )
 }
