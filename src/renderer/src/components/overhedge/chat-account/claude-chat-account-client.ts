@@ -1,7 +1,7 @@
 // Overhedge: the chat Account pill's calls to the chat's own host. See OVERHEDGE.md, "Account pill".
-import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
-import { executionHostIdForStructuredTarget } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
+import { callRuntimeRpc } from '../../../runtime/rpc/calls/runtime-rpc-call'
+import { RuntimeRpcCallError } from '../../../runtime/rpc/calls/runtime-rpc-result'
+import { executionHostIdForStructuredTarget } from '../../../runtime/native-chat/session-ownership/structured-agent-session-owner'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
   ClaudeChatAccountsChat,

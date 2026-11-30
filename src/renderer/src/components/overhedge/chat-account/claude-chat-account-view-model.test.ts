@@ -15,7 +15,7 @@ import {
 // The English fallback with {{valueN}} filled in, as the catalog would render it.
 const t: Translate = (_key, fallback, options) =>
   fallback.replace(/\{\{(\w+)\}\}/g, (_match, name: string) => {
-    const value: unknown = options ? Reflect.get(options, name) : undefined
+    const value: unknown = options ? (options as Record<string, unknown>)[name] : undefined
     return typeof value === 'string' || typeof value === 'number' ? String(value) : ''
   })
 
