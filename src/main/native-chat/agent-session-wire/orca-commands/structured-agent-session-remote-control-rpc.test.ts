@@ -9,7 +9,10 @@ import {
   remoteControlSessionName
 } from './structured-agent-session-remote-control-rpc'
 
-const pins = vi.hoisted(() => ({ pinned: null as { accountId: string; source: 'pin' } | null }))
+const pins = vi.hoisted(() => {
+  const state: { pinned: { accountId: string; source: 'pin' } | null } = { pinned: null }
+  return state
+})
 vi.mock('../../../claude-accounts/chat-pins/claude-chat-account-pins', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   pinnedClaudeAccountForChat: () => pins.pinned

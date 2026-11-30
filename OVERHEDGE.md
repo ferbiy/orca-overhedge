@@ -550,6 +550,7 @@ ux-codex.md §3), doing exactly what `/rc` does.
   tests, hooks, `OverhedgeRemoteControlButton`, `OverhedgeRemoteControlMenuItem`),
   `src/renderer/src/components/overhedge/chat-header/OverhedgeChatHeaderControls.tsx` (header
   slot, shared with the Account pill) and `OverhedgeChatPaneMenuItems.tsx` (`⋯` menu slot).
+  `src/main/claude/remote-control/claude-remote-control-snapshot.ts` (the status answer).
   Fork files changed: `claude-remote-control-registry.ts` (snapshot, toggling count, lastError),
   `structured-agent-session-remote-control.ts` (`startRemoteControlCommand` split out of `/rc`),
   `claude-chat-account-commands.ts` (`acquiredManagedAccountId` exported, 1 line).
@@ -562,6 +563,9 @@ ux-codex.md §3), doing exactly what `/rc` does.
     (import, `<OverhedgeChatPaneMenuItems …/>`).
   - `src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx`: +2 (import,
     `useOverhedgeRemoteControlRowWatch(...)`).
+  - `src/renderer/src/i18n/locales/en.json`: +22 (`overhedge.remoteControl.*` strings).
+  - `src/shared/rpc-contract/rpc-params-catalog.generated.ts`: +2, from
+    `pnpm generate:rpc-params-catalog` (rerun it after a port instead of merging by hand).
 - QR code: the `qrcode` package upstream already ships (mobile page), so no lockfile change.
 
 ## Build a commit

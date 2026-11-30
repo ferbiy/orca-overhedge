@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { OverhedgeRemoteControlAnswer } from '../../../../../shared/rpc-contract/overhedge-remote-control-params'
 import {
   isMethodNotFound,
@@ -99,17 +100,26 @@ describe('remote control view model', () => {
   })
 
   it('keys the newest Remote Control status row, revisions included', () => {
-    const row = (itemId: string, revision: number, text: string, kind = 'status') =>
-      ({ itemId, revision, body: { kind, text } }) as never
+    type Row = Pick<AgentJournalRenderItem, 'itemId' | 'revision' | 'body'>
+    const row = (itemId: string, revision: number, text: string): Row => ({
+      itemId,
+      revision,
+      body: { kind: 'status', text }
+    })
+    const message: Row = {
+      itemId: 'm',
+      revision: 1,
+      body: { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'Remote Control' }] }
+    }
     expect(latestRemoteControlRowKey([])).toBeNull()
-    expect(latestRemoteControlRowKey([row('a', 1, 'hello', 'text')])).toBeNull()
+    expect(latestRemoteControlRowKey([message])).toBeNull()
     const items = [
       row('a', 1, 'Turning Remote Control on…'),
       row('b', 3, 'Remote Control is off for this chat.'),
       row('c', 1, 'Other status')
     ]
     expect(latestRemoteControlRowKey(items)).toBe('b:3')
-    expect(latestRemoteControlRowKey([items[0]])).toBe('a:1')
+    expect(latestRemoteControlRowKey(items.slice(0, 1))).toBe('a:1')
   })
 
   it('recognises an old host by method_not_found', () => {
