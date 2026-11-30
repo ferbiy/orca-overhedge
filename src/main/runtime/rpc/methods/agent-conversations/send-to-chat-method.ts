@@ -15,6 +15,7 @@ import {
   SendToChatRequests,
   type SendToChatMailParams
 } from '../../../../chat-routing/send-to-chat-mail'
+import { auditChatSend, chatSendLimits } from '../../../../chat-routing/chat-send-limits'
 import type { OrchestrationSessionCaller } from '../../../orchestration/addressing/orchestration-caller-identity'
 
 const requests = new SendToChatRequests()
@@ -66,7 +67,8 @@ export const SEND_TO_CHAT_METHODS = [
         message,
         includeLink: params.includeLink === true,
         requestId,
-        ...(params.on ? { on: params.on } : {})
+        ...(params.on ? { on: params.on } : {}),
+        ...(params.toLabel ? { toLabel: params.toLabel } : {})
       }
       return requests.run({ from, requestId }, () =>
         sendToChatMail(request, {
@@ -74,7 +76,9 @@ export const SEND_TO_CHAT_METHODS = [
             readActingSessionRecord(ctx.runtime, sessionId, SEND_TO_CHAT_METHOD),
           partyOf: (sessionId) =>
             resolveOrcaSessionParty(sessionId, ctx.runtime.getOrchestrationDb()),
-          send: (mail, caller) => runOrchestrationSend(ctx, mail, caller)
+          send: (mail, caller) => runOrchestrationSend(ctx, mail, caller),
+          limits: chatSendLimits,
+          audit: auditChatSend
         })
       )
     }

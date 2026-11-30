@@ -12,6 +12,7 @@ import type { OrcaSessionId } from '../../shared/agent-session/identity/orca-ses
 import type { OrchestrationSessionParty } from '../runtime/orchestration/addressing/orchestration-party'
 import type { OrchestrationSessionCaller } from '../runtime/orchestration/addressing/orchestration-caller-identity'
 import { OrchestrationError } from '../runtime/orchestration/orchestration-error'
+import type { ChatSendAuditEntry, ChatSendLimits } from './chat-send-limits'
 import {
   describeSendToChatTextProblem,
   sendToChatBody,
@@ -44,6 +45,10 @@ export type SendToChatDeps = {
   partyOf: (sessionId: OrcaSessionId) => OrchestrationSessionParty
   /** The registered `orchestration.send` handler, run with this caller. */
   send: (params: SendToChatMailParams, caller: OrchestrationSessionCaller) => Promise<unknown>
+  /** Per (sender, recipient) send limits; none in tests that don't ask for them. */
+  limits?: Pick<ChatSendLimits, 'check' | 'record'>
+  /** One line per send: host, target, length, route; never the message. */
+  audit?: (entry: ChatSendAuditEntry) => void
 }
 
 /** Only the person at this computer, in an Orca window, may write into another chat as one of
@@ -127,6 +132,11 @@ export async function sendToChatMail(
     sessionId,
     workspaceId: record.location.workspaceId
   })
+  const recipient = `${request.to}@${request.on ?? 'local'}`
+  const limited = deps.limits?.check(caller.address, recipient, request.toLabel || request.to)
+  if (limited && !limited.ok) {
+    throw new OrchestrationError(limited.code, limited.message, NOTHING_SENT)
+  }
   const result = await deps.send(
     {
       // The chat's own mailbox: where the recipient's reply lands.
@@ -145,6 +155,16 @@ export async function sendToChatMail(
     },
     caller
   )
+  deps.limits?.record(caller.address, recipient)
+  deps.audit?.({
+    role: 'sender',
+    path: 'send-to-chat',
+    host: request.on ?? 'local',
+    target: request.to,
+    route: request.on ? 'paired' : 'local',
+    length: request.message.length,
+    outcome: 'sent'
+  })
   const server = serverOf(result)
   return {
     messageId: messageIdOf(result),

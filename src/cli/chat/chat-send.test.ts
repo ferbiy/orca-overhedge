@@ -188,3 +188,115 @@ describe('chat list output', () => {
     expect(text).toContain('    orca_session_id:remote-0001@orca-ide')
   })
 })
+
+describe('runChatSend limits and hub relay', () => {
+  it('refuses past the host limit and sends nothing', async () => {
+    const { deps, sent } = harness()
+    const calls: string[] = []
+    deps.limit = async (params) => {
+      calls.push(`${params.action}:${params.to}@${params.host}`)
+      return {
+        ok: false,
+        code: 'rate_limited',
+        message: 'Too many messages to MAESTRO; try again in 3 min. Nothing was sent.'
+      }
+    }
+    await expect(runChatSend(request({}), deps)).rejects.toMatchObject({
+      code: 'rate_limited',
+      message: 'Too many messages to MAESTRO; try again in 3 min. Nothing was sent.'
+    })
+    expect(sent).toHaveLength(0)
+    expect(calls).toEqual(['check:orca_session_id:remote-0001@env-1'])
+  })
+
+  it('counts a send that went, and an older host without limits sends as before', async () => {
+    const { deps, sent } = harness()
+    const calls: string[] = []
+    deps.limit = async (params) => {
+      calls.push(params.action)
+      return { ok: true }
+    }
+    await runChatSend(request({}), deps)
+    expect(calls).toEqual(['check', 'record'])
+    deps.limit = async () => null
+    await runChatSend(request({}), deps)
+    expect(sent).toHaveLength(2)
+  })
+
+  it('relays to an unpaired server through the one connected computer, awaiting approval', async () => {
+    const { deps, sent } = harness({ message: { id: 'msg_hub_1' }, client: "Alice's Mac" })
+    deps.hubComputers = async () => [{ name: "Alice's Mac", onClient: 'install-mac' }]
+    const receipt = await runChatSend(
+      request({ to: 'orca_session_id:far-0001@build-b', type: 'question' }),
+      deps
+    )
+    expect(sent).toEqual([
+      {
+        to: 'hub-relay:build-b/orca_session_id:far-0001',
+        onClient: 'install-mac',
+        subject: 'Build is green',
+        body: 'Build is green',
+        type: 'question'
+      }
+    ])
+    expect(receipt).toMatchObject({
+      status: 'awaiting-approval',
+      messageId: 'msg_hub_1',
+      route: { kind: 'hub', via: "Alice's Mac", server: 'build-b' }
+    })
+    expect(formatChatSendReceipt(receipt)).toContain("Route: hub relay through Alice's Mac to build-b")
+  })
+
+  it('with --queue and --via, queues for a computer that is not connected now, with a 24 h deadline', async () => {
+    const { deps, sent } = harness({ message: { id: 'msg_hub_2' } })
+    deps.hubComputers = async () => []
+    deps.now = () => 1_000
+    const receipt = await runChatSend(
+      request({ to: 'term_abc@build-b', queue: true, via: 'install-mac' }),
+      deps
+    )
+    expect(sent[0]?.to).toBe(`hub-relay:build-b/term_abc;until=${1_000 + 24 * 60 * 60_000}`)
+    expect(sent[0]?.onClient).toBe('install-mac')
+    expect(receipt.status).toBe('queued')
+  })
+
+  it('refuses a hub relay it cannot route, before a word is sent', async () => {
+    const { deps, sent } = harness()
+    deps.hubComputers = async () => []
+    await expect(runChatSend(request({ to: 'term_abc@build-b' }), deps)).rejects.toMatchObject({
+      code: 'host_unknown'
+    })
+    deps.hubComputers = async () => [
+      { name: 'mac-1', onClient: 'i-1' },
+      { name: 'mac-2', onClient: 'i-2' }
+    ]
+    await expect(runChatSend(request({ to: 'term_abc@build-b' }), deps)).rejects.toMatchObject({
+      code: 'hub_ambiguous'
+    })
+    await expect(
+      runChatSend(request({ to: 'term_abc@build-b', via: 'mac-3' }), deps)
+    ).rejects.toMatchObject({ code: 'remote_runtime_unavailable' })
+    // A name can't be resolved on a server this host has no directory of.
+    await expect(runChatSend(request({ to: 'maestro@build-b' }), deps)).rejects.toMatchObject({
+      code: 'hub_needs_address'
+    })
+    // An older host without the relay keeps its old refusal.
+    deps.hubComputers = async () => null
+    await expect(runChatSend(request({ to: 'term_abc@build-b' }), deps)).rejects.toMatchObject({
+      code: 'host_unknown'
+    })
+    expect(sent).toHaveLength(0)
+  })
+
+  it('dry-runs a hub relay as the --on-client send it would be', async () => {
+    const { deps, sent } = harness()
+    deps.hubComputers = async () => [{ name: 'mac', onClient: 'install-mac' }]
+    const receipt = await runChatSend(
+      request({ to: 'term_abc@build-b', dryRun: true }),
+      deps
+    )
+    expect(sent).toHaveLength(0)
+    expect(receipt.command).toContain('--on-client install-mac')
+    expect(receipt.command).toContain('--to hub-relay:build-b/term_abc')
+  })
+})

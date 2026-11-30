@@ -125,6 +125,8 @@ export const SendToChatParams = lazyZodSchema(() =>
     to: z.string().regex(RECIPIENT, 'invalid recipient').optional(),
     /** A paired server, as `orchestration send --on` takes it, when the recipient runs there. */
     on: z.string().min(1).max(256).optional(),
+    /** The recipient's name as the picker shows it, for a refusal such as the send limit's. */
+    toLabel: z.string().max(1000).optional(),
     kind: z.enum(SEND_TO_CHAT_KINDS).optional(),
     message: z.string().max(SEND_TO_CHAT_MESSAGE_MAX).optional(),
     includeLink: z.boolean().optional(),
@@ -138,6 +140,7 @@ export type SendToChatRequest = {
   fromLabel: string
   to: string
   on?: string
+  toLabel?: string
   kind: SendToChatKind
   message: string
   includeLink: boolean

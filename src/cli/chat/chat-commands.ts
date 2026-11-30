@@ -15,6 +15,12 @@ import { requirePeerMailCarrier } from '../orchestration/identity/agent-server-r
 import { resolveOrchestrationTerminalHandle } from '../orchestration/identity/terminal-identity'
 import { chatListView, formatChatList } from './chat-list'
 import {
+  CHAT_SEND_LIMIT_METHOD,
+  HUB_RELAY_COMPUTERS_METHOD,
+  type ChatSendLimitResult,
+  type HubRelayComputersResult
+} from '../../shared/chat-routing/chat-send-limit-contract'
+import {
   CHAT_MESSAGE_TYPES,
   ChatSendRefusal,
   filterChatDirectory,
@@ -22,6 +28,7 @@ import {
   formatChatSendReceipt,
   isChatMessageType,
   runChatSend,
+  type ChatSendLimitCall,
   type ChatSendMail
 } from './chat-send'
 
@@ -94,6 +101,7 @@ async function sendMail(ctx: HandlerContext, mail: ChatSendMail): Promise<unknow
     from,
     to: mail.to,
     ...(mail.on ? { on: mail.on } : {}),
+    ...(mail.onClient ? { onClient: mail.onClient } : {}),
     subject: mail.subject,
     body: mail.body,
     type: mail.type,
@@ -105,6 +113,48 @@ async function sendMail(ctx: HandlerContext, mail: ChatSendMail): Promise<unknow
     devMode: isDevCliInvocation()
   })
   return result.result
+}
+
+function isMethodNotFound(error: unknown): boolean {
+  return error instanceof RuntimeClientError && error.code === 'method_not_found'
+}
+
+/** The host's send limits; a host without them (an older build) limits nothing. */
+async function callChatSendLimit(
+  ctx: HandlerContext,
+  params: Record<string, unknown>
+): Promise<ChatSendLimitResult | null> {
+  const from = readInjectedAgentSessionId()
+  const answer = await ctx.client
+    .call<ChatSendLimitResult>(CHAT_SEND_LIMIT_METHOD, {
+      ...params,
+      ...(from ? { from: `orca_session_id:${from}` } : {})
+    })
+    .catch((error: unknown) => {
+      if (isMethodNotFound(error)) {
+        return null
+      }
+      throw error
+    })
+  return answer?.result ?? null
+}
+
+function chatSendLimit(ctx: HandlerContext): ChatSendLimitCall {
+  return (params) => callChatSendLimit(ctx, { ...params, path: 'chat-send' })
+}
+
+async function hubComputers(
+  ctx: HandlerContext
+): Promise<HubRelayComputersResult['computers'] | null> {
+  const answer = await ctx.client
+    .call<HubRelayComputersResult>(HUB_RELAY_COMPUTERS_METHOD, {})
+    .catch((error: unknown) => {
+      if (isMethodNotFound(error)) {
+        return null
+      }
+      throw error
+    })
+  return answer?.result.computers ?? null
 }
 
 export const OVERHEDGE_CHAT_HANDLERS: Record<string, CommandHandler> = {
@@ -135,11 +185,15 @@ export const OVERHEDGE_CHAT_HANDLERS: Record<string, CommandHandler> = {
           body,
           subject: getOptionalStringFlag(ctx.flags, 'subject'),
           type,
-          dryRun: ctx.flags.has('dry-run')
+          dryRun: ctx.flags.has('dry-run'),
+          queue: ctx.flags.has('queue'),
+          via: getOptionalStringFlag(ctx.flags, 'via')
         },
         {
           directory: (options) => readDirectory(ctx, options),
-          send: (mail) => sendMail(ctx, mail)
+          send: (mail) => sendMail(ctx, mail),
+          limit: chatSendLimit(ctx),
+          hubComputers: () => hubComputers(ctx)
         }
       )
       print(ctx.json, receipt, formatChatSendReceipt(receipt))
@@ -149,8 +203,15 @@ export const OVERHEDGE_CHAT_HANDLERS: Record<string, CommandHandler> = {
   },
   // A thin wrapper: a reply goes back the way the message came, whichever host sent it.
   'chat reply': async (ctx) => {
+    const id = getRequiredStringFlag(ctx.flags, 'id')
+    const limit = { replyTo: id, path: 'chat-reply', route: 'reply' }
+    const checked = await callChatSendLimit(ctx, { action: 'check', ...limit })
+    if (checked && !checked.ok) {
+      throw new RuntimeClientError(checked.code, checked.message)
+    }
     const { ORCHESTRATION_INBOX_HANDLERS } =
       await import('../orchestration/messages/message-inbox-handlers.js')
     await ORCHESTRATION_INBOX_HANDLERS['orchestration reply']!(ctx)
+    await callChatSendLimit(ctx, { action: 'record', ...limit }).catch(() => null)
   }
 }

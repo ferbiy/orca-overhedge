@@ -26,6 +26,7 @@ import { deletedCoordinatorChat } from '../../../rpc/methods/orchestration/messa
 import { settleRemovedPairedServer, settleRepairedServer } from './paired-server-changes'
 import * as asksLoop from '../paired-server-asks/paired-server-asks-loop'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
+import { forwardHubRelayReply, importHubRelayAsk } from '../../../../chat-routing/hub-relay'
 
 // Under the relay edge's idle cutoff, so an idle pull ends by itself instead of being dropped.
 const PULL_WAIT_MS = 20_000
@@ -225,7 +226,10 @@ export class PeerMailRelay {
       }
       onlyHeldBack = false
       try {
-        const stored = (await asksLoop.importAsk(this.runtime, loop.db, loop.asks, item))
+        const stored =
+          // Overhedge: hub relay asks (OVERHEDGE.md, "Chat send limits and hub relay").
+          (await importHubRelayAsk(this.runtime, loop.db, loop.asks, item)) ||
+          (await asksLoop.importAsk(this.runtime, loop.db, loop.asks, item))
           ? undefined
           : await this.importItem(loop.db, environmentId, item)
         // Wake before the ack: a replay after a failed ack finds the row stored and stays quiet.
@@ -291,6 +295,9 @@ export class PeerMailRelay {
     environmentId: string,
     item: z.infer<typeof PulledPeerMail>['items'][number]
   ): Promise<{ to: string; type: MessageRow['type'] } | undefined> {
+    if (forwardHubRelayReply(this.runtime, db, environmentId, item)) {
+      return undefined // Overhedge: a hub relay reply goes on to the server that asked.
+    }
     if (getRemoteRunLink(db, item.conversationId)) {
       const server = await this.runtime.resolveOrchestrationWorkerServer(environmentId)
       return importRemoteOwnedItem(db, remoteServerPin(server), item, {

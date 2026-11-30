@@ -98,6 +98,7 @@ export async function sendToChat(
       fromLabel: args.fromLabel,
       to: recipient.address,
       ...(recipient.on ? { on: recipient.on } : {}),
+      toLabel: recipient.name,
       kind: args.kind,
       message: args.message,
       includeLink: args.includeLink,

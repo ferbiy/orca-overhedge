@@ -22,7 +22,7 @@ export const OVERHEDGE_CHAT_COMMAND_SPECS: CommandSpec[] = [
     path: ['chat', 'send'],
     summary: 'Message an open chat by its name, on this host or a paired server',
     usage:
-      'orca chat send --to <name|name@host|orca_session_id:<id>[@host]|term_...[@host]> (--body <text> | --body-file <path|->) [--subject <text>] [--type status|question|handoff] [--dry-run] [--json]',
+      'orca chat send --to <name|name@host|orca_session_id:<id>[@host]|term_...[@host]> (--body <text> | --body-file <path|->) [--subject <text>] [--type status|question|handoff] [--via <computer>] [--queue] [--dry-run] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'to',
@@ -31,6 +31,8 @@ export const OVERHEDGE_CHAT_COMMAND_SPECS: CommandSpec[] = [
       'subject',
       'type',
       'dry-run',
+      'queue',
+      'via',
       'from',
       'retry-request'
     ],
@@ -39,7 +41,10 @@ export const OVERHEDGE_CHAT_COMMAND_SPECS: CommandSpec[] = [
       'A name matches the name the user gave a chat, exactly and in any case; only if no chat has that name is its Orca title tried. When several chats match, nothing is sent and their addresses are listed.',
       'A chat on this host gets local mail; one on a server this host paired gets peer mail (as orchestration send --on). A host this one has not paired is refused: a server cannot reach a Mac chat yet.',
       '--type status (default, nothing expected back), question (an answer expected) or handoff. The receiver answers with orca chat reply --id <message id>.',
-      'The message is at most 4000 characters of plain text and must not start with /. --dry-run shows the chat and route and sends nothing.'
+      'The message is at most 4000 characters of plain text and must not start with /. --dry-run shows the chat and route and sends nothing.',
+      'A server this host is not paired with is reached through a computer paired with both (hub relay): address the chat as orca_session_id:<id>@<server>; --via names the computer when more than one is connected. The first message from this server to that one waits for a person on the computer to allow it.',
+      '--queue (hub relay only) lets the message wait up to 24 h for the relaying computer; it reports queued, and you get a notice if it expires.',
+      'Limits: 10 messages per 10 min and 60 per hour to one chat; past them nothing is sent and the wait is shown.'
     ],
     examples: [
       'orca chat send --to maestro --body "Build is green" --dry-run',
