@@ -853,7 +853,7 @@ paired with each other.
   - `--queue`: the address carries a deadline (24 h). The ask waits in A's relay queue until the
     computer pulls; the hub then waits for B while it is unreachable. Past the deadline the hub
     declines it as expired, and A itself takes an unpulled one off its queue and tells the asker
-    ("Expired: …", swept on each `agent.chatSendLimit` call and every 10 min after a queued send).
+    ("Expired: …", swept on each `agent.chatSendLimit` call and by a one-shot timer at the deadline of each queued send).
     Without `--queue` an offline computer or an unreachable B is refused at once.
   - For always-on server ↔ server mail, pair the servers directly instead (`orca environment add`
     on A with B's pairing code); `orca chat send --to …@B` then uses the existing `--on` route.

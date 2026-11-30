@@ -244,7 +244,9 @@ describe('runChatSend limits and hub relay', () => {
       messageId: 'msg_hub_1',
       route: { kind: 'hub', via: "Alice's Mac", server: 'build-b' }
     })
-    expect(formatChatSendReceipt(receipt)).toContain("Route: hub relay through Alice's Mac to build-b")
+    expect(formatChatSendReceipt(receipt)).toContain(
+      "Route: hub relay through Alice's Mac to build-b"
+    )
   })
 
   it('with --queue and --via, queues for a computer that is not connected now, with a 24 h deadline', async () => {
@@ -291,10 +293,7 @@ describe('runChatSend limits and hub relay', () => {
   it('dry-runs a hub relay as the --on-client send it would be', async () => {
     const { deps, sent } = harness()
     deps.hubComputers = async () => [{ name: 'mac', onClient: 'install-mac' }]
-    const receipt = await runChatSend(
-      request({ to: 'term_abc@build-b', dryRun: true }),
-      deps
-    )
+    const receipt = await runChatSend(request({ to: 'term_abc@build-b', dryRun: true }), deps)
     expect(sent).toHaveLength(0)
     expect(receipt.command).toContain('--on-client install-mac')
     expect(receipt.command).toContain('--to hub-relay:build-b/term_abc')

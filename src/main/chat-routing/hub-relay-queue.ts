@@ -7,10 +7,11 @@ import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { storePeerReply } from '../runtime/orchestration/federation/peer-mail/peer-reply-store'
 import { replySubject } from '../../shared/orchestration/mailbox/reply-subject'
-import { HUB_RELAY_ADDRESS_PREFIX, parseHubRelayAddress } from '../../shared/chat-routing/hub-relay-address'
+import {
+  HUB_RELAY_ADDRESS_PREFIX,
+  parseHubRelayAddress
+} from '../../shared/chat-routing/hub-relay-address'
 import { auditChatSend } from './chat-send-limits'
-
-const SWEEP_EVERY_MS = 10 * 60_000
 
 type QueuedRow = { dispatch_id: string; message_id: string; payload: string }
 
@@ -107,14 +108,15 @@ export function expireQueuedHubRelays(
   return expired
 }
 
-const sweeping = new WeakSet<object>()
-
-/** After a queued relay, sweeps every few minutes while this process runs (unref'd timer). */
-export function startQueuedHubRelayExpiry(runtime: OrcaRuntimeService): void {
-  if (sweeping.has(runtime)) {
-    return
-  }
-  sweeping.add(runtime)
-  const timer = setInterval(() => expireQueuedHubRelays(runtime), SWEEP_EVERY_MS)
+/** After a queued relay: one sweep just past its deadline (unref'd, so it never keeps the process
+ *  up). No fixed cadence: each queued send schedules the one check its own expiry needs, and every
+ *  `agent.chatSendLimit` call sweeps too, so a restart before the deadline still settles it on the
+ *  next send. */
+export function scheduleQueuedHubRelayExpiry(
+  runtime: OrcaRuntimeService,
+  deadline: number,
+  now: number = Date.now()
+): void {
+  const timer = setTimeout(() => expireQueuedHubRelays(runtime), Math.max(0, deadline - now) + 1_000)
   timer.unref?.()
 }

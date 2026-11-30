@@ -1,7 +1,16 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi, type Mock, type MockInstance } from 'vitest'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type Mock,
+  type MockInstance
+} from 'vitest'
 import { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { generateId } from '../runtime/orchestration/db/generated-id'
@@ -12,7 +21,10 @@ import {
 import type { PairedServerAsks } from '../runtime/orchestration/federation/paired-server-asks/paired-server-asks-pull'
 import { admitPairedServerAsks } from '../runtime/orchestration/federation/paired-server-asks/paired-server-ask-admission'
 import { decidePairedServerAsk } from '../runtime/orchestration/federation/paired-server-asks/paired-server-ask-decisions'
-import { ORCHESTRATION_PEER_MAIL_RUNTIME_CAPABILITY } from '../../shared/orchestration/orchestration-runtime-capabilities'
+import {
+  ORCHESTRATION_PEER_MAIL_RUNTIME_CAPABILITY,
+  ORCHESTRATION_PEER_MAIL_TYPES_RUNTIME_CAPABILITY
+} from '../../shared/orchestration/orchestration-runtime-capabilities'
 import {
   forwardHubRelayReply,
   forwardHubRelayRow,
@@ -58,9 +70,9 @@ describe('desktop hub relay', () => {
   }
 
   function declined(): string | null {
-    const [item] = db
+    const item = db
       .listPendingFederationRelay(conversationId, 'to_home', 10)
-      .filter((row) => row.message_id === `${ASK_ID}_declined`)
+      .find((row) => row.message_id === `${ASK_ID}_declined`)
     return item ? String(JSON.parse(item.payload).body) : null
   }
 
@@ -92,7 +104,12 @@ describe('desktop hub relay', () => {
           throw new Error('connect ECONNREFUSED')
         }
         return method === 'status.get'
-          ? { capabilities: [ORCHESTRATION_PEER_MAIL_RUNTIME_CAPABILITY] }
+          ? {
+              capabilities: [
+                ORCHESTRATION_PEER_MAIL_RUNTIME_CAPABILITY,
+                ORCHESTRATION_PEER_MAIL_TYPES_RUNTIME_CAPABILITY
+              ]
+            }
           : {}
       })
     runtime.setOrchestrationDb(db)
@@ -113,14 +130,28 @@ describe('desktop hub relay', () => {
   it('leaves anything that is not a hub relay to upstream', async () => {
     expect(await importHubRelayAsk(runtime, db, asks, ask('bot:docs'), deps)).toBe(false)
     expect(
-      await importHubRelayAsk(runtime, db, asks, { ...ask('hub-relay:build-b/term_1'), kind: 'client_reply' }, deps)
+      await importHubRelayAsk(
+        runtime,
+        db,
+        asks,
+        { ...ask('hub-relay:build-b/term_1'), kind: 'client_reply' },
+        deps
+      )
     ).toBe(false)
-    expect(await importHubRelayAsk(runtime, db, null, ask('hub-relay:build-b/term_1'), deps)).toBe(false)
+    expect(await importHubRelayAsk(runtime, db, null, ask('hub-relay:build-b/term_1'), deps)).toBe(
+      false
+    )
   })
 
   it('without a grant, waits for a person: a card in the asking chat, nothing forwarded', async () => {
     expect(
-      await importHubRelayAsk(runtime, db, asks, ask('hub-relay:build-b/orca_session_id:target-1'), deps)
+      await importHubRelayAsk(
+        runtime,
+        db,
+        asks,
+        ask('hub-relay:build-b/orca_session_id:target-1'),
+        deps
+      )
     ).toBe(true)
     const row = getPairedServerAsk(db, ASK_ID)
     expect(row).toMatchObject({
@@ -136,13 +167,25 @@ describe('desktop hub relay', () => {
     )
     // A replayed pull changes nothing.
     expect(
-      await importHubRelayAsk(runtime, db, asks, ask('hub-relay:build-b/orca_session_id:target-1'), deps)
+      await importHubRelayAsk(
+        runtime,
+        db,
+        asks,
+        ask('hub-relay:build-b/orca_session_id:target-1'),
+        deps
+      )
     ).toBe(true)
     expect(deps.audit).toHaveBeenCalledTimes(1)
   })
 
   it('a person allowing the card forwards it to B under its own conversation', async () => {
-    await importHubRelayAsk(runtime, db, asks, ask('hub-relay:build-b/orca_session_id:target-1'), deps)
+    await importHubRelayAsk(
+      runtime,
+      db,
+      asks,
+      ask('hub-relay:build-b/orca_session_id:target-1'),
+      deps
+    )
     expect(decidePairedServerAsk(runtime, ASK_ID, 'always')).toBe(true)
     await vi.waitFor(() => expect(getPairedServerAsk(db, ASK_ID)).toBeUndefined())
     expect(delivered()).toHaveLength(1)
@@ -152,9 +195,15 @@ describe('desktop hub relay', () => {
     expect(getPairedServerAsk(db, 'msg_relay_0002')?.state).toBe('admit')
   })
 
-  it('with the (A → B) grant, admits and forwards with A\'s message id', async () => {
+  it("with the (A → B) grant, admits and forwards with A's message id", async () => {
     allowServer(db, { serverKey: 'key_a', botId: 'hub-relay:env_b', environmentId: 'env_a' })
-    await importHubRelayAsk(runtime, db, asks, ask('hub-relay:build-b/orca_session_id:target-1'), deps)
+    await importHubRelayAsk(
+      runtime,
+      db,
+      asks,
+      ask('hub-relay:build-b/orca_session_id:target-1'),
+      deps
+    )
     expect(getPairedServerAsk(db, ASK_ID)?.state).toBe('admit')
     await admitPairedServerAsks(runtime, 'env_a')
     const [deliver] = delivered()
@@ -230,7 +279,13 @@ describe('desktop hub relay', () => {
 
   it("returns B's reply to A on A's conversation, and nothing else", async () => {
     allowServer(db, { serverKey: 'key_a', botId: 'hub-relay:env_b', environmentId: 'env_a' })
-    await importHubRelayAsk(runtime, db, asks, ask('hub-relay:build-b/orca_session_id:target-1'), deps)
+    await importHubRelayAsk(
+      runtime,
+      db,
+      asks,
+      ask('hub-relay:build-b/orca_session_id:target-1'),
+      deps
+    )
     await forwardHubRelayRow(runtime, getPairedServerAsk(db, ASK_ID)!, deps)
     const hubConversationId = String(Object(delivered()[0]?.[2]).conversationId)
     const reply = {
@@ -257,7 +312,13 @@ describe('desktop hub relay', () => {
       replyTo: ASK_ID
     })
     expect(
-      forwardHubRelayReply(runtime, db, 'env_b', { ...reply, conversationId: generateId('peerconv') }, deps)
+      forwardHubRelayReply(
+        runtime,
+        db,
+        'env_b',
+        { ...reply, conversationId: generateId('peerconv') },
+        deps
+      )
     ).toBe(false)
   })
 })

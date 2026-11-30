@@ -172,13 +172,10 @@ export async function runChatSend(
   if (!resolution.ok) {
     const hubComputers = deps.hubComputers
     if (resolution.code === 'host_unknown' && host !== undefined && hubComputers) {
-      return sendThroughHub(
-        request,
-        { ...parsed.address, host },
-        subject,
-        resolution.message,
-        { ...deps, hubComputers }
-      )
+      return sendThroughHub(request, { ...parsed.address, host }, subject, resolution.message, {
+        ...deps,
+        hubComputers
+      })
     }
     throw new ChatSendRefusal(resolution.code, resolution.message, resolution.candidates)
   }
@@ -243,7 +240,9 @@ function pickHub(
 ): { via: string; name: string; live: boolean } {
   const via = request.via?.trim()
   if (via) {
-    const live = computers.find((computer) => same(computer.onClient, via) || same(computer.name, via))
+    const live = computers.find(
+      (computer) => same(computer.onClient, via) || same(computer.name, via)
+    )
     if (live) {
       return { via: live.onClient, name: live.name, live: true }
     }
@@ -384,9 +383,7 @@ function hubNotes(receipt: ChatSendReceipt): string[] {
     return []
   }
   return receipt.status === 'queued'
-    ? [
-        `It waits for ${receipt.route.via} to connect (up to 24 h); if it expires you get a notice.`
-      ]
+    ? [`It waits for ${receipt.route.via} to connect (up to 24 h); if it expires you get a notice.`]
     : [
         `${receipt.route.via} relays it once a person there lets this server reach ${receipt.route.server} (Allow once or Always allow), or at once if they already did; a refusal comes back as a "Declined" reply.`
       ]

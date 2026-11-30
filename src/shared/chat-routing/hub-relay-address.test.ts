@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  formatHubRelayAddress,
-  isHubRelayAddress,
-  parseHubRelayAddress
-} from './hub-relay-address'
+import { formatHubRelayAddress, isHubRelayAddress, parseHubRelayAddress } from './hub-relay-address'
 
 describe('hub relay address', () => {
   it('round-trips a server, a chat and a deadline', () => {

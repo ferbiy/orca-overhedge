@@ -6,7 +6,7 @@ import { lazyZodSchema } from '../schema/lazy-zod-schema'
 export const CHAT_SEND_LIMIT_METHOD = 'agent.chatSendLimit'
 export const HUB_RELAY_COMPUTERS_METHOD = 'agent.hubRelayComputers'
 
-const LINE = z.string().trim().min(1).max(1000)
+const LINE = lazyZodSchema(() => z.string().trim().min(1).max(1000))
 
 // Not strict: a newer client's fields must not break an older host.
 export const ChatSendLimitParams = lazyZodSchema(() =>

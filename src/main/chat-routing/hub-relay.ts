@@ -37,7 +37,10 @@ import {
 } from '../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
 import { replySubject } from '../../shared/orchestration/mailbox/reply-subject'
 import { toSafeDisplayLine } from '../../shared/text/display-text-safety'
-import { isHubRelayAddress, parseHubRelayAddress } from '../../shared/chat-routing/hub-relay-address'
+import {
+  isHubRelayAddress,
+  parseHubRelayAddress
+} from '../../shared/chat-routing/hub-relay-address'
 import {
   auditChatSend,
   chatSendLimits,
@@ -123,7 +126,9 @@ function readHeld(payload: string): HeldRelay | null {
 }
 
 /** The name a waiting relay card shows for whom A's agent wants to reach. */
-export function hubRelayCardName(row: Pick<PairedServerAskRow, 'bot_id' | 'payload'>): string | null {
+export function hubRelayCardName(
+  row: Pick<PairedServerAskRow, 'bot_id' | 'payload'>
+): string | null {
   if (!isHubRelayRow(row)) {
     return null
   }
@@ -419,7 +424,10 @@ export async function forwardHubRelayRow(
     return
   }
   dropPairedServerAsk(db, row.message_id)
-  deps.limits.record(`${row.server_key}/${held.rootSession}/${held.senderLabel}`, `${target}@${environmentId}`)
+  deps.limits.record(
+    `${row.server_key}/${held.rootSession}/${held.senderLabel}`,
+    `${target}@${environmentId}`
+  )
   // B's reply comes back on this computer's pull of B.
   runtime.ensureOrchestrationPeerMailRelay(server.environmentId)
   deps.audit({

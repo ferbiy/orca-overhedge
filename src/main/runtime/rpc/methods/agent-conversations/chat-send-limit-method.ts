@@ -14,6 +14,7 @@ import {
   type ChatSendLimitResult,
   type HubRelayComputersResult
 } from '../../../../../shared/chat-routing/chat-send-limit-contract'
+import { HUB_RELAY_QUEUE_TTL_MS } from '../../../../../shared/chat-routing/hub-relay-address'
 import { auditChatSend, chatSendLimits } from '../../../../chat-routing/chat-send-limits'
 
 // Loaded on first use, so the agent methods never pull the orchestration mail code in at startup.
@@ -61,7 +62,7 @@ export const CHAT_SEND_LIMIT_METHODS = [
         outcome: 'sent'
       })
       if (params.route === 'hub') {
-        queue.startQueuedHubRelayExpiry(ctx.runtime)
+        queue.scheduleQueuedHubRelayExpiry(ctx.runtime, Date.now() + HUB_RELAY_QUEUE_TTL_MS)
       }
       return { ok: true }
     }

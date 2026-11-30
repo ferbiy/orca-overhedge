@@ -230,8 +230,8 @@ export class PeerMailRelay {
           // Overhedge: hub relay asks (OVERHEDGE.md, "Chat send limits and hub relay").
           (await importHubRelayAsk(this.runtime, loop.db, loop.asks, item)) ||
           (await asksLoop.importAsk(this.runtime, loop.db, loop.asks, item))
-          ? undefined
-          : await this.importItem(loop.db, environmentId, item)
+            ? undefined
+            : await this.importItem(loop.db, environmentId, item)
         // Wake before the ack: a replay after a failed ack finds the row stored and stays quiet.
         if (stored) {
           this.runtime.notifyMessageArrived(stored.to, stored.type)
