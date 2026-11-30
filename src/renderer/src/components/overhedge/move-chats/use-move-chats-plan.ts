@@ -2,6 +2,7 @@
 // picked destination (a dry run over every listed chat, re-run 200 ms after it changes) and the
 // move itself. Ticks never re-run anything: each row reads its own preview row.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { translate } from '@/i18n/i18n'
 import type {
   ClaudeMigrationAccountChoice,
   ClaudeMigrationPlanRow
@@ -130,7 +131,10 @@ export function useMoveChatsPlan(
     async (chatIds: readonly string[]) => {
       const picked = latestDestination.current
       if (!picked) {
-        return { kind: 'failed' as const, message: 'Pick an account first.' }
+        return {
+          kind: 'failed' as const,
+          message: translate('overhedge.moveChats.pickAccount', 'Pick an account first.')
+        }
       }
       const answer = await callMigrateClaudeChats(
         target,
@@ -151,7 +155,10 @@ export function useMoveChatsPlan(
             ? answer.lines.join(' ')
             : answer.kind === 'error'
               ? answer.message
-              : 'This host runs an older Orca that cannot move chats.'
+              : translate(
+                  'overhedge.moveChats.unsupported',
+                  'This host runs an older Orca that cannot move chats from here.'
+                )
       }
     },
     [target, restart]

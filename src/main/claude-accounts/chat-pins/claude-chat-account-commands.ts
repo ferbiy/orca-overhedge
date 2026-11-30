@@ -6,44 +6,57 @@ import {
   claudeAccountLabel,
   installClaudeChatCoordinatorLookup,
   installClaudeChatLineage,
-  pinnedClaudeAccountForChat,
-  pinnedClaudeAccountForTerminal,
-  readClaudeChatPin,
   terminalChatPinKey,
   type ClaudeChatLineage
 } from './claude-chat-account-pins'
 import { claudeAccountPreparation } from './claude-chat-account-preparation'
 import { claudeChatAccountPinsFor } from './claude-chat-account-pin-store'
 import { claudeChatLineage } from './claude-chat-account-lineage'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { CLAUDE_INJECTED_CONFIG_DIR_ENV } from '../../../shared/agent-accounts/claude/claude-profile-routing'
 import {
   applyClaudeChatMigration,
-  claudeAccountNames,
   describeClaudeMigrationPlan,
   planClaudeChatMigration,
   resolveClaudeMigrationTarget
 } from './claude-chat-account-migration'
-import {
-  buildClaudeMigrationPlan,
-  type ClaudeChatDirectory,
-  type ClaudeCurrentAccount
-} from './claude-chat-account-plan'
+import { buildClaudeMigrationPlan } from './claude-chat-account-plan'
 import type {
   ClaudeMigrationAccountChoice,
   ClaudeMigrationPlanRow
 } from '../../../shared/claude-accounts/claude-chat-migration-plan'
-import type { ClaudeProfileRouter } from '../profiles/routing/claude-profile-router'
+import {
+  acquiredManagedAccountId,
+  claudeChatAccount,
+  currentOf,
+  terminalPaneAccount,
+  type ClaudeChatAccountDeps,
+  type ClaudeChatRecordLike,
+  type ClaudeTerminalChat
+} from './claude-chat-account-current'
+import {
+  claudeTerminalResumeLine,
+  NO_MANAGED_ACCOUNTS,
+  terminalMigrationInstruction
+} from './claude-chat-account-text'
 import {
   coordinatorCandidatesOfWorker,
   coordinatorOfWorker,
-  isObject,
   orchestrationDbOf,
   TERMINAL_PREFIX,
-  workersOfCoordinator,
-  type OrchestrationDbLike
+  workersOfCoordinator
 } from './claude-chat-account-orchestration'
 
+export {
+  claudeChatAccount,
+  type ClaudeChatAccountDeps,
+  type ClaudeChatRecordLike,
+  type ClaudeTerminalChat
+} from './claude-chat-account-current'
+export {
+  claudeTerminalResumeLine,
+  describeChatAccount,
+  NO_MANAGED_ACCOUNTS,
+  terminalMigrationInstruction
+} from './claude-chat-account-text'
 export {
   coordinatorCandidatesOfWorker,
   coordinatorOfWorker,
@@ -51,32 +64,6 @@ export {
   workersOfCoordinator,
   type OrchestrationDbLike
 } from './claude-chat-account-orchestration'
-
-export type ClaudeChatRecordLike = {
-  sessionId: string
-  provider: string
-  acquiredAccount?: unknown
-}
-
-export type ClaudeTerminalChat = { paneKey: string; claudeSessionId: string | null }
-
-export type ClaudeChatAccountDeps = {
-  router: Pick<
-    ClaudeProfileRouter,
-    'pointerPath' | 'coveredBySystemDefault' | 'accountHome' | 'systemDefaultHome'
-  > & {
-    listAccounts(): readonly ClaudeManagedAccount[]
-    selectedProfile(): { accountId: string } | null
-  }
-  records: () => readonly ClaudeChatRecordLike[]
-  /** Terminal panes running Claude, from agent-status hooks; `terminal:<paneKey>` chat ids. */
-  terminals?: () => readonly ClaudeTerminalChat[]
-  orchestrationDb: () => OrchestrationDbLike
-  /** Whether the store still has (or cannot read) this chat; enables pruning pins of deleted chats. */
-  chatExists?: (orcaSessionId: string) => boolean
-  /** Where each chat lives and what it is called; feeds the structured `plan` and `inWorkspaces`. */
-  directory?: ClaudeChatDirectory
-}
 
 /** Wires pin inheritance (worker to coordinator) and /clear lineage into the pin lookups. */
 export function installClaudeChatWorkerInheritance(
@@ -96,32 +83,8 @@ export function installClaudeChatPinWiring(db: () => unknown): () => void {
   return () => installClaudeChatWorkerInheritance(() => null)
 }
 
-function acquiredManagedAccountId(record: ClaudeChatRecordLike): string | null {
-  const acquired = record.acquiredAccount
-  const recipe = isObject(acquired) ? acquired.recipe : undefined
-  return isObject(recipe) && recipe.route === 'managed' && typeof recipe.accountId === 'string'
-    ? recipe.accountId
-    : null
-}
 
-/** The account a chat runs (or will next run) under, and why. */
-export function claudeChatAccount(
-  deps: ClaudeChatAccountDeps,
-  record: ClaudeChatRecordLike
-): { accountId: string | null; source: 'pin' | 'coordinator' | 'global' } {
-  const pin = pinnedClaudeAccountForChat(deps.router, record.sessionId)
-  if (pin) {
-    return pin
-  }
-  return { accountId: deps.router.selectedProfile()?.accountId ?? null, source: 'global' }
-}
 
-/** The account a terminal pane's Claude was launched under, as far as Orca knows: its own pin,
- *  else its coordinator's. An unpinned pane followed the global selection *at its launch*, which
- *  Orca does not record, so its account is unknown (null); never the selection now. */
-function terminalPaneAccount(deps: ClaudeChatAccountDeps, paneKey: string): string | null {
-  return pinnedClaudeAccountForTerminal(deps.router, paneKey)?.accountId ?? null
-}
 
 function claudeChatsOnAccount(deps: ClaudeChatAccountDeps, accountId: string): string[] {
   const panes = (deps.terminals?.() ?? [])
@@ -260,31 +223,8 @@ export function runClaudeChatMigration(
       }
     }
   }
-  if (!request.dryRun) {
-    const pins = claudeChatAccountPinsFor(deps.router)
-    applyClaudeChatMigration(pins, movable, target?.id ?? null)
-    // Safe point: drop chat-UI pins whose chat no longer exists in the store. Terminal pins are
-    // kept (a closed pane can come back with a restored layout); /clear keys are canonical roots.
-    const chatExists = deps.chatExists
-    if (chatExists) {
-      pins.prune(
-        (chatId) =>
-          chatId.startsWith(TERMINAL_PREFIX) || byCanonical.has(chatId) || chatExists(chatId)
-      )
-    }
-    if (movable.some((step) => !terminals.has(step.orcaSessionId))) {
-      lines.push(
-        'Chat-UI chats switch at their next message, after the current turn ends (same tab, same session).'
-      )
-    }
-  }
   const home = target ? claudeAccountPreparation(deps.router, target.id).configDir : null
-  const terminalPanes = movable.flatMap((step) => terminals.get(step.orcaSessionId) ?? [])
-  if (options.terminalLines !== false) {
-    for (const pane of terminalPanes) {
-      lines.push(terminalMigrationInstruction(pane, home))
-    }
-  }
+  // Rows read each chat's account before the pins change.
   const plan = buildClaudeMigrationPlan({
     steps: movable,
     unknown,
@@ -303,6 +243,30 @@ export function runClaudeChatMigration(
       return pane ? claudeTerminalResumeLine(home, pane.claudeSessionId) : undefined
     }
   })
+  if (!request.dryRun) {
+    const pins = claudeChatAccountPinsFor(deps.router)
+    applyClaudeChatMigration(pins, movable, target?.id ?? null)
+    // Safe point: drop chat-UI pins whose chat no longer exists in the store. Terminal pins are
+    // kept (a closed pane can come back with a restored layout); /clear keys are canonical roots.
+    const chatExists = deps.chatExists
+    if (chatExists) {
+      pins.prune(
+        (chatId) =>
+          chatId.startsWith(TERMINAL_PREFIX) || byCanonical.has(chatId) || chatExists(chatId)
+      )
+    }
+    if (movable.some((step) => !terminals.has(step.orcaSessionId))) {
+      lines.push(
+        'Chat-UI chats switch at their next message, after the current turn ends (same tab, same session).'
+      )
+    }
+  }
+  const terminalPanes = movable.flatMap((step) => terminals.get(step.orcaSessionId) ?? [])
+  if (options.terminalLines !== false) {
+    for (const pane of terminalPanes) {
+      lines.push(terminalMigrationInstruction(pane, home))
+    }
+  }
   return {
     ok: true,
     lines,
@@ -316,81 +280,4 @@ export function runClaudeChatMigration(
       selected: deps.router.selectedProfile()?.accountId === account.id
     }))
   }
-}
-
-/** The account a chat is on now, for a plan row: a chat's pin, its coordinator's, or the host's
- *  selection (its launch account when Orca recorded one); a terminal's pin, else not known. */
-function currentOf(
-  deps: ClaudeChatAccountDeps,
-  record: ClaudeChatRecordLike | undefined,
-  pane: ClaudeTerminalChat | undefined
-): ClaudeCurrentAccount {
-  if (record) {
-    const current = claudeChatAccount(deps, record)
-    return current.source === 'global'
-      ? { accountId: acquiredManagedAccountId(record) ?? current.accountId, source: 'global' }
-      : current
-  }
-  const pinned = pane ? pinnedClaudeAccountForTerminal(deps.router, pane.paneKey) : null
-  return pinned ?? { accountId: null, source: 'unknown' }
-}
-
-/** The shell line that resumes a terminal chat under `home` (null: the global selection). Clearing
- *  Orca's injected marker makes the pane's claude function keep this config dir. */
-export function claudeTerminalResumeLine(
-  home: string | null,
-  claudeSessionId: string | null
-): string {
-  const resume = claudeSessionId ? ` --resume ${quotePosixShell(claudeSessionId)}` : ''
-  return home === null
-    ? `CLAUDE_CONFIG_DIR= claude${resume}`
-    : `${CLAUDE_INJECTED_CONFIG_DIR_ENV}= CLAUDE_CONFIG_DIR=${quotePosixShell(home)} claude${resume}`
-}
-
-/** Not restarted in place: the user runs this once in that terminal after its turn ends. */
-export function terminalMigrationInstruction(
-  pane: ClaudeTerminalChat,
-  home: string | null,
-  why?: string
-): string {
-  const line = claudeTerminalResumeLine(home, pane.claudeSessionId)
-  const prefix = `  terminal ${pane.paneKey}: ${why ? `not restarted automatically (${why}); ` : ''}`
-  if (home === null) {
-    return `${prefix}unpinned; new shells in this pane follow the global account. To switch the running Claude now, type /exit when idle, then run: ${line}`
-  }
-  return `${prefix}when idle, type /exit, then run: ${line}`
-}
-
-export const NO_MANAGED_ACCOUNTS =
-  'This Orca host has no managed Claude accounts, so there is nothing to pin. Add one with `orca account add`; until then every chat uses the System default login.'
-
-export function describeChatAccount(
-  deps: ClaudeChatAccountDeps,
-  record: ClaudeChatRecordLike,
-  accounts: readonly ClaudeManagedAccount[]
-): string {
-  const current = claudeChatAccount(deps, record)
-  const label = (id: string | null) => {
-    const account = accounts.find((entry) => entry.id === id)
-    return account ? claudeAccountLabel(account) : 'System default'
-  }
-  const why =
-    current.source === 'pin'
-      ? 'pinned to this chat'
-      : current.source === 'coordinator'
-        ? 'inherited from its coordinator'
-        : 'follows the global selection'
-  const rawPin = readClaudeChatPin(claudeChatAccountPinsFor(deps.router), record.sessionId)
-  const stale =
-    rawPin && !accounts.some((account) => account.id === rawPin)
-      ? [
-          `Warning: this chat is pinned to account ${rawPin}, which no longer exists on this host; it follows ${current.source === 'coordinator' ? 'its coordinator' : 'the global selection'} until you move it.`
-        ]
-      : []
-  return [
-    ...stale,
-    `This chat's Claude account: ${label(current.accountId)} (${why}).`,
-    `Accounts: ${claudeAccountNames(accounts)}.`,
-    'Pin this chat with /orca-account <account>, unpin it with /orca-account auto; a coordinator and its workers with /orca-migrate <account> --with-workers.'
-  ].join('\n')
 }

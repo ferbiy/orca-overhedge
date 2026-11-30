@@ -35,6 +35,7 @@
       "moveOne": "Move 1 chat",
       "moved": "Moved to {{account}}",
       "noWorkspace": "Other chats",
+      "pickAccount": "Pick an account first.",
       "quickActionDescription": "Switch this workspace's Claude chats to another account.",
       "restart": "Restart terminal chats when idle",
       "restartByHand": "restart by hand",
