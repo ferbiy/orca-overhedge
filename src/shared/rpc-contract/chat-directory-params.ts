@@ -1,4 +1,4 @@
-// Overhedge: `chat.directory`, the chats `orca chat send` can reach. See OVERHEDGE.md, "Send to
+// Overhedge: `agent.chatDirectory`, the chats `orca chat send` can reach. See OVERHEDGE.md, "Send to
 // any chat by name".
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'

@@ -150,7 +150,7 @@ export const OVERHEDGE_CHAT_HANDLERS: Record<string, CommandHandler> = {
   // A thin wrapper: a reply goes back the way the message came, whichever host sent it.
   'chat reply': async (ctx) => {
     const { ORCHESTRATION_INBOX_HANDLERS } =
-      await import('../orchestration/messages/message-inbox-handlers')
+      await import('../orchestration/messages/message-inbox-handlers.js')
     await ORCHESTRATION_INBOX_HANDLERS['orchestration reply']!(ctx)
   }
 }

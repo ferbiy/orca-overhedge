@@ -1,4 +1,4 @@
-// Overhedge: `agent.listOpenChats`, the composer's "Open chats" mentions, and `chat.directory`,
+// Overhedge: `agent.listOpenChats`, the composer's "Open chats" mentions, and `agent.chatDirectory`,
 // the chats `orca chat send` reaches. See OVERHEDGE.md, "Chat mentions of open chats" and "Send
 // to any chat by name".
 import { defineMethod } from '../../core'

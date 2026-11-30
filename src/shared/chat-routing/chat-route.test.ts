@@ -9,7 +9,7 @@ const row = (address: string, extra: Partial<OpenChatRow> = {}): OpenChatRow => 
   address,
   kind: 'chat',
   agent: 'claude',
-  state: 'idle',
+  state: 'waiting',
   workspace: 'maestro',
   title: null,
   updatedAt: 1,

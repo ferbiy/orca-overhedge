@@ -519,7 +519,7 @@ this host has paired, and picks the route itself.
   `delivered | held | queued | dry-run`. The body guards are upstream's (≤ 4000 chars, no
   control/bidi characters, no leading `/`).
 - `orca chat reply --id <msg> --body …`: a thin wrapper on `orca orchestration reply`.
-- Data: `chat.directory` (new RPC, `workspace` permission, read-only, `{localOnly?}`) answers the
+- Data: `agent.chatDirectory` (new RPC, `workspace` permission, read-only, `{localOnly?}`) answers the
   union of this host's `agent.listOpenChats` rows and each paired server's, with the same paired
   fan-out as the composer's "Open chats" (`listPairedOpenChats`). Background calls: no idle
   server is woken; on the desktop a manually disconnected server is left out.
@@ -528,12 +528,12 @@ this host has paired, and picks the route itself.
   model-invocable `/orca-chat` command installed next to `/orca-account` (only `orca chat list` is
   pre-allowed; a send still asks).
 - Hides itself on old builds: an old server's CLI has no `orca chat` group; a host whose Orca
-  lacks `chat.directory` makes `orca chat` fail with `method_not_found` and nothing is sent.
+  lacks `agent.chatDirectory` makes `orca chat` fail with `method_not_found` and nothing is sent.
 
 Files: `src/cli/chat/` (specs, handlers, list, send + tests), `src/main/chat-routing/`
 (`chat-directory.ts` + test), `src/shared/chat-routing/` (address parsing, directory contracts,
 resolution/route selection, message guards + tests), `src/shared/rpc-contract/chat-directory-params.ts`,
-and the fork files `open-chat-list-method.ts` (registers `chat.directory`), `open-chat-contracts.ts`,
+and the fork files `open-chat-list-method.ts` (registers `agent.chatDirectory`), `open-chat-contracts.ts`,
 `open-chat-reference.ts`, `open-chat-mention-rows.tsx`, `claude-profile-orca-commands.ts`.
 
 Upstream files touched: `src/cli/dispatch/handler-group-manifest.ts` (import + group, 2 lines),

@@ -8,7 +8,7 @@ const chat = {
   address: 'orca_session_id:remote-0001',
   kind: 'chat' as const,
   agent: 'claude',
-  state: 'idle' as const,
+  state: 'waiting' as const,
   workspace: 'maestro',
   title: 'MAESTRO',
   userName: 'MAESTRO',

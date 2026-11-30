@@ -21,7 +21,7 @@ const DIRECTORY: ChatDirectory = {
           address: 'orca_session_id:local-0001',
           kind: 'chat',
           agent: 'claude',
-          state: 'idle',
+          state: 'waiting',
           workspace: 'notes',
           title: 'Release Notes',
           userName: 'Release Notes',
@@ -48,7 +48,7 @@ const DIRECTORY: ChatDirectory = {
           address: 'orca_session_id:remote-0001',
           kind: 'chat',
           agent: 'claude',
-          state: 'idle',
+          state: 'waiting',
           workspace: 'maestro',
           title: 'MAESTRO',
           userName: 'MAESTRO',
@@ -175,7 +175,7 @@ describe('chat list output', () => {
     ])
     expect(view.hosts[1]).toMatchObject({ thisHost: false, on: 'orca-ide' })
     const text = formatChatList(view)
-    expect(text).toContain('mac (this host)\n  Release Notes — notes · Claude chat · idle')
+    expect(text).toContain('mac (this host)\n  Release Notes — notes · Claude chat · waiting')
     expect(text).toContain('(untitled) Fix login')
     expect(text).toContain('orca-ide (paired server, --on orca-ide)')
     expect(text).toContain('    orca_session_id:remote-0001@orca-ide')
