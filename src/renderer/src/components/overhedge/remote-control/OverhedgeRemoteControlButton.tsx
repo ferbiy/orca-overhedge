@@ -22,9 +22,9 @@ import {
   useRemoteControlSupported
 } from './remote-control-client'
 import {
-  REMOTE_CONTROL_DOT_CLASS,
   remoteControlAccount,
   remoteControlDot,
+  remoteControlDotClass,
   remoteControlError,
   remoteControlInitialName,
   remoteControlNameEditable,
@@ -48,7 +48,9 @@ function buttonLabel(t: Translate, phase: RemoteControlPhase): string {
     case 'error':
     case 'unreachable':
       return t('overhedge.remoteControl.buttonError', 'Remote Control: needs attention')
-    default:
+    case 'loading':
+    case 'off':
+    case 'no-child':
       return t('overhedge.remoteControl.buttonOff', 'Remote Control: off')
   }
 }
@@ -76,7 +78,9 @@ function phaseNote(t: Translate, phase: RemoteControlPhase): string | null {
         'overhedge.remoteControl.noChildWanted',
         'Remote Control turns back on when Claude starts in this chat.'
       )
-    default:
+    case 'on':
+    case 'error':
+    case 'unreachable':
       return null
   }
 }
@@ -142,7 +146,7 @@ function RemoteControlButton({
                 aria-hidden
                 className={cn(
                   'absolute right-0.5 bottom-0.5 size-1.5 rounded-full ring-1 ring-background',
-                  REMOTE_CONTROL_DOT_CLASS[remoteControlDot(view)]
+                  remoteControlDotClass(remoteControlDot(view))
                 )}
               />
             </Button>

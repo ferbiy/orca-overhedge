@@ -5,6 +5,7 @@ import {
   latestRemoteControlRowKey,
   remoteControlAccount,
   remoteControlDot,
+  remoteControlDotClass,
   remoteControlError,
   remoteControlInitialName,
   remoteControlNameEditable,
@@ -29,6 +30,8 @@ describe('remote control view model', () => {
     expect(remoteControlDot(answer({ state: 'off' }))).toBe('off')
     expect(remoteControlDot(answer({ state: 'no-child' }))).toBe('off')
     expect(remoteControlDot(answer({ state: 'no-child', wanted: true }))).toBe('starting')
+    expect(remoteControlDotClass('on')).toBe('bg-emerald-500')
+    expect(remoteControlDotClass('error')).toBe('bg-destructive')
   })
 
   it('shows the switch where the chat is going and locks it while a toggle runs', () => {

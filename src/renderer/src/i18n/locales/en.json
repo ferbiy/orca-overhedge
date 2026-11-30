@@ -9,6 +9,28 @@
       "thisMac": "this Mac",
       "unreachable": "{{value0}} can't be reached now"
     },
+    "remoteControl": {
+      "account": "Sign in to the Claude app with the same account: {{value0}}",
+      "buttonError": "Remote Control: needs attention",
+      "buttonOff": "Remote Control: off",
+      "buttonOn": "Remote Control: on",
+      "buttonTurningOff": "Remote Control: turning off",
+      "buttonTurningOn": "Remote Control: turning on",
+      "copyLink": "Copy link",
+      "loading": "Checking Remote Control…",
+      "namePlaceholder": "Claude's default name",
+      "noChild": "Claude is not running in this chat. Send a message to start it, then turn Remote Control on.",
+      "noChildWanted": "Remote Control turns back on when Claude starts in this chat.",
+      "offNote": "Continue this chat from the Claude app on your phone or claude.ai/code.",
+      "onNoLink": "Remote Control is on. Find this chat in the Claude app or at claude.ai/code.",
+      "openLink": "Open link",
+      "qrAlt": "QR code of the Remote Control link",
+      "retry": "Retry",
+      "sessionName": "Session name",
+      "title": "Remote Control",
+      "turningOff": "Turning Remote Control off…",
+      "turningOn": "Turning Remote Control on…"
+    },
     "taskSources": {
       "actionFailed": "{{value0}} failed: {{value1}}",
       "board": {

@@ -15,11 +15,17 @@ export type RemoteControlView =
 export type RemoteControlDot = 'on' | 'starting' | 'error' | 'off'
 
 /** Token colours only, like upstream's status dots. */
-export const REMOTE_CONTROL_DOT_CLASS: Record<RemoteControlDot, string> = {
-  on: 'bg-emerald-500',
-  starting: 'bg-amber-500 animate-pulse motion-reduce:animate-none',
-  error: 'bg-destructive',
-  off: 'bg-muted-foreground'
+export function remoteControlDotClass(dot: RemoteControlDot): string {
+  switch (dot) {
+    case 'on':
+      return 'bg-emerald-500'
+    case 'starting':
+      return 'bg-amber-500 animate-pulse motion-reduce:animate-none'
+    case 'error':
+      return 'bg-destructive'
+    case 'off':
+      return 'bg-muted-foreground'
+  }
 }
 
 export function remoteControlDot(view: RemoteControlView): RemoteControlDot {
@@ -148,7 +154,9 @@ export function remoteControlPhase(view: RemoteControlView): RemoteControlPhase 
       return answer.pending === 'off' ? 'turning-off' : 'turning-on'
     case 'no-child':
       return answer.wanted ? 'no-child-wanted' : 'no-child'
-    default:
+    case 'on':
+    case 'off':
+    case 'error':
       return answer.state
   }
 }

@@ -1,5 +1,6 @@
 // overhedge: per-chat Claude Code Remote Control state (see claude-remote-control.ts).
 import type { OverhedgeRemoteControlState } from '../../../shared/rpc-contract/overhedge-remote-control-params'
+import { remoteControlSnapshot } from './claude-remote-control-snapshot'
 import {
   CLAUDE_REMOTE_CONTROL_USAGE,
   type ClaudeRemoteControlCommand,
@@ -205,25 +206,7 @@ export class ClaudeRemoteControlRegistry {
     if (stale?.connection && !running(stale.connection)) {
       this.observeExit(sessionId, stale.connection)
     }
-    const state = this.sessions.get(sessionId)
-    if (!state) {
-      return { state: 'no-child' }
-    }
-    const named = state.name === undefined ? {} : { name: state.name }
-    if (state.toggling > 0) {
-      return { state: 'starting', pending: state.togglingTo ?? 'on', ...named }
-    }
-    if (!state.connection) {
-      return { state: 'no-child', ...(state.wanted ? { wanted: true } : {}), ...named }
-    }
-    if (state.wanted && state.enabledOn === state.connection) {
-      return { state: 'on', ...(state.url ? { url: state.url } : {}), ...named }
-    }
-    if (state.wanted) {
-      // A new child the registry is turning Remote Control back on for.
-      return { state: 'starting', pending: 'on', ...named }
-    }
-    return state.lastError ? { state: 'error', error: state.lastError, ...named } : { state: 'off' }
+    return remoteControlSnapshot(this.sessions.get(sessionId))
   }
 
   /** The row shown while a toggle runs. */

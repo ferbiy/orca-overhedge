@@ -8,9 +8,6 @@ export function OverhedgeChatPaneMenuItems({
 }: {
   sessionId: string
 }): React.JSX.Element {
-  return (
-    <>
-      <OverhedgeRemoteControlMenuItem sessionId={sessionId} />
-    </>
-  )
+  // A list, so each fork entry merges as one line.
+  return <OverhedgeRemoteControlMenuItem sessionId={sessionId} />
 }
