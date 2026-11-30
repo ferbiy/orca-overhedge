@@ -662,6 +662,72 @@ Upstream files touched: `NativeChatPaneHeader.tsx` (header slot, 2 lines),
 Not verified live: no real chat was messaged; delivery through `--on` to a paired server is
 upstream's peer mail path, exercised only by unit tests with a mocked send.
 
+## Move chats to account dialog (branch `overhedge/move-dialog`)
+
+Built 2026-11-30 (spec: `decisions/visual-and-routing/features-ui.md` §3.3, P1; wording from
+`ux-codex.md` §2).
+
+One dialog moves many Claude chats to another managed Claude account (a per-chat pin) or back to
+"Follow host default" (unpin), on the host the workspace lives on (this computer, or a paired
+server through its runtime target).
+
+- **Open it**: right-click one or more workspaces → "Move Claude chats to account…" (the current
+  workspace selection; workspaces on another host than the first one's are left out); a Claude
+  coordinator's crew strip header → "Move crew…" (coordinator and workers ticked); Cmd+J → "Move
+  Claude chats to account…" (the active workspace). Code opens it with
+  `openOverhedgeMoveChatsDialog({ target, workspaceIds?, chatIds?, withWorkersOf? })`
+  (`move-chats-open.ts`), the window event `overhedge:open-move-chats` with the same object as
+  `detail`, or the account pill's "Move chats to another account…" link, which goes through
+  `chat-account/move-chats-dialog-bridge.ts` (the dialog registers there when it mounts).
+- **In the dialog**: "To" lists the host's accounts (the status bar's usage gauge beside each on
+  this computer; a server's readings are not shown) and "Follow host default". Below, a checkbox
+  tree: workspaces, then chats, each coordinator with its workers nested. Chats and coordinators
+  start ticked; workers only with "Coordinator and workers" (off by default, so "Follow host
+  default" on a coordinator leaves its workers alone). Names are only the user's (`/rename` or an
+  Orca rename); a chat nobody named shows Orca's title dimmed, and nothing is made up. Each row
+  previews what happens: `from → to` with "at next message" (a UI chat), "restart when idle" (a
+  terminal, with "Restart terminal chats when idle" on) or "restart by hand" (with a Copy button
+  for the resume command); "Already on …"; or, for an unticked worker on its coordinator's pin,
+  "Follows coordinator → …". Footer: counts, "Cancel", "Move N chats".
+- **Moving**: one `accounts.migrateClaudeChats { to|unpin, chatIds, restart, yes }` call; a loading
+  toast, then "Moved N to … · …" (or "M moved, K not: see the dialog"). Rows that failed or need a
+  hand restart stay on screen read-only, with their reason and command.
+- **RPC**: `accounts.migrateClaudeChats` gained `inWorkspaces` (worktree ids: every open Claude
+  chat and Claude terminal there) and returns `plan` (one row per chat: `chatId, title?,
+  orcaTitle?, role, kind, coordinatorId?, workspaceId?, from, to, restart: none|auto|manual,
+  included, status, followsCoordinator?, detail?, manualCommand?`; a coordinator's other workers
+  come as `included: false` rows) and `accounts` beside the unchanged `lines` and `moved`. The
+  CLI (`orca account migrate`) and the slash commands print `lines` only, as before. Previews are
+  dry runs (`dryRun: true`) over every listed chat, re-run 200 ms after the destination or the
+  restart switch changes; ticks re-run nothing.
+- **Old hosts**: a host that answers `method_not_found`, or answers without `plan`, is remembered
+  for the app session; the workspace menu item and the crew button hide for it, Cmd+J reports the
+  action unavailable, and the dialog (if already open) says the host runs an older Orca.
+
+Files: `src/main/claude-accounts/chat-pins/claude-chat-account-plan.ts` (plan rows, from the wip
+commit), `claude-chat-directory.ts` (workspace and names per chat), `claude-chat-account-current.ts` and
+`claude-chat-account-text.ts` (split out of `claude-chat-account-commands.ts`, which re-exports
+them, to keep it under the 300-line limit), `claude-chat-account-commands.ts`
+and `claude-chat-account-migration.ts` (fork files: `plan`, `accounts`, `inWorkspaces`),
+`terminal-restart/claude-terminal-migration.ts` (restart outcomes revise rows),
+`src/main/runtime/rpc/methods/accounts/claude-chat-account-rpc.ts` (param, directory, result),
+`src/shared/claude-accounts/claude-chat-migration-plan.ts` (wire types),
+`src/renderer/src/components/overhedge/move-chats/*` (dialog, tree, destination, data hook,
+client, view model, entry points) and `src/renderer/src/components/cmd-j/overhedge-quick-actions.ts`
+(fork Cmd+J list; each entry comes from its own fork module). Tests:
+`claude-chat-account-plan.test.ts`, `move-chats-view-model.test.ts`.
+
+Upstream files touched: `App.tsx` (mounts the dialog host, 2 lines), `cmd-j/quick-actions.ts`
+(`...getOverhedgeQuickActions()`, 2 lines), `WorktreeContextMenuPopup.tsx` (the menu item, 2
+lines), `NativeChatCrewBackgroundTasksStatus.tsx` (a `headerAction` slot in the strip header, 3
+lines: the strip header line itself sits inside the expand button, so the slot is beside it),
+`NativeChatStructuredSessionStatus.tsx` (passes the crew button, 2 lines), `en.json` (keys in our
+`overhedge.moveChats` block). Fork file touched beyond our own: `claude-terminal-restart-port.ts`
+(`worktreeId` on its hook row type, 1 line).
+
+Not verified: the dialog was not rendered or driven live (no screenshots), and no real chat was
+moved; the account pill's link is wired through the bridge but that pill lives on another branch.
+
 ## Cross-account Claude peers
 
 Claude Code finds its peers in `<CLAUDE_CONFIG_DIR>/sessions/`: one `<pid>.json` per running

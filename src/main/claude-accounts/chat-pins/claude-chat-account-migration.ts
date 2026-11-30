@@ -22,7 +22,12 @@ export function claudeAccountNames(accounts: readonly ClaudeManagedAccount[]): s
 }
 
 export type ClaudeMigrationRole = 'worker' | 'chat' | 'coordinator'
-export type ClaudeMigrationStep = { orcaSessionId: string; role: ClaudeMigrationRole }
+export type ClaudeMigrationStep = {
+  orcaSessionId: string
+  role: ClaudeMigrationRole
+  /** A worker's coordinator, when the step came from one (`--with-workers`). */
+  coordinatorId?: string
+}
 
 /** Workers first, plain chats next, coordinators last; each chat once, with its strongest role. */
 export function orderClaudeChatMigration(
@@ -55,7 +60,7 @@ export function planClaudeChatMigration(input: {
   for (const coordinator of input.withWorkersOf ?? []) {
     for (const worker of input.workersOf(coordinator)) {
       if (worker !== coordinator) {
-        steps.push({ orcaSessionId: worker, role: 'worker' })
+        steps.push({ orcaSessionId: worker, role: 'worker', coordinatorId: coordinator })
       }
     }
     steps.push({ orcaSessionId: coordinator, role: 'coordinator' })

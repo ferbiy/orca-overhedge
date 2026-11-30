@@ -11,7 +11,7 @@ import {
 } from '../../../claude/remote-control/claude-remote-control-registry'
 import type { ClaudeRemoteControlCommand } from '../../../claude/remote-control/claude-remote-control'
 import { getClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
-import { acquiredManagedAccountId } from '../../../claude-accounts/chat-pins/claude-chat-account-commands'
+import { acquiredManagedAccountId } from '../../../claude-accounts/chat-pins/claude-chat-account-current'
 import {
   claudeAccountLabel,
   pinnedClaudeAccountForChat

@@ -29,6 +29,8 @@ import { denyRpcMethodForCaller, OWNER_RPC_CALLER_SCOPE } from '../../callers/rp
 import { claudeChatAccountsView } from '../../../../claude-accounts/chat-pins/claude-chat-account-view'
 import { ClaudeChatAccountsParams } from '../../../../../shared/rpc-contract/claude-chat-accounts-params'
 import type { ClaudeChatAccountsResult } from '../../../../../shared/claude-accounts/claude-chat-accounts-view'
+import { buildClaudeChatDirectory } from '../../../../claude-accounts/chat-pins/claude-chat-directory'
+import type { ClaudeChatDirectory } from '../../../../claude-accounts/chat-pins/claude-chat-account-plan'
 
 const MIGRATE_METHOD = 'accounts.migrateClaudeChats'
 
@@ -63,6 +65,30 @@ function depsFor(ctx: RpcContext, host: StructuredAgentSessionHost): ClaudeChatA
     chatExists: (id) =>
       host.deps.store.getRecord(id) !== null || host.deps.store.isSessionUnreadable(id)
   }
+}
+
+/** Where each chat lives and what its user named it, read once per request (Move dialog rows). */
+function claudeChatDirectory(
+  host: StructuredAgentSessionHost,
+  ctx: RpcContext
+): ClaudeChatDirectory {
+  const store = host.deps.store
+  let visibleSessionIds: ReadonlySet<string> | undefined
+  try {
+    const index = store.getVisibleSessionTabIndex()
+    visibleSessionIds = index.present ? new Set(index.sessionIds) : undefined
+  } catch {
+    visibleSessionIds = undefined
+  }
+  return buildClaudeChatDirectory({
+    records: store.listRecords(),
+    terminals: agentStatusRows(ctx).map((row) => ({
+      paneKey: row.paneKey,
+      agentType: row.agentType,
+      worktreeId: row.worktreeId
+    })),
+    visibleSessionIds
+  })
 }
 
 type SendParamsLike = {
@@ -177,6 +203,7 @@ const MigrateParams = lazyZodSchema(() =>
       chatIds: z.array(z.string().min(1).max(512)).max(512).optional(),
       withWorkersOf: z.array(z.string().min(1).max(512)).max(64).optional(),
       allOn: z.string().min(1).max(512).optional(),
+      inWorkspaces: z.array(z.string().min(1).max(1024)).max(256).optional(),
       dryRun: z.boolean().optional(),
       restart: z.boolean().optional(),
       yes: z.boolean().optional(),
@@ -214,13 +241,14 @@ export const CLAUDE_CHAT_ACCOUNT_METHODS = [
           moved: []
         }
       }
-      const { ok, lines, moved } = await runClaudeChatMigrationWithRestarts(
-        deps,
+      const { ok, lines, moved, plan, accounts } = await runClaudeChatMigrationWithRestarts(
+        { ...deps, directory: claudeChatDirectory(host, ctx) },
         params,
         params.restart === true ? terminalRestartPort(ctx) : null,
         ctx.signal
       )
-      return { ok, lines, moved }
+      // `plan`/`accounts` feed the Move dialog; the CLI prints only `lines`.
+      return { ok, lines, moved, ...(plan ? { plan } : {}), ...(accounts ? { accounts } : {}) }
     }
   })
 ]

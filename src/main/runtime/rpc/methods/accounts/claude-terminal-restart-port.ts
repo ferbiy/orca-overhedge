@@ -10,6 +10,7 @@ import { normalizeAgentProviderSession } from '../../../../../shared/agent-sessi
 export type HookRow = {
   paneKey: string
   agentType?: string
+  worktreeId?: string
   state?: string
   receivedAt?: number
   providerSession?: { id?: unknown }

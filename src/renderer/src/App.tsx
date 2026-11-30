@@ -44,6 +44,7 @@ import { PluginShotReplayMount } from './components/plugins/view/PluginShotRepla
 import { AddToChatPointMenuHost } from './components/native-chat/selection-quotes/AddToChatPointMenuHost'
 import { installActiveWorktreeRemovalSuccessor } from './lib/workspace/activation/active-worktree-removal-successor'
 import { useAppStore } from './store'
+import { OverhedgeMoveChatsDialogHost } from './components/overhedge/move-chats/OverhedgeMoveChatsDialog'
 
 function App(): React.JSX.Element {
   const layout = useAppChromeLayout()
@@ -134,6 +135,7 @@ function App(): React.JSX.Element {
       <WorktreeBaseFallbackDialog />
       <AccountSwitchDialog agent="claude" />
       <AccountSwitchDialog agent="antigravity" />
+      <OverhedgeMoveChatsDialogHost />
       <PinnedTabCloseDialog />
       <RunningTerminalCloseDialog />
       {/* Electron drag hit-testing follows DOM order, ignoring z-index; render controls last to keep them clickable. */}
