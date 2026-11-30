@@ -116,7 +116,7 @@ export const headerButton = defineFixture({
   width: 320,
   setup: () => resetSendToChatStoreForTests(true),
   render: () => (
-    <div className="flex h-7 items-center justify-end gap-1 rounded-md border border-border bg-background px-2">
+    <div data-active-pane="" className="pane-title-bar flex h-7 items-center justify-end gap-1 rounded-md border border-border bg-background px-2">
       <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">maestro-api</span>
       <SendToChatHeaderButton sessionId={SELF} />
     </div>
