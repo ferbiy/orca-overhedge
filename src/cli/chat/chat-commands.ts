@@ -94,6 +94,7 @@ async function sendMail(ctx: HandlerContext, mail: ChatSendMail): Promise<unknow
     from,
     to: mail.to,
     ...(mail.on ? { on: mail.on } : {}),
+    ...(mail.onClient ? { onClient: mail.onClient } : {}),
     subject: mail.subject,
     body: mail.body,
     type: mail.type,

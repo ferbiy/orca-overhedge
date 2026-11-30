@@ -30,6 +30,7 @@ import type { SendRecipientWarning } from './recipient-routing'
 import { peerMailLocalCaller } from './peer-mail-local-caller'
 import { peerMailSendingAskers } from './peer-mail-sending-askers'
 import { clientAskCard } from './client-ask-card'
+import { clientChatQueuedReceipt, requireClientForAsk } from '../../../../../chat-routing/client-chat-ask' // overhedge
 
 const NOTHING_SENT = { effectsApplied: false } as const
 
@@ -55,7 +56,7 @@ export async function sendClientAsk(args: {
   if (!to || /^(run|dispatch|task):/.test(to) || to.startsWith('@')) {
     throw new OrchestrationError(
       'invalid_argument',
-      `--on-client sends to one agent on that computer: --to bot:<name>${to ? `, not ${to}` : ''}. Nothing was sent.`,
+      `--on-client sends to one agent on that computer: --to bot:<name>, orca_session_id:<id> or term_<handle>${to ? `, not ${to}` : ''}. Nothing was sent.`,
       NOTHING_SENT
     )
   }
@@ -86,7 +87,7 @@ export async function sendClientAsk(args: {
     })
   let client: ReturnType<typeof requireListeningClient>
   try {
-    client = requireListeningClient(runtime, params.onClient, 'Nothing was sent.')
+    client = requireClientForAsk(runtime, params.onClient, to, 'Nothing was sent.') // overhedge: chats too
   } catch (error) {
     // Offline: the asking chat's card says it wasn't sent, naming the computer if it pulled here before.
     cardFor({
@@ -154,7 +155,12 @@ export async function sendClientAsk(args: {
     : []
   return recordReceiptBeforeNudge(
     args.recordMutationReceipt,
-    { message: { id, to }, client: client.name, ...(warnings.length > 0 ? { warnings } : {}) },
+    {
+      message: { id, to },
+      client: client.name,
+      ...clientChatQueuedReceipt(client), // overhedge: waits for an away computer
+      ...(warnings.length > 0 ? { warnings } : {})
+    },
     () => notifyPeerMailQueued(db.db),
     { kind: 'messages', targets: [] }
   )

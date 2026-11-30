@@ -32,10 +32,12 @@ export type ChatSendRequest = {
   dryRun: boolean
 }
 
-/** What `orchestration.send` is called with; `on` only for a chat on a paired server. */
+/** What `orchestration.send` is called with; `on` only for a chat on a paired server, `onClient`
+ *  only for a chat on a desktop that pulls from this host. */
 export type ChatSendMail = {
   to: string
   on?: string
+  onClient?: string
   subject: string
   body: string
   type: ChatMessageType
@@ -49,6 +51,9 @@ export type ChatSendDeps = {
 export type ChatSendReceipt = {
   status: 'delivered' | 'held' | 'queued' | 'dry-run'
   messageId: string | null
+  /** Why it waits, when `queued`: the recipient's computer is away, or (`--on-client`) it takes
+   *  the mail on its next pull. */
+  queuedReason?: string
   route: ChatRoute & { host: string }
   to: {
     address: string
@@ -83,6 +88,7 @@ function orchestrationCommand(mail: Omit<ChatSendMail, 'body'>): string {
     'orca orchestration send',
     `--to ${mail.to}`,
     mail.on ? `--on ${shellWord(mail.on)}` : null,
+    mail.onClient ? `--on-client ${shellWord(mail.onClient)}` : null,
     `--type ${mail.type}`,
     `--subject ${shellWord(mail.subject)}`,
     '--body <message>'
@@ -93,6 +99,10 @@ function orchestrationCommand(mail: Omit<ChatSendMail, 'body'>): string {
 
 type SendAnswer = {
   message?: { id?: unknown }
+  /** `--on-client`: the computer it was queued for. */
+  client?: unknown
+  /** `--on-client` to an away computer (Overhedge): why it waits. */
+  queued?: { reason?: unknown }
   relay?: { messageId?: unknown }
   warnings?: { code?: unknown; message?: unknown }[]
 }
@@ -101,7 +111,9 @@ function isSendAnswer(value: unknown): value is SendAnswer {
   return typeof value === 'object' && value !== null
 }
 
-function receiptOf(answer: unknown): Pick<ChatSendReceipt, 'status' | 'messageId' | 'warnings'> {
+function receiptOf(
+  answer: unknown
+): Pick<ChatSendReceipt, 'status' | 'messageId' | 'warnings' | 'queuedReason'> {
   if (!isSendAnswer(answer)) {
     return { status: 'delivered', messageId: null }
   }
@@ -111,9 +123,21 @@ function receiptOf(answer: unknown): Pick<ChatSendReceipt, 'status' | 'messageId
   const held = (answer.warnings ?? []).some((warning) => warning.code === 'recipient_delivery_held')
   const relayId = typeof answer.relay?.messageId === 'string' ? answer.relay.messageId : null
   const messageId = typeof answer.message?.id === 'string' ? answer.message.id : relayId
+  // `--on-client` mail always waits in this host's queue for the computer's pull.
+  const queuedReason =
+    typeof answer.queued?.reason === 'string'
+      ? answer.queued.reason
+      : typeof answer.client === 'string'
+        ? `${answer.client} takes it on its next pull (it is connected, so within seconds).`
+        : undefined
   return {
-    status: held ? 'held' : relayId && !answer.message ? 'queued' : 'delivered',
+    status: held
+      ? 'held'
+      : queuedReason || (relayId && !answer.message)
+        ? 'queued'
+        : 'delivered',
     messageId,
+    ...(queuedReason ? { queuedReason } : {}),
     ...(warnings.length > 0 ? { warnings } : {})
   }
 }
@@ -145,6 +169,7 @@ export async function runChatSend(
   const mail: ChatSendMail = {
     to: chat.address,
     ...(route.kind === 'paired' ? { on: route.on } : {}),
+    ...(route.kind === 'client' ? { onClient: route.onClient } : {}),
     subject,
     body: request.body,
     type: request.type
@@ -181,7 +206,9 @@ export function formatChatSendReceipt(receipt: ChatSendReceipt): string {
   const via =
     receipt.route.kind === 'local'
       ? `local mail on ${receipt.route.host}`
-      : `peer mail through this host's pairing with ${receipt.route.host} (--on ${receipt.route.on})`
+      : receipt.route.kind === 'client'
+        ? `mail queued here for ${receipt.route.host}, which takes it when it pulls (--on-client ${receipt.route.onClient}; delivered when it is connected${receipt.route.connected ? ', as it is now' : ''})`
+        : `peer mail through this host's pairing with ${receipt.route.host} (--on ${receipt.route.on})`
   const lines =
     receipt.status === 'dry-run'
       ? [
@@ -193,6 +220,7 @@ export function formatChatSendReceipt(receipt: ChatSendReceipt): string {
       : [
           `${SENT_VERB[receipt.status]}${receipt.messageId ? ` ${receipt.messageId}` : ''} to ${who}`,
           `Route: ${via}`,
+          ...(receipt.queuedReason ? [`Queued: ${receipt.queuedReason}`] : []),
           ...(receipt.warnings ?? []).map((warning) => `Warning: ${warning}`)
         ]
   if (receipt.to.matchedBy === 'title') {

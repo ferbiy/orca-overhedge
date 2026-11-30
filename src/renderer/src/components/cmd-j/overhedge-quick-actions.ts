@@ -11,6 +11,7 @@ import {
   openSendToChatFromActiveChat
 } from '../overhedge/send-to-chat/send-to-chat-store'
 import { getMoveChatsQuickAction } from '../overhedge/move-chats/move-chats-quick-action'
+import { getServerChatMailQuickAction } from '../overhedge/server-chat-mail/server-chat-mail-quick-action'
 
 function sendToChatAvailability(): CmdJQuickActionAvailability {
   if (!isSendToChatAvailable()) {
@@ -50,5 +51,5 @@ function sendToChatQuickAction(): CmdJQuickAction {
 }
 
 export function overhedgeQuickActions(): CmdJQuickAction[] {
-  return [sendToChatQuickAction(), getMoveChatsQuickAction()]
+  return [sendToChatQuickAction(), getMoveChatsQuickAction(), getServerChatMailQuickAction()]
 }

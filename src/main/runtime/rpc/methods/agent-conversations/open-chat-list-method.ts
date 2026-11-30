@@ -19,12 +19,17 @@ import { agentHookServer } from '../../../../agent-hooks/server/agent-hook-serve
 import { claudeSessionRegistry } from '../../../../chat-mentions/claude-session-registry'
 import { projectOpenChats } from '../../../../chat-mentions/open-chat-list'
 import { buildChatDirectory, hostPairedServers } from '../../../../chat-routing/chat-directory'
+import { clientChatDirectoryHosts } from '../../../../chat-routing/client-chat-directory'
+import { SERVER_CHAT_MAIL_METHODS } from './server-chat-mail-method'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 
 // As `agent.list`: every workspace's open agents, so no workspace page hides one.
 const OPEN_CHAT_WORKTREE_LIMIT = 10_000
 
-async function readLocalOpenChats(runtime: OrcaRuntimeService): Promise<OpenChatRow[]> {
+/** This host's own open chats; also what a desktop names to the servers it lets message them. */
+export async function readLocalOpenChats(
+  runtime: Pick<OrcaRuntimeService, 'getWorktreePs'>
+): Promise<OpenChatRow[]> {
   const [ps, claudeSessions] = await Promise.all([
     runtime.getWorktreePs(OPEN_CHAT_WORKTREE_LIMIT, true, false),
     claudeSessionRegistry.bySessionId()
@@ -67,8 +72,13 @@ export const OPEN_CHAT_METHODS = [
     params: ChatDirectoryParams,
     handler: async (params, { runtime }): Promise<ChatDirectory> =>
       buildChatDirectory(
-        { localRows: () => readLocalOpenChats(runtime), paired: hostPairedServers() },
+        {
+          localRows: () => readLocalOpenChats(runtime),
+          paired: hostPairedServers(),
+          clients: () => clientChatDirectoryHosts(runtime)
+        },
         { localOnly: params.localOnly === true }
       )
-  })
+  }),
+  ...SERVER_CHAT_MAIL_METHODS
 ]
