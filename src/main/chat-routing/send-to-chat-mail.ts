@@ -8,7 +8,6 @@
 // `--on` peer mail all apply. Only the owner's desktop window may ask for this (see
 // refuseUnlessOwnerDesktop).
 import type { RpcContext } from '../runtime/rpc/core'
-import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
 import type { OrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
 import type { OrchestrationSessionParty } from '../runtime/orchestration/addressing/orchestration-party'
 import type { OrchestrationSessionCaller } from '../runtime/orchestration/addressing/orchestration-caller-identity'
@@ -40,7 +39,7 @@ export type SendToChatDeps = {
   /** Upstream's readActingSessionRecord: refuses a session that is not on this host or may not act. */
   readActingSession: (
     sessionId: string
-  ) => Promise<{ sessionId: OrcaSessionId; record: AgentSessionRecord }>
+  ) => Promise<{ sessionId: OrcaSessionId; record: { location: { workspaceId: string } } }>
   /** Upstream's resolveOrcaSessionParty against this host's orchestration database. */
   partyOf: (sessionId: OrcaSessionId) => OrchestrationSessionParty
   /** The registered `orchestration.send` handler, run with this caller. */

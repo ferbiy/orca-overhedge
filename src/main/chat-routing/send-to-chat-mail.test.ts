@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
 import { isOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
-import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
 import { OrchestrationError } from '../runtime/orchestration/orchestration-error'
 import {
   refuseUnlessOwnerDesktop,
@@ -23,7 +22,7 @@ function deps(overrides: Partial<SendToChatDeps> = {}): SendToChatDeps {
   return {
     readActingSession: vi.fn(async (id: string) => ({
       sessionId: sessionId(id),
-      record: { location: { workspaceId: 'ws-1' } } as unknown as AgentSessionRecord
+      record: { location: { workspaceId: 'ws-1' } }
     })),
     partyOf: vi.fn((id) => ({
       address: `orca_session_id:${id}`,
@@ -85,8 +84,7 @@ describe('refuseUnlessOwnerDesktop', () => {
       caught = error
     }
     expect(caught).toBeInstanceOf(OrchestrationError)
-    expect((caught as OrchestrationError).code).toBe('forbidden')
-    expect((caught as OrchestrationError).data).toMatchObject({ effectsApplied: false })
+    expect(caught).toMatchObject({ code: 'forbidden', data: { effectsApplied: false } })
   })
 })
 

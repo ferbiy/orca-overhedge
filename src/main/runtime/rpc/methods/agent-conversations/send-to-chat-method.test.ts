@@ -13,6 +13,7 @@ function ctx(overrides: Partial<RpcContext>): RpcContext {
       throw new Error('must not be reached')
     })
   }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a refused call reads nothing past the caller fields; the fake runtime throws if it is touched.
   return { runtime, ...overrides } as unknown as RpcContext
 }
 

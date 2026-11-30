@@ -138,7 +138,8 @@ export function OverhedgeSendToChatDialog({ open }: { open: SendToChatOpen }): R
         }
       }}
     >
-      <DialogContent className="gap-0 p-0 sm:max-w-[560px]" showCloseButton={false} busy={sending}>
+      <DialogContent size="flush"
+        className="sm:max-w-[560px]" showCloseButton={false} busy={sending}>
         <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogDescription className="sr-only">
           {t(
@@ -152,7 +153,7 @@ export function OverhedgeSendToChatDialog({ open }: { open: SendToChatOpen }): R
           </div>
         ) : null}
         {step === 'pick' ? (
-          <Command shouldFilter={false} className="rounded-lg">
+          <Command shouldFilter={false}>
             <CommandInput
               value={query}
               onValueChange={setQuery}
