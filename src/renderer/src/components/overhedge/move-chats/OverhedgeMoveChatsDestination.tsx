@@ -64,6 +64,7 @@ export function OverhedgeMoveChatsDestination({
     }
   }, [local, fetchInactive])
   return (
+    <div className="max-h-40 overflow-y-auto scrollbar-sleek rounded-md border border-border p-1">
     <RadioGroup
       layout="rows"
       value={destinationValue(value)}
@@ -76,7 +77,6 @@ export function OverhedgeMoveChatsDestination({
             : { kind: 'account', accountId: next }
         )
       }
-      className="max-h-40 overflow-y-auto scrollbar-sleek rounded-md border border-border p-1"
     >
       {accounts.map((account) => (
         <label
@@ -107,5 +107,6 @@ export function OverhedgeMoveChatsDestination({
         </span>
       </label>
     </RadioGroup>
+    </div>
   )
 }

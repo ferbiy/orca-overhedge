@@ -28,9 +28,9 @@ export function OverhedgeMoveCrewButton({
   return (
     <Button
       type="button"
-      variant="ghost"
+      variant="ghost-muted"
       size="xs"
-      className="h-6 shrink-0 gap-1 px-1.5 text-xs text-muted-foreground"
+      className="shrink-0"
       onClick={() => openOverhedgeMoveChatsDialog({ target, withWorkersOf: [sessionId] })}
     >
       <ArrowRightLeft className="size-3" aria-hidden="true" />

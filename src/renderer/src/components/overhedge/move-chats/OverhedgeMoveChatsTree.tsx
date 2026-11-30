@@ -269,8 +269,8 @@ function CopyCommand({ command, t }: { command: string; t: Translate }): React.J
           <Copy className="size-3" aria-hidden="true" />
         </button>
       </TooltipTrigger>
-      <TooltipContent side="top" sideOffset={4} className="max-w-80 font-mono text-[11px]">
-        {command}
+      <TooltipContent side="top" sideOffset={4}>
+        <span className="block max-w-80 font-mono text-[11px]">{command}</span>
       </TooltipContent>
     </Tooltip>
   )
