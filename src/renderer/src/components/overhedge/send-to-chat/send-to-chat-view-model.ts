@@ -1,7 +1,7 @@
 // Overhedge: what the "Send to chat…" dialog lists and why a row can't be picked. Pure, so the
 // rules are tested without React. See OVERHEDGE.md, "Send to chat".
 import type { OpenChatSourceListing } from '../../native-chat/open-chat-mentions/open-chat-mention-rows'
-import { openChatKindLabel } from '../../native-chat/open-chat-mentions/open-chat-reference'
+import { openChatKindLabel } from '../../../../../shared/chat-routing/chat-directory-contracts'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId

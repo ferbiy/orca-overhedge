@@ -6,9 +6,9 @@ import type { ClaudeManagedAccount } from '../../../../../shared/agent-accounts/
 import { eraseRpcMethods, type RpcContext } from '../../core'
 import type { RpcCallerScope } from '../../callers/rpc-caller-scope'
 
-const state = vi.hoisted(() => ({
-  host: null as unknown,
-  router: undefined as unknown
+const state = vi.hoisted((): { host: unknown; router: unknown } => ({
+  host: null,
+  router: undefined
 }))
 vi.mock('../../../../native-chat/agent-session-wire/host/structured-agent-session-registry', () => ({
   getStructuredAgentSessionHost: () => state.host
@@ -88,6 +88,7 @@ async function call(params: unknown, ctx: RpcContext): Promise<unknown> {
   if ('stream' in read) {
     throw new Error('read streams')
   }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: tests pass raw params to the handler on purpose; the method's schema is exercised separately.
   return read.handler(params as never, ctx)
 }
 
