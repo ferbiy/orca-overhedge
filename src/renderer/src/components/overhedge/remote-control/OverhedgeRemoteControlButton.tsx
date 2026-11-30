@@ -164,7 +164,7 @@ function RemoteControlButton({
       </Tooltip>
       <PopoverContent
         align="end"
-        className="w-72"
+        className="w-72 p-3"
         onClick={(event) => event.stopPropagation()}
         // Opened from the `⋯` menu, focus returns to that menu's trigger first; keep the popover.
         onFocusOutside={(event) => event.preventDefault()}
