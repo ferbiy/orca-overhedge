@@ -11,6 +11,8 @@ import {
   type ClaudeChatMigrationRequest,
   type ClaudeChatMigrationResult
 } from '../chat-pins/claude-chat-account-commands'
+import { reviseClaudeMigrationRow } from '../chat-pins/claude-chat-account-plan'
+import { terminalChatPinKey } from '../chat-pins/claude-chat-account-pins'
 import {
   restartClaudeTerminalInPlace,
   type ClaudeTerminalRestartPort
@@ -56,7 +58,11 @@ export async function runClaudeChatMigrationWithRestarts(
   }
   const unconfirmed = needsConfirmation(request)
   const dryRun = request.dryRun === true || unconfirmed
-  const result = runClaudeChatMigration(deps, { ...request, dryRun }, { terminalLines: false })
+  const result = runClaudeChatMigration(
+    deps,
+    { ...request, dryRun },
+    { terminalLines: false, restartTerminals: true }
+  )
   const panes = result.terminalPanes ?? []
   if (!result.ok) {
     return result
@@ -84,21 +90,35 @@ export async function runClaudeChatMigrationWithRestarts(
       { paneKey: pane.paneKey, claudeSessionId: pane.claudeSessionId },
       { idleDeadline, dryRun, signal }
     )
+    const rowId = terminalChatPinKey(pane.paneKey)
     if (outcome.kind === 'would-restart') {
       lines.push(`  terminal ${pane.paneKey}: would restart (${outcome.detail})`)
+      reviseClaudeMigrationRow(result.plan, rowId, { detail: outcome.detail })
     } else if (outcome.kind === 'refused') {
       lines.push(
         dryRun
           ? `  terminal ${pane.paneKey}: would NOT restart (${outcome.reason}); pin only, manual: ${manual}`
           : terminalMigrationInstruction(pane, home, outcome.reason)
       )
+      reviseClaudeMigrationRow(result.plan, rowId, {
+        restart: 'manual',
+        manualCommand: manual,
+        detail: outcome.reason
+      })
     } else if (outcome.kind === 'stopped-midway') {
       lines.push(
         `  terminal ${pane.paneKey}: FAILED: ${outcome.reason}. The pin is kept; check the pane; if it shows a shell prompt, run: ${manual}`
       )
+      reviseClaudeMigrationRow(result.plan, rowId, {
+        status: 'failed',
+        restart: 'manual',
+        manualCommand: manual,
+        detail: outcome.reason
+      })
     } else {
       restarted += 1
       lines.push(`  terminal ${pane.paneKey}: ${outcome.detail}`)
+      reviseClaudeMigrationRow(result.plan, rowId, { detail: outcome.detail })
     }
   }
   if (unconfirmed) {

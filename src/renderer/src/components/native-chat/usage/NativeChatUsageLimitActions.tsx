@@ -27,6 +27,7 @@ import type { AgentSessionOptionsResult } from '../../../../../shared/agent-sess
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
 import type { NativeChatFileLinkContext } from '@/components/native-chat/links/actions/native-chat-file-link-context'
+import { overhedgeLimitAccount } from '@/components/overhedge/chat-account/OverhedgeLimitAccountMenu'
 
 export type UsageLimitActions = {
   account: ReactNode
@@ -152,6 +153,13 @@ export function NativeChatUsageLimitActionsProvider({
       )
     }
   }
+  account = overhedgeLimitAccount({
+    target: pane.target,
+    sessionId: pane.sessionId,
+    agent: pane.agent,
+    upstream: account,
+    continueUsageLimit: () => view.continueUsageLimit()
+  })
   const openHandOff = useCallback(async (): Promise<void> => {
     if (!canHandOff || !directory || !recovery.epoch || !isTuiAgent(pane.agent)) {
       return

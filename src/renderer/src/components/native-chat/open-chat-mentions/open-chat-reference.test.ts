@@ -41,14 +41,14 @@ const SERVER: OpenChatPillFacts = {
 }
 
 describe('open chat mentions on send', () => {
-  it("names a server's chat with its host and the exact --on command", () => {
+  it("names a server's chat with its host and the orca chat send address", () => {
     expect(
       send(['ask ', pill('MAESTRO', 'orca_session_id:claude_594cc7a4', SERVER), ' to review'])
     ).toBe(
       'ask @MAESTRO to review\n\n' +
         '[Orca chat "MAESTRO" (Claude chat in workspace "maestro" on the paired Orca server orca-ide): ' +
-        'orca_session_id:claude_594cc7a4 — message it with orca orchestration send ' +
-        '--to orca_session_id:claude_594cc7a4 --on orca-ide --subject "<topic>" --body "<message>"]'
+        'orca_session_id:claude_594cc7a4 — message it with orca chat send ' +
+        '--to "orca_session_id:claude_594cc7a4@orca-ide" --subject "<topic>" --body "<message>"]'
     )
   })
 
@@ -63,10 +63,10 @@ describe('open chat mentions on send', () => {
       '@paper (1) and @paper (2)',
       '',
       '[Orca chat "paper (1)" (Claude chat in workspace "maestro" on this machine): orca_session_id:chat-local1 — ' +
-        'message it with orca orchestration send --to orca_session_id:chat-local1 --subject "<topic>" --body "<message>"; ' +
+        'message it with orca chat send --to "orca_session_id:chat-local1" --subject "<topic>" --body "<message>"; ' +
         'while its Claude runs it is also the Claude Code session "paper" here, so SendMessage to "paper" reaches it too]',
-      '[Orca chat "paper (2)" (Claude terminal on this machine): term_abc — message it with orca orchestration send ' +
-        '--to term_abc --subject "<topic>" --body "<message>"]'
+      '[Orca chat "paper (2)" (Claude terminal on this machine): term_abc — message it with orca chat send ' +
+        '--to "term_abc" --subject "<topic>" --body "<message>"]'
     ])
   })
 

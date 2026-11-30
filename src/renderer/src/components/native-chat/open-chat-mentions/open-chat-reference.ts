@@ -7,6 +7,8 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import { printableAgentLabel } from '../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
+import { openChatKindLabel } from '../../../../../shared/chat-routing/chat-directory-contracts'
+import { formatChatAddress } from '../../../../../shared/chat-routing/chat-address'
 
 const HOST_KEY_PREFIX = 'open-chat:'
 
@@ -68,29 +70,8 @@ export function decodeOpenChatHostKey(hostKey: string): OpenChatPillFacts | null
   }
 }
 
-const AGENT_NAMES: Record<string, string> = {
-  claude: 'Claude',
-  codex: 'Codex',
-  gemini: 'Gemini',
-  opencode: 'OpenCode'
-}
-
-/** `Claude chat`, `Codex chat`, `Claude terminal`: what kind of agent the mention names. */
-export function openChatKindLabel(kind: 'chat' | 'terminal', agent: string | null): string {
-  const name = agent ? (AGENT_NAMES[agent] ?? agent) : null
-  if (kind === 'terminal') {
-    return name ? `${name} terminal` : 'agent terminal'
-  }
-  return name ? `${name} chat` : 'chat'
-}
-
 function quoted(text: string): string {
   return `"${printableAgentLabel(text).replace(/[\\"]/g, '\\$&')}"`
-}
-
-// A shell word: `--on` and session names are quoted when they hold anything else.
-function shellWord(text: string): string {
-  return /^[A-Za-z0-9._:-]+$/.test(text) ? text : `'${text.replace(/'/g, `'\\''`)}'`
 }
 
 /** The routing line an open chat's mention adds to the sent message, or null when the pill is not
@@ -111,14 +92,8 @@ export function openChatReferenceNote(
   ]
     .filter(Boolean)
     .join(' ')
-  const send = [
-    'orca orchestration send',
-    `--to ${reference.address}`,
-    facts.on ? `--on ${shellWord(facts.on)}` : null,
-    '--subject "<topic>" --body "<message>"'
-  ]
-    .filter(Boolean)
-    .join(' ')
+  // `orca chat send` finds the chat again by its address and picks the route itself.
+  const send = `orca chat send --to "${formatChatAddress(reference.address, facts.on ?? null)}" --subject "<topic>" --body "<message>"`
   const peer = facts.peer
     ? `; while its Claude runs it is also the Claude Code session ${quoted(facts.peer)} here, so SendMessage to ${quoted(facts.peer)} reaches it too`
     : ''

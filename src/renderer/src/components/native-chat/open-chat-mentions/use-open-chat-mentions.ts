@@ -216,7 +216,7 @@ let shownKey: string | null = null
 
 /** The open chats known for a composer on `environmentId` (null: this computer), refreshed
  *  while `open`. */
-function useOpenChatSnapshotFor(environmentId: string | null | undefined, open: boolean) {
+export function useOpenChatSnapshotFor(environmentId: string | null | undefined, open: boolean) {
   const target = useMemo<RuntimeClientTarget | null>(
     () =>
       environmentId === undefined

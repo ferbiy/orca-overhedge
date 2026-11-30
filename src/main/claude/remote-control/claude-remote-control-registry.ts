@@ -1,4 +1,6 @@
 // overhedge: per-chat Claude Code Remote Control state (see claude-remote-control.ts).
+import type { OverhedgeRemoteControlState } from '../../../shared/rpc-contract/overhedge-remote-control-params'
+import { remoteControlSnapshot } from './claude-remote-control-snapshot'
 import {
   CLAUDE_REMOTE_CONTROL_USAGE,
   type ClaudeRemoteControlCommand,
@@ -39,6 +41,11 @@ type SessionState = {
   enabledOn?: ClaudeRemoteControlConnection
   /** Toggles of one chat run one at a time, in the order they were sent. */
   queue: Promise<unknown>
+  /** Toggles queued or running, and the newest one's direction: the header button's "starting". */
+  toggling: number
+  togglingTo?: 'on' | 'off'
+  /** Why the last toggle (or re-enable after a restart) failed; cleared by the next success. */
+  lastError?: string
 }
 
 function unsupportedNote(detail: string): string {
@@ -115,7 +122,9 @@ export class ClaudeRemoteControlRegistry {
       wanted: previous?.wanted ?? false,
       ...(previous?.name === undefined ? {} : { name: previous.name }),
       connection,
-      queue: previous?.queue ?? Promise.resolve()
+      queue: previous?.queue ?? Promise.resolve(),
+      // Toggles still queued settle on the previous state object, which counts them.
+      toggling: 0
     }
     this.sessions.set(sessionId, state)
     void connection.exited?.then(
@@ -191,6 +200,15 @@ export class ClaudeRemoteControlRegistry {
     return state?.connection ? null : { text: NOT_RUNNING, tone: 'warning' }
   }
 
+  /** The chat's Remote Control as the header button shows it (`agentSession.remoteControl`). */
+  snapshot(sessionId: string): OverhedgeRemoteControlState {
+    const stale = this.sessions.get(sessionId)
+    if (stale?.connection && !running(stale.connection)) {
+      this.observeExit(sessionId, stale.connection)
+    }
+    return remoteControlSnapshot(this.sessions.get(sessionId))
+  }
+
   /** The row shown while a toggle runs. */
   pending(command: ClaudeRemoteControlCommand): ClaudeRemoteControlNote {
     return { text: `Turning Remote Control ${command.action === 'disable' ? 'off' : 'on'}\u2026` }
@@ -205,7 +223,12 @@ export class ClaudeRemoteControlRegistry {
     if (immediate || !state) {
       return immediate ?? { text: NOT_RUNNING, tone: 'warning' }
     }
-    return this.enqueue(state, () => this.toggle(state, command))
+    // Counted before it is queued, so a status read right after the request says "starting".
+    state.toggling += 1
+    state.togglingTo = command.action === 'disable' ? 'off' : 'on'
+    return this.enqueue(state, () => this.toggle(state, command)).finally(() => {
+      state.toggling -= 1
+    })
   }
 
   private enqueue<T>(state: SessionState, work: () => Promise<T>): Promise<T> {
@@ -228,16 +251,19 @@ export class ClaudeRemoteControlRegistry {
         await this.request(connection, false)
       } catch (error) {
         state.enabledOn = undefined
-        return { text: claudeRemoteControlErrorText(error), tone: 'warning' }
+        state.lastError = claudeRemoteControlErrorText(error)
+        return { text: state.lastError, tone: 'warning' }
       }
       state.enabledOn = undefined
       state.url = undefined
+      state.lastError = undefined
       return { text: 'Remote Control is off for this chat.' }
     }
     try {
       const problem = availabilityProblem(await initialized(connection, this.timeoutMs))
       if (problem) {
-        return { text: unsupportedNote(problem), tone: 'error' }
+        state.lastError = unsupportedNote(problem)
+        return { text: state.lastError, tone: 'error' }
       }
       const response = await this.request(
         connection,
@@ -248,9 +274,11 @@ export class ClaudeRemoteControlRegistry {
       state.name = (command.action === 'enable' ? command.name : undefined) ?? state.name
       state.url = response.session_url ?? response.connect_url
       state.enabledOn = connection
+      state.lastError = undefined
       return { text: this.onText(state.url) }
     } catch (error) {
-      return { text: claudeRemoteControlErrorText(error), tone: 'error' }
+      state.lastError = claudeRemoteControlErrorText(error)
+      return { text: state.lastError, tone: 'error' }
     }
   }
 
@@ -289,6 +317,7 @@ export class ClaudeRemoteControlRegistry {
       }
       state.url = response.session_url ?? response.connect_url
       state.enabledOn = connection
+      state.lastError = undefined
       note = { text: `Claude restarted; ${this.onText(state.url)}` }
     } catch (error) {
       if (!current()) {
@@ -296,6 +325,7 @@ export class ClaudeRemoteControlRegistry {
       }
       state.wanted = false
       state.url = undefined
+      state.lastError = claudeRemoteControlErrorText(error)
       note = {
         text: `Claude restarted and Remote Control turned off. ${claudeRemoteControlErrorText(error)}`,
         tone: 'warning'

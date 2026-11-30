@@ -38,7 +38,11 @@ describe('installOrcaClaudeCommands', () => {
     const h = homes()
     expect(await installOrcaClaudeCommands(h)).toBe('synced')
     const folder = join(h.defaultHome, 'commands')
-    expect(readdirSync(folder).sort()).toEqual(['orca-account.md', 'orca-migrate.md'])
+    expect(readdirSync(folder).sort()).toEqual([
+      'orca-account.md',
+      'orca-chat.md',
+      'orca-migrate.md'
+    ])
     expect(await installOrcaClaudeCommands(h)).toBe('unchanged')
   })
 
@@ -53,7 +57,11 @@ describe('installOrcaClaudeCommands', () => {
       ORCA_CLAUDE_COMMAND_FILES['orca-account.md']
     )
     expect(readFileSync(join(folder, 'orca-migrate.md'), 'utf8')).toBe('my own command')
-    expect(readdirSync(folder).sort()).toEqual(['orca-account.md', 'orca-migrate.md'])
+    expect(readdirSync(folder).sort()).toEqual([
+      'orca-account.md',
+      'orca-chat.md',
+      'orca-migrate.md'
+    ])
   })
 
   it("also fills an account folder's own commands folder, not a linked one twice", async () => {
@@ -62,6 +70,7 @@ describe('installOrcaClaudeCommands', () => {
     await installOrcaClaudeCommands(h)
     expect(readdirSync(join(h.profileHome, 'commands')).sort()).toEqual([
       'orca-account.md',
+      'orca-chat.md',
       'orca-migrate.md'
     ])
     const linked = homes()
@@ -84,5 +93,14 @@ describe('installOrcaClaudeCommands', () => {
       expect([...text].every((char) => char.charCodeAt(0) < 0x80)).toBe(true)
     }
     expect(migrate).toContain('--with-workers "terminal:$ORCA_PANE_KEY"')
+  })
+
+  it('tells Claude about orca chat send, pre-allowing only the listing', () => {
+    const chat = ORCA_CLAUDE_COMMAND_FILES['orca-chat.md']!
+    expect(chat).toContain('disable-model-invocation: false')
+    expect(chat).toContain('chat send --to "<chat>" --body "<message>" --dry-run')
+    expect(chat).toMatch(/allowed-tools: Bash\(orca chat list:\*\), Bash\([^\n]+ chat list:\*\)\n/u)
+    expect(chat).not.toMatch(/allowed-tools:[^\n]*chat send/u)
+    expect([...chat].every((char) => char.charCodeAt(0) < 0x80)).toBe(true)
   })
 })

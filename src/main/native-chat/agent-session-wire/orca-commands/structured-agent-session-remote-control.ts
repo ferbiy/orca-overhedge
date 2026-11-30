@@ -149,12 +149,13 @@ async function answerRemoteControl(
   command: ClaudeRemoteControlCommand,
   registry: ClaudeRemoteControlRegistry
 ): Promise<AgentSessionMutationResult<AgentSessionSendResult>> {
-  const rowId = `${REMOTE_CONTROL_ROW_PREFIX}${clientOperationId}`
-  const immediate = registry.immediate(sessionId, command)
-  const first = immediate ?? registry.pending(command)
-  const notice = await host
-    .appendOrcaNotice(sessionId, rowId, first.text, first.tone)
-    .catch(() => null)
+  const notice = await startRemoteControlCommand(
+    host,
+    sessionId,
+    `${REMOTE_CONTROL_ROW_PREFIX}${clientOperationId}`,
+    command,
+    registry
+  )
   if (!notice) {
     // Nothing ran: the toggle starts only after its row exists.
     return {
@@ -165,11 +166,29 @@ async function answerRemoteControl(
       )
     }
   }
-  if (!immediate) {
+  return acceptedOrcaCommandReply(clientOperationId, notice)
+}
+
+/** What `/rc` and the header button both do: write the chat's row (the final answer, or "Turning
+ *  Remote Control on..."), then start the toggle, which revises the same row when Claude answers.
+ *  Null when the row could not be written; nothing was changed then. */
+export async function startRemoteControlCommand(
+  host: Pick<RemoteControlInterceptHost, 'appendOrcaNotice'>,
+  sessionId: string,
+  rowId: string,
+  command: ClaudeRemoteControlCommand,
+  registry: ClaudeRemoteControlRegistry = claudeRemoteControl
+): Promise<{ fence: number; cursor: AgentJournalCursor } | null> {
+  const immediate = registry.immediate(sessionId, command)
+  const first = immediate ?? registry.pending(command)
+  const notice = await host
+    .appendOrcaNotice(sessionId, rowId, first.text, first.tone)
+    .catch(() => null)
+  if (notice && !immediate) {
     void registry
       .run(sessionId, command)
       .then((note) => host.appendOrcaNotice(sessionId, rowId, note.text, note.tone))
       .catch(() => undefined)
   }
-  return acceptedOrcaCommandReply(clientOperationId, notice)
+  return notice
 }
