@@ -116,12 +116,15 @@ function RemoteControlButton({
   const remote = useRemoteControl(target, chatId, open)
   const { view } = remote
   // The `⋯` menu's entry opens this popover (a keyboard path to the same control).
+  // Requests made before this button mounted are not replayed.
   const openRequests = useRemoteControlOpenRequests(chatId)
-  useEffect(() => {
-    if (openRequests > 0) {
+  const [seenRequests, setSeenRequests] = useState(openRequests)
+  if (openRequests !== seenRequests) {
+    setSeenRequests(openRequests)
+    if (openRequests > seenRequests) {
       setOpen(true)
     }
-  }, [openRequests])
+  }
   if (view.kind === 'unsupported') {
     return null
   }
@@ -158,7 +161,7 @@ function RemoteControlButton({
       </Tooltip>
       <PopoverContent
         align="end"
-        className="w-72 p-3"
+        className="w-72"
         onClick={(event) => event.stopPropagation()}
         // Opened from the `⋯` menu, focus returns to that menu's trigger first; keep the popover.
         onFocusOutside={(event) => event.preventDefault()}
@@ -212,7 +215,7 @@ function RemoteControlPanel({
   return (
     <div className="flex flex-col gap-3 text-xs">
       <div className="flex items-center justify-between gap-2">
-        <Label htmlFor={switchId} className="text-sm font-medium">
+        <Label htmlFor={switchId}>
           {t('overhedge.remoteControl.title', 'Remote Control')}
         </Label>
         <Switch
@@ -230,7 +233,7 @@ function RemoteControlPanel({
       </div>
       {note ? <p className="text-muted-foreground">{note}</p> : null}
       <div className="flex flex-col gap-1">
-        <Label htmlFor={nameId} className="text-xs text-muted-foreground">
+        <Label htmlFor={nameId} variant="settings">
           {t('overhedge.remoteControl.sessionName', 'Session name')}
         </Label>
         <Input
@@ -239,7 +242,6 @@ function RemoteControlPanel({
           maxLength={OVERHEDGE_REMOTE_CONTROL_NAME_MAX}
           disabled={!editable || busy}
           placeholder={t('overhedge.remoteControl.namePlaceholder', "Claude's default name")}
-          className="h-7 text-xs"
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && editable && !busy) {

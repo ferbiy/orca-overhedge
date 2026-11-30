@@ -125,7 +125,7 @@ export function isMethodNotFound(error: unknown): boolean {
     typeof error === 'object' &&
     error !== null &&
     'code' in error &&
-    (error as { code?: unknown }).code === 'method_not_found'
+    error.code === 'method_not_found'
   )
 }
 
