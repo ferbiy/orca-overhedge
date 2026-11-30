@@ -1,46 +1,71 @@
 // Overhedge: "Send to chat…" delivery. See OVERHEDGE.md, "Send to chat".
 //
-// A person's message goes as ordinary agent mail from the chat they send it from, so the
-// recipient sees that sender and can reply to it: the request `orchestration send` makes when that
-// chat's agent runs it, sent in process with the chat's Orca session as its caller evidence. The
-// dispatcher then verifies that the chat runs on this host and may act, routes `--on` to a paired
-// server's peer mail, and keeps a retried request id to one mail.
-import { randomUUID } from 'node:crypto'
-import type { RpcRequest, RpcResponse } from '../runtime/rpc/core'
+// A person's message goes as ordinary agent mail from the chat they send it from, so the recipient
+// sees that sender and can reply to it. Nothing here claims an identity: the sending chat is
+// verified as upstream verifies an acting session (it runs on this host and may act now), its
+// caller is built the way upstream's settled-worker follow-through builds one, and the registered
+// `orchestration.send` handler runs with it, so that handler's own access check, routing and
+// `--on` peer mail all apply. Only the owner's desktop window may ask for this (see
+// refuseUnlessOwnerDesktop).
+import type { RpcContext } from '../runtime/rpc/core'
+import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
+import type { OrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
+import type { OrchestrationSessionParty } from '../runtime/orchestration/addressing/orchestration-party'
+import type { OrchestrationSessionCaller } from '../runtime/orchestration/addressing/orchestration-caller-identity'
 import { OrchestrationError } from '../runtime/orchestration/orchestration-error'
-import { ORCHESTRATION_CONTRACT_VERSION } from '../../shared/orchestration/orchestration-runtime-capabilities'
 import {
+  describeSendToChatTextProblem,
+  sendToChatBody,
   sendToChatMailType,
   sendToChatSubject,
   sendToChatTextProblem,
-  SEND_TO_CHAT_BODY_MAX,
-  type SendToChatParamsInput,
-  type SendToChatResult,
+  type SendToChatReceipt,
+  type SendToChatRequest,
   type SendToChatWarning
 } from '../../shared/chat-mentions/send-to-chat-contract'
 
 const NOTHING_SENT = { effectsApplied: false } as const
 
-/** Runs one runtime request in process, as the local `orca` CLI would. */
-export type SendToChatDispatch = (request: RpcRequest) => Promise<RpcResponse>
+/** The `orchestration.send` params this sends with; the handler parses them as the CLI's are. */
+export type SendToChatMailParams = {
+  from: string
+  to: string
+  on?: string
+  type: string
+  subject: string
+  body: string
+}
 
-export function sendToChatRequest(params: SendToChatParamsInput): RpcRequest {
-  return {
-    id: randomUUID(),
-    authToken: 'overhedge-send-to-chat',
-    method: 'orchestration.send',
-    orchestrationContractVersion: ORCHESTRATION_CONTRACT_VERSION,
-    orchestrationRequestId: `send-to-chat:${params.requestId}`,
-    // The chat's own Orca session, as its agent's environment would carry it.
-    orchestrationCompatibilityEvidence: { agentSessionId: params.from },
-    params: {
-      from: `orca_session_id:${params.from}`,
-      to: params.to,
-      ...(params.on ? { on: params.on } : {}),
-      type: sendToChatMailType(params.kind),
-      subject: sendToChatSubject(params.kind),
-      body: params.body
-    }
+export type SendToChatDeps = {
+  /** Upstream's readActingSessionRecord: refuses a session that is not on this host or may not act. */
+  readActingSession: (
+    sessionId: string
+  ) => Promise<{ sessionId: OrcaSessionId; record: AgentSessionRecord }>
+  /** Upstream's resolveOrcaSessionParty against this host's orchestration database. */
+  partyOf: (sessionId: OrcaSessionId) => OrchestrationSessionParty
+  /** The registered `orchestration.send` handler, run with this caller. */
+  send: (params: SendToChatMailParams, caller: OrchestrationSessionCaller) => Promise<unknown>
+}
+
+/** Only the person at this computer, in an Orca window, may write into another chat as one of
+ *  their chats: never the `orca` CLI an agent runs, a plugin, a phone, or a paired client. */
+export function refuseUnlessOwnerDesktop(
+  ctx: Pick<RpcContext, 'caller' | 'clientId' | 'plugin' | 'pairedDeviceId' | 'callerScope'> &
+    Partial<Pick<RpcContext, 'clientKind'>>
+): void {
+  const owner =
+    ctx.caller?.kind === 'desktop' &&
+    ctx.clientId === 'desktop-renderer' &&
+    ctx.plugin === undefined &&
+    !ctx.pairedDeviceId &&
+    ctx.clientKind !== 'mobile' &&
+    (ctx.callerScope === undefined || ctx.callerScope.kind === 'owner')
+  if (!owner) {
+    throw new OrchestrationError(
+      'forbidden',
+      'Send to chat is for the person using Orca on this computer, from an Orca window. Agents send with orca orchestration send. Nothing was sent.',
+      NOTHING_SENT
+    )
   }
 }
 
@@ -63,50 +88,120 @@ function warningsOf(result: unknown): SendToChatWarning[] {
   })
 }
 
-function messageIdOf(result: unknown): string | null {
+function messageIdOf(result: unknown): string {
   if (!result || typeof result !== 'object' || !('message' in result)) {
-    return null
+    return ''
   }
   const { message } = result
   return message && typeof message === 'object' && 'id' in message && typeof message.id === 'string'
     ? message.id
-    : null
+    : ''
 }
 
-/** Sends the person's message as mail from `params.from`. Throws the refusal, with its code, when
- *  nothing was sent. */
+function serverOf(result: unknown): string | undefined {
+  return result && typeof result === 'object' && 'server' in result && typeof result.server === 'string'
+    ? result.server
+    : undefined
+}
+
+/** Sends the person's message as mail from the chat `request.from`. Throws the refusal, with its
+ *  code, when nothing was sent. */
 export async function sendToChatMail(
-  params: SendToChatParamsInput,
-  dispatch: SendToChatDispatch
-): Promise<Exclude<SendToChatResult, { probe: true }>> {
-  // The typed text is checked in the dialog too; the body here also carries the reply note.
-  const problem = sendToChatTextProblem(params.body, SEND_TO_CHAT_BODY_MAX)
+  request: SendToChatRequest,
+  deps: SendToChatDeps
+): Promise<SendToChatReceipt> {
+  const problem = sendToChatTextProblem(request.message)
   if (problem) {
     throw new OrchestrationError(
       'invalid_argument',
-      problem === 'slash'
-        ? 'A message may not start with "/": a chat would run it as a command. Nothing was sent.'
-        : problem === 'too-long'
-          ? 'The message is too long. Nothing was sent.'
-          : problem === 'empty'
-            ? 'The message is empty. Nothing was sent.'
-            : 'The message holds characters a chat would not show as text. Nothing was sent.',
+      `${describeSendToChatTextProblem(problem)} Nothing was sent.`,
       NOTHING_SENT
     )
   }
-  const response = await dispatch(sendToChatRequest(params))
-  if (!response.ok) {
-    throw new OrchestrationError(response.error.code, response.error.message, response.error.data)
-  }
-  const { result } = response
-  const server =
-    result && typeof result === 'object' && 'server' in result && typeof result.server === 'string'
-      ? result.server
-      : undefined
+  // The sending chat must be one of this host's sessions that may act right now.
+  const { sessionId, record } = await deps.readActingSession(request.from)
+  const caller: OrchestrationSessionCaller = Object.freeze({
+    ...deps.partyOf(sessionId),
+    sessionId,
+    workspaceId: record.location.workspaceId
+  })
+  const result = await deps.send(
+    {
+      // The chat's own mailbox: where the recipient's reply lands.
+      from: caller.address,
+      to: request.to,
+      ...(request.on ? { on: request.on } : {}),
+      type: sendToChatMailType(request.kind),
+      subject: sendToChatSubject(request.kind),
+      body: sendToChatBody({
+        fromLabel: request.fromLabel,
+        message: request.message,
+        ...(request.includeLink
+          ? { link: { address: caller.address, sameHost: request.on === undefined } }
+          : {})
+      })
+    },
+    caller
+  )
+  const server = serverOf(result)
   return {
-    messageId: messageIdOf(result) ?? '',
-    to: params.to,
+    messageId: messageIdOf(result),
+    to: request.to,
     ...(server ? { server } : {}),
     warnings: warningsOf(result)
   }
+}
+
+const REQUEST_TTL_MS = 15 * 60_000
+const REQUESTS_KEPT = 256
+
+type Kept = { at: number; receipt: Promise<SendToChatReceipt> }
+
+/** One mail per request id: a retry of a send that went (or is still going) gets that send's
+ *  receipt; a retry of one refused before any effect sends again. In memory, for this process. */
+export class SendToChatRequests {
+  private readonly kept = new Map<string, Kept>()
+
+  constructor(private readonly now: () => number = Date.now) {}
+
+  run(
+    key: { from: string; requestId: string },
+    send: () => Promise<SendToChatReceipt>
+  ): Promise<SendToChatReceipt> {
+    const id = `${key.from}\0${key.requestId}`
+    const at = this.now()
+    for (const [kept, entry] of this.kept) {
+      if (at - entry.at > REQUEST_TTL_MS) {
+        this.kept.delete(kept)
+      }
+    }
+    const existing = this.kept.get(id)
+    if (existing) {
+      return existing.receipt
+    }
+    const receipt = send()
+    this.kept.set(id, { at, receipt })
+    if (this.kept.size > REQUESTS_KEPT) {
+      const oldest = this.kept.keys().next().value
+      if (oldest !== undefined) {
+        this.kept.delete(oldest)
+      }
+    }
+    receipt.catch((error: unknown) => {
+      if (!effectsMayHaveApplied(error)) {
+        this.kept.delete(id)
+      }
+    })
+    return receipt
+  }
+}
+
+function effectsMayHaveApplied(error: unknown): boolean {
+  const data = error instanceof OrchestrationError ? error.data : undefined
+  return !(
+    data &&
+    typeof data === 'object' &&
+    'effectsApplied' in data &&
+    data.effectsApplied === false
+  )
 }
