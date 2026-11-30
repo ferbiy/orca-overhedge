@@ -6,6 +6,11 @@ const rpc = vi.hoisted(() => ({ call: vi.fn() }))
 vi.mock('../../../runtime/rpc/calls/runtime-rpc-call', () => ({
   callRuntimeRpc: (...args: unknown[]) => rpc.call(...args)
 }))
+// The real module pulls in the whole store; the client only needs a per-host key.
+vi.mock('../../../runtime/native-chat/session-ownership/structured-agent-session-owner', () => ({
+  executionHostIdForStructuredTarget: (target: RuntimeClientTarget) =>
+    target.kind === 'local' ? 'local' : `env:${target.environmentId}`
+}))
 
 const {
   announceClaudeChatAccountsChanged,

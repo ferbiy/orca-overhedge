@@ -14,7 +14,6 @@ type UncataloguedMethod =
   | 'orchestration.taskUpdate'
   // Overhedge fork-only method (claude-chat-account-rpc.ts).
   | 'accounts.migrateClaudeChats'
-  | 'accounts.claudeChatAccounts'
 
 type IsAny<T> = 0 extends 1 & T ? true : false
 

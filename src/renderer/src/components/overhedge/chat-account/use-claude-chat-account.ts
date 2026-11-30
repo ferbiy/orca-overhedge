@@ -7,6 +7,7 @@ import {
   readClaudeChatAccount,
   type ClaudeChatAccountRead
 } from './claude-chat-account-client'
+import { installWindowVisibilityInterval } from '../../../lib/window-activity/window-visibility-interval'
 
 const REREAD_MS = 60_000
 
@@ -54,14 +55,14 @@ export function useClaudeChatAccount(
     }
     read(true)
     const off = onClaudeChatAccountsChanged(target, () => read(false))
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        read(true)
-      }
-    }, REREAD_MS)
+    const stop = installWindowVisibilityInterval({
+      run: () => read(true),
+      intervalMs: REREAD_MS,
+      slowWhileUnfocused: true
+    })
     return () => {
       off()
-      window.clearInterval(timer)
+      stop()
     }
   }, [target, enabled, read])
   const refresh = useCallback(() => read(false), [read])

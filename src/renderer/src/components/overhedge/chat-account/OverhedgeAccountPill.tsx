@@ -68,14 +68,14 @@ export function OverhedgeAccountPill({
             <Button
               type="button"
               variant="pane-title"
-              size="xs"
+              size="inlineChip"
               aria-label={ariaLabel}
               data-overhedge-account-pill=""
-              className="h-6 max-w-32 gap-1 rounded-full px-2 text-[11px] font-medium"
+              className="max-w-32"
               onClick={(event) => event.stopPropagation()}
             >
               <UserRound className="size-3 shrink-0" aria-hidden />
-              <span className="min-w-0 truncate">{view.short}</span>
+              <span className="min-w-0 truncate text-[11px] font-medium">{view.short}</span>
               {view.stale ? (
                 <AlertTriangle className="size-3 shrink-0 text-amber-500" aria-hidden />
               ) : view.switchesAtNextMessage ? (
