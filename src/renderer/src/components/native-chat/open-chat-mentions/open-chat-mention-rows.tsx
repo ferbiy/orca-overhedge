@@ -14,7 +14,8 @@ import {
   rankNativeChatCrewMentions,
   type CrewAgentMentions
 } from '../../orchestration-crew/native-chat-crew-mentions'
-import { encodeOpenChatHostKey, openChatKindLabel } from './open-chat-reference'
+import { encodeOpenChatHostKey } from './open-chat-reference'
+import { openChatKindLabel } from '../../../../../shared/chat-routing/chat-directory-contracts'
 
 const OPEN_CHAT_VALUE = 'open-chat:'
 const SEPARATOR = ' · '

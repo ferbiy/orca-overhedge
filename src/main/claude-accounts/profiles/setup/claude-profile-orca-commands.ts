@@ -1,4 +1,5 @@
-// Overhedge: `/orca-account` and `/orca-migrate` for Claude running in an Orca terminal pane.
+// Overhedge: `/orca-account` and `/orca-migrate` for Claude running in an Orca terminal pane, and
+// `/orca-chat` (`orca chat send`, see OVERHEDGE.md "Send to any chat by name").
 // Chat-UI chats get these commands from Orca itself (claude-chat-account-slash.ts); a terminal
 // `claude` only knows Claude Code custom commands, so account setup (which runs on every Claude
 // launch Orca routes) writes them as `<default home>/commands/orca-*.md`. The default home
@@ -28,13 +29,17 @@ const ALLOWED_TOOLS = [
   'Bash(printenv ORCA_PANE_KEY)'
 ].join(', ')
 
-function frontmatter(description: string, argumentHint: string): string {
+function frontmatter(
+  description: string,
+  argumentHint: string,
+  options: { allowedTools?: string; modelInvocable?: boolean } = {}
+): string {
   return [
     '---',
     `description: ${JSON.stringify(description)}`,
     `argument-hint: ${JSON.stringify(argumentHint)}`,
-    `allowed-tools: ${ALLOWED_TOOLS}`,
-    'disable-model-invocation: true',
+    `allowed-tools: ${options.allowedTools ?? ALLOWED_TOOLS}`,
+    `disable-model-invocation: ${options.modelInvocable ? 'false' : 'true'}`,
     '---',
     `<!-- ${ORCA_CLAUDE_COMMAND_MARKER}. Orca rewrites this file; put your own commands in other files. -->`
   ].join('\n')
@@ -114,8 +119,34 @@ const ORCA_MIGRATE = [
   ''
 ].join('\n')
 
+// Model-invocable on purpose: its description is how a Claude learns `orca chat send` exists.
+// Only the listing is pre-allowed; a send still asks.
+const ORCA_CHAT = [
+  frontmatter(
+    'Orca: message another open Orca chat (this host or a paired server) by the name its user gave it: orca chat send',
+    '[<chat name> <message>]',
+    {
+      allowedTools: ['Bash(orca chat list:*)', `Bash(${CLI} chat list:*)`].join(', '),
+      modelInvocable: true
+    }
+  ),
+  '',
+  "Orca's `/orca-chat`. Arguments: `$ARGUMENTS`",
+  '',
+  `- No arguments: run \`${CLI} chat list\` and show the chats by name, host and workspace.`,
+  '- Otherwise the first word (or a "quoted" name) is the chat, the rest the message. Run',
+  `  \`${CLI} chat send --to "<chat>" --body "<message>" --dry-run\`, show where it would go, then`,
+  '  the same command without `--dry-run`. If Orca lists several chats for that name, show them',
+  '  and ask which one; never pick one yourself.',
+  '- `--type question` when you expect an answer (default `status`: nothing comes back). Answer a',
+  `  message you got with \`${CLI} chat reply --id <message id> --body "<text>"\`; do not answer a`,
+  '  `status` message.',
+  ''
+].join('\n')
+
 export const ORCA_CLAUDE_COMMAND_FILES: Readonly<Record<string, string>> = {
   'orca-account.md': ORCA_ACCOUNT,
+  'orca-chat.md': ORCA_CHAT,
   'orca-migrate.md': ORCA_MIGRATE
 }
 
