@@ -78,7 +78,10 @@ export const SERVER_CHAT_MAIL_METHODS = [
           NOTHING_CHANGED
         )
       }
-      if (!(await pairedServers()).some((s) => s.environmentId === params.environmentId)) {
+      const paired = await ctx.runtime
+        .resolveOrchestrationWorkerServer(params.environmentId)
+        .catch(() => null)
+      if (!paired) {
         throw new OrchestrationError(
           'not_found',
           'That server is not paired with this computer. Nothing was changed.',

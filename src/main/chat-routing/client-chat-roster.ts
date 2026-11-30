@@ -21,6 +21,7 @@ import {
   type ClientChatRosterWire
 } from '../../shared/chat-routing/client-chat-roster-contract'
 import { toSafeDisplayLine } from '../../shared/text/display-text-safety'
+import type { ClientAskListenerOwner } from '../runtime/orchestration/federation/client-asks/client-ask-listeners'
 import { isClientChatServerAllowed } from './client-chat-grant'
 
 // ---------------------------------------------------------------------------------------------
@@ -32,16 +33,23 @@ const ROSTER_FRESH_MS = 10_000
 type LocalChatsReader = () => Promise<OpenChatRow[]>
 type RosterCache = { rows: OpenChatRow[]; readAt: number; reading: boolean }
 
-const rosterCaches = new WeakMap<object, RosterCache>()
+/** The desktop runtime a pull loop runs in, as `pairedServerPullParams` types it; the real one can
+ *  also read this computer's workspaces. */
+export type ClientChatDesktop = {
+  bots: unknown
+  getWorktreePs?: OrcaRuntimeService['getWorktreePs']
+}
 
-type WorktreeRuntime = Pick<OrcaRuntimeService, 'getWorktreePs'>
+const rosterCaches = new WeakMap<ClientChatDesktop, RosterCache>()
 
-function isWorktreeRuntime(runtime: object): runtime is WorktreeRuntime {
-  return 'getWorktreePs' in runtime && typeof runtime.getWorktreePs === 'function'
+type WorktreeRuntime = ClientChatDesktop & Pick<OrcaRuntimeService, 'getWorktreePs'>
+
+function isWorktreeRuntime(runtime: ClientChatDesktop): runtime is WorktreeRuntime {
+  return typeof runtime.getWorktreePs === 'function'
 }
 
 /** This desktop's own open chats, as `agent.listOpenChats` answers them. */
-function defaultReader(runtime: object): LocalChatsReader | null {
+function defaultReader(runtime: ClientChatDesktop): LocalChatsReader | null {
   if (!isWorktreeRuntime(runtime)) {
     return null
   }
@@ -53,7 +61,7 @@ function defaultReader(runtime: object): LocalChatsReader | null {
 }
 
 function latestLocalChats(
-  runtime: object,
+  runtime: ClientChatDesktop,
   reader: LocalChatsReader | null,
   now: number
 ): OpenChatRow[] {
@@ -79,7 +87,7 @@ function latestLocalChats(
 /** The `chats` field of this desktop's pull: always present (so the server knows this Orca can take
  *  chat mail), with the chats only when a person here allowed this server. */
 export function clientChatRosterParams(
-  runtime: object,
+  runtime: ClientChatDesktop,
   db: OrchestrationDb,
   asks: { serverKey: string } | null | undefined,
   options: { reader?: LocalChatsReader; now?: number } = {}
@@ -121,9 +129,9 @@ export type ClientChatRosterEntry = {
   seenAt: number
 }
 
-const rostersByOwner = new WeakMap<object, Map<string, ClientChatRosterEntry>>()
+const rostersByOwner = new WeakMap<ClientAskListenerOwner, Map<string, ClientChatRosterEntry>>()
 
-function rostersOf(owner: object): Map<string, ClientChatRosterEntry> {
+function rostersOf(owner: ClientAskListenerOwner): Map<string, ClientChatRosterEntry> {
   let rosters = rostersByOwner.get(owner)
   if (!rosters) {
     rosters = new Map()
@@ -136,7 +144,7 @@ const keyOf = (deviceId: string, installationId: string): string => `${deviceId}
 
 /** A pull named this computer: what it said about its chats replaces what it said before. */
 export function noteClientChatRoster(
-  owner: object,
+  owner: ClientAskListenerOwner,
   caller: { deviceId: string; fingerprint: string },
   pull: z.infer<typeof PeerMailClientAsksPull>,
   now: number = Date.now()
@@ -165,7 +173,7 @@ export function noteClientChatRoster(
 
 /** The list a computer gave on its latest pull, if it pulled since this Orca started. */
 export function clientChatRosterFor(
-  owner: object,
+  owner: ClientAskListenerOwner,
   deviceId: string,
   installationId: string
 ): ClientChatRosterEntry | undefined {
@@ -174,7 +182,7 @@ export function clientChatRosterFor(
 
 /** Every computer that named itself within the queue's lifetime, newest first. */
 export function rememberedClientChatRosters(
-  owner: object,
+  owner: ClientAskListenerOwner,
   now: number = Date.now()
 ): ClientChatRosterEntry[] {
   return [...rostersOf(owner).values()]
@@ -184,7 +192,7 @@ export function rememberedClientChatRosters(
 
 /** The remembered computers a `--on-client` selector names: by installation id, else by name. */
 export function rememberedClientChatRostersFor(
-  owner: object,
+  owner: ClientAskListenerOwner,
   selector: string,
   now: number = Date.now()
 ): ClientChatRosterEntry[] {
@@ -194,10 +202,4 @@ export function rememberedClientChatRostersFor(
   return byId.length > 0
     ? byId
     : all.filter((entry) => entry.name.trim().toLowerCase() === wanted.toLowerCase())
-}
-
-/** Tests only. */
-export function forgetClientChatRosters(owner: object): void {
-  rostersByOwner.delete(owner)
-  rosterCaches.delete(owner)
 }

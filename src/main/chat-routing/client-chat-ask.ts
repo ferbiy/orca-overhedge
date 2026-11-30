@@ -13,7 +13,6 @@ import {
 import { CLIENT_ENVIRONMENT_PREFIX } from '../runtime/orchestration/federation/client-asks/client-ask-environment'
 import { forgetPeerQuestionOut } from '../runtime/orchestration/federation/peer-mail/peer-questions-out'
 import { peerMailLocalRecipient } from '../runtime/orchestration/federation/peer-mail/peer-mail-delivery'
-import { runLifecycleWriteTransaction } from '../runtime/orchestration/db/lifecycle-write-transaction-runner'
 import { resolveBareOrchestrationRecipient } from '../runtime/rpc/methods/orchestration/messaging/recipient-routing'
 import {
   CLIENT_CHAT_QUEUE_TTL_MS,
@@ -76,7 +75,10 @@ export function requireClientForAsk(
   if (!isClientChatTarget(to)) {
     return requireListeningClient(runtime, selector, nothingDone)
   }
-  scheduleClientChatExpiry(runtime)
+  // After a restart nothing is armed yet: mail queued before it still expires.
+  if (!expiryTimers.has(runtime)) {
+    scheduleClientChatExpiry(runtime)
+  }
   let live: ClientAskListener | null = null
   let offline: unknown = null
   try {
@@ -120,6 +122,7 @@ export function requireClientForAsk(
     pullId: -1
   }
   awayClients.add(away)
+  armExpiryForNewMail(runtime)
   return away
 }
 
@@ -143,24 +146,71 @@ export function clientChatQueuedReceipt(
 // Expiry
 // ---------------------------------------------------------------------------------------------
 
-const EXPIRY_SWEEP_MS = 10 * 60 * 1000
-const sweeping = new WeakSet<object>()
+// One deadline timer per runtime, armed for the oldest waiting chat mail and stopped once none
+// waits: never a fixed cadence. At least a minute apart, so a row it can't settle never spins it.
+const MIN_EXPIRY_DELAY_MS = 60_000
+const expiryTimers = new WeakMap<OrcaRuntimeService, { at: number; timer: ReturnType<typeof setTimeout> }>()
 
-/** Starts the sweep for this runtime once: what waited past its lifetime is dropped and its
- *  sender told. Unref'd, so it never keeps a process alive. */
-export function scheduleClientChatExpiry(runtime: OrcaRuntimeService): void {
-  if (sweeping.has(runtime)) {
+function armExpiry(runtime: OrcaRuntimeService, at: number, now: number): void {
+  const armed = expiryTimers.get(runtime)
+  if (armed && armed.at <= at) {
     return
   }
-  sweeping.add(runtime)
-  const timer = setInterval(() => {
-    try {
-      expireClientChatAsks(runtime)
-    } catch (error) {
-      console.warn('[overhedge] Expiring queued chat mail failed:', error)
-    }
-  }, EXPIRY_SWEEP_MS)
+  if (armed) {
+    clearTimeout(armed.timer)
+  }
+  const timer = setTimeout(
+    () => {
+      expiryTimers.delete(runtime)
+      try {
+        expireClientChatAsks(runtime)
+        scheduleClientChatExpiry(runtime)
+      } catch (error) {
+        console.warn('[overhedge] Expiring queued chat mail failed:', error)
+      }
+    },
+    Math.max(at - now, MIN_EXPIRY_DELAY_MS)
+  )
   timer.unref?.()
+  expiryTimers.set(runtime, { at, timer })
+}
+
+/** Arms the expiry for the oldest chat mail still waiting here, if any. */
+export function scheduleClientChatExpiry(
+  runtime: OrcaRuntimeService,
+  now: number = Date.now()
+): void {
+  const oldest = oldestWaitingChatAsk(runtime.getOrchestrationDb())
+  if (oldest !== null) {
+    armExpiry(runtime, oldest + CLIENT_CHAT_QUEUE_TTL_MS, now)
+  }
+}
+
+/** Mail just queued for an away computer: it expires one lifetime from now. */
+function armExpiryForNewMail(runtime: OrcaRuntimeService, now: number = Date.now()): void {
+  armExpiry(runtime, now + CLIENT_CHAT_QUEUE_TTL_MS, now)
+}
+
+const WAITING_SQL = `SELECT i.dispatch_id, i.message_id, i.payload, i.created_at
+  FROM federation_relay_items i
+  JOIN peer_mail_conversations c ON c.conversation_id = i.dispatch_id
+  WHERE i.direction = 'to_worker' AND i.kind = 'client_ask' AND i.acked_at IS NULL
+    AND c.role = 'home' AND c.environment_id LIKE ?1`
+
+function sqliteTime(value: unknown): number | null {
+  const parsed = typeof value === 'string' ? Date.parse(`${value.replace(' ', 'T')}Z`) : NaN
+  return Number.isFinite(parsed) ? parsed : null
+}
+
+function oldestWaitingChatAsk(db: OrchestrationDb): number | null {
+  for (const row of db.db
+    .prepare(`${WAITING_SQL} ORDER BY i.created_at LIMIT 200`)
+    .all(`${CLIENT_ENVIRONMENT_PREFIX}%`)) {
+    if (chatTargetOf(String(row.payload))) {
+      return sqliteTime(row.created_at)
+    }
+  }
+  return null
 }
 
 type WaitingRow = {
@@ -172,13 +222,7 @@ type WaitingRow = {
 function waitingTooLong(db: OrchestrationDb, ttlMs: number): WaitingRow[] {
   const seconds = Math.max(0, Math.floor(ttlMs / 1000))
   return db.db
-    .prepare(
-      `SELECT i.dispatch_id, i.message_id, i.payload FROM federation_relay_items i
-       JOIN peer_mail_conversations c ON c.conversation_id = i.dispatch_id
-       WHERE i.direction = 'to_worker' AND i.kind = 'client_ask' AND i.acked_at IS NULL
-         AND c.role = 'home' AND c.environment_id LIKE ?
-         AND i.created_at <= datetime('now', ?)`
-    )
+    .prepare(`${WAITING_SQL} AND i.created_at <= datetime('now', ?2)`)
     .all(`${CLIENT_ENVIRONMENT_PREFIX}%`, `-${seconds} seconds`)
     .map((row) => ({
       conversationId: String(row.dispatch_id),
@@ -217,34 +261,30 @@ export function expireClientChatAsks(
     const conversation = db.getPeerMailConversation(row.conversationId)
     const handle = conversation ? peerMailLocalRecipient(runtime, conversation) : ''
     const recipient = handle ? resolveBareOrchestrationRecipient({ runtime, db, handle }) : null
-    const told = runLifecycleWriteTransaction(db.db, 'overhedge_client_chat_expiry', () => {
-      const acked = db.db
-        .prepare(
-          `UPDATE federation_relay_items SET acked_at = datetime('now')
-           WHERE dispatch_id = ? AND direction = 'to_worker' AND message_id = ? AND acked_at IS NULL`
-        )
-        .run(row.conversationId, row.messageId).changes
-      if (acked === 0) {
-        return { dropped: false, told: null }
-      }
-      forgetPeerQuestionOut(db, row.messageId)
-      if (!handle) {
-        return { dropped: true, told: null }
-      }
-      const notice = db.insertMessage({
-        from: 'orca',
-        to: recipient?.ok ? recipient.to : handle,
-        subject: 'Not delivered',
-        body: `Your message ${row.messageId} to ${to} was not delivered: that computer did not connect to this Orca within 24 hours, so it was dropped. Send it again once it is connected (orca chat list shows it as connected).`,
-        threadId: row.messageId,
-        runId: recipient?.ok ? recipient.runId : undefined
-      })
-      return { dropped: true, told: notice }
-    })
-    dropped += told.dropped ? 1 : 0
-    if (told.told) {
-      runtime.notifyMessageArrived(told.told.to_handle, told.told.type)
+    // Acknowledged first, so the computer can no longer take it; then its sender is told once.
+    const acked = db.db
+      .prepare(
+        `UPDATE federation_relay_items SET acked_at = datetime('now')
+         WHERE dispatch_id = ? AND direction = 'to_worker' AND message_id = ? AND acked_at IS NULL`
+      )
+      .run(row.conversationId, row.messageId).changes
+    if (acked === 0) {
+      continue
     }
+    dropped += 1
+    forgetPeerQuestionOut(db, row.messageId)
+    if (!handle) {
+      continue
+    }
+    const told = db.insertMessage({
+      from: 'orca',
+      to: recipient?.ok ? recipient.to : handle,
+      subject: 'Not delivered',
+      body: `Your message ${row.messageId} to ${to} was not delivered: that computer did not connect to this Orca within 24 hours, so it was dropped. Send it again once it is connected (orca chat list shows it as connected).`,
+      threadId: row.messageId,
+      runId: recipient?.ok ? recipient.runId : undefined
+    })
+    runtime.notifyMessageArrived(told.to_handle, told.type)
   }
   return dropped
 }

@@ -16,7 +16,7 @@ import {
 import { clientEnvironmentId } from '../../../../orchestration/federation/client-asks/client-ask-environment'
 import {
   lastClientAskName,
-  requireListeningClient
+  type requireListeningClient
 } from '../../../../orchestration/federation/client-asks/client-ask-listeners'
 import { queueClientItem } from '../../../../orchestration/federation/client-asks/client-ask-queue'
 import { clientAskRootSession } from '../../../../orchestration/federation/client-asks/client-ask-root-session'
