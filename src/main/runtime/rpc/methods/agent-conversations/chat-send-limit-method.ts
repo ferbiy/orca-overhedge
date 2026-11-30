@@ -3,9 +3,9 @@
 // "Chat send limits and hub relay".
 //
 // The CLI is a short-lived process, so its counts live here, in the host process it talks to.
-import { defineMethod } from '../runtime/rpc/core'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { connectedClientRosters } from '../runtime/orchestration/federation/client-asks/client-ask-listeners'
+import { defineMethod } from '../../core'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
+import { connectedClientRosters } from '../../../orchestration/federation/client-asks/client-ask-listeners'
 import {
   CHAT_SEND_LIMIT_METHOD,
   ChatSendLimitParams,
@@ -13,11 +13,11 @@ import {
   HubRelayComputersParams,
   type ChatSendLimitResult,
   type HubRelayComputersResult
-} from '../../shared/chat-routing/chat-send-limit-contract'
-import { auditChatSend, chatSendLimits } from './chat-send-limits'
+} from '../../../../../shared/chat-routing/chat-send-limit-contract'
+import { auditChatSend, chatSendLimits } from '../../../../chat-routing/chat-send-limits'
 
 // Loaded on first use, so the agent methods never pull the orchestration mail code in at startup.
-const hubRelayQueue = () => import('./hub-relay-queue')
+const hubRelayQueue = () => import('../../../../chat-routing/hub-relay-queue')
 
 /** Who a reply goes to: the sender of the message it answers, as this host stored it. */
 function replyRecipient(runtime: OrcaRuntimeService, messageId: string): string | null {

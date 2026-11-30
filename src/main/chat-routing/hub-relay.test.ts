@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock, type MockInstance } from 'vitest'
 import { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { generateId } from '../runtime/orchestration/db/generated-id'
@@ -29,7 +29,7 @@ describe('desktop hub relay', () => {
   let runtime: OrcaRuntimeService
   let call: MockInstance
   let conversationId: string
-  let deps: HubRelayDeps & { audit: ReturnType<typeof vi.fn> }
+  let deps: HubRelayDeps & { audit: Mock<HubRelayDeps['audit']> }
   let bOnline: boolean
 
   const asks: PairedServerAsks = {
@@ -99,7 +99,7 @@ describe('desktop hub relay', () => {
     conversationId = generateId('peerconv')
     deps = {
       limits: { check: () => ({ ok: true }), record: vi.fn() },
-      audit: vi.fn(),
+      audit: vi.fn<HubRelayDeps['audit']>(),
       now: () => 1_000
     }
   })

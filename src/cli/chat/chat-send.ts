@@ -170,8 +170,15 @@ export async function runChatSend(
   const directory = await deps.directory({ localOnly })
   const resolution = resolveChatAddress(directory, parsed.address)
   if (!resolution.ok) {
-    if (resolution.code === 'host_unknown' && host !== undefined && deps.hubComputers) {
-      return sendThroughHub(request, { ...parsed.address, host }, subject, resolution.message, deps)
+    const hubComputers = deps.hubComputers
+    if (resolution.code === 'host_unknown' && host !== undefined && hubComputers) {
+      return sendThroughHub(
+        request,
+        { ...parsed.address, host },
+        subject,
+        resolution.message,
+        { ...deps, hubComputers }
+      )
     }
     throw new ChatSendRefusal(resolution.code, resolution.message, resolution.candidates)
   }

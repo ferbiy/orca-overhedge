@@ -132,6 +132,10 @@ Remote Control test. Then the `overhedge/peers` code commits were cherry-picked 
 - Send to chat: a "Send to chat…" picker sends a person's message from the chat they are in to
   any other open chat on this computer or a paired server, as agent mail the recipient can reply
   to. See "Send to chat" below.
+- Chat send limits and hub relay: every fork chat send (Send to chat, `orca chat send | reply`, the
+  hub) is rate limited per (sender, recipient) and audited without bodies; a server can reach a
+  chat on another server it is not paired with through the desktop as hub, after the founder
+  allows that server pair once. See "Chat send limits and hub relay" below.
 
 ## Overlap with upstream (checked against v1.4.282)
 
@@ -802,6 +806,98 @@ ux-codex.md §3), doing exactly what `/rc` does.
   - `src/shared/rpc-contract/rpc-params-catalog.generated.ts`: +2, from
     `pnpm generate:rpc-params-catalog` (rerun it after a port instead of merging by hand).
 - QR code: the `qrcode` package upstream already ships (mobile page), so no lockfile change.
+
+## Chat send limits and hub relay (branch `overhedge/hub-relay`)
+
+routing.md §2.2 case 4, §2.4, §2.5 and §4 P2: loop and abuse limits on every chat send path the
+fork owns, and the desktop as hub for server → server chat mail when the two servers are not
+paired with each other.
+
+- **Send limits.** Per (sender, recipient): at most 10 messages per 10 minutes and 60 per hour
+  (`src/main/chat-routing/chat-send-limits.ts`). Past a limit nothing is sent and the refusal reads
+  "Too many messages to <name>; try again in N min. Nothing was sent." (code `rate_limited`). It
+  applies to `agent.sendToChat` (the Send to chat picker shows it as Refused with that reason; the
+  picker now also passes `toLabel`, the row's name), `orca chat send` and `orca chat reply` (the CLI
+  asks its host through `agent.chatSendLimit` `check`, then `record` after the send went; a reply's
+  recipient is the sender of the message it answers), and the hub relay (keyed by the asking server,
+  its root chat and sender, to `<target>@<server>`). Upstream orchestration mail (coordinator and
+  worker mail, `orca orchestration send`) is never counted.
+  - Storage: in memory, per host process; a restart forgets the counts. Chosen on purpose: the
+    limits stop ping-pong and floods within minutes, and a restart already breaks any loop, so a
+    persisted counter would add a table for no practical gain. The CLI is short-lived, so its counts
+    live in the host process it talks to. A host without `agent.chatSendLimit` (older build) limits
+    nothing and the CLI sends as before.
+  - Hops: a relayed item carries at most sender → hub → target (`CHAT_SEND_MAX_HOPS = 2`); a relay
+    address naming another relay is refused with `too_many_hops`. B receives the relayed message as
+    plain peer mail, so it can never be relayed on.
+  - Not built: routing.md's thread-depth cap (20 messages in a thread without a human turn).
+- **Audit.** One line per send in the host's log, on the sender's host and on the hub:
+  `[overhedge:chat-send] role=sender|hub path=… host="…" target="…" route=… length=N outcome=…`.
+  Never the message body or subject.
+- **Hub relay, how to use.** On server A, address a chat on server B by its id:
+  `orca chat send --to "orca_session_id:<id>@<B>" --body "…" [--type question] [--via <computer>]
+  [--queue] [--dry-run]`. `<B>` is B's name or environment id as the relaying computer knows it; a
+  name like `maestro@B` is refused (A has no directory of B's chats: run `orca chat list` on the
+  computer to get the id). When A is not paired with B and exactly one paired computer is connected
+  to A, that computer relays; `--via` picks one when several are. The receipt is `awaiting-approval`
+  (handed to the computer) or, with `--queue` and the computer offline, `queued`.
+  - On the computer (the hub): the first relay from A to B shows the same permission card a bot ask
+    shows ("<sender> wants to message <chat> on <B> on this computer", Allow once / Always allow
+    <A> / Deny) in A's asking chat. "Always allow" is the per-(A → B) grant; "Deny" sends "Declined
+    on <computer>" back. No new dialog. With the grant the hub forwards at once with its own `--on
+    B` peer mail, under A's message id (idempotent retries), and the sender label "… via
+    <computer>".
+  - Replies: B's reply comes back on the hub's own pull of B and goes on to A as the reply to A's
+    ask (it settles A's question). Refusals (unknown server, same server, limit, hops, expired, B
+    unreachable, B's Orca too old) reach A's asker as "Declined on <computer>: <reason>".
+  - `--queue`: the address carries a deadline (24 h). The ask waits in A's relay queue until the
+    computer pulls; the hub then waits for B while it is unreachable. Past the deadline the hub
+    declines it as expired, and A itself takes an unpulled one off its queue and tells the asker
+    ("Expired: …", swept on each `agent.chatSendLimit` call and every 10 min after a queued send).
+    Without `--queue` an offline computer or an unreachable B is refused at once.
+  - For always-on server ↔ server mail, pair the servers directly instead (`orca environment add`
+    on A with B's pairing code); `orca chat send --to …@B` then uses the existing `--on` route.
+- **Design notes.** The relay rides upstream's `--on-client` ask: A sends `orchestration send
+  --on-client <computer> --to hub-relay:<B>/<target>[;until=<ms>]`
+  (`src/shared/chat-routing/hub-relay-address.ts`), which upstream already queues for the computer
+  (its `to` check refuses only `run:`/`dispatch:`/`task:`/`@`), so **server A needs no fork code to
+  relay**, only to use `orca chat send`. The grant and the waiting asks reuse the paired-server
+  admission store (`paired_server_allowances` / `paired_server_asks`) under the pseudo agent id
+  `hub-relay:<B environment id>`; `pairedServerPullParams` only announces real bots, so the pseudo
+  id never reaches a server. The hub's conversation with B has local party `hub-relay:<A's
+  conversation id>`, which is how B's replies find A's conversation (no new table).
+- **Limits of this version.** A's agent can't answer B's reply through the hub again (a reply to the
+  relayed reply is not relayed); start a new `orca chat send`. No "delivered" receipt goes back to A
+  (it would wake A's chat for nothing); the hub's audit line has it. The hub must run this fork; an
+  upstream desktop declines `hub-relay:` asks as it declines any non-bot ask. Not tested live (no
+  real chats were messaged); covered by unit tests with a real orchestration database.
+- RPC: `agent.chatSendLimit({ action: 'check'|'record', from?, to?, host?, replyTo?, name?, path?,
+  route?, length? })` → `{ ok: true } | { ok: false, code, message, retryInMs? }`;
+  `agent.hubRelayComputers({})` → `{ computers: [{ name, onClient }] }` (paired computers that pulled
+  within the last minute).
+- Files (new): `src/main/chat-routing/{chat-send-limits,hub-relay,hub-relay-queue}.ts`, `src/main/runtime/rpc/methods/agent-conversations/chat-send-limit-method.ts`
+  (+ tests for the three chat-routing files), `src/shared/chat-routing/{hub-relay-address,chat-send-limit-contract}.ts`
+  (+ address test). Fork files changed: `src/main/chat-routing/send-to-chat-mail.ts` (limits +
+  audit deps), `src/main/runtime/rpc/methods/agent-conversations/send-to-chat-method.ts` (passes
+  them, `toLabel`), `src/shared/chat-mentions/send-to-chat-contract.ts` (`toLabel`),
+  `src/renderer/src/components/overhedge/send-to-chat/send-to-chat-send.ts` (sends `toLabel`),
+  `src/cli/chat/{chat-send,chat-commands,chat-specs}.ts` (hub route, `--via`, `--queue`, limits).
+- Upstream files touched (one-line slots/hooks):
+  - `src/main/runtime/orchestration/federation/peer-mail/peer-mail-relay.ts`: +9 -1 (import;
+    `importHubRelayAsk(...) ||` before `asksLoop.importAsk` in `pullOnce`; `forwardHubRelayReply`
+    first in `importItem`).
+  - `src/main/runtime/orchestration/federation/paired-server-asks/paired-server-ask-admission.ts`:
+    +4 (import; `if (isHubRelayRow(row)) return forwardHubRelayRow(...)` first in `admit`).
+  - `src/main/runtime/rpc/methods/paired-server-asks/paired-server-asks-methods.ts`: +2 -1 (import;
+    `?? hubRelayCardName(row)` for a relay card's `botName`).
+  - `src/renderer/src/components/native-chat/paired-server-asks/NativeChatPairedServerAskStack.tsx`:
+    +1 -1 (`card.botName` before `card.botId` in the card title).
+  - `src/main/runtime/rpc/methods/agent-conversations/agent-conversation-methods.ts`: +3 -1 (import,
+    spread of `CHAT_SEND_LIMIT_METHODS`).
+  - `src/shared/rpc-contract/rpc-params-catalog.generated.ts`: from `pnpm
+    generate:rpc-params-catalog` (rerun it after a port instead of merging by hand).
+  - Sibling `overhedge/server-to-mac` hooks `client-ask-send.ts` and `paired-server-ask-import.ts`;
+    this branch touches neither.
 
 ## Build a commit
 
