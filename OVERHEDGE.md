@@ -493,6 +493,53 @@ group (they don't know their own session and host); delivery to a chat on a pair
 through Orca's own `--on` mail, which was not exercised live here (no real chat was messaged).
 The server lists names only once its deb carries this change.
 
+## Account pill and usage-limit "Move this chat to" (branch `overhedge/account-pill`)
+
+Built 2026-11-30 (spec: `decisions/visual-and-routing/features-ui.md` P0 items 1 and 2, wording
+from `ux-codex.md` §§2-3).
+
+- **Account pill** (Claude chats only, in the chat pane header before the chat settings button): a
+  compact pill with the account's short name (the user's account name, else the part before `@`;
+  same-named accounts get their short id). Tooltip: the full label and why — "Pinned to this
+  chat", "From coordinator" or "Follows host default" — plus "switches at next message" while the
+  running Claude still uses another account, and a warning when the chat's pin names an account
+  this host no longer has. Click opens a menu: every managed account with upstream's usage gauge
+  (`AccountUsageGauge` fed by `useAccountOwnerUsage` / `fetchInactiveClaudeAccountUsage`), a check
+  on the current one; "Use this account" pins this chat, "Follow host default" unpins it; a
+  "Coordinator and workers" checkbox only on a coordinator (unticked by default, so a coordinator's
+  change leaves its workers alone unless ticked); and a footer link "Move chats to another
+  account…" shown only while the Move dialog is registered (`move-chats-dialog-bridge.ts`, a no-op
+  without it). Actions run `accounts.migrateClaudeChats` (the operation behind `/orca-account` and
+  `/orca-migrate --with-workers`) with a `toast.loading` replaced by success/error under the same
+  id, then every pill and menu of that host re-reads. A client without `accounts-admin` sees the
+  rows but cannot pick them.
+- **Usage-limit row**: on a Claude chat that hit its limit, upstream's host-wide "Switch account"
+  is replaced by "Move this chat to ▾": the same account list with gauges; picking one pins this
+  chat to it and continues the chat there. Upstream's host-wide switcher stays as the menu's last
+  item ("Switch for the whole host…"). Until the read answers, on an older host or without managed
+  accounts, upstream's control shows as it is.
+- **Data**: `accounts.claudeChatAccounts({ chatIds })` (new, read-only, `workspace` permission) →
+  `{ accounts: [{id, label, shortId}], chats: [{chatId, accountId, source: 'pin'|'coordinator'|
+  'global', stalePinId?, runningAccountId?, workers?}], canChange }`, built from
+  `claudeChatAccount()` and the pin store (`claude-chat-account-view.ts`). Every call goes to the
+  chat's own host (a server chat asks the server). A host that answers `method_not_found` hides
+  the pill and keeps upstream's limit control, and is not asked again in that window.
+- Files: `src/renderer/src/components/overhedge/chat-header/OverhedgeChatHeaderControls.tsx` (the
+  shared header slot), `src/renderer/src/components/overhedge/chat-account/*`,
+  `src/main/claude-accounts/chat-pins/claude-chat-account-view.ts`,
+  `src/shared/claude-accounts/claude-chat-accounts-view.ts`,
+  `src/shared/rpc-contract/claude-chat-accounts-params.ts`, the method in our
+  `claude-chat-account-rpc.ts`. Tests: `claude-chat-account-view.test.ts`,
+  `claude-chat-account-rpc.test.ts`, `claude-chat-account-view-model.test.ts`,
+  `claude-chat-account-client.test.ts`.
+
+Upstream files touched: `NativeChatPaneHeader.tsx` (the header slot, 2 lines: import and element),
+`NativeChatUsageLimitActions.tsx` (the limit hook, 2 lines: import and one assignment), `en.json`
+(keys under `overhedge.chatAccount`).
+
+Not covered: the terminal-pane badge, sidebar badges and the Settings list (P2); the Move dialog
+itself (another branch); no live run against real chats.
+
 ## Cross-account Claude peers
 
 Claude Code finds its peers in `<CLAUDE_CONFIG_DIR>/sessions/`: one `<pid>.json` per running
