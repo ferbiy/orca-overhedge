@@ -82,8 +82,7 @@ function rowFor(
     ...(facts?.workspaceName ? { workspaceName: facts.workspaceName } : {}),
     from: {
       ...current,
-      label:
-        current.source === 'unknown' ? UNKNOWN_ACCOUNT_LABEL : input.labelOf(current.accountId)
+      label: current.source === 'unknown' ? UNKNOWN_ACCOUNT_LABEL : input.labelOf(current.accountId)
     },
     to: { accountId: targetId, label: input.target?.label ?? FOLLOW_HOST_DEFAULT_LABEL },
     restart: same ? 'none' : kind === 'chat' || input.restartTerminals ? 'auto' : 'manual',
@@ -99,7 +98,9 @@ function rowFor(
 /** One row per selected chat, in the order they move (workers first), then each selected
  *  coordinator's other workers (not selected, listed so a client can offer them), then the ids
  *  that are no Claude chat here. */
-export function buildClaudeMigrationPlan(input: ClaudeMigrationPlanInput): ClaudeMigrationPlanRow[] {
+export function buildClaudeMigrationPlan(
+  input: ClaudeMigrationPlanInput
+): ClaudeMigrationPlanRow[] {
   const selected = new Set(input.steps.map((step) => step.orcaSessionId))
   const rows: ClaudeMigrationPlanRow[] = []
   const related: ClaudeMigrationPlanRow[] = []
@@ -133,22 +134,20 @@ export function buildClaudeMigrationPlan(input: ClaudeMigrationPlanInput): Claud
       )
     }
   }
-  const skipped = input.unknown.map(
-    (step): ClaudeMigrationPlanRow => ({
-      chatId: step.orcaSessionId,
-      role: step.role,
-      kind: input.isTerminal(step.orcaSessionId) ? 'terminal' : 'chat',
-      from: { accountId: null, label: '', source: 'unknown' },
-      to: {
-        accountId: input.target?.id ?? null,
-        label: input.target?.label ?? FOLLOW_HOST_DEFAULT_LABEL
-      },
-      restart: 'none',
-      included: true,
-      status: 'skipped',
-      detail: 'not a Claude chat on this host'
-    })
-  )
+  const skipped = input.unknown.map((step): ClaudeMigrationPlanRow => ({
+    chatId: step.orcaSessionId,
+    role: step.role,
+    kind: input.isTerminal(step.orcaSessionId) ? 'terminal' : 'chat',
+    from: { accountId: null, label: '', source: 'unknown' },
+    to: {
+      accountId: input.target?.id ?? null,
+      label: input.target?.label ?? FOLLOW_HOST_DEFAULT_LABEL
+    },
+    restart: 'none',
+    included: true,
+    status: 'skipped',
+    detail: 'not a Claude chat on this host'
+  }))
   return [...rows, ...related, ...skipped]
 }
 

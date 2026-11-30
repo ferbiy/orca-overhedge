@@ -41,7 +41,9 @@ export function useMoveChatsPlan(
 ): {
   load: MoveChatsLoad
   preview: MoveChatsPreview
-  move: (chatIds: readonly string[]) => Promise<
+  move: (
+    chatIds: readonly string[]
+  ) => Promise<
     | { kind: 'done'; plan: ClaudeMigrationPlanRow[]; lines: string[] }
     | { kind: 'failed'; message: string }
   >

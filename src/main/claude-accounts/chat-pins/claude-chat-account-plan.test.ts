@@ -170,7 +170,10 @@ describe('buildClaudeChatDirectory', () => {
 
   it('keeps a user name apart from Orca title and never makes one up', () => {
     expect(directory.facts('aaaaaaaa1')).toEqual({ workspaceId: 'ws1', userName: 'maestro' })
-    expect(directory.facts('bbbbbbbb2')).toEqual({ workspaceId: 'ws1', orcaTitle: 'Fix flaky test' })
+    expect(directory.facts('bbbbbbbb2')).toEqual({
+      workspaceId: 'ws1',
+      orcaTitle: 'Fix flaky test'
+    })
     expect(directory.facts('cccccccc3')).toEqual({ workspaceId: 'ws2' })
     expect(directory.facts('dddddddd4')).toBeUndefined()
   })

@@ -1,7 +1,10 @@
 // Overhedge: what a Claude chat or terminal pane runs under now (its pin, its coordinator's, or the
 // host's selection), for the account commands and the Move dialog's plan rows.
 import type { ClaudeManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
-import { pinnedClaudeAccountForChat, pinnedClaudeAccountForTerminal } from './claude-chat-account-pins'
+import {
+  pinnedClaudeAccountForChat,
+  pinnedClaudeAccountForTerminal
+} from './claude-chat-account-pins'
 import type { ClaudeChatDirectory, ClaudeCurrentAccount } from './claude-chat-account-plan'
 import type { ClaudeProfileRouter } from '../profiles/routing/claude-profile-router'
 import { isObject, type OrchestrationDbLike } from './claude-chat-account-orchestration'

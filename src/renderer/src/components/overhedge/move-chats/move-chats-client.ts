@@ -11,7 +11,10 @@ import {
 } from '../../../../../shared/claude-accounts/claude-chat-migration-plan'
 
 export type MoveChatsCallResult =
-  | { kind: 'ok'; result: MigrateClaudeChatsResult & { plan: NonNullable<MigrateClaudeChatsResult['plan']> } }
+  | {
+      kind: 'ok'
+      result: MigrateClaudeChatsResult & { plan: NonNullable<MigrateClaudeChatsResult['plan']> }
+    }
   /** The host has no such method, or answers without `plan`: hide the feature there. */
   | { kind: 'unsupported' }
   /** The host refused (no managed accounts, bad target): `lines` says why. */
@@ -45,7 +48,10 @@ export async function callMigrateClaudeChats(
       { timeoutMs: params.dryRun ? 30_000 : (MOVE_TERMINAL_IDLE_WAIT_SECONDS + 60) * 1000 }
     )
     // A move whose terminal restarts partly failed is not ok but still has rows to show.
-    if (!result.ok && !result.plan?.some((row) => row.status === 'moved' || row.status === 'failed')) {
+    if (
+      !result.ok &&
+      !result.plan?.some((row) => row.status === 'moved' || row.status === 'failed')
+    ) {
       return { kind: 'refused', lines: result.lines }
     }
     if (!result.plan) {

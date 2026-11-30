@@ -72,10 +72,12 @@ function moveLabel(count: number, t: Translate): string {
 }
 
 function outcomeText(outcome: MoveChatsOutcome, to: string, t: Translate): string {
-  const parts = [t('overhedge.moveChats.toast.moved', 'Moved {{count}} to {{account}}', {
-    count: outcome.moved,
-    account: to
-  })]
+  const parts = [
+    t('overhedge.moveChats.toast.moved', 'Moved {{count}} to {{account}}', {
+      count: outcome.moved,
+      account: to
+    })
+  ]
   if (outcome.unchanged > 0) {
     parts.push(
       t('overhedge.moveChats.toast.unchanged', '{{count}} already there', {
@@ -178,7 +180,9 @@ function OverhedgeMoveChatsDialog({
     <Dialog open onOpenChange={(open) => (!open ? close() : undefined)}>
       <DialogContent className="sm:max-w-2xl" showCloseButton={phase !== 'moving'}>
         <DialogHeader>
-          <DialogTitle>{t('overhedge.moveChats.title', 'Move Claude chats to account')}</DialogTitle>
+          <DialogTitle>
+            {t('overhedge.moveChats.title', 'Move Claude chats to account')}
+          </DialogTitle>
           <DialogDescription>
             {t(
               'overhedge.moveChats.description',
@@ -228,9 +232,7 @@ function OverhedgeMoveChatsDialog({
                 setSelected(toggleMoveChat(rows, ticked, chatId, checked, crew))
               }
             />
-            {preview.error ? (
-              <p className="text-xs text-destructive">{preview.error}</p>
-            ) : null}
+            {preview.error ? <p className="text-xs text-destructive">{preview.error}</p> : null}
             <div className="flex flex-wrap gap-x-5 gap-y-2">
               {hasCrew ? (
                 <label className="flex items-center gap-2 text-sm">
@@ -271,7 +273,13 @@ function OverhedgeMoveChatsDialog({
               : null}
           </span>
           <div className="flex gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={close} disabled={phase === 'moving'}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={close}
+              disabled={phase === 'moving'}
+            >
               {phase === 'done'
                 ? t('overhedge.moveChats.close', 'Close')
                 : t('overhedge.moveChats.cancel', 'Cancel')}

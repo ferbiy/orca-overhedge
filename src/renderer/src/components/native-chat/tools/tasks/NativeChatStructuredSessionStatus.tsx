@@ -211,7 +211,13 @@ export function NativeChatStructuredSessionStatus(props: {
         currentAgentId={props.currentAgentId ?? null}
         onShowAgent={(providerId) => openNativeChatSubagent(props.paneKey, providerId)}
         crew={crew}
-        headerAction={<OverhedgeMoveCrewButton target={target} sessionId={props.sessionId} paneKey={props.paneKey} />}
+        headerAction={
+          <OverhedgeMoveCrewButton
+            target={target}
+            sessionId={props.sessionId}
+            paneKey={props.paneKey}
+          />
+        }
       />
     )
   }

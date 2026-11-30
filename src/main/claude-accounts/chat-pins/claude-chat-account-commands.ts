@@ -83,9 +83,6 @@ export function installClaudeChatPinWiring(db: () => unknown): () => void {
   return () => installClaudeChatWorkerInheritance(() => null)
 }
 
-
-
-
 function claudeChatsOnAccount(deps: ClaudeChatAccountDeps, accountId: string): string[] {
   const panes = (deps.terminals?.() ?? [])
     .filter((pane) => terminalPaneAccount(deps, pane.paneKey) === accountId)

@@ -20,7 +20,9 @@ export type MoveChatsGroup = {
 }
 
 /** The rows the dialog lists: every Claude chat the host knows here, each once. */
-export function moveChatsUniverse(plan: readonly ClaudeMigrationPlanRow[]): ClaudeMigrationPlanRow[] {
+export function moveChatsUniverse(
+  plan: readonly ClaudeMigrationPlanRow[]
+): ClaudeMigrationPlanRow[] {
   const seen = new Set<string>()
   const rows: ClaudeMigrationPlanRow[] = []
   for (const row of plan) {
@@ -129,7 +131,10 @@ export function defaultMoveChatsSelection(
   return selected
 }
 
-export function workersOf(rows: readonly ClaudeMigrationPlanRow[], coordinatorId: string): string[] {
+export function workersOf(
+  rows: readonly ClaudeMigrationPlanRow[],
+  coordinatorId: string
+): string[] {
   return rows
     .filter((row) => row.role === 'worker' && row.coordinatorId === coordinatorId)
     .map((row) => row.chatId)
@@ -247,7 +252,11 @@ export function moveChatEffect(input: {
     }
   }
   if (planned.status === 'moved') {
-    return { kind: 'moved', to: planned.to.label, ...(planned.detail ? { detail: planned.detail } : {}) }
+    return {
+      kind: 'moved',
+      to: planned.to.label,
+      ...(planned.detail ? { detail: planned.detail } : {})
+    }
   }
   if (!input.selected) {
     return input.row.followsCoordinator && input.coordinatorChanges
@@ -291,7 +300,10 @@ export function moveChatsOutcome(plan: readonly ClaudeMigrationPlanRow[]): MoveC
 }
 
 /** The row's name: the user's name for it, else Orca's title dimmed; never made up. */
-export function moveChatName(row: ClaudeMigrationPlanRow): { text: string | null; dimmed: boolean } {
+export function moveChatName(row: ClaudeMigrationPlanRow): {
+  text: string | null
+  dimmed: boolean
+} {
   if (row.title) {
     return { text: row.title, dimmed: false }
   }

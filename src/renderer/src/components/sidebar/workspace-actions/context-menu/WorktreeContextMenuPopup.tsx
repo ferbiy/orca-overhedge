@@ -176,7 +176,10 @@ export function WorktreeContextMenuPopup({
           {!isMultiContext && (
             <WorktreeHandToBotMenuItem worktree={worktree} disabled={isDeleting} />
           )}
-          <OverhedgeMoveChatsMenuItem worktrees={model.activeContextWorktrees} disabled={deletingContext} />
+          <OverhedgeMoveChatsMenuItem
+            worktrees={model.activeContextWorktrees}
+            disabled={deletingContext}
+          />
           {!isMultiContext && (
             <>
               <DropdownMenuSeparator />

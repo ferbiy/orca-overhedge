@@ -68,7 +68,9 @@ function isTarget(value: unknown): value is RuntimeClientTarget {
 }
 
 function stringList(value: unknown): string[] | undefined {
-  return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : undefined
+  return Array.isArray(value)
+    ? value.filter((id): id is string => typeof id === 'string')
+    : undefined
 }
 
 /** Reads a window event's `detail` into a request; null when it names no host. */

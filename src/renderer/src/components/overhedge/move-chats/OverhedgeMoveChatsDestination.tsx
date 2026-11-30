@@ -65,48 +65,48 @@ export function OverhedgeMoveChatsDestination({
   }, [local, fetchInactive])
   return (
     <div className="max-h-40 overflow-y-auto scrollbar-sleek rounded-md border border-border p-1">
-    <RadioGroup
-      layout="rows"
-      value={destinationValue(value)}
-      disabled={disabled}
-      aria-label={t('overhedge.moveChats.destinationLabel', 'Account')}
-      onValueChange={(next) =>
-        onChange(
-          next === HOST_DEFAULT_VALUE
-            ? { kind: 'host-default' }
-            : { kind: 'account', accountId: next }
-        )
-      }
-    >
-      {accounts.map((account) => (
-        <label
-          key={account.id}
-          className="flex h-8 min-w-0 cursor-pointer items-center gap-2.5 rounded-md px-2 hover:bg-accent/60 has-[[data-state=checked]]:bg-accent"
-        >
-          <RadioGroupItem value={account.id} />
-          <span className="min-w-0 flex-1 truncate text-sm">{account.label}</span>
-          {account.selected ? (
-            <span className="shrink-0 text-2xs text-muted-foreground">
-              {t('overhedge.moveChats.hostDefaultNow', 'Host default')}
-            </span>
-          ) : null}
-          {local ? (
-            <span className="w-24 shrink-0 text-xs">
-              <AccountGauge accountId={account.id} selected={account.selected} />
-            </span>
-          ) : null}
+      <RadioGroup
+        layout="rows"
+        value={destinationValue(value)}
+        disabled={disabled}
+        aria-label={t('overhedge.moveChats.destinationLabel', 'Account')}
+        onValueChange={(next) =>
+          onChange(
+            next === HOST_DEFAULT_VALUE
+              ? { kind: 'host-default' }
+              : { kind: 'account', accountId: next }
+          )
+        }
+      >
+        {accounts.map((account) => (
+          <label
+            key={account.id}
+            className="flex h-8 min-w-0 cursor-pointer items-center gap-2.5 rounded-md px-2 hover:bg-accent/60 has-[[data-state=checked]]:bg-accent"
+          >
+            <RadioGroupItem value={account.id} />
+            <span className="min-w-0 flex-1 truncate text-sm">{account.label}</span>
+            {account.selected ? (
+              <span className="shrink-0 text-2xs text-muted-foreground">
+                {t('overhedge.moveChats.hostDefaultNow', 'Host default')}
+              </span>
+            ) : null}
+            {local ? (
+              <span className="w-24 shrink-0 text-xs">
+                <AccountGauge accountId={account.id} selected={account.selected} />
+              </span>
+            ) : null}
+          </label>
+        ))}
+        <label className="flex h-8 min-w-0 cursor-pointer items-center gap-2.5 rounded-md px-2 hover:bg-accent/60 has-[[data-state=checked]]:bg-accent">
+          <RadioGroupItem value={HOST_DEFAULT_VALUE} />
+          <span className="min-w-0 flex-1 truncate text-sm">
+            {t('overhedge.moveChats.followHostDefault', 'Follow host default')}
+          </span>
+          <span className="shrink-0 text-2xs text-muted-foreground">
+            {t('overhedge.moveChats.unpins', 'Unpins')}
+          </span>
         </label>
-      ))}
-      <label className="flex h-8 min-w-0 cursor-pointer items-center gap-2.5 rounded-md px-2 hover:bg-accent/60 has-[[data-state=checked]]:bg-accent">
-        <RadioGroupItem value={HOST_DEFAULT_VALUE} />
-        <span className="min-w-0 flex-1 truncate text-sm">
-          {t('overhedge.moveChats.followHostDefault', 'Follow host default')}
-        </span>
-        <span className="shrink-0 text-2xs text-muted-foreground">
-          {t('overhedge.moveChats.unpins', 'Unpins')}
-        </span>
-      </label>
-    </RadioGroup>
+      </RadioGroup>
     </div>
   )
 }

@@ -206,17 +206,17 @@ function EffectLabel({ effect, t }: { effect: MoveChatEffect; t: Translate }): R
       )
     case 'moved':
       return (
-        <span className="max-w-44 shrink-0 truncate text-[11px] text-muted-foreground" title={effect.detail}>
+        <span
+          className="max-w-44 shrink-0 truncate text-[11px] text-muted-foreground"
+          title={effect.detail}
+        >
           {t('overhedge.moveChats.moved', 'Moved to {{account}}', { account: effect.to })}
         </span>
       )
     case 'failed':
       return (
         <span className="flex shrink-0 items-center gap-1">
-          <span
-            className="max-w-40 truncate text-[11px] text-destructive"
-            title={effect.detail}
-          >
+          <span className="max-w-40 truncate text-[11px] text-destructive" title={effect.detail}>
             {t('overhedge.moveChats.failed', 'Not moved: {{reason}}', { reason: effect.detail })}
           </span>
           {effect.manualCommand ? <CopyCommand command={effect.manualCommand} t={t} /> : null}
@@ -232,10 +232,7 @@ function EffectLabel({ effect, t }: { effect: MoveChatEffect; t: Translate }): R
           <span className="max-w-24 truncate font-medium text-foreground/90" title={effect.to}>
             {effect.to}
           </span>
-          <Badge
-            variant="referenceLabel"
-            title={effect.detail}
-          >
+          <Badge variant="referenceLabel" title={effect.detail}>
             {effect.when === 'next-message'
               ? t('overhedge.moveChats.atNextMessage', 'at next message')
               : effect.when === 'restart-when-idle'

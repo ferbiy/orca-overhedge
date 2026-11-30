@@ -50,8 +50,7 @@ export function buildClaudeChatDirectory(input: ClaudeChatDirectoryInput): Claud
       ...(name && record.conversationNameSource === 'user' ? { userName: name } : {}),
       ...(name && record.conversationNameSource !== 'user' ? { orcaTitle: name } : {}),
       updatedAt,
-      open:
-        (previous?.open ?? false) || (input.visibleSessionIds?.has(record.sessionId) ?? true)
+      open: (previous?.open ?? false) || (input.visibleSessionIds?.has(record.sessionId) ?? true)
     })
   }
   for (const pane of input.terminals) {

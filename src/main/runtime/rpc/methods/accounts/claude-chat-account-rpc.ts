@@ -65,7 +65,10 @@ function depsFor(ctx: RpcContext, host: StructuredAgentSessionHost): ClaudeChatA
 }
 
 /** Where each chat lives and what its user named it, read once per request (Move dialog rows). */
-function claudeChatDirectory(host: StructuredAgentSessionHost, ctx: RpcContext): ClaudeChatDirectory {
+function claudeChatDirectory(
+  host: StructuredAgentSessionHost,
+  ctx: RpcContext
+): ClaudeChatDirectory {
   const store = host.deps.store
   let visibleSessionIds: ReadonlySet<string> | undefined
   try {
