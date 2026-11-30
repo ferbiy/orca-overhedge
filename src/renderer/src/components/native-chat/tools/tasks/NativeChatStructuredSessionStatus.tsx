@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { OverhedgeMoveCrewButton } from '../../../overhedge/move-chats/OverhedgeMoveCrewButton'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { useNativeChatPinnedWorkerApprovals } from '../../worker-approvals/native-chat-worker-approval-feed'
 import { useWorkerDockFeed } from './dock/worker-dock-feed'
@@ -210,6 +211,7 @@ export function NativeChatStructuredSessionStatus(props: {
         currentAgentId={props.currentAgentId ?? null}
         onShowAgent={(providerId) => openNativeChatSubagent(props.paneKey, providerId)}
         crew={crew}
+        headerAction={<OverhedgeMoveCrewButton target={target} sessionId={props.sessionId} paneKey={props.paneKey} />}
       />
     )
   }

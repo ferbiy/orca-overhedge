@@ -195,6 +195,8 @@ export function NativeChatCrewBackgroundTasksStatus(props: {
   currentAgentId?: string | null
   /** This chat's orchestration crew, folded in beside its subagents; null when it has none. */
   crew?: NativeChatCrew | null
+  /** Overhedge: a fork control beside the header (Move crew…). */
+  headerAction?: React.ReactNode
 }): React.JSX.Element {
   const expanded = props.expanded
   const crew = props.crew ?? null
@@ -302,6 +304,7 @@ export function NativeChatCrewBackgroundTasksStatus(props: {
                 />
               </button>
             </NarrowHeaderTip>
+            {props.headerAction}
           </div>
           {expanded ? (
             <div
