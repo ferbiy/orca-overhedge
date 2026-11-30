@@ -129,6 +129,9 @@ Remote Control test. Then the `overhedge/peers` code commits were cherry-picked 
   every open chat and agent terminal on this computer and on each paired Orca server, by the
   name the user gave it; picking one inserts upstream's agent pill, and the sent message tells the
   agent exactly how to reach that chat. See "Chat mentions of open chats" below.
+- Send to chat: a "Send to chat…" picker sends a person's message from the chat they are in to
+  any other open chat on this computer or a paired server, as agent mail the recipient can reply
+  to. See "Send to chat" below.
 
 ## Overlap with upstream (checked against v1.4.282)
 
@@ -492,6 +495,68 @@ Not covered: PTY (terminal-hosted) native chats and the mobile composer have no 
 group (they don't know their own session and host); delivery to a chat on a paired server goes
 through Orca's own `--on` mail, which was not exercised live here (no real chat was messaged).
 The server lists names only once its deb carries this change.
+
+## Send to chat (branch `overhedge/send-picker`)
+
+Built 2026-11-30 (spec: `decisions/visual-and-routing/features-ui.md` §3.5.1 and `ux-codex.md`).
+
+**How to use.** In a native (structured) chat on this computer: the header's send icon (focused
+pane), the chat's `⋯` menu "Send to chat…", Cmd+J "Send to chat…" (the active chat), or a crew
+row's `⋯` "Send message…" (starts on that agent). Pick a chat (type to fuzzy-search names, then
+workspace/host/agent; ↑↓, Enter, Esc), choose Message / Question / Handoff, write (at most 4000
+characters, counter shown), optionally tick "Include a link to this chat", Send (⌘↵). The toast
+says Delivered, Queued (the recipient is running a turn), Held (the delivery gate's reason),
+Not sent (the refusal) or Delivery unknown (the answer was lost: the draft stays, and Send again
+reuses the request id, so it never mails twice). The draft also survives closing the dialog.
+
+**Picker.** The rows are the same data as the `@` menu's "Open chats" group (the shared cache in
+`use-open-chat-mentions.ts`, read as from this computer), grouped by host with this computer
+first; the sending chat is left out. A row shows the user-given name (`/rename` or an Orca rename),
+else the Orca title (dimmed), else the workspace — never an invented name — with
+`workspace · host · agent` and a status dot. A row without a mail address or a paired server with
+no `--on` route is listed disabled with the reason. A sending chat on a paired server, an
+unresolvable host or no active chat disables Send with the reason (mail must leave from a chat on
+this computer). There is no account in the secondary line: `agent.listOpenChats` does not report one.
+
+**Delivery** (`agent.sendToChat`, new; `src/main/chat-routing/send-to-chat-mail.ts`):
+
+- Owner only: refused (`forbidden`, nothing sent) unless the caller is this computer's desktop
+  window (`caller.kind === 'desktop'`, `clientId === 'desktop-renderer'`, no plugin, no paired
+  device, not mobile, owner scope). Agents (the `orca` CLI), plugins, phones and paired servers are
+  refused, the probe too, so the controls hide for them.
+- The sending chat is verified with upstream's `readActingSessionRecord` (it runs on this host
+  and may act now); its `OrchestrationSessionCaller` is built from `resolveOrcaSessionParty` and
+  the record's workspace exactly as upstream's settled-worker follow-through builds one. The
+  registered `orchestration.send` handler is then run with that caller (its own access check,
+  routing, delivery gate and `--on` peer mail apply). No token or caller evidence is made up.
+  `from` is the chat's own mailbox, so a reply lands in that chat.
+- Kind → mail type: Message → `status`, Question → `question`, Handoff → `handoff`. Subject
+  "Message/Question/Handoff from the user"; the body's first line is
+  `Written by the user in Orca, via chat "<name>"`, then the message, then (if ticked) a note
+  with the sending chat's address. Same text guards as plugin `chat.send` (no leading `/`,
+  printable, ≤ 4000).
+- Idempotent per `(from, requestId)` for 15 minutes in memory; a refusal that applied nothing
+  frees the id.
+- `{ probe: true }` answers `{ probe: true }` and sends nothing; every control hides on
+  `method_not_found` (an older Orca) or a refusal.
+
+**Files.** `src/renderer/src/components/overhedge/send-to-chat/` (dialog, host, menu items, header
+button, view model, send adapter, store, tests), `src/renderer/src/components/overhedge/chat-header/`
+(`OverhedgeChatHeaderControls.tsx`, `OverhedgeChatPaneMenuItems.tsx`: shared fork slots),
+`src/renderer/src/components/cmd-j/overhedge-quick-actions.ts`,
+`src/main/chat-routing/send-to-chat-mail.ts` (+ test),
+`src/main/runtime/rpc/methods/agent-conversations/send-to-chat-method.ts` (+ test),
+`src/shared/chat-mentions/send-to-chat-contract.ts`; `use-open-chat-mentions.ts` (ours) exports
+its snapshot hook.
+
+Upstream files touched: `NativeChatPaneHeader.tsx` (header slot, 2 lines),
+`NativeChatStructuredPaneMenuItems.tsx` (menu slot, 2 lines), `CrewRowMenu.tsx` (2 lines),
+`cmd-j/quick-actions.ts` (spread, 2 lines), `AppRootSurfaces.tsx` (dialog host, 2 lines),
+`agent-conversation-methods.ts` (registers the method, 3 lines), `en.json` (keys in our
+`overhedge` block).
+
+Not verified live: no real chat was messaged; delivery through `--on` to a paired server is
+upstream's peer mail path, exercised only by unit tests with a mocked send.
 
 ## Cross-account Claude peers
 
