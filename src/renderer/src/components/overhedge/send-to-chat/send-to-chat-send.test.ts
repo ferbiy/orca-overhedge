@@ -61,6 +61,7 @@ describe('sendToChat', () => {
       fromLabel: 'maestro-api',
       to: recipient.address,
       on: 'orca-ide',
+      toLabel: recipient.name,
       kind: 'handoff',
       message: 'Take over the review',
       includeLink: true,
