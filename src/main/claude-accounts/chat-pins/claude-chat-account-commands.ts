@@ -24,9 +24,19 @@ import {
   planClaudeChatMigration,
   resolveClaudeMigrationTarget
 } from './claude-chat-account-migration'
+import {
+  buildClaudeMigrationPlan,
+  type ClaudeChatDirectory,
+  type ClaudeCurrentAccount
+} from './claude-chat-account-plan'
+import type {
+  ClaudeMigrationAccountChoice,
+  ClaudeMigrationPlanRow
+} from '../../../shared/claude-accounts/claude-chat-migration-plan'
 import type { ClaudeProfileRouter } from '../profiles/routing/claude-profile-router'
 import {
   coordinatorCandidatesOfWorker,
+  coordinatorOfWorker,
   isObject,
   orchestrationDbOf,
   TERMINAL_PREFIX,
@@ -64,6 +74,8 @@ export type ClaudeChatAccountDeps = {
   orchestrationDb: () => OrchestrationDbLike
   /** Whether the store still has (or cannot read) this chat; enables pruning pins of deleted chats. */
   chatExists?: (orcaSessionId: string) => boolean
+  /** Where each chat lives and what it is called; feeds the structured `plan` and `inWorkspaces`. */
+  directory?: ClaudeChatDirectory
 }
 
 /** Wires pin inheritance (worker to coordinator) and /clear lineage into the pin lookups. */
@@ -139,6 +151,8 @@ export type ClaudeChatMigrationRequest = {
   chatIds?: string[]
   withWorkersOf?: string[]
   allOn?: string
+  /** Every Claude chat and terminal in these workspaces (worktree ids), as if named by id. */
+  inWorkspaces?: string[]
   dryRun?: boolean
 }
 
@@ -154,12 +168,17 @@ export type ClaudeChatMigrationResult = {
   terminalPanes?: ClaudeTerminalChat[]
   /** The target account's config dir; null when unpinning. */
   home?: string | null
+  /** One row per chat, for clients that show rows instead of `lines` (the Move dialog). */
+  plan?: ClaudeMigrationPlanRow[]
+  /** The host's managed Claude accounts, so a client can offer them without another call. */
+  accounts?: ClaudeMigrationAccountChoice[]
 }
 
 export function runClaudeChatMigration(
   deps: ClaudeChatAccountDeps,
   request: ClaudeChatMigrationRequest,
-  options: { terminalLines?: boolean } = {}
+  /** `restartTerminals`: the caller restarts terminal panes in place (plan rows say `auto`). */
+  options: { terminalLines?: boolean; restartTerminals?: boolean } = {}
 ): ClaudeChatMigrationResult {
   const accounts = deps.router.listAccounts()
   if (accounts.length === 0) {
@@ -196,8 +215,12 @@ export function runClaudeChatMigration(
     byCanonical.set(canonicalClaudeChatId(record.sessionId), record)
   }
   const known = new Set([...byCanonical.keys(), ...terminals.keys()])
+  const inWorkspaces =
+    request.inWorkspaces && request.inWorkspaces.length > 0
+      ? (deps.directory?.inWorkspaces(request.inWorkspaces) ?? [])
+      : []
   const steps = planClaudeChatMigration({
-    chatIds: request.chatIds?.map(chatIdFor),
+    chatIds: [...(request.chatIds ?? []), ...inWorkspaces].map(chatIdFor),
     withWorkersOf: request.withWorkersOf?.map(chatIdFor),
     allOnAccountId,
     // A worker row names both an Orca session id and a pane; keep the identity this host runs.
@@ -262,7 +285,54 @@ export function runClaudeChatMigration(
       lines.push(terminalMigrationInstruction(pane, home))
     }
   }
-  return { ok: true, lines, moved: movable.map((step) => step.orcaSessionId), terminalPanes, home }
+  const plan = buildClaudeMigrationPlan({
+    steps: movable,
+    unknown,
+    target: target ? { id: target.id, label: claudeAccountLabel(target) } : null,
+    dryRun: request.dryRun === true,
+    restartTerminals: options.restartTerminals === true,
+    isKnown: (id) => known.has(id),
+    isTerminal: (id) => terminals.has(id) || id.startsWith(TERMINAL_PREFIX),
+    current: (id) => currentOf(deps, byCanonical.get(id), terminals.get(id)),
+    labelOf: (id) => labelOf(id) ?? 'System default',
+    workersOf: (id) => workersOfCoordinator(deps.orchestrationDb(), id),
+    coordinatorOf: (id) => coordinatorOfWorker(deps.orchestrationDb(), id),
+    facts: deps.directory?.facts,
+    manualCommandOf: (id) => {
+      const pane = terminals.get(id)
+      return pane ? claudeTerminalResumeLine(home, pane.claudeSessionId) : undefined
+    }
+  })
+  return {
+    ok: true,
+    lines,
+    moved: movable.map((step) => step.orcaSessionId),
+    terminalPanes,
+    home,
+    plan,
+    accounts: accounts.map((account) => ({
+      id: account.id,
+      label: claudeAccountLabel(account),
+      selected: deps.router.selectedProfile()?.accountId === account.id
+    }))
+  }
+}
+
+/** The account a chat is on now, for a plan row: a chat's pin, its coordinator's, or the host's
+ *  selection (its launch account when Orca recorded one); a terminal's pin, else not known. */
+function currentOf(
+  deps: ClaudeChatAccountDeps,
+  record: ClaudeChatRecordLike | undefined,
+  pane: ClaudeTerminalChat | undefined
+): ClaudeCurrentAccount {
+  if (record) {
+    const current = claudeChatAccount(deps, record)
+    return current.source === 'global'
+      ? { accountId: acquiredManagedAccountId(record) ?? current.accountId, source: 'global' }
+      : current
+  }
+  const pinned = pane ? pinnedClaudeAccountForTerminal(deps.router, pane.paneKey) : null
+  return pinned ?? { accountId: null, source: 'unknown' }
 }
 
 /** The shell line that resumes a terminal chat under `home` (null: the global selection). Clearing

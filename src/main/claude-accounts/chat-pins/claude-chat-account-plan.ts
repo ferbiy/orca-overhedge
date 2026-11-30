@@ -6,6 +6,11 @@ import type {
 } from '../../../shared/claude-accounts/claude-chat-migration-plan'
 import type { ClaudeMigrationStep } from './claude-chat-account-migration'
 
+/** The `to` label of an unpin: the chat follows the host's selected account again. */
+export const FOLLOW_HOST_DEFAULT_LABEL = 'Follow host default'
+/** The `from` label of an unpinned terminal, whose launch account Orca does not record. */
+export const UNKNOWN_ACCOUNT_LABEL = 'Not known'
+
 /** What the host knows about a chat beyond its pin: where it is and what it is called. */
 export type ClaudeChatFacts = {
   workspaceId?: string
@@ -64,8 +69,7 @@ function rowFor(
   const targetId = input.target?.id ?? null
   const same = unchanged(current, targetId)
   const facts = input.facts?.(id)
-  const coordinatorId =
-    step.role === 'coordinator' ? undefined : (step.coordinatorId ?? input.coordinatorOf(id))
+  const coordinatorId = step.coordinatorId ?? input.coordinatorOf(id) ?? undefined
   const manualCommand = kind === 'terminal' && !same ? input.manualCommandOf?.(id) : undefined
   return {
     chatId: id,
@@ -76,8 +80,12 @@ function rowFor(
     ...(coordinatorId ? { coordinatorId } : {}),
     ...(facts?.workspaceId ? { workspaceId: facts.workspaceId } : {}),
     ...(facts?.workspaceName ? { workspaceName: facts.workspaceName } : {}),
-    from: { accountId: current.accountId, label: input.labelOf(current.accountId), ...current },
-    to: { accountId: targetId, label: input.target?.label ?? input.labelOf(null) },
+    from: {
+      ...current,
+      label:
+        current.source === 'unknown' ? UNKNOWN_ACCOUNT_LABEL : input.labelOf(current.accountId)
+    },
+    to: { accountId: targetId, label: input.target?.label ?? FOLLOW_HOST_DEFAULT_LABEL },
     restart: same ? 'none' : kind === 'chat' || input.restartTerminals ? 'auto' : 'manual',
     included,
     status: same ? 'unchanged' : input.dryRun || !included ? 'ready' : 'moved',
@@ -101,7 +109,15 @@ export function buildClaudeMigrationPlan(input: ClaudeMigrationPlanInput): Claud
       step.role === 'worker'
         ? []
         : input.workersOf(step.orcaSessionId).filter((id) => id !== step.orcaSessionId)
-    const role = step.role === 'chat' && workers.length > 0 ? 'coordinator' : step.role
+    // A chat selected by id (or by workspace) still shows what it is in the crew.
+    const role =
+      step.role !== 'chat'
+        ? step.role
+        : workers.length > 0
+          ? 'coordinator'
+          : input.coordinatorOf(step.orcaSessionId)
+            ? 'worker'
+            : 'chat'
     rows.push(rowFor(input, { ...step, role }, true))
     for (const worker of workers) {
       if (listed.has(worker) || !input.isKnown(worker)) {
@@ -123,7 +139,10 @@ export function buildClaudeMigrationPlan(input: ClaudeMigrationPlanInput): Claud
       role: step.role,
       kind: input.isTerminal(step.orcaSessionId) ? 'terminal' : 'chat',
       from: { accountId: null, label: '', source: 'unknown' },
-      to: { accountId: input.target?.id ?? null, label: input.target?.label ?? input.labelOf(null) },
+      to: {
+        accountId: input.target?.id ?? null,
+        label: input.target?.label ?? FOLLOW_HOST_DEFAULT_LABEL
+      },
       restart: 'none',
       included: true,
       status: 'skipped',
