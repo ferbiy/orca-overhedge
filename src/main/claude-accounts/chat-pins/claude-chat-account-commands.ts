@@ -84,7 +84,7 @@ export function installClaudeChatPinWiring(db: () => unknown): () => void {
   return () => installClaudeChatWorkerInheritance(() => null)
 }
 
-function acquiredManagedAccountId(record: ClaudeChatRecordLike): string | null {
+export function acquiredManagedAccountId(record: ClaudeChatRecordLike): string | null {
   const acquired = record.acquiredAccount
   const recipe = isObject(acquired) ? acquired.recipe : undefined
   return isObject(recipe) && recipe.route === 'managed' && typeof recipe.accountId === 'string'
