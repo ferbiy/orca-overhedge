@@ -1,0 +1,79 @@
+// Overhedge: reads each listed host's Claude chat accounts for the "Send to chat…" rows, once per
+// set of chats while the dialog is open. See OVERHEDGE.md, "Send to chat".
+import { useEffect, useMemo, useState } from 'react'
+import { fetchProviderAccountsSnapshot } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
+import type { OpenChatSourceListing } from '../../native-chat/open-chat-mentions/open-chat-mention-rows'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { readClaudeChatAccounts } from '../chat-account/claude-chat-account-client'
+import { claudeChatAccountOptions } from '../chat-account/claude-chat-account-view-model'
+import {
+  sendToChatAccountChatIds,
+  sendToChatListingTarget,
+  type SendToChatAccounts,
+  type SendToChatHostAccounts
+} from './send-to-chat-accounts'
+
+/** The names the user gave the host's accounts; none when the host's list can't be read. */
+async function accountDisplayNames(target: RuntimeClientTarget): Promise<Map<string, string>> {
+  try {
+    const snapshot = await fetchProviderAccountsSnapshot(target)
+    return new Map(
+      snapshot.claude.accounts.flatMap((account) =>
+        account.displayName?.trim() ? [[account.id, account.displayName.trim()] as const] : []
+      )
+    )
+  } catch {
+    return new Map()
+  }
+}
+
+async function readHost(
+  target: RuntimeClientTarget,
+  chatIds: readonly string[]
+): Promise<SendToChatHostAccounts | null> {
+  try {
+    const read = await readClaudeChatAccounts(target, chatIds, { background: true })
+    if (read.kind !== 'ready') {
+      return null
+    }
+    const names = read.accounts.length > 0 ? await accountDisplayNames(target) : new Map()
+    return { accounts: claudeChatAccountOptions(read.accounts, names), chats: read.chats }
+  } catch {
+    // Not known: the row simply shows no account.
+    return null
+  }
+}
+
+export function useSendToChatAccounts(
+  listings: readonly OpenChatSourceListing[]
+): SendToChatAccounts {
+  // What to ask, as a stable key: only a new chat or host triggers another read.
+  const requests = useMemo(
+    () =>
+      listings.flatMap((listing) => {
+        const target = sendToChatListingTarget(listing)
+        const chatIds = sendToChatAccountChatIds(listing)
+        return target && chatIds.length > 0 ? [{ hostId: listing.hostId, target, chatIds }] : []
+      }),
+    [listings]
+  )
+  const requestKey = JSON.stringify(requests)
+  const [accounts, setAccounts] = useState<SendToChatAccounts>(() => new Map())
+  useEffect(() => {
+    let live = true
+    const wanted = JSON.parse(requestKey) as typeof requests
+    for (const request of wanted) {
+      void readHost(request.target, request.chatIds).then((host) => {
+        // A failed read keeps what an earlier one found.
+        if (!live || !host) {
+          return
+        }
+        setAccounts((previous) => new Map(previous).set(request.hostId, host))
+      })
+    }
+    return () => {
+      live = false
+    }
+  }, [requestKey])
+  return accounts
+}
