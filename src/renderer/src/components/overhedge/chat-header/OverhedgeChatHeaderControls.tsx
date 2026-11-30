@@ -1,6 +1,7 @@
 // Overhedge: the chat pane header's slot for fork controls (one line in NativeChatPaneHeader.tsx).
 // Each control hides itself where it does not apply; keep this file a plain list so fork features
-// merge as one-line additions. See OVERHEDGE.md, "Account pill" and "Remote Control button".
+// merge as one-line additions. See OVERHEDGE.md, "Account pill", "Remote Control button" and
+// "Send to chat".
 import { useMemo } from 'react'
 import { useAppStore } from '@/store'
 import {
@@ -10,12 +11,13 @@ import {
 import type { NativeChatTabSession } from '../../tab-bar/session-actions/tab-session-history-switch'
 import { OverhedgeRemoteControlButton } from '../remote-control/OverhedgeRemoteControlButton'
 import { OverhedgeAccountPill } from '../chat-account/OverhedgeAccountPill'
+import { SendToChatHeaderButton } from '../send-to-chat/SendToChatHeaderButton'
 
 export function OverhedgeChatHeaderControls({
   tabId,
   worktreeId,
   nativeChat,
-  focused: _focused
+  focused
 }: {
   tabId: string
   worktreeId: string
@@ -33,12 +35,9 @@ export function OverhedgeChatHeaderControls({
     return tab ? tab.customLabel?.trim() || tab.label : null
   })
   const target = useMemo(() => structuredAgentSessionTargetForHost(owner), [owner])
-  if (!target) {
-    return null
-  }
   return (
     <>
-      {nativeChat.agent === 'claude' ? (
+      {target && nativeChat.agent === 'claude' ? (
         <>
           <OverhedgeAccountPill target={target} chatId={nativeChat.sessionId} />
           <OverhedgeRemoteControlButton
@@ -48,6 +47,7 @@ export function OverhedgeChatHeaderControls({
           />
         </>
       ) : null}
+      {focused ? <SendToChatHeaderButton sessionId={nativeChat.sessionId} /> : null}
     </>
   )
 }
