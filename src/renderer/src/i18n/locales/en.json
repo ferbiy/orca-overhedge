@@ -9,6 +9,35 @@
       "thisMac": "this Mac",
       "unreachable": "{{value0}} can't be reached now"
     },
+    "sendToChat": {
+      "cancel": "Cancel",
+      "change": "Change",
+      "crewMenu": "Send message…",
+      "description": "Pick an open chat and send it a message from this chat, as agent mail it can reply to.",
+      "empty": "No open chat matches.",
+      "includeLink": "Include a link to this chat",
+      "kind": "Kind",
+      "kindHandoff": "Handoff",
+      "kindMessage": "Message",
+      "kindQuestion": "Question",
+      "legacy": "{{value0}} runs an older Orca: its chats show their titles",
+      "loading": "Reading open chats…",
+      "loadingHost": "Reading chats on paired servers…",
+      "menu": "Send to chat…",
+      "noRecipient": "That chat is not open now.",
+      "placeholder": "Write your message…",
+      "quickActionDescription": "Send a message from this chat to another open chat",
+      "search": "Send to chat…",
+      "send": "Send",
+      "sending": "Sending…",
+      "title": "Send to chat",
+      "to": "To",
+      "unreachable": "{{value0}} can't be reached now",
+      "verbs": {
+        "message": "message chat",
+        "send": "send to agent"
+      }
+    },
     "taskSources": {
       "actionFailed": "{{value0}} failed: {{value1}}",
       "board": {
