@@ -26,6 +26,9 @@ import { defineMethod, type RpcContext } from '../../core'
 import { runClaudeChatMigrationWithRestarts } from '../../../../claude-accounts/terminal-restart/claude-terminal-migration'
 import { agentStatusRows, terminalRestartPort } from './claude-terminal-restart-port'
 import { denyRpcMethodForCaller, OWNER_RPC_CALLER_SCOPE } from '../../callers/rpc-caller-scope'
+import { claudeChatAccountsView } from '../../../../claude-accounts/chat-pins/claude-chat-account-view'
+import { ClaudeChatAccountsParams } from '../../../../../shared/rpc-contract/claude-chat-accounts-params'
+import type { ClaudeChatAccountsResult } from '../../../../../shared/claude-accounts/claude-chat-accounts-view'
 
 const MIGRATE_METHOD = 'accounts.migrateClaudeChats'
 
@@ -183,6 +186,18 @@ const MigrateParams = lazyZodSchema(() =>
 )
 
 export const CLAUDE_CHAT_ACCOUNT_METHODS = [
+  // Read-only: the chat header's Account pill. `canChange` says whether this caller may move them.
+  defineMethod({
+    name: 'accounts.claudeChatAccounts',
+    permission: 'workspace',
+    params: ClaudeChatAccountsParams,
+    handler: async (params, ctx): Promise<ClaudeChatAccountsResult & { canChange: boolean }> => {
+      const host = getStructuredAgentSessionHost()
+      const deps = host ? depsFor(ctx, host) : null
+      const view = deps ? claudeChatAccountsView(deps, params.chatIds) : { accounts: [], chats: [] }
+      return { ...view, canChange: moveDenial(ctx) === null }
+    }
+  }),
   defineMethod({
     name: 'accounts.migrateClaudeChats',
     permission: 'accounts-admin',

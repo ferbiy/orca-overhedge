@@ -1,6 +1,6 @@
 // Overhedge: the chat pane header's slot for fork controls (one line in NativeChatPaneHeader.tsx).
 // Each control hides itself where it does not apply; keep this file a plain list so fork features
-// merge as one-line additions. See OVERHEDGE.md, "Remote Control button".
+// merge as one-line additions. See OVERHEDGE.md, "Account pill" and "Remote Control button".
 import { useMemo } from 'react'
 import { useAppStore } from '@/store'
 import {
@@ -9,6 +9,7 @@ import {
 } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import type { NativeChatTabSession } from '../../tab-bar/session-actions/tab-session-history-switch'
 import { OverhedgeRemoteControlButton } from '../remote-control/OverhedgeRemoteControlButton'
+import { OverhedgeAccountPill } from '../chat-account/OverhedgeAccountPill'
 
 export function OverhedgeChatHeaderControls({
   tabId,
@@ -38,7 +39,14 @@ export function OverhedgeChatHeaderControls({
   return (
     <>
       {nativeChat.agent === 'claude' ? (
-        <OverhedgeRemoteControlButton target={target} chatId={nativeChat.sessionId} chatTitle={title} />
+        <>
+          <OverhedgeAccountPill target={target} chatId={nativeChat.sessionId} />
+          <OverhedgeRemoteControlButton
+            target={target}
+            chatId={nativeChat.sessionId}
+            chatTitle={title}
+          />
+        </>
       ) : null}
     </>
   )

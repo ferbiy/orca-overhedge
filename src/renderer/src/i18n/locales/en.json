@@ -1,5 +1,42 @@
 {
   "overhedge": {
+    "chatAccount": {
+      "coordinatorAndWorkers": "Coordinator and workers ({{value0}})",
+      "denied": "This client may not change Claude accounts (it lacks the accounts-admin permission).",
+      "followHostDefault": "Follow host default",
+      "followHostDefaultNow": "{{value0}} (now: {{value1}})",
+      "footnote": "Switches at the next message. A busy chat finishes its turn first.",
+      "heading": "Account for this chat",
+      "limit": {
+        "hostWide": "Switch for the whole host…",
+        "moveThisChat": "Move this chat to",
+        "pinThisChat": "Pin this chat to"
+      },
+      "manage": "Manage accounts…",
+      "moveChats": "Move chats to another account…",
+      "needsSignIn": "Needs sign-in in Settings",
+      "pillLabel": "Claude account: {{value0}}",
+      "runningWith": "{{value0}} · {{value1}}",
+      "source": {
+        "coordinator": "From coordinator",
+        "global": "Follows host default",
+        "pin": "Pinned to this chat"
+      },
+      "stale": "Pinned to a removed account; follows host default until you pick one",
+      "staleCoordinator": "Pinned to a removed account; follows its coordinator until you pick one",
+      "switchesAtNextMessage": "Runs on {{value0}} now; switches at next message",
+      "toast": {
+        "failed": "Claude account not changed",
+        "moved": "Chat moves to {{value0}} at its next message",
+        "movedGroup": "Coordinator and workers move to {{value0}} at their next message",
+        "moving": "Changing Claude account…",
+        "oldHost": "This host runs an older Orca. Type /orca-account in the chat instead.",
+        "resuming": "Moved to {{value0}} · continuing",
+        "unpinned": "Chat follows host default from its next message",
+        "unpinnedGroup": "Coordinator and workers follow host default from their next message"
+      },
+      "useThisAccount": "Use this account"
+    },
     "chatMentions": {
       "heading": "Open chats",
       "legacy": "{{value0}} runs an older Orca: its chats show their titles, not their names",
