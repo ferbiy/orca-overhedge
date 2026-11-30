@@ -700,7 +700,14 @@ over the limit, every receipt toast), `move-chats/OverhedgeMoveChatsDialog.fixtu
 preview), `cmd-j/OverhedgeCmdJ.fixture.tsx` (both palette entries). Screenshots and the isolated
 live check: `decisions/visual-and-routing/screenshots/` and `live-check.md` (outside the repo).
 
-Upstream files touched: none.
+**Visual fixes found with the fixtures** (fork files only): the Remote Control popover had no
+inner padding (upstream's `PopoverContent` adds none; the panel now pads itself); the account pill's
+and usage-limit row's menus were `w-80`, which cut account emails to about 14 characters next to the
+usage gauge (now `w-96`); the Move dialog's footer said "1 terminals" (now `moveChatsCountsText`:
+"1 chat", "2 chats, 1 terminal", a zero part left out; tested).
+
+Upstream files touched: `src/renderer/src/i18n/locales/en.json` (our `overhedge.moveChats` block:
+`counts` replaced by `countChat`/`countChats`/`countTerminal`/`countTerminals`, +3 lines).
 
 ## Move chats to account dialog (branch `overhedge/move-dialog`)
 
