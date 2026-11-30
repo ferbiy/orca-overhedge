@@ -8,12 +8,16 @@ import {
   type SendToChatReceipt
 } from '../../../../../shared/chat-mentions/send-to-chat-contract'
 import type { SendToChatRow } from './send-to-chat-view-model'
+import { translate } from '@/i18n/i18n'
 
 /** Calls a method on this computer's Orca; the dialog passes `callRuntimeRpc` bound to local. */
 export type SendToChatCall = (method: string, params: unknown) => Promise<unknown>
 
 function field(value: unknown, key: string): unknown {
-  return value && typeof value === 'object' ? Reflect.get(value, key) : undefined
+  if (!value || typeof value !== 'object') {
+    return undefined
+  }
+  return Object.entries(value).find(([name]) => name === key)?.[1]
 }
 
 function errorCode(error: unknown): string | undefined {
@@ -26,7 +30,9 @@ function errorMessage(error: unknown): string {
     return error.message
   }
   const message = field(error, 'message')
-  return typeof message === 'string' && message ? message : 'Orca did not answer.'
+  return typeof message === 'string' && message
+    ? message
+    : translate('overhedge.sendToChat.noAnswer', 'Orca did not answer.')
 }
 
 function receiptOf(value: unknown): SendToChatReceipt {
@@ -116,26 +122,48 @@ export function sendToChatToast(
   outcome: SendToChatOutcome,
   recipient: Pick<SendToChatRow, 'name' | 'hostLabel'>
 ): { tone: 'success' | 'info' | 'error'; title: string; description?: string } {
-  const to = `${recipient.name} (${recipient.hostLabel})`
+  const to = { name: recipient.name, host: recipient.hostLabel }
   const { delivery } = outcome
   switch (delivery.state) {
     case 'delivered':
-      return { tone: 'success', title: `Delivered to ${to}` }
+      return {
+        tone: 'success',
+        title: translate('overhedge.sendToChat.delivered', 'Delivered to {{name}} ({{host}})', to)
+      }
     case 'queued':
       return {
         tone: 'info',
-        title: `Queued for ${to}`,
-        description: 'It is running a turn; it reads the message when that turn ends.'
+        title: translate('overhedge.sendToChat.queued', 'Queued for {{name}} ({{host}})', to),
+        description: translate(
+          'overhedge.sendToChat.queuedDetail',
+          'It is running a turn; it reads the message when that turn ends.'
+        )
       }
     case 'held':
-      return { tone: 'info', title: `Held for ${to}`, description: delivery.reason }
+      return {
+        tone: 'info',
+        title: translate('overhedge.sendToChat.held', 'Held for {{name}} ({{host}})', to),
+        description: delivery.reason
+      }
     case 'refused':
-      return { tone: 'error', title: `Not sent to ${to}`, description: delivery.reason }
+      return {
+        tone: 'error',
+        title: translate('overhedge.sendToChat.refused', 'Not sent to {{name}} ({{host}})', to),
+        description: delivery.reason
+      }
     case 'unknown':
       return {
         tone: 'error',
-        title: `Delivery to ${to} unknown`,
-        description: `${delivery.reason} Your message is kept; Send again won't send it twice.`
+        title: translate(
+          'overhedge.sendToChat.unknown',
+          'Delivery to {{name}} ({{host}}) unknown',
+          to
+        ),
+        description: translate(
+          'overhedge.sendToChat.unknownDetail',
+          "{{reason}} Your message is kept; Send again won't send it twice.",
+          { reason: delivery.reason }
+        )
       }
   }
 }

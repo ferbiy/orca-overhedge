@@ -5,22 +5,24 @@ import {
   filterSendToChatGroups,
   findSendToChatRow,
   sendToChatComposeState,
+  sendToChatKindLabel,
   sendToChatGroups,
   sendToChatSenderLabel,
   sendToChatSenderProblem,
   type SendToChatSender
 } from './send-to-chat-view-model'
 import { sendToChatMailType } from '../../../../../shared/chat-mentions/send-to-chat-contract'
+import type { OpenChatRow } from '../../../../../shared/chat-mentions/open-chat-contracts'
 
 const SELF = '11111111-2222-4333-8444-555555555555'
 const sender: SendToChatSender = { sessionId: SELF, environmentId: null }
 
-function chat(address: string, extra: Record<string, unknown> = {}) {
+function chat(address: string, extra: Partial<OpenChatRow> = {}): OpenChatRow {
   return {
     address,
-    kind: 'chat' as const,
+    kind: 'chat',
     agent: 'claude',
-    state: 'idle' as const,
+    state: 'done',
     workspace: 'overhedge-api',
     title: 'Fix the API',
     updatedAt: 1,
@@ -46,7 +48,7 @@ const listings: OpenChatSourceListing[] = [
     chats: [
       chat(`orca_session_id:${SELF}`, { userName: 'maestro-api', chatSessionId: SELF }),
       chat('orca_session_id:local-chat-0001', { userName: 'reviewer' }),
-      chat('term_abc123', { kind: 'terminal', title: null, userName: undefined }),
+      chat('term_abc123', { kind: 'terminal', title: null }),
       chat('not-an-address')
     ]
   },
@@ -83,8 +85,8 @@ describe('sendToChatGroups', () => {
     })
     expect(findSendToChatRow(groups, 'orca_session_id:local-chat-0001')).not.toHaveProperty('on')
     expect(findSendToChatRow(groups, 'not-an-address')?.disabledReason).toMatch(/no address/)
-    expect(findSendToChatRow(groups, 'orca_session_id:no-route-0001')?.disabledReason).toBe(
-      'No route from this computer to orca-ide-2.'
+    expect(findSendToChatRow(groups, 'orca_session_id:no-route-0001')?.disabledReason).toMatch(
+      /orca-ide-2/
     )
   })
 
@@ -118,12 +120,12 @@ describe('sendToChatSenderProblem', () => {
 
 describe('kinds', () => {
   it('maps Message / Question / Handoff to status / question / handoff mail', () => {
-    expect(SEND_TO_CHAT_KIND_OPTIONS.map((option) => option.label)).toEqual([
+    expect(SEND_TO_CHAT_KIND_OPTIONS.map(sendToChatKindLabel)).toEqual([
       'Message',
       'Question',
       'Handoff'
     ])
-    expect(SEND_TO_CHAT_KIND_OPTIONS.map((option) => sendToChatMailType(option.kind))).toEqual([
+    expect(SEND_TO_CHAT_KIND_OPTIONS.map(sendToChatMailType)).toEqual([
       'status',
       'question',
       'handoff'

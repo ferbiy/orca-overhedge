@@ -7,10 +7,6 @@ export function OverhedgeChatPaneMenuItems({
   sessionId
 }: {
   sessionId: string
-}): React.JSX.Element {
-  return (
-    <>
-      <SendToChatPaneMenuItem sessionId={sessionId} />
-    </>
-  )
+}): React.JSX.Element | null {
+  return <SendToChatPaneMenuItem sessionId={sessionId} />
 }

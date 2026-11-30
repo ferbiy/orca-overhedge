@@ -23,6 +23,8 @@ let opened: SendToChatOpen | null = null
 // null: not asked yet; the controls stay hidden until this Orca says it has the method.
 let available: boolean | null = null
 let probing: Promise<void> | null = null
+// What the person typed survives closing the dialog until it is sent.
+let draft = ''
 const listeners = new Set<() => void>()
 
 function emit(): void {
@@ -38,6 +40,14 @@ function subscribe(listener: () => void): () => void {
 
 export const localSendToChatCall: SendToChatCall = (method, params) =>
   callRuntimeRpc<unknown>({ kind: 'local' }, method, params)
+
+export function keptSendToChatDraft(): string {
+  return draft
+}
+
+export function keepSendToChatDraft(text: string): void {
+  draft = text
+}
 
 export function openSendToChat(open: SendToChatOpen): void {
   opened = open

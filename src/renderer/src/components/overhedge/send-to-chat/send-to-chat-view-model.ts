@@ -15,6 +15,8 @@ import {
   type SendToChatKind
 } from '../../../../../shared/chat-mentions/send-to-chat-contract'
 
+import { translate } from '@/i18n/i18n'
+
 const SEPARATOR = ' · '
 
 /** The chat the person sends from. `environmentId`: null for this computer, a paired server's id,
@@ -44,11 +46,20 @@ export function describeSendToChatSenderProblem(
 ): string {
   switch (problem) {
     case 'no-chat':
-      return 'Open a chat first: the message goes from that chat, so the recipient can reply to it.'
+      return translate(
+        'overhedge.sendToChat.noChat',
+        'Open a chat first: the message goes from that chat, so the recipient can reply to it.'
+      )
     case 'remote-chat':
-      return 'This chat runs on a paired server. Send to chat works from a chat on this computer.'
+      return translate(
+        'overhedge.sendToChat.remoteChat',
+        'This chat runs on a paired server. Send to chat works from a chat on this computer.'
+      )
     case 'unknown-host':
-      return "Orca couldn't tell which computer runs this chat. Reopen it and try again."
+      return translate(
+        'overhedge.sendToChat.unknownHost',
+        "Orca couldn't tell which computer runs this chat. Reopen it and try again."
+      )
   }
 }
 
@@ -88,10 +99,12 @@ function rowDisabledReason(
   address: string
 ): string | undefined {
   if (!isSendToChatRecipient(address)) {
-    return "This chat has no address mail can reach."
+    return translate('overhedge.sendToChat.noAddress', 'This chat has no address mail can reach.')
   }
   if (!listing.sameHost && !listing.selector) {
-    return `No route from this computer to ${listing.hostLabel}.`
+    return translate('overhedge.sendToChat.noRoute', 'No route from this computer to {{host}}.', {
+      host: listing.hostLabel
+    })
   }
   return undefined
 }
@@ -210,16 +223,19 @@ export function findSendToChatRow(
   return groups.flatMap((group) => group.rows).find((row) => row.address === address)
 }
 
-export const SEND_TO_CHAT_KIND_LABELS: Record<SendToChatKind, string> = {
-  message: 'Message',
-  question: 'Question',
-  handoff: 'Handoff'
+export function sendToChatKindLabel(kind: SendToChatKind): string {
+  switch (kind) {
+    case 'message':
+      return translate('overhedge.sendToChat.kindMessage', 'Message')
+    case 'question':
+      return translate('overhedge.sendToChat.kindQuestion', 'Question')
+    case 'handoff':
+      return translate('overhedge.sendToChat.kindHandoff', 'Handoff')
+  }
 }
 
-export const SEND_TO_CHAT_KIND_OPTIONS = SEND_TO_CHAT_KINDS.map((kind) => ({
-  kind,
-  label: SEND_TO_CHAT_KIND_LABELS[kind]
-}))
+/** The kinds in the order the selector shows them. */
+export const SEND_TO_CHAT_KIND_OPTIONS: readonly SendToChatKind[] = SEND_TO_CHAT_KINDS
 
 /** `12 / 4000`, and whether Send may be pressed with a reason when not. */
 export function sendToChatComposeState(args: {
@@ -234,7 +250,7 @@ export function sendToChatComposeState(args: {
   const reason = args.senderProblem
     ? describeSendToChatSenderProblem(args.senderProblem)
     : !args.recipient
-      ? 'Pick a chat to send to.'
+      ? translate('overhedge.sendToChat.pick', 'Pick a chat to send to.')
       : args.recipient.disabledReason
         ? args.recipient.disabledReason
         : (() => {

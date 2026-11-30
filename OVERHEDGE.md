@@ -551,7 +551,8 @@ its snapshot hook.
 
 Upstream files touched: `NativeChatPaneHeader.tsx` (header slot, 2 lines),
 `NativeChatStructuredPaneMenuItems.tsx` (menu slot, 2 lines), `CrewRowMenu.tsx` (2 lines),
-`cmd-j/quick-actions.ts` (spread, 2 lines), `AppRootSurfaces.tsx` (dialog host, 2 lines),
+`cmd-j/quick-actions.ts` (spread, 2 lines), `AppNotificationCards.tsx` (mounts the dialog host once,
+2 lines; `AppRootSurfaces.tsx` is at its 400-line cap),
 `agent-conversation-methods.ts` (registers the method, 3 lines), `en.json` (keys in our
 `overhedge` block).
 

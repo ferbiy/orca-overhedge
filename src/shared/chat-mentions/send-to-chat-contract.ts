@@ -36,7 +36,7 @@ export function sendToChatSubject(kind: SendToChatKind): string {
 
 /** One line, printable, bounded: a chat name as the mail quotes it. */
 export function sendToChatLabel(label: string): string {
-  const flat = [...label.replace(/[\r\n  \t]/g, ' ')]
+  const flat = [...label.replace(/[\r\n\u2028\u2029\t]/g, ' ')]
     .filter((char) => {
       const code = char.charCodeAt(0)
       return code >= 32 && !(code >= 127 && code <= 159)

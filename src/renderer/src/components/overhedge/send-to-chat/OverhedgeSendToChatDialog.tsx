@@ -31,28 +31,22 @@ import {
   sendToChatComposeState,
   sendToChatGroups,
   sendToChatSenderLabel,
+  sendToChatKindLabel,
   sendToChatSenderProblem,
   type SendToChatRow
 } from './send-to-chat-view-model'
 import { sendToChat, sendToChatToast } from './send-to-chat-send'
-import { closeSendToChat, localSendToChatCall, type SendToChatOpen } from './send-to-chat-store'
-
-// What the person typed survives closing the dialog until it is sent.
-let keptDraft = ''
+import {
+  closeSendToChat,
+  keptSendToChatDraft,
+  keepSendToChatDraft,
+  localSendToChatCall,
+  type SendToChatOpen
+} from './send-to-chat-store'
+import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 
 function newRequestId(): string {
-  return crypto.randomUUID()
-}
-
-function kindLabel(kind: SendToChatKind, t: ReturnType<typeof useTranslate>): string {
-  switch (kind) {
-    case 'message':
-      return t('overhedge.sendToChat.kindMessage', 'Message')
-    case 'question':
-      return t('overhedge.sendToChat.kindQuestion', 'Question')
-    case 'handoff':
-      return t('overhedge.sendToChat.kindHandoff', 'Handoff')
-  }
+  return createNonSecureContextUuid()
 }
 
 function RecipientRow({ row }: { row: SendToChatRow }): React.JSX.Element {
@@ -85,7 +79,7 @@ export function OverhedgeSendToChatDialog({ open }: { open: SendToChatOpen }): R
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<string | undefined>(open.preselectAddress)
   const [step, setStep] = useState<'pick' | 'compose'>(open.preselectAddress ? 'compose' : 'pick')
-  const [message, setMessage] = useState(keptDraft)
+  const [message, setMessage] = useState(keptSendToChatDraft)
   const [kind, setKind] = useState<SendToChatKind>('message')
   const [includeLink, setIncludeLink] = useState(false)
   const [sending, setSending] = useState(false)
@@ -95,9 +89,7 @@ export function OverhedgeSendToChatDialog({ open }: { open: SendToChatOpen }): R
   const shown = useMemo(() => filterSendToChatGroups(groups, query), [groups, query])
   const compose = sendToChatComposeState({ message, recipient, senderProblem, sending })
 
-  useEffect(() => {
-    keptDraft = message
-  }, [message])
+  useEffect(() => keepSendToChatDraft(message), [message])
   // Any change makes it a new send; a retry of the same one keeps its id.
   useEffect(() => {
     requestId.current = newRequestId()
@@ -120,19 +112,32 @@ export function OverhedgeSendToChatDialog({ open }: { open: SendToChatOpen }): R
     })
     setSending(false)
     const words = sendToChatToast(outcome, recipient)
-    const show = words.tone === 'success' ? toast.success : words.tone === 'error' ? toast.error : toast.info
-    show(words.title, words.description ? { description: words.description } : undefined)
+    const options = words.description ? { description: words.description } : undefined
+    if (words.tone === 'success') {
+      toast.success(words.title, options)
+    } else if (words.tone === 'error') {
+      toast.error(words.title, options)
+    } else {
+      toast.info(words.title, options)
+    }
     if (outcome.keepDraft) {
       setNotice(words.description ?? words.title)
       return
     }
-    keptDraft = ''
+    keepSendToChatDraft('')
     closeSendToChat()
   }
 
   const title = t('overhedge.sendToChat.title', 'Send to chat')
   return (
-    <Dialog open onOpenChange={(next) => (next ? undefined : closeSendToChat())}>
+    <Dialog
+      open
+      onOpenChange={(next) => {
+        if (!next) {
+          closeSendToChat()
+        }
+      }}
+    >
       <DialogContent className="gap-0 p-0 sm:max-w-[560px]" showCloseButton={false} busy={sending}>
         <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogDescription className="sr-only">
@@ -233,16 +238,16 @@ export function OverhedgeSendToChatDialog({ open }: { open: SendToChatOpen }): R
               size="sm"
               value={kind}
               onValueChange={(value) => {
-                const option = SEND_TO_CHAT_KIND_OPTIONS.find((entry) => entry.kind === value)
+                const option = SEND_TO_CHAT_KIND_OPTIONS.find((entry) => entry === value)
                 if (option) {
-                  setKind(option.kind)
+                  setKind(option)
                 }
               }}
               aria-label={t('overhedge.sendToChat.kind', 'Kind')}
             >
               {SEND_TO_CHAT_KIND_OPTIONS.map((option) => (
-                <ToggleGroupItem key={option.kind} value={option.kind}>
-                  {kindLabel(option.kind, t)}
+                <ToggleGroupItem key={option} value={option}>
+                  {sendToChatKindLabel(option)}
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>

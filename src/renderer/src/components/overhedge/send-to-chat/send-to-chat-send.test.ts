@@ -7,7 +7,7 @@ const recipient: SendToChatRow = {
   name: 'MAESTRO',
   named: true,
   secondary: 'maestro · orca-ide · Claude chat',
-  state: 'idle',
+  state: 'done',
   agent: 'claude',
   address: 'orca_session_id:server-chat-0001',
   hostId: 'runtime:env-1',
