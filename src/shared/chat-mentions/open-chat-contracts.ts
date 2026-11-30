@@ -69,6 +69,12 @@ const openChatRow = lazyZodSchema(() =>
   })
 )
 
+/** One row as another process reads it; null when it does not parse. */
+export function openChatRowOf(row: unknown): OpenChatRow | null {
+  const result = openChatRow.safeParse(row)
+  return result.success ? result.data : null
+}
+
 /** A host's own answer, as another host reads it: rows it lists for hosts beyond it are dropped. */
 export const openChatListAnswer = lazyZodSchema(() =>
   z.object({
@@ -89,8 +95,8 @@ export function openChatRowsOfAnswer(answer: unknown): OpenChatRow[] {
   }
   const own = parsed.data.hosts.find((host) => host.hostId === 'local')
   return (own?.chats ?? []).flatMap((row) => {
-    const result = openChatRow.safeParse(row)
-    return result.success ? [result.data] : []
+    const parsed = openChatRowOf(row)
+    return parsed ? [parsed] : []
   })
 }
 
