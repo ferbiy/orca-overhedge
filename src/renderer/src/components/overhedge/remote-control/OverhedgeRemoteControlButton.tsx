@@ -164,7 +164,7 @@ function RemoteControlButton({
       </Tooltip>
       <PopoverContent
         align="end"
-        className="w-72 p-3"
+        className="w-72"
         onClick={(event) => event.stopPropagation()}
         // Opened from the `⋯` menu, focus returns to that menu's trigger first; keep the popover.
         onFocusOutside={(event) => event.preventDefault()}
@@ -216,7 +216,7 @@ function RemoteControlPanel({
     }
   }
   return (
-    <div className="flex flex-col gap-3 text-xs">
+    <div className="flex flex-col gap-3 p-3 text-xs">
       <div className="flex items-center justify-between gap-2">
         <Label htmlFor={switchId}>{t('overhedge.remoteControl.title', 'Remote Control')}</Label>
         <Switch
