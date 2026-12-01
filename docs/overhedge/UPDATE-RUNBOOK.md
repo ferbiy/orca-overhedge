@@ -230,9 +230,74 @@ the server deb: report it.
   (the control answers `Unknown command`). Errors that appear in both logs (no browser provider in
   the container) are expected. Patched serve not staying up -> stop (condition 5).
 
+### 4.6.1 Release gate (mandatory)
+
+Nothing is released without a passing gate for **exactly** the commit the deb was built from
+(`g<sha10>` in its version). `release.sh` checks `~/overhedge-build/state/gate/<sha>/premerge.env`
+and `postci.env` for `RESULT=pass` and refuses otherwise (also with `--dry-run`). Both scripts run
+on orca-ide only, in Docker; they never touch the `orca-ide` service, `/usr/bin/orca*`,
+`~/.config/orca` or real chats.
+
+```bash
+# before merging / promoting, on the commit that will be built (a branch name or a sha):
+~/overhedge-build/scripts/gate.sh <sha>          # ~25-40 min; GATE PASS / GATE FAIL + per-step lines
+# after ci-build.sh + fetch-and-verify.sh:
+~/overhedge-build/scripts/gate-post-ci.sh <deb file name> <version>   # ~10 min
+~/overhedge-build/scripts/gate.sh --status <sha>  # both records; "GATE OK" when release.sh will accept
+```
+
+- `gate.sh` (pre-merge) checks out `<sha>` in its own clone (`~/overhedge-build/gate/src`) and runs
+  in `node:24`: `pnpm install --frozen-lockfile`, the RPC params catalog is up to date
+  (`generate:rpc-params-catalog` leaves no diff), `pnpm tc`, `pnpm lint`
+  (`ORCA_CODE_QUALITY_BASE` = the base), vitest on every fork test file (test files that differ from
+  upstream `v<version>`), `pnpm run build:mobile-web` (catches zod locale tables reaching the
+  mobile page), `oxfmt --check` on files changed since the base, then screenshots of every fork
+  component fixture (ids under `overhedge/`, files under an `overhedge/` folder), light and dark,
+  scale 2, and the visual diff. Base: `--base <ref>`, else the merge base with `overhedge/main`, or
+  the previous release tag when `<sha>` is already on `overhedge/main`. For a port commit pass
+  `--base <port base>` if the default makes the format check cover the whole upstream diff.
+- Visual diff (`tools/overhedge/visual/`, plain node): each screenshot against the same file in
+  `~/overhedge-build/visual-baseline/` (pixel diff: a pixel counts when a channel moves by more than
+  32; an image changes when more than max(8 px, 0.02%) differ). Also flagged, independent of the
+  baseline: blank renders (99.7% one colour), tiny renders, a size jump over 2x, and new
+  "edge-tight" panels (a bordered box whose content touches its border, the missing-padding bug of
+  build 42). Contact sheet: `~/overhedge-build/gate/runs/<sha>/visual/index.html` (problems first,
+  before / after / diff per changed screenshot; copy the folder to a Mac to view it:
+  `scp -r orca-ide:overhedge-build/gate/runs/<sha>/visual .`).
+- Any changed, new or removed screenshot fails the gate (`GATE FAIL ... visual`). Look at the
+  contact sheet. If every change is intended, approve it (a human, or the coordinator for a wave it
+  reviewed):
+
+  ```bash
+  ~/overhedge-build/scripts/gate.sh --accept-visual <sha> --by <name>
+  ```
+
+  It is refused unless every other step of that run passed; it copies the run's screenshots into
+  the baseline (the previous baseline moves to `~/overhedge-build/visual-baseline-history/<time>-<sha10>/`),
+  writes `visual-baseline/BASELINE.txt` (sha, who, when), logs to `state/gate/accepts.log` and marks
+  the pre-merge gate passed for that sha. Broken-looking renders (blank, tiny, size jump, new
+  edge-tight panel) are refused too, unless `--allow-flagged "<why>"` (logged to
+  `state/gate/overrides.log`). The first baseline was accepted from `ca5f3e2690` (build 44).
+- `gate-post-ci.sh` runs `static-compare.sh` (content-hashed bundle chunks and mobile-web assets
+  `/<16 hex>.js(.br)` are not "missing files" any more), `smoke.sh`, and `live-e2e.sh`: a throwaway
+  `ubuntu:24.04` container with the deb, headless serve, a fake Claude and four throwaway chats
+  (`lc-alpha`, `lc-beta`, two `lc-dup`), then `orca chat list/send/reply` as a chat, the
+  recipient's inbox, the refusals (ambiguous or unknown name, leading `/`, a chat named with
+  `--from`), and the fork RPCs (`agentSession.remoteControl`, `accounts.claudeChatAccounts`,
+  `accounts.migrateClaudeChats` dry run, `agent.chatDirectory`, `agent.sendToChat` refusal);
+  22 PASS lines expected. Logs: `~/overhedge-build/logs/gate-post-ci-<sha10>/`,
+  `~/overhedge-build/live-e2e/<label>/out/`.
+- Override (emergency only, e.g. a security fix while the gate infrastructure is down):
+  `release.sh ... --override-gate "<why>" --by <who>`. It prints a WARN, and a real (non-dry) run
+  appends the override to `state/gate/overrides.log` and `update-log.md`. Never use it to skip a
+  red check.
+- Tests of the gate itself: `tools/overhedge/tests/run-gate-tests.sh` runs
+  `node --test visual/visual.test.mjs` and `tests/gate-tests.sh` in disposable containers on orca-ide.
+
 ### 4.7 Go / no-go
 
-Go (`RESULT=ready`) only when 4.4 acceptance holds, the deb CI run succeeded, and 4.6 passed. Then:
+Go (`RESULT=ready`) only when 4.4 acceptance holds, the deb CI run succeeded, 4.6 passed and the
+release gate (4.6.1) passed for the deb's commit (`gate.sh --status <sha>` says `GATE OK`). Then:
 - not a rehearsal, promote: `~/overhedge-build/scripts/promote.sh v<new> <port sha> <from-sha>`
   (`--dry-run` first). It tags `overhedge-port/v<new>` at the port head, moves `overhedge/main` to a
   merge commit (first parent the old `overhedge/main`, second the port head, tree = the port head's)
@@ -247,7 +312,7 @@ Go (`RESULT=ready`) only when 4.4 acceptance holds, the deb CI run succeeded, an
   `~/overhedge-build/scripts/release.sh --deb <deb> --mac <mac zip> --appimage <AppImage> --notes ~/overhedge-build/logs/release-notes-<id>.md --dry-run`
   (leave out `--mac`/`--appimage` when that build is missing), check the output, and run it again
   without `--dry-run`. It refuses files whose checksums do not match `SHA256SUMS`, a commit that is
-  not in `overhedge/main`, and any updater metadata. Put the printed `RELEASE_URL` in the result
+  not in `overhedge/main`, a commit without a passing release gate (4.6.1), and any updater metadata. Put the printed `RELEASE_URL` in the result
   file and the report. A failed release (GitHub outage) does not block the deploy: report it; the
   command is idempotent and can be re-run by hand.
 - rehearsal: no promote, no release; run `release.sh ... --dry-run` only.

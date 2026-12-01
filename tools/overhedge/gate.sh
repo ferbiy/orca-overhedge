@@ -56,9 +56,10 @@ sync_src() {
   fi
   git -C "$SRC" fetch -q --prune origin && git -C "$SRC" fetch -q origin "+refs/tags/v*:refs/tags/v*"
 }
-resolve() { # <sha|branch> -> full sha
+resolve() { # <sha|branch> -> full sha (a full sha is taken as is when the clone is unavailable)
   git -C "$SRC" rev-parse -q --verify "origin/$1^{commit}" 2>/dev/null \
-    || git -C "$SRC" rev-parse -q --verify "$1^{commit}" 2>/dev/null
+    || git -C "$SRC" rev-parse -q --verify "$1^{commit}" 2>/dev/null \
+    || { [[ "$1" =~ ^[0-9a-f]{40}$ ]] && [ ! -d "$SRC/.git" ] && echo "$1"; }
 }
 
 if [ "$mode" = status ]; then
@@ -133,8 +134,9 @@ rm -rf "$RUN"; mkdir -p "$RUN" "$OVH_VISUAL_BASELINE"
 git -C "$SRC" diff --name-only --diff-filter=AMR "v$ver" "$sha" -- src config packages 2>/dev/null \
   | grep -E '\.test\.(ts|tsx)$' > "$RUN/tests.txt"
 git -C "$SRC" diff --name-only --diff-filter=AMR "$base" "$sha" -- src | grep -E '\.(ts|tsx|json)$' > "$RUN/fmt.txt"
-git -C "$SRC" checkout -q -f --detach "$sha" && git -C "$SRC" clean -q -ffdx -e node_modules \
-  || { echo "checkout of $sha failed (root-owned files? see $SRC)" >&2; exit 1; }
+if ! git -C "$SRC" checkout -q -f --detach "$sha" || ! git -C "$SRC" clean -q -ffdx -e node_modules; then
+  echo "checkout of $sha failed (root-owned files? see $SRC)" >&2; exit 1
+fi
 {
   echo "SHA=$sha"; echo "BASE=$base"; echo "UPSTREAM=v$ver"
   echo "SUBJECT=$(git -C "$SRC" log -1 --format=%s "$sha")"

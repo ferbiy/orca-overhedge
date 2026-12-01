@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # release.sh --deb <deb> [--mac <zip>] [--appimage <AppImage>] [--notes <file>] [--dry-run]
+#            [--override-gate "<why>" --by <who>]
 #
 # Publishes a verified build as a GitHub Release of the fork (UPDATE-RUNBOOK.md 4.7, after
 # promote.sh). Tag v<ver>-overhedge.<n>, where <ver>+overhedge.<n>.g<sha10> is the deb's version:
@@ -11,7 +12,11 @@
 #     nothing here can ever look like an update feed
 #  2. each file's sha256 matches the SHA256SUMS next to it (fetch-and-verify.sh wrote them); the
 #     deb is package orca-ide, amd64, version <ver>+overhedge.<n>.g<sha10>
-#  3. the commit <sha10> is in origin/overhedge/main (promote first)
+#  3. the commit <sha10> is in origin/overhedge/main (promote first), and the release gate passed
+#     for exactly that commit: gate.sh (pre-merge: tc, lint, tests, mobile web, visual) and
+#     gate-post-ci.sh (static compare, smoke, live E2E) both left RESULT=pass in
+#     state/gate/<sha>/. Otherwise it refuses, also with --dry-run. --override-gate "<why>" --by <who>
+#     releases anyway; the override is logged (state/gate/overrides.log, update-log.md).
 #  4. notes: generated header (upstream version, commit, previous release), the body from --notes
 #     (user-facing: what changed since the previous release) or, without it, the commit subjects
 #     since the previous release; generated footer (install guides, downloads, build numbers, OVERHEDGE.md link)
@@ -23,7 +28,7 @@ set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=lib.sh
 . "$here/lib.sh"
-deb=""; mac=""; img=""; notes=""; dry=0
+deb=""; mac=""; img=""; notes=""; dry=0; override=""; by=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --deb) deb=$2; shift ;;
@@ -31,12 +36,15 @@ while [ $# -gt 0 ]; do
     --appimage) img=$2; shift ;;
     --notes) notes=$2; shift ;;
     --dry-run) dry=1 ;;
-    -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
+    --override-gate) override=$2; shift ;;
+    --by) by=$2; shift ;;
+    -h|--help) sed -n '2,29p' "$0"; exit 0 ;;
     *) echo "unknown arg $1" >&2; exit 2 ;;
   esac
   shift
 done
-[ -n "$deb" ] || { sed -n '2,24p' "$0"; exit 2; }
+[ -n "$deb" ] || { sed -n '2,29p' "$0"; exit 2; }
+if [ -n "$override" ] && [ -z "$by" ]; then echo "--override-gate needs --by <who>" >&2; exit 2; fi
 R=$OVH_FORK_REPO; F=$OVH_HOME/fork; M=$OVH_MAIN_BRANCH
 fail() { echo "FAIL $*" >&2; exit 1; }
 
@@ -80,6 +88,23 @@ git -C "$F" fetch -q upstream "refs/tags/v$ver:refs/tags/v$ver"
 sha=$(git -C "$F" rev-parse -q --verify "$sha10^{commit}") || fail "commit $sha10 not in $F"
 git -C "$F" merge-base --is-ancestor "$sha" "refs/remotes/origin/$M" || fail "$sha10 is not in origin/$M (run promote.sh first)"
 echo "OK commit $sha is in origin/$M"
+if ovh_gate_check "$sha"; then
+  echo "OK release gate passed for $sha (pre-merge + post-CI)"
+elif [ -n "$override" ]; then
+  echo "WARN release gate NOT passed for $sha; overridden by $by: $override"
+  if [ "$dry" = 0 ]; then
+    ovh_gate_override_log "$sha" "$by" "$override" "release $dn"
+    # shellcheck disable=SC2016  # backticks are Markdown
+    printf '### %s gate override for %s\n\nRelease of `%s` without a passing gate, by %s: %s\n' "$(ovh_now)" "${sha:0:10}" "$dn" "$by" "$override" | ovh_update_log
+  fi
+else
+  echo "REFUSED: no passing release gate for $sha." >&2
+  echo "  Run on orca-ide:  $here/gate.sh $sha     (pre-merge: tc, lint, tests, mobile web, visual)" >&2
+  echo "                    $here/gate-post-ci.sh $dn $ver     (static compare, smoke, live E2E)" >&2
+  echo "  Status:           $here/gate.sh --status $sha" >&2
+  echo "  Emergency only:   add --override-gate \"<why>\" --by <who> (logged)" >&2
+  exit 1
+fi
 tag=$(ovh_release_tag "$ver" "$n")
 if have=$(git -C "$F" rev-parse -q --verify "refs/tags/$tag^{commit}"); then
   [ "$have" = "$sha" ] || fail "tag $tag already exists at $have"

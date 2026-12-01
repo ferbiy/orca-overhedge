@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2317  # the step functions below run through step()
 # Runs INSIDE gate.sh's node:24 container (checkout at /w, run dir at /run-gate, gate tools at
 # /gate-tools, visual baseline at /baseline read-only). Never run it on a host.
 # Each step writes "<step>=<exit code>" to /run-gate/results.env and its log to /run-gate/<step>.log.
@@ -66,7 +67,7 @@ else
     pnpm --silent fixtures:shot "${IDS[@]}" --theme both --scale 2 --out "$R/shots" || rc=$?
     pnpm --silent fixtures:shot --stop > /dev/null 2>&1
     echo "$(find "$R/shots" -name '*.png' | wc -l) screenshots"
-    return $rc
+    return "$rc"
   }
   if step shots shots; then
     step visual node /gate-tools/visual/visual-diff.mjs --current "$R/shots" --baseline /baseline \

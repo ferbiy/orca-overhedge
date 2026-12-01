@@ -12,7 +12,7 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 . "$here/lib.sh"
 [ $# -eq 2 ] || { sed -n '2,10p' "$0"; exit 2; }
 P=$(readlink -f "$1"); OFF=$OVH_ARTIFACTS/orca-ide_${2}_amd64.deb; S=$OVH_HOME/scratch/static-compare
-[ -f "$P" ] && [ -f "$OFF" ] || { echo "missing $P or $OFF" >&2; exit 2; }
+if [ ! -f "$P" ] || [ ! -f "$OFF" ]; then echo "missing $P or $OFF" >&2; exit 2; fi
 rm -rf "$S"; mkdir -p "$S"/{off,pat}/{root,ctl}
 dpkg-deb -x "$OFF" "$S/off/root"; dpkg-deb -e "$OFF" "$S/off/ctl"
 dpkg-deb -x "$P" "$S/pat/root"; dpkg-deb -e "$P" "$S/pat/ctl"

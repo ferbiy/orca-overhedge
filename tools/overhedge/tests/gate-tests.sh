@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2015,SC2181  # "cond && ok || bad": ok/bad always return 0
+# shellcheck source-path=SCRIPTDIR/..
+# Tests of the release gate's shell logic, in a disposable container (never on a host with a real
+# ~/overhedge-build): run-gate-tests.sh starts ubuntu:24.04 with git, dpkg, nodejs and shellcheck
+# and runs this file there. Everything lives under a scratch OVH_HOME; `gh` is a stub.
+# Covers: ovh_static_structural_missing, ovh_gate_record / ovh_gate_get / ovh_gate_check,
+# gate.sh --accept-visual refusals and acceptance, gate.sh --status, release.sh refusing a commit
+# without a passing gate (also --dry-run), passing with one, --override-gate needing --by and
+# logging, and shellcheck over every gate script.
+set -uo pipefail
+T=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)   # tools/overhedge (read-only is fine)
+W=$(mktemp -d); export OVH_HOME=$W/ovh HOME=$W/home
+mkdir -p "$OVH_HOME/artifacts" "$HOME"
+pass=0; fails=0
+ok() { echo "ok   $1"; pass=$((pass + 1)); }
+bad() { echo "FAIL $1${2:+: $2}"; fails=$((fails + 1)); }
+check() { local name=$1; shift; if "$@"; then ok "$name"; else bad "$name"; fi; }
+# shellcheck source=lib.sh
+. "$T/lib.sh"
+
+# ---- static-compare filter
+missing=$(printf '%s\n' \
+  ./opt/Orca/resources/app.asar.unpacked/out/main/chunks/accounts-CXv1JzNv.js \
+  ./opt/Orca/resources/app.asar.unpacked/out/mobile-web/assets/0123456789abcdef.js \
+  ./opt/Orca/resources/app.asar.unpacked/out/mobile-web/assets/0123456789abcdef.js.br \
+  ./opt/Orca/resources/orcad-template/out/mobile-web/assets/fedcba9876543210.css.gz \
+  ./opt/Orca/resources/x/index-Ab_9-xYz.css \
+  ./opt/Orca/resources/x/thing.js.map \
+  ./opt/Orca/resources/app.asar \
+  ./opt/Orca/resources/x/mobile-web/index.html \
+  ./opt/Orca/resources/x/0123456789abcdeg.js \
+  ./usr/share/applications/orca-ide.desktop | ovh_static_structural_missing)
+want=$(printf '%s\n' ./opt/Orca/resources/app.asar ./opt/Orca/resources/x/mobile-web/index.html \
+  ./opt/Orca/resources/x/0123456789abcdeg.js ./usr/share/applications/orca-ide.desktop)
+[ "$missing" = "$want" ] && ok "static filter keeps only structural files" || bad "static filter" "$(printf '%s' "$missing" | tr '\n' ' ')"
+[ -z "$(printf '' | ovh_static_structural_missing)" ] && ok "static filter: empty in, empty out" || bad "static filter empty"
+
+# ---- records
+S1=1111111111111111111111111111111111111111; S2=2222222222222222222222222222222222222222
+check "check fails without records" bash -c ". '$T/lib.sh'; ! ovh_gate_check $S1 2>/dev/null"
+ovh_gate_check $S1 2> "$W/why.txt"; grep -q "no premerge gate record" "$W/why.txt" && ok "check says which record is missing" || bad "missing-record message"
+ovh_gate_record $S1 premerge pass "BASE=abc" "NOTE=two
+lines"
+check "premerge only is not enough" bash -c ". '$T/lib.sh'; ! ovh_gate_check $S1 2>/dev/null"
+ovh_gate_record $S1 postci fail "FAILED=live_e2e"
+ovh_gate_check $S1 2> "$W/why.txt"; grep -q "postci gate for $S1 is 'fail' (live_e2e)" "$W/why.txt" && ok "a failed stage is reported with its steps" || bad "failed-stage message" "$(cat "$W/why.txt")"
+ovh_gate_record $S1 postci pass
+check "both stages pass -> check passes" ovh_gate_check $S1
+check "records are per commit" bash -c ". '$T/lib.sh'; ! ovh_gate_check $S2 2>/dev/null"
+[ "$(ovh_gate_get $S1 premerge NOTE)" = "two lines" ] && ok "values stay on one line" || bad "multi-line value"
+check "record refuses a short sha" bash -c ". '$T/lib.sh'; ! ovh_gate_record abc premerge pass 2>/dev/null"
+check "record refuses a bad stage" bash -c ". '$T/lib.sh'; ! ovh_gate_record $S1 deploy pass 2>/dev/null"
+check "check refuses a short sha" bash -c ". '$T/lib.sh'; ! ovh_gate_check ${S1:0:10} 2>/dev/null"
+
+# ---- gate.sh --accept-visual (no clone: full shas are taken as is)
+G=$OVH_HOME/gate; RUN=$G/runs/$S2
+mkdir -p "$RUN/shots" "$RUN/visual"
+printf 'install=0\nrpc_catalog=0\ntc=0\nlint=1\ntests=0\nmobile_web=0\nfmt=0\nshots=0\nvisual=1\n' > "$RUN/results.env"
+echo '{"summary":{"anomalies":0,"edge_tight_new":0}}' > "$RUN/visual/report.json"
+printf 'png' > "$RUN/shots/a.light.png"
+out=$("$T/gate.sh" --accept-visual $S2 2>&1); [ $? = 2 ] && ok "accept needs --by" || bad "accept without --by" "$out"
+out=$("$T/gate.sh" --accept-visual $S2 --by tester 2>&1); rc=$?
+[ $rc = 1 ] && grep -q "step lint is '1'" <<<"$out" && ok "accept refused when another step failed" || bad "accept with failed lint" "$rc $out"
+sed -i 's/^lint=1/lint=0/' "$RUN/results.env"
+echo '{"summary":{"anomalies":1,"edge_tight_new":0}}' > "$RUN/visual/report.json"
+out=$("$T/gate.sh" --accept-visual $S2 --by tester 2>&1); rc=$?
+[ $rc = 1 ] && grep -q "broken-looking" <<<"$out" && ok "accept refused for a flagged render" || bad "accept flagged" "$rc $out"
+mkdir -p "$OVH_HOME/visual-baseline"; printf 'old' > "$OVH_HOME/visual-baseline/old.png"; echo "SHA=$S1" > "$OVH_HOME/visual-baseline/BASELINE.txt"
+out=$("$T/gate.sh" --accept-visual $S2 --by tester --allow-flagged "known blank placeholder" 2>&1); rc=$?
+[ $rc = 0 ] && ok "accept with --allow-flagged" || bad "accept allow-flagged" "$rc $out"
+grep -q "by=tester.*why=known blank placeholder" "$OVH_HOME/state/gate/overrides.log" && ok "allow-flagged is logged" || bad "allow-flagged log"
+[ -f "$OVH_HOME/visual-baseline/a.light.png" ] && [ ! -f "$OVH_HOME/visual-baseline/old.png" ] && ok "baseline replaced by the run's screenshots" || bad "baseline content"
+ls "$OVH_HOME/visual-baseline-history/"*-111111111*/old.png >/dev/null 2>&1 && ok "previous baseline archived" || bad "baseline history"
+grep -q "ACCEPTED_BY=tester" "$OVH_HOME/visual-baseline/BASELINE.txt" && ok "BASELINE.txt names the approver" || bad "BASELINE.txt"
+[ "$(ovh_gate_get $S2 premerge RESULT)" = pass ] && [ "$(ovh_gate_get $S2 premerge VISUAL)" = accepted ] && ok "accept marks the premerge gate passed" || bad "premerge after accept"
+grep -q "$S2" "$OVH_HOME/state/gate/accepts.log" && ok "accept logged" || bad "accepts.log"
+out=$("$T/gate.sh" --status $S1 2>&1); [ $? = 0 ] && grep -q "GATE OK" <<<"$out" && ok "--status: GATE OK" || bad "--status ok" "$out"
+out=$("$T/gate.sh" --status $S2 2>&1); [ $? = 1 ] && grep -q "no postci gate record" <<<"$out" && ok "--status: missing post-CI record" || bad "--status missing" "$out"
+
+# ---- release.sh refuses without a gate (fake fork, fake deb, gh stub)
+V=9.9.9; U=$W/upstream.git; O=$W/origin.git; F=$OVH_HOME/fork
+git init -q --bare "$U"; git init -q --bare "$O"
+git init -q -b main "$W/seed"
+gc() { git -C "$W/seed" -c user.email=t@t -c user.name=t "$@"; }
+gc commit -q --allow-empty -m upstream; gc tag "v$V"; gc push -q "$U" main "v$V"
+gc commit -q --allow-empty -m patch; SHA=$(gc rev-parse HEAD); gc push -q "$O" "HEAD:refs/heads/overhedge/main"
+git clone -q "$O" "$F"; git -C "$F" remote add upstream "$U"
+mkdir -p "$W/pkg/DEBIAN"
+printf 'Package: orca-ide\nVersion: %s+overhedge.7.g%s\nArchitecture: amd64\nMaintainer: t\nDescription: t\n' "$V" "${SHA:0:10}" > "$W/pkg/DEBIAN/control"
+DEB=$OVH_HOME/artifacts/orca-ide_${V}+overhedge.7.g${SHA:0:10}_amd64.deb
+dpkg-deb -q --build "$W/pkg" "$DEB" >/dev/null 2>&1 || dpkg-deb --build "$W/pkg" "$DEB" >/dev/null
+(cd "$OVH_HOME/artifacts" && sha256sum "$(basename "$DEB")" > SHA256SUMS)
+mkdir -p "$W/bin"; printf '#!/bin/sh\nexit 0\n' > "$W/bin/gh"; chmod +x "$W/bin/gh"; export PATH=$W/bin:$PATH
+out=$("$T/release.sh" --deb "$DEB" --dry-run 2>&1); rc=$?
+[ $rc = 1 ] && grep -q "REFUSED: no passing release gate for $SHA" <<<"$out" && grep -q "gate.sh $SHA" <<<"$out" && ok "release.sh --dry-run refuses without a gate" || bad "release refusal" "$rc $(tail -5 <<<"$out")"
+out=$("$T/release.sh" --deb "$DEB" --override-gate "hotfix" --dry-run 2>&1); [ $? = 2 ] && ok "override needs --by" || bad "override without --by"
+out=$("$T/release.sh" --deb "$DEB" --override-gate "gate host down" --by tester --dry-run 2>&1); rc=$?
+[ $rc = 0 ] && grep -q "WARN release gate NOT passed" <<<"$out" && grep -q "^DRY-RUN" <<<"$out" && ok "override lets a dry run through with a WARN" || bad "override dry run" "$rc $(tail -5 <<<"$out")"
+grep -q "gate host down" "$OVH_HOME/state/gate/overrides.log" 2>/dev/null && bad "a dry run must not log an override" || ok "a dry run does not log an override"
+ovh_gate_record "$SHA" premerge pass; ovh_gate_record "$SHA" postci fail "FAILED=smoke"
+out=$("$T/release.sh" --deb "$DEB" --dry-run 2>&1); [ $? = 1 ] && ok "release.sh refuses a failed post-CI gate" || bad "release with failed postci"
+ovh_gate_record "$SHA" postci pass
+out=$("$T/release.sh" --deb "$DEB" --dry-run 2>&1); rc=$?
+[ $rc = 0 ] && grep -q "OK release gate passed for $SHA" <<<"$out" && ok "release.sh --dry-run passes with both gates" || bad "release with gate" "$rc $(tail -5 <<<"$out")"
+
+# ---- shellcheck
+if command -v shellcheck >/dev/null; then
+  if (cd "$T" && shellcheck -x gate.sh gate-inside.sh gate-post-ci.sh live-e2e.sh release.sh static-compare.sh lib.sh e2e/inside.sh e2e/claude-wrapper.sh tests/gate-tests.sh tests/run-gate-tests.sh) > "$W/sc.txt" 2>&1; then
+    ok "shellcheck clean"
+  else bad "shellcheck" "$(head -30 "$W/sc.txt")"; fi
+else
+  bad "shellcheck not installed"
+fi
+rm -rf "$W"
+echo "GATE-TESTS passed=$pass failed=$fails"
+[ "$fails" = 0 ]

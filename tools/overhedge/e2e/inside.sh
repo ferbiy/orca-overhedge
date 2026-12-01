@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016,SC2015  # chat scripts expand inside the chat; pass/fail always return 0
 # Runs INSIDE the throwaway live-e2e container only (see ../live-e2e.sh): headless `orca-ide
 # serve` as a throwaway user, four throwaway chats driven by a fake Claude, chat routing and the
 # fork's RPCs checked. Prints one "PASS <check>" / "FAIL <check>: <why>" line per check and
