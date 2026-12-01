@@ -31,7 +31,10 @@ export function answerDecisionInDraft(scopeKey: string, number: number, answer: 
 
 /** "Other…": an empty `N. ` line (or the existing one), then the composer takes focus. */
 export function promptDecisionInDraft(scopeKey: string, number: number): void {
-  writeNativeChatDraftCache(scopeKey, withDecisionPrompt(readNativeChatDraftCache(scopeKey), number))
+  writeNativeChatDraftCache(
+    scopeKey,
+    withDecisionPrompt(readNativeChatDraftCache(scopeKey), number)
+  )
   // After the composer has drawn the new text, so the caret lands at its end.
   requestAnimationFrame(() => {
     nativeChatComposerScopeDestination(scopeKey)?.focus({ caretAtEnd: true, glow: true })

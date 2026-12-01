@@ -67,7 +67,9 @@ function DecisionBlockquote(props: BlockquoteProps): React.JSX.Element {
 }
 
 /** The extension with decision blocks marked and drawn. */
-export function withOverhedgeDecisions(extension: CommentMarkdownExtension): CommentMarkdownExtension {
+export function withOverhedgeDecisions(
+  extension: CommentMarkdownExtension
+): CommentMarkdownExtension {
   return {
     ...extension,
     remarkPlugins: [...extension.remarkPlugins, remarkOverhedgeDecisions],

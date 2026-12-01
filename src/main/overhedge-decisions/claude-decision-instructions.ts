@@ -24,5 +24,7 @@ export const CLAUDE_DECISION_INSTRUCTIONS = [
 
 /** The chat's own instructions with the decision guidance after them. */
 export function withClaudeDecisionInstructions(instructions: string | null): string {
-  return instructions ? `${instructions}\n\n${CLAUDE_DECISION_INSTRUCTIONS}` : CLAUDE_DECISION_INSTRUCTIONS
+  return instructions
+    ? `${instructions}\n\n${CLAUDE_DECISION_INSTRUCTIONS}`
+    : CLAUDE_DECISION_INSTRUCTIONS
 }

@@ -7,7 +7,11 @@ import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { decisionAnswerInDraft } from './decision-draft'
 import { decisionCardKey } from './OverhedgeDecisionScope'
-import { answerDecisionInDraft, promptDecisionInDraft, useDecisionDraft } from './use-decision-draft'
+import {
+  answerDecisionInDraft,
+  promptDecisionInDraft,
+  useDecisionDraft
+} from './use-decision-draft'
 
 export type OverhedgeDecisionCardProps = {
   messageId: string
@@ -75,10 +79,14 @@ export function OverhedgeDecisionCard({
             variant="outline"
             size="xs"
             aria-pressed={chosen === option}
-            title={t('overhedge.decisions.chipTitle', 'Put "{{value0}}. {{value1}}" in your reply', {
-              value0: number,
-              value1: option
-            })}
+            title={t(
+              'overhedge.decisions.chipTitle',
+              'Put "{{value0}}. {{value1}}" in your reply',
+              {
+                value0: number,
+                value1: option
+              }
+            )}
             className={cn(
               CHIP,
               chosen === option &&

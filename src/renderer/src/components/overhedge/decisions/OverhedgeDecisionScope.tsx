@@ -1,11 +1,15 @@
 // Overhedge: wraps an assistant message's text so its `[!DECISION]` blocks draw as answerable cards.
 // Without this scope (a user message, agent mail, a subagent's sheet, a chat with no composer draft)
 // the blocks stay plain quotes.
-import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { createContext, useContext, useMemo, type ComponentProps, type ReactNode } from 'react'
+import { NativeChatPacedMarkdown } from '../../native-chat/markdown/NativeChatPacedMarkdown'
 import { useNativeChatVisualOwner } from '../../native-chat/media/visuals/native-chat-visual-owner'
 import { NativeChatInSubagentSheet } from '../../native-chat/subagents/native-chat-subagent-sheet-context'
 import { structuredAgentSessionDraftScopeKey } from '../../native-chat/drafts/native-chat-draft-scope'
-import { parseDecisions, type ParsedDecision } from '../../../../../shared/overhedge-decisions/decision-grammar'
+import {
+  parseDecisions,
+  type ParsedDecision
+} from '../../../../../shared/overhedge-decisions/decision-grammar'
 
 export type DecisionMessageScope = {
   messageId: string
@@ -49,6 +53,23 @@ export function OverhedgeDecisionScope({
   )
   // Always the provider, so the text below never remounts when its first decision streams in.
   return (
-    <DecisionMessageScopeContext.Provider value={scope}>{children}</DecisionMessageScopeContext.Provider>
+    <DecisionMessageScopeContext.Provider value={scope}>
+      {children}
+    </DecisionMessageScopeContext.Provider>
+  )
+}
+
+/** The assistant row's paced markdown inside its decision scope (the row's one-line slot). */
+export function OverhedgeDecisionPacedMarkdown({
+  decisions,
+  ...props
+}: ComponentProps<typeof NativeChatPacedMarkdown> & {
+  /** The row is the agent's own reply, whose decisions the person answers. */
+  decisions: boolean
+}): React.JSX.Element {
+  return (
+    <OverhedgeDecisionScope messageId={props.rowKey} content={props.content} enabled={decisions}>
+      <NativeChatPacedMarkdown {...props} />
+    </OverhedgeDecisionScope>
   )
 }

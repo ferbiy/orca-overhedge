@@ -129,7 +129,11 @@ export function readDecisionBlock(quote: Blockquote): DecisionBlockReading | nul
     return null
   }
   return {
-    children: [...(leadParagraph ? [leadParagraph] : []), ...questionParts, ...(list ? [list] : [])],
+    children: [
+      ...(leadParagraph ? [leadParagraph] : []),
+      ...questionParts,
+      ...(list ? [list] : [])
+    ],
     question,
     options,
     list

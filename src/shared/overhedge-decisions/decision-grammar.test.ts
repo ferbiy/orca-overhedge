@@ -46,10 +46,12 @@ describe('parseDecisions', () => {
   })
 
   it('keeps inline markdown out of the plain question and options', () => {
-    expect(parseDecisions('> [!DECISION]\n> Drop `users_old`?\n> - **Drop** now')[0]).toMatchObject({
-      question: 'Drop users_old?',
-      options: ['Drop now']
-    })
+    expect(parseDecisions('> [!DECISION]\n> Drop `users_old`?\n> - **Drop** now')[0]).toMatchObject(
+      {
+        question: 'Drop users_old?',
+        options: ['Drop now']
+      }
+    )
   })
 
   it('leaves malformed blocks as plain quotes', () => {
@@ -83,9 +85,9 @@ describe('parseDecisions', () => {
     const markdown = ['> [!DECISION]\n> - No question', '', '> [!DECISION]\n> Real?\n> - Yes'].join(
       '\n'
     )
-    expect(parseDecisions(markdown).map((decision) => [decision.number, decision.question])).toEqual(
-      [[1, 'Real?']]
-    )
+    expect(
+      parseDecisions(markdown).map((decision) => [decision.number, decision.question])
+    ).toEqual([[1, 'Real?']])
   })
 
   it('finds nothing in text without the marker', () => {

@@ -1,7 +1,10 @@
 // Overhedge: when the "Needs your decision" bar above the composer shows, and what it lists.
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import { nativeChatAgentRowWords } from '../../native-chat/messages/rows/native-chat-message-row-words'
-import { parseDecisions, type ParsedDecision } from '../../../../../shared/overhedge-decisions/decision-grammar'
+import {
+  parseDecisions,
+  type ParsedDecision
+} from '../../../../../shared/overhedge-decisions/decision-grammar'
 
 export type PendingDecisions = {
   messageId: string

@@ -42,7 +42,11 @@ const CONTENT = [
   '> What should the new service be called?'
 ].join('\n')
 
-const extension = withOverhedgeDecisions({ remarkPlugins: [], sanitizeAttributes: {}, components: {} })
+const extension = withOverhedgeDecisions({
+  remarkPlugins: [],
+  sanitizeAttributes: {},
+  components: {}
+})
 
 function renderMessage(content: string, scoped = true, growing = false) {
   const scope: DecisionMessageScope = {
@@ -52,7 +56,12 @@ function renderMessage(content: string, scoped = true, growing = false) {
   }
   return render(
     <DecisionMessageScopeContext.Provider value={scoped ? scope : null}>
-      <CommentMarkdown content={content} variant="document" extension={extension} growing={growing} />
+      <CommentMarkdown
+        content={content}
+        variant="document"
+        extension={extension}
+        growing={growing}
+      />
     </DecisionMessageScopeContext.Provider>
   )
 }

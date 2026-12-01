@@ -388,7 +388,11 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   />
                 )}
                 {composerShown ? (
-                  <OverhedgeDecisionBar sessionId={props.sessionId} messages={session.messages} working={controller.isWorking} />
+                  <OverhedgeDecisionBar
+                    sessionId={props.sessionId}
+                    messages={session.messages}
+                    working={controller.isWorking}
+                  />
                 ) : null}
                 {composerShown ? (
                   <NativeChatComposer

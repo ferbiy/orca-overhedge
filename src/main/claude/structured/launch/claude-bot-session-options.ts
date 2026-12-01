@@ -29,7 +29,9 @@ export async function claudeBotSessionOptions(
     ClaudeReadOnlyOptions
 > {
   // Claude loads every linked project's skills, so the section lists none as unloaded.
-  const own = withClaudeDecisionInstructions(await basis.instructions(linkedSkillsSection(linked, [])))
+  const own = withClaudeDecisionInstructions(
+    await basis.instructions(linkedSkillsSection(linked, []))
+  )
   // Managed settings that refuse --mcp-config would stop Claude starting; it starts without them.
   const toolsOff = tools.servers.length > 0 && refused.mcpConfig
   // Only a bot's own tools are announced off; the host list's go quietly (its settings page says why).

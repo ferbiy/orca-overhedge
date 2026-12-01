@@ -67,7 +67,9 @@ describe('pendingDecisions', () => {
   })
 
   it("reads a message's words as its row draws them by default", () => {
-    expect(pendingDecisions([message('a1', 'assistant', DECISION)], false)?.decisions).toHaveLength(1)
+    expect(pendingDecisions([message('a1', 'assistant', DECISION)], false)?.decisions).toHaveLength(
+      1
+    )
   })
 
   it('is empty for an empty chat', () => {
