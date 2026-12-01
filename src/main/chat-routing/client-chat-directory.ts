@@ -1,7 +1,7 @@
 // Overhedge: the chat directory's rows for paired computers (desktops) that pull from this host and
 // named their chats on a pull. A connected one is reached at once; one away for less than the
 // queue's lifetime is still listed, its mail waiting here until it connects. See OVERHEDGE.md,
-// "Server → Mac chat delivery".
+// "Server -> Mac chat delivery".
 import type { ChatDirectoryHost } from '../../shared/chat-routing/chat-directory-contracts'
 import {
   connectedClientRosters,

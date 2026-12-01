@@ -1,9 +1,9 @@
-// Overhedge: server → Mac chat delivery, the desktop's side. An item a paired server queued for a
-// chat here (`orca_session_id:…` or `term_…`) is stored as that chat's own orchestration mail on
+// Overhedge: server -> Mac chat delivery, the desktop's side. An item a paired server queued for a
+// chat here (`orca_session_id:...` or `term_...`) is stored as that chat's own orchestration mail on
 // the conversation the server opened, so the chat sees who sent it (the sending chat and its
 // server) and its reply goes back the way bot replies do (`client_reply` / `peerMailReturn`).
 // Admission: only from a server a person here allowed (client-chat-grant.ts); anything else, and
-// a chat that is gone, is declined and its sender told. See OVERHEDGE.md, "Server → Mac chat
+// a chat that is gone, is declined and its sender told. See OVERHEDGE.md, "Server -> Mac chat
 // delivery".
 import type { z } from 'zod'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'

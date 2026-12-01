@@ -1,5 +1,5 @@
 // Overhedge: a desktop names its open chats on each pull from a paired server, next to its bot
-// roster, and the server remembers the last list it heard. See OVERHEDGE.md, "Server → Mac chat
+// roster, and the server remembers the last list it heard. See OVERHEDGE.md, "Server -> Mac chat
 // delivery".
 //
 // Desktop side: `clientChatRosterParams` (called from `pairedServerPullParams`) reports whether a

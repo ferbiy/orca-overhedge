@@ -1,4 +1,4 @@
-// Overhedge: "Send to chat…" delivery. See OVERHEDGE.md, "Send to chat".
+// Overhedge: "Send to chat..." delivery. See OVERHEDGE.md, "Send to chat".
 //
 // A person's message goes as ordinary agent mail from the chat they send it from, so the recipient
 // sees that sender and can reply to it. Nothing here claims an identity: the sending chat is

@@ -1,9 +1,9 @@
-// Overhedge: the desktop as hub for server → server chat mail when the two servers are not paired
+// Overhedge: the desktop as hub for server -> server chat mail when the two servers are not paired
 // with each other (routing.md section 2.2 case 4, 2.4, 2.5). See OVERHEDGE.md, "Chat send limits and
 // hub relay".
 //
 // Server A's agent sends `orchestration send --on-client <this computer> --to hub-relay:<B>/<chat>`.
-// A queues it like any ask for this computer. Here, on import, it is admitted under a per-(A → B)
+// A queues it like any ask for this computer. Here, on import, it is admitted under a per-(A -> B)
 // grant kept in the paired-server admission store (a pseudo agent id `hub-relay:<B's environment>`),
 // so the first relay from A to B waits for a person's click on the same card a bot ask shows, in A's
 // asking chat; "Always allow" there is the grant. Once admitted this computer delivers it to B with
@@ -53,7 +53,7 @@ export { forwardHubRelayReply, forwardHubRelayRow } from './hub-relay-forward'
 
 /**
  * One item A queued for this computer. Returns false when it is no hub relay (upstream imports it);
- * true once it is decided: held for a card, admitted under the (A → B) grant, or declined. A replay
+ * true once it is decided: held for a card, admitted under the (A -> B) grant, or declined. A replay
  * changes nothing.
  */
 export async function importHubRelayAsk(
@@ -106,7 +106,7 @@ export async function importHubRelayAsk(
     decline(`${address.message} Nothing was sent.`, address.code)
     return true
   }
-  // A → hub is one hop; the relay to B is the second and last.
+  // A -> hub is one hop; the relay to B is the second and last.
   const hops = checkChatSendHops(1)
   if (!hops.ok) {
     decline(hops.message, hops.code)

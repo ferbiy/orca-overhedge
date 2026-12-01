@@ -1,4 +1,4 @@
-// Overhedge: "Send to chat…", a person's message into another open chat as agent mail. See
+// Overhedge: "Send to chat...", a person's message into another open chat as agent mail. See
 // OVERHEDGE.md, "Send to chat".
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
@@ -45,7 +45,7 @@ export function sendToChatLabel(label: string): string {
     .replace(/"/g, "'")
     .trim()
   return flat.length > SEND_TO_CHAT_LABEL_MAX
-    ? `${flat.slice(0, SEND_TO_CHAT_LABEL_MAX - 1)}…`
+    ? `${flat.slice(0, SEND_TO_CHAT_LABEL_MAX - 1)}\u2026`
     : flat
 }
 
@@ -63,8 +63,8 @@ export function sendToChatBody(args: {
     lines.push(
       '',
       args.link.sameHost
-        ? `[Orca chat "${label}": ${args.link.address} — reply to this message, or message it with orca orchestration send --to ${args.link.address}]`
-        : `[Orca chat "${label}" on the user's computer — reply to this message to reach it]`
+        ? `[Orca chat "${label}": ${args.link.address} \u2014 reply to this message, or message it with orca orchestration send --to ${args.link.address}]`
+        : `[Orca chat "${label}" on the user's computer \u2014 reply to this message to reach it]`
     )
   }
   return lines.join('\n')

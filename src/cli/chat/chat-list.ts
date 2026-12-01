@@ -100,8 +100,8 @@ export function formatChatList(view: ChatListView): string {
       const name = chat.name ?? `(untitled) ${chat.title ?? ''}`.trim()
       const detail = [chat.workspace, openChatKindLabel(chat.kind, chat.agent), chat.state]
         .filter(Boolean)
-        .join(' · ')
-      return `  ${name} — ${detail}\n    ${chat.address}`
+        .join(' \u00B7 ')
+      return `  ${name} \u2014 ${detail}\n    ${chat.address}`
     })
     return `${heading}${note}\n${rows.join('\n')}`
   })

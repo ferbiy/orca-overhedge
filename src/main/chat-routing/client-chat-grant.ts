@@ -1,5 +1,5 @@
 // Overhedge: whether a person on this desktop lets a paired server's chats message the chats here.
-// See OVERHEDGE.md, "Server → Mac chat delivery".
+// See OVERHEDGE.md, "Server -> Mac chat delivery".
 //
 // Kept in upstream's per-server allowance table under a reserved id no bot can have (bot ids are
 // `[\w-]+`), so it follows the server through a re-pair (`rerouteServer`), goes with the pairing

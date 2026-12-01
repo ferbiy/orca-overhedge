@@ -137,7 +137,7 @@ function routeText(route: ChatSendReceipt['route']): string {
 }
 
 export function formatChatSendReceipt(receipt: ChatSendReceipt): string {
-  const who = `"${receipt.to.name}" (${[receipt.to.workspace, receipt.to.host, receipt.to.agent].filter(Boolean).join(' · ')})`
+  const who = `"${receipt.to.name}" (${[receipt.to.workspace, receipt.to.host, receipt.to.agent].filter(Boolean).join(' \u00B7 ')})`
   const via = routeText(receipt.route)
   const lines =
     receipt.status === 'dry-run'
@@ -176,7 +176,8 @@ function hubNotes(receipt: ChatSendReceipt): string[] {
 export function formatChatCandidates(candidates: readonly ChatCandidate[]): string {
   return candidates
     .map(
-      (candidate) => `  ${candidate.name} — ${candidate.detail}\n    --to "${candidate.address}"`
+      (candidate) =>
+        `  ${candidate.name} \u2014 ${candidate.detail}\n    --to "${candidate.address}"`
     )
     .join('\n')
 }

@@ -1,5 +1,5 @@
 // Overhedge: which paired servers' chats may message the chats on this desktop. See OVERHEDGE.md,
-// "Server → Mac chat delivery".
+// "Server -> Mac chat delivery".
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 

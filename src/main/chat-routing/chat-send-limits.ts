@@ -16,7 +16,7 @@ export const CHAT_SEND_WINDOWS: readonly ChatSendWindow[] = [
   { limit: 60, windowMs: 60 * 60_000 }
 ]
 
-/** sender → hub → target: the hub never relays an item that was already relayed. */
+/** sender -> hub -> target: the hub never relays an item that was already relayed. */
 export const CHAT_SEND_MAX_HOPS = 2
 
 export type ChatSendLimitRefusal = {
