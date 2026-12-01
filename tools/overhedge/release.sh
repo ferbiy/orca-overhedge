@@ -151,3 +151,7 @@ exp=$(for a in "${assets[@]}" "$W/SHA256SUMS"; do echo "$(basename "$a") $(stat 
 [ "$up" = "$exp" ] || { echo "uploaded assets differ:"; diff <(echo "$exp") <(echo "$up") || true; fail "asset check"; }
 echo "OK uploaded assets match (names and sizes)"
 echo "RELEASE_URL=$(gh release view "$tag" -R "$R" --json url --jq .url)"
+# Team Slack card (scripts/slack-notify.py; no-op until state/slack.env exists). Short "what's new"
+# bullets come from logs/slack-summary-<build>.md when present, else from the release notes.
+slack_summary=$OVH_HOME/logs/slack-summary-${tag##*.}.md
+"$here/slack-notify.py" release "$tag" ${slack_summary:+$( [ -f "$slack_summary" ] && echo "--summary $slack_summary")} || echo "slack post failed (ignored)"
