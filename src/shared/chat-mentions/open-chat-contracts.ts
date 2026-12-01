@@ -1,6 +1,6 @@
 // Overhedge: chat mentions of open chats (the "Open chats" group of the composer's `@` menu).
 // See OVERHEDGE.md, "Chat mentions of open chats".
-import { z } from 'zod'
+import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import {
   AGENT_STATUS_STATES,
