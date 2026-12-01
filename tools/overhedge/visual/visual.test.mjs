@@ -86,6 +86,8 @@ test('compareImages: a different size is a change', () => {
   const d = compareImages(canvas(10, 10), canvas(12, 10))
   assert.equal(d.sizeChanged, true)
   assert.equal(d.changed, true)
+  assert.equal(d.diffPixels, 20) // the two extra columns
+  assert.equal(d.diffImage.width, 12)
 })
 
 test('renderAnomalies flags blank, tiny and size jumps, not normal renders', () => {

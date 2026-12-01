@@ -35,33 +35,45 @@ function maxDelta(a, i, b, j) {
 }
 
 /**
- * Pixel diff. Different sizes -> {sizeChanged:true}. Otherwise counts differing pixels and builds
- * a diff image (baseline dimmed to grey, differing pixels red).
+ * Pixel diff on the union of both sizes, top-left aligned: baseline dimmed to grey, differing
+ * pixels red, area only one image covers magenta. A different size is always a change.
  */
 export function compareImages(base, cur, opts = {}) {
   const o = { ...DEFAULTS, ...opts }
-  if (base.width !== cur.width || base.height !== cur.height) {
-    return { sizeChanged: true, changed: true, diffPixels: null, diffRatio: null, diffImage: null }
-  }
-  const n = base.width * base.height
-  const diff = new Uint8Array(n * 4)
+  const sizeChanged = base.width !== cur.width || base.height !== cur.height
+  const w = Math.max(base.width, cur.width)
+  const h = Math.max(base.height, cur.height)
+  const diff = new Uint8Array(w * h * 4)
   let count = 0
-  for (let p = 0, i = 0; p < n; p++, i += 4) {
-    if (maxDelta(base.data, i, cur.data, i) > o.pixelThreshold) {
-      count++
-      diff[i] = 255; diff[i + 1] = 0; diff[i + 2] = 0; diff[i + 3] = 255
-    } else {
-      const g = Math.round((base.data[i] * 0.3 + base.data[i + 1] * 0.59 + base.data[i + 2] * 0.11) * 0.35 + 140)
-      diff[i] = diff[i + 1] = diff[i + 2] = g; diff[i + 3] = 255
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const d = (y * w + x) * 4
+      const inBase = x < base.width && y < base.height
+      const inCur = x < cur.width && y < cur.height
+      if (!inBase || !inCur) {
+        count++
+        diff[d] = 220; diff[d + 1] = 0; diff[d + 2] = 220; diff[d + 3] = 255
+        continue
+      }
+      const i = at(base, x, y)
+      const j = at(cur, x, y)
+      if (maxDelta(base.data, i, cur.data, j) > o.pixelThreshold) {
+        count++
+        diff[d] = 255; diff[d + 1] = 0; diff[d + 2] = 0; diff[d + 3] = 255
+      } else {
+        const g = Math.round((base.data[i] * 0.3 + base.data[i + 1] * 0.59 + base.data[i + 2] * 0.11) * 0.35 + 140)
+        diff[d] = diff[d + 1] = diff[d + 2] = g; diff[d + 3] = 255
+      }
     }
   }
+  const n = w * h
   const limit = Math.max(o.minChangedPixels, Math.ceil(o.minChangedRatio * n))
   return {
-    sizeChanged: false,
-    changed: count > limit,
+    sizeChanged,
+    changed: sizeChanged || count > limit,
     diffPixels: count,
     diffRatio: count / n,
-    diffImage: { width: base.width, height: base.height, data: diff }
+    diffImage: { width: w, height: h, data: diff }
   }
 }
 

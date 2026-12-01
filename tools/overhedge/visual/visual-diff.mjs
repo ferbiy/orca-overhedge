@@ -94,7 +94,7 @@ function sheet(entries, summary, title) {
     const imgs = []
     if (e.status !== 'new' && e.baseImg) imgs.push(['before (baseline)', e.baseImg])
     if (e.curImg) imgs.push([e.status === 'new' ? 'new' : 'after', e.curImg])
-    if (e.diffImg) imgs.push(['diff (red = changed)', e.diffImg])
+    if (e.diffImg) imgs.push(['diff (red = changed, magenta = only in one size)', e.diffImg])
     const notes = [
       ...e.anomalies.map((a) => `<li class="bad">${esc(a)}</li>`),
       ...e.edgeTight.map((a) => `<li class="${e.newEdgeTight ? 'bad' : 'warn'}">${esc(a)}${e.newEdgeTight ? '' : ' (also in baseline)'}</li>`)
@@ -104,7 +104,7 @@ function sheet(entries, summary, title) {
     return `<section class="card ${e.status}" id="${esc(e.name)}">
 <h3><span class="tag">${e.status}</span> ${esc(e.name.replace(/\.png$/, ''))}<small>${esc(stats + size)}</small></h3>
 ${notes ? `<ul>${notes}</ul>` : ''}
-<div class="row">${imgs.map(([l, src]) => `<figure><figcaption>${esc(l)}</figcaption><a href="${esc(src)}"><img loading="lazy" src="${esc(src)}" alt="${esc(l)}"></a></figure>`).join('')}</div>
+<div class="row">${imgs.map(([l, src]) => `<figure><figcaption>${esc(l)}</figcaption><a href="${esc(src)}"><img src="${esc(src)}" alt="${esc(l)}"></a></figure>`).join('')}</div>
 </section>`
   }
   const problems = entries.filter((e) => e.status !== 'unchanged' || e.anomalies.length || e.newEdgeTight)
