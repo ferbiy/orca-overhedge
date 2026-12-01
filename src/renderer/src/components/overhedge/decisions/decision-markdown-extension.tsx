@@ -10,10 +10,10 @@ import {
   DECISION_LINE_PROPERTY,
   DECISION_LIST_PROPERTY,
   DECISION_OPTIONS_PROPERTY,
-  readDecisionOptions,
-  remarkOverhedgeDecisions
+  readDecisionOptions
 } from '../../../../../shared/overhedge-decisions/decision-grammar'
-import { useDecisionMessageScope } from './OverhedgeDecisionScope'
+import { remarkOverhedgeDecisions } from './remark-overhedge-decisions'
+import { useDecisionMessageScope } from './decision-message-context'
 import { OverhedgeDecisionCard } from './OverhedgeDecisionCard'
 
 type BlockquoteProps = React.ComponentPropsWithoutRef<'blockquote'> & ExtraProps

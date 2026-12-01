@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { useMemo } from 'react'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -25,7 +26,7 @@ vi.mock('../../native-chat/drafts/native-chat-composer-draft-store', () => ({
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
 import { withOverhedgeDecisions } from './decision-markdown-extension'
 import { parseDecisions } from '../../../../../shared/overhedge-decisions/decision-grammar'
-import { DecisionMessageScopeContext, type DecisionMessageScope } from './OverhedgeDecisionScope'
+import { DecisionMessageScopeContext, type DecisionMessageScope } from './decision-message-context'
 
 const SCOPE_KEY = 'test-draft-scope'
 const CONTENT = [
@@ -48,14 +49,24 @@ const extension = withOverhedgeDecisions({
   components: {}
 })
 
-function renderMessage(content: string, scoped = true, growing = false) {
-  const scope: DecisionMessageScope = {
-    messageId: 'm1',
-    decisions: parseDecisions(content),
-    draftScopeKey: SCOPE_KEY
-  }
-  return render(
-    <DecisionMessageScopeContext.Provider value={scoped ? scope : null}>
+function Message({
+  content,
+  scoped,
+  growing
+}: {
+  content: string
+  scoped: boolean
+  growing: boolean
+}): React.JSX.Element {
+  const scope = useMemo<DecisionMessageScope | null>(
+    () =>
+      scoped
+        ? { messageId: 'm1', decisions: parseDecisions(content), draftScopeKey: SCOPE_KEY }
+        : null,
+    [content, scoped]
+  )
+  return (
+    <DecisionMessageScopeContext.Provider value={scope}>
       <CommentMarkdown
         content={content}
         variant="document"
@@ -64,6 +75,10 @@ function renderMessage(content: string, scoped = true, growing = false) {
       />
     </DecisionMessageScopeContext.Provider>
   )
+}
+
+function renderMessage(content: string, scoped = true, growing = false) {
+  return render(<Message content={content} scoped={scoped} growing={growing} />)
 }
 
 const chipNames = (root: HTMLElement): string[] =>

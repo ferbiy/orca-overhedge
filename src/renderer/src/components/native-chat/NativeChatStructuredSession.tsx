@@ -9,7 +9,7 @@ import { useNativeChatStructuredPaneNotices } from '@/components/native-chat/mes
 import { useRef, useState } from 'react'
 import { useStructuredChatLiveSession } from './session/structured/use-structured-chat-live-session'
 import { NativeChatStructuredPromptCard } from './prompts/NativeChatStructuredPromptCard'
-import { NativeChatComposer } from './composer/NativeChatComposer'
+import { OverhedgeDecisionComposer } from '@/components/overhedge/decisions/OverhedgeDecisionComposer'
 import { NativeChatHistoryPlaceholder } from './host-access/NativeChatHistoryPlaceholder'
 import { NativeChatSubagentTranscripts } from './subagents/NativeChatSubagentTranscripts'
 import { NativeChatSubagentSheetLayer } from './subagents/NativeChatSubagentSheetLayer'
@@ -83,7 +83,6 @@ import {
   NativeChatWorkerApprovalTimeline,
   nativeChatWorkerApprovalParty
 } from './worker-approvals/NativeChatWorkerApprovals'
-import { OverhedgeDecisionBar } from '@/components/overhedge/decisions/OverhedgeDecisionBar'
 
 export function NativeChatStructuredSession(props: Omit<NativeChatStructuredViewProps, 'mode'>) {
   const { ownerWorktreeId, turnBot, bot: chatBot } = useBotChatOwner(props)
@@ -388,14 +387,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   />
                 )}
                 {composerShown ? (
-                  <OverhedgeDecisionBar
-                    sessionId={props.sessionId}
-                    messages={session.messages}
-                    working={controller.isWorking}
-                  />
-                ) : null}
-                {composerShown ? (
-                  <NativeChatComposer
+                  <OverhedgeDecisionComposer
                     ref={composerRef}
                     terminalTabId={props.tabId}
                     paneKey={paneKey}

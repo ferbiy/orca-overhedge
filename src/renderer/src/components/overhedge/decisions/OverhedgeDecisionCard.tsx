@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { decisionAnswerInDraft } from './decision-draft'
-import { decisionCardKey } from './OverhedgeDecisionScope'
+import { decisionCardKey } from './decision-message-context'
 import {
   answerDecisionInDraft,
   promptDecisionInDraft,

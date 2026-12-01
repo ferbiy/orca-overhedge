@@ -15,13 +15,13 @@
 //
 // Decisions are numbered 1, 2, ... in the order they appear in the message; the person answers
 // with lines `1. <answer>`.
-import type { Blockquote, List, Nodes, Paragraph, PhrasingContent, Root, RootContent } from 'mdast'
+import type { Blockquote, List, Nodes, Paragraph, PhrasingContent, RootContent } from 'mdast'
 import { unified } from 'unified'
 import remarkParse from 'remark-parse'
 
 export const MAX_DECISION_OPTIONS = 8
 
-/** hast properties the plugin sets (and sanitize must let through). */
+/** hast properties the renderer's remark plugin sets (and sanitize must let through). */
 export const DECISION_LINE_PROPERTY = 'dataOrcaDecision'
 export const DECISION_OPTIONS_PROPERTY = 'dataOrcaDecisionOptions'
 export const DECISION_LIST_PROPERTY = 'dataOrcaDecisionList'
@@ -140,39 +140,8 @@ export function readDecisionBlock(quote: Blockquote): DecisionBlockReading | nul
   }
 }
 
-function isDecisionQuote(node: RootContent): node is Blockquote {
+export function isDecisionQuote(node: RootContent): node is Blockquote {
   return node.type === 'blockquote'
-}
-
-/** Remark plugin: marks each top-level decision block for the card renderer. The block keeps its
- *  question and options as children, so a surface without the card still draws a readable quote. */
-export function remarkOverhedgeDecisions(): (tree: Root) => void {
-  return (tree) => {
-    for (const node of tree.children) {
-      if (!isDecisionQuote(node)) {
-        continue
-      }
-      const reading = readDecisionBlock(node)
-      if (!reading) {
-        continue
-      }
-      node.children = reading.children
-      node.data = {
-        ...node.data,
-        hProperties: {
-          ...node.data?.hProperties,
-          [DECISION_LINE_PROPERTY]: String(node.position?.start.line ?? 0),
-          [DECISION_OPTIONS_PROPERTY]: JSON.stringify(reading.options)
-        }
-      }
-      if (reading.list) {
-        reading.list.data = {
-          ...reading.list.data,
-          hProperties: { ...reading.list.data?.hProperties, [DECISION_LIST_PROPERTY]: 'true' }
-        }
-      }
-    }
-  }
 }
 
 const parser = unified().use(remarkParse)

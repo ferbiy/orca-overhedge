@@ -1,33 +1,13 @@
 // Overhedge: wraps an assistant message's text so its `[!DECISION]` blocks draw as answerable cards.
 // Without this scope (a user message, agent mail, a subagent's sheet, a chat with no composer draft)
 // the blocks stay plain quotes.
-import { createContext, useContext, useMemo, type ComponentProps, type ReactNode } from 'react'
+import { useContext, useMemo, type ComponentProps, type ReactNode } from 'react'
 import { NativeChatPacedMarkdown } from '../../native-chat/markdown/NativeChatPacedMarkdown'
 import { useNativeChatVisualOwner } from '../../native-chat/media/visuals/native-chat-visual-owner'
 import { NativeChatInSubagentSheet } from '../../native-chat/subagents/native-chat-subagent-sheet-context'
 import { structuredAgentSessionDraftScopeKey } from '../../native-chat/drafts/native-chat-draft-scope'
-import {
-  parseDecisions,
-  type ParsedDecision
-} from '../../../../../shared/overhedge-decisions/decision-grammar'
-
-export type DecisionMessageScope = {
-  messageId: string
-  decisions: readonly ParsedDecision[]
-  /** The chat composer's draft the answers go into. */
-  draftScopeKey: string
-}
-
-export const DecisionMessageScopeContext = createContext<DecisionMessageScope | null>(null)
-
-export function useDecisionMessageScope(): DecisionMessageScope | null {
-  return useContext(DecisionMessageScopeContext)
-}
-
-/** The card's DOM id, which the bar's "Show" scrolls to. */
-export function decisionCardKey(messageId: string, number: number): string {
-  return `${messageId}:${number}`
-}
+import { parseDecisions } from '../../../../../shared/overhedge-decisions/decision-grammar'
+import { DecisionMessageScopeContext, type DecisionMessageScope } from './decision-message-context'
 
 export function OverhedgeDecisionScope({
   messageId,

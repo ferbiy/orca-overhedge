@@ -7,11 +7,10 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
-import { structuredAgentSessionDraftScopeKey } from '../../native-chat/drafts/native-chat-draft-scope'
 import type { ParsedDecision } from '../../../../../shared/overhedge-decisions/decision-grammar'
 import { answeredDecisionNumbers } from './decision-draft'
 import { pendingDecisions, shortDecisionQuestion } from './decision-bar-model'
-import { decisionCardKey } from './OverhedgeDecisionScope'
+import { decisionCardKey } from './decision-message-context'
 import { useDecisionDraft } from './use-decision-draft'
 
 const FLASH_MS = 1200
@@ -114,18 +113,18 @@ export function OverhedgeDecisionBarView({
   )
 }
 
-/** The bar for one structured chat; renders nothing while no decision waits. */
+/** The bar for one structured chat's draft; renders nothing while no decision waits. */
 export function OverhedgeDecisionBar({
-  sessionId,
+  draftScopeKey,
   messages,
   working
 }: {
-  sessionId: string
+  draftScopeKey: string
   messages: readonly NativeChatMessage[]
   working: boolean
 }): React.JSX.Element | null {
   const pending = useMemo(() => pendingDecisions(messages, working), [messages, working])
-  const draft = useDecisionDraft(pending ? structuredAgentSessionDraftScopeKey(sessionId) : null)
+  const draft = useDecisionDraft(pending ? draftScopeKey : null)
   const answered = useMemo(() => answeredDecisionNumbers(draft), [draft])
   if (!pending) {
     return null
