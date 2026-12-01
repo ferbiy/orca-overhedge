@@ -14,9 +14,7 @@ const NOT_REFUSED = { mcpConfig: false }
 
 function appended(options: Awaited<ReturnType<typeof claudeBotSessionOptions>>): string | null {
   const prompt = options.systemPrompt
-  return prompt && typeof prompt === 'object' && 'append' in prompt
-    ? (prompt.append ?? null)
-    : null
+  return prompt && typeof prompt === 'object' && 'append' in prompt ? (prompt.append ?? null) : null
 }
 
 describe('decision guidance in structured Claude launches', () => {
@@ -54,7 +52,10 @@ describe('decision guidance in structured Claude launches', () => {
       /\n {10}\.\.\.\(await claudeBotSessionOptions\(basis, linked\.projects, delivered, refused\)\),\n/
     )
     const registrations = readFileSync(
-      join(__dirname, '../runtime/agent-session/installation/structured-agent-runtime-registrations.ts'),
+      join(
+        __dirname,
+        '../runtime/agent-session/installation/structured-agent-runtime-registrations.ts'
+      ),
       'utf8'
     )
     expect(registrations.match(/claudeStructuredLaunchPart\(/g)).toHaveLength(1)
