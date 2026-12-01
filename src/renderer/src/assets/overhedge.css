@@ -29,7 +29,7 @@
 
 .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
   .pane-title-split-trigger
-  svg {
+  svg.lucide {
   width: 15px;
   height: 15px;
 }
@@ -52,14 +52,14 @@
 
 .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
   [data-overhedge-account-pill]
-  svg {
+  svg.lucide {
   width: 14px;
   height: 14px;
 }
 
 .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
   [data-overhedge-account-pill]
-  > span {
+  > .truncate {
   font-size: 12px;
 }
 
@@ -78,7 +78,7 @@
 
   .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
     .pane-title-split-trigger
-    svg {
+    svg.lucide {
     width: 13px;
     height: 13px;
   }
