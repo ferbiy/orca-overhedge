@@ -52,7 +52,8 @@ export function parseHubRelayAddress(to: string): HubRelayAddressParse {
     return {
       ok: false,
       code: 'too_many_hops',
-      message: 'A relayed message is never relayed again: it goes at most sender \u2192 hub \u2192 target.'
+      message:
+        'A relayed message is never relayed again: it goes at most sender \u2192 hub \u2192 target.'
     }
   }
   const [head = '', ...options] = rest.split(';')

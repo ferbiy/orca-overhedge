@@ -176,7 +176,8 @@ function hubNotes(receipt: ChatSendReceipt): string[] {
 export function formatChatCandidates(candidates: readonly ChatCandidate[]): string {
   return candidates
     .map(
-      (candidate) => `  ${candidate.name} \u2014 ${candidate.detail}\n    --to "${candidate.address}"`
+      (candidate) =>
+        `  ${candidate.name} \u2014 ${candidate.detail}\n    --to "${candidate.address}"`
     )
     .join('\n')
 }
