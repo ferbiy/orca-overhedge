@@ -1181,7 +1181,8 @@ Upstream files touched: `NativeChatMarkdown.tsx` (import + `return withOverhedge
 3 lines), `NativeChatAssistantMessageRow.tsx` (import swapped, `OverhedgeDecisionPacedMarkdown` in
 place of `NativeChatPacedMarkdown`, one `decisions` prop; 3 lines),
 `pane/dock/NativeChatStructuredDockFooter.tsx` (upstream 1.4.285 moved the structured composer
-here: one import, `OverhedgeDecisionComposer` in place of `NativeChatComposer`; 2 lines),
+here: one import added, upstream's composer import made type-only, `OverhedgeDecisionComposer` in
+place of `NativeChatComposer`; 3 lines),
 `claude-bot-session-options.ts` (import + wrap of the instructions read, 4 lines), `en.json`
 (`overhedge.decisions` keys).
 
