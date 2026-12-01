@@ -10,6 +10,7 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import type { OrchestrationCrewRow } from '../../../../shared/orchestration/orchestration-crew'
 import { useCrewMenuFocus } from './use-crew-menu-focus'
+import { SendToChatCrewMenuItem } from '../overhedge/send-to-chat/SendToChatMenuItem'
 
 export function CrewRowMenu({
   row,
@@ -64,6 +65,7 @@ export function CrewRowMenu({
         <DropdownMenuItem onSelect={open}>
           {t('components.orchestrationCrew.openChat', 'Open its chat')}
         </DropdownMenuItem>
+        <SendToChatCrewMenuItem address={row.sendAddress} />
         <DropdownMenuItem
           disabled={!row.sendAddress}
           onSelect={() => {

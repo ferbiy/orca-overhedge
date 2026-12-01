@@ -1,5 +1,5 @@
 import { createLocalWorkerStartDispatch } from './local-worker-start-dispatch'
-import { resolveLocalWorkerStartLaunch } from './launch/worker-opencode-model-preflight'
+import { resolveLocalWorkerStartLaunchWithClaudeAccount } from './worker-start-claude-account'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import type {
@@ -94,11 +94,12 @@ export async function startLocalWorker(args: {
   const existingWorktree =
     requestedWorktree === 'current' ? `id:${coordinatorWorktreeId}` : requestedWorktree
   const targetLabel = workerStartTargetLabel({ ...args.params, createsWorktree, requestedWorktree })
+  // Overhedge: also resolves the new worker's Claude account, before the Run is bound.
   const {
     agent,
     launch,
     warning: retryLaunchWarning
-  } = await resolveLocalWorkerStartLaunch({
+  } = await resolveLocalWorkerStartLaunchWithClaudeAccount(args, {
     params,
     createsWorktree,
     existingWorktree,
