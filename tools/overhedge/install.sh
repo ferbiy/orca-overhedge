@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # install.sh [--with-units]   (run on orca-ide from a checkout of overhedge/ci)
 #
-# Copies tools/overhedge/* to ~/overhedge-build/scripts/, the runbook to
+# Copies tools/overhedge/* (and its visual/, e2e/, tests/ folders) to ~/overhedge-build/scripts/, the runbook to
 # ~/overhedge-build/UPDATE-RUNBOOK.md, creates update.conf / hosts.conf from the examples when they
 # do not exist yet (never overwrites them), state/ and logs/ dirs, the fork clone's pre-push guard
 # (when ~/overhedge-build/fork exists). With --with-units also installs the systemd units to
@@ -17,6 +17,12 @@ mkdir -p "$B/scripts" "$B/state/pending" "$B/logs" "$B/artifacts"
 chmod 700 "$B/state" "$B/logs"
 for f in "$src"/*.sh "$src"/*.py "$src"/*.js "$src"/*.json "$src"/*.md "$src"/*.example; do
   install -m "$( [[ $f == *.sh ]] && echo 755 || echo 644)" "$f" "$B/scripts/"
+done
+# The release gate's helpers (gate.sh mounts visual/, live-e2e.sh copies e2e/; tests/ for run-gate-tests.sh).
+for d in visual e2e tests; do
+  rm -rf "${B:?}/scripts/$d"; mkdir -p "$B/scripts/$d"
+  cp -R "$src/$d/." "$B/scripts/$d/"
+  find "$B/scripts/$d" -type f -name '*.sh' -exec chmod 755 {} +
 done
 [ -f "$repo/docs/overhedge/UPDATE-RUNBOOK.md" ] && install -m 644 "$repo/docs/overhedge/UPDATE-RUNBOOK.md" "$B/UPDATE-RUNBOOK.md"
 [ -f "$B/update.conf" ] || install -m 644 "$src/update.conf.example" "$B/update.conf"
