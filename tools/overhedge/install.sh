@@ -16,7 +16,8 @@ B=${OVH_HOME:-$HOME/overhedge-build}
 mkdir -p "$B/scripts" "$B/state/pending" "$B/logs" "$B/artifacts"
 chmod 700 "$B/state" "$B/logs"
 for f in "$src"/*.sh "$src"/*.py "$src"/*.js "$src"/*.json "$src"/*.md "$src"/*.example; do
-  install -m "$( [[ $f == *.sh ]] && echo 755 || echo 644)" "$f" "$B/scripts/"
+  # Scripts run directly (*.sh, and slack-notify.py from release.sh and NOTIFY_CMD) stay executable.
+  install -m "$( { [[ $f == *.sh ]] || [ "$(head -c 2 "$f")" = '#!' ]; } && echo 755 || echo 644)" "$f" "$B/scripts/"
 done
 # The release gate's helpers (gate.sh mounts visual/, live-e2e.sh copies e2e/; tests/ for run-gate-tests.sh).
 for d in visual e2e tests; do
