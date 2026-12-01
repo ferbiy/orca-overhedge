@@ -191,8 +191,8 @@ for s in $STEPS; do
   [ "$v" = skipped ] && st=SKIP
   printf '%-5s %-12s %s\n' "$st" "$s" "${v:+(exit $v)}"
   if [ "$st" = FAIL ] && [ "$s" != visual ] && [ -f "$RUN/$s.log" ]; then
-    grep -E 'error|Error|FAIL|✗|×|::error|refus' "$RUN/$s.log" | grep -v '^\s*$' | head -12 | sed 's/^/        /'
-    tail -3 "$RUN/$s.log" | sed 's/^/        /'
+    sed 's/\x1b\[[0-9;]*m//g' "$RUN/$s.log" | grep -E 'error|Error|FAIL|✗|×|::error|refus' | head -12 | sed 's/^/        /'
+    sed 's/\x1b\[[0-9;]*m//g' "$RUN/$s.log" | tail -3 | sed 's/^/        /'
   fi
 done
 [ -f "$RUN/visual.log" ] && grep -vE '^CONTACT_SHEET=' "$RUN/visual.log" | head -40
