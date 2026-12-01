@@ -19,7 +19,9 @@ skip() { echo "$1=skipped" >> "$R/results.env"; echo "[gate] $1 skipped ($2)" >&
 git config --global --add safe.directory '*'
 corepack enable >/dev/null 2>&1 && corepack prepare pnpm@12.14.0 --activate >/dev/null 2>&1
 
-if ! step install pnpm install --frozen-lockfile; then
+# mobile/ has its own lockfile; build:mobile-web needs it.
+install_deps() { pnpm install --frozen-lockfile && pnpm -C mobile install --frozen-lockfile; }
+if ! step install install_deps; then
   for s in rpc_catalog tc lint tests mobile_web fmt shots visual; do skip "$s" "install failed"; done
   chown -R "${HOST_UID:-0}:${HOST_GID:-0}" "$R" /w 2>/dev/null
   exit 0
@@ -63,11 +65,11 @@ else
     [ -s "$R/fixtures.txt" ] || { echo "no fork fixtures found"; return 1; }
     rm -rf "$R/shots"; mkdir -p "$R/shots"
     mapfile -t IDS < "$R/fixtures.txt"
-    local rc=0
-    pnpm --silent fixtures:shot "${IDS[@]}" --theme both --scale 2 --out "$R/shots" || rc=$?
+    pnpm --silent fixtures:shot "${IDS[@]}" --theme both --scale 2 --out "$R/shots" --json > "$R/shots.json"
     pnpm --silent fixtures:shot --stop > /dev/null 2>&1
-    echo "$(find "$R/shots" -name '*.png' | wc -l) screenshots"
-    return "$rc"
+    # A fixture that fails to render fails the step; console errors on the page are reported only
+    # (some fixtures log stand-in "not paired" errors by design).
+    node /gate-tools/visual/shots-check.mjs "$R/shots.json" "$(( $(wc -l < "$R/fixtures.txt") * 2 ))"
   }
   if step shots shots; then
     step visual node /gate-tools/visual/visual-diff.mjs --current "$R/shots" --baseline /baseline \

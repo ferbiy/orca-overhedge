@@ -61,7 +61,12 @@ echo '{"summary":{"anomalies":0,"edge_tight_new":0}}' > "$RUN/visual/report.json
 printf 'png' > "$RUN/shots/a.light.png"
 out=$("$T/gate.sh" --accept-visual $S2 2>&1); [ $? = 2 ] && ok "accept needs --by" || bad "accept without --by" "$out"
 out=$("$T/gate.sh" --accept-visual $S2 --by tester 2>&1); rc=$?
-[ $rc = 1 ] && grep -q "step lint is '1'" <<<"$out" && ok "accept refused when another step failed" || bad "accept with failed lint" "$rc $out"
+[ $rc = 1 ] && grep -q "other steps failed.*lint=1" <<<"$out" && ok "accept refused when another step failed" || bad "accept with failed lint" "$rc $out"
+mkdir -p "$OVH_HOME/visual-baseline"
+out=$("$T/gate.sh" --accept-visual $S2 --by tester --allow-failed "seed the baseline" 2>&1); rc=$?
+[ $rc = 0 ] && [ -f "$OVH_HOME/visual-baseline/a.light.png" ] && [ "$(ovh_gate_get $S2 premerge RESULT)" = fail ] && ok "--allow-failed updates the baseline, gate stays failed" || bad "allow-failed" "$rc $out"
+grep -q "why=seed the baseline" "$OVH_HOME/state/gate/overrides.log" && ok "--allow-failed is logged" || bad "allow-failed log"
+rm -rf "$OVH_HOME/visual-baseline" "$OVH_HOME/visual-baseline-history"
 sed -i 's/^lint=1/lint=0/' "$RUN/results.env"
 echo '{"summary":{"anomalies":1,"edge_tight_new":0}}' > "$RUN/visual/report.json"
 out=$("$T/gate.sh" --accept-visual $S2 --by tester 2>&1); rc=$?

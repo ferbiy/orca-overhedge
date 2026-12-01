@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # gate.sh <sha|branch> [--base <ref>] [--no-visual]       pre-merge / pre-release gate
-# gate.sh --accept-visual <sha> --by <who> [--allow-flagged <why>]
+# gate.sh --accept-visual <sha> --by <who> [--allow-flagged <why>] [--allow-failed <why>]
 # gate.sh --status <sha|branch>
 #
 # Runs on orca-ide (never on a Mac), in a node:24 Docker container, against a dedicated clone
@@ -22,16 +22,18 @@
 # That copies the run's screenshots into the baseline (the old one is kept under
 # visual-baseline-history/) and marks the gate passed for that sha. Renders flagged as broken
 # (blank, tiny, size jump, new edge-tight panel) are refused unless --allow-flagged "<why>" (logged).
+# A run where another step failed cannot be accepted, unless --allow-failed "<why>" (logged): that
+# only updates the baseline (e.g. to seed it); the gate stays failed for that sha.
 # Exit 0 pass, 1 fail, 2 usage.
 set -uo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=lib.sh
 . "$here/lib.sh"
-usage() { sed -n '2,29p' "$0"; exit 2; }
+usage() { sed -n '2,31p' "$0"; exit 2; }
 G=$OVH_HOME/gate; SRC=$G/src; M=$OVH_MAIN_BRANCH
 STEPS="install rpc_catalog tc lint tests mobile_web fmt shots visual"
 
-mode=run; target=""; base=""; visual=1; by=""; flagged=""
+mode=run; target=""; base=""; visual=1; by=""; flagged=""; allow_failed=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --accept-visual) mode=accept; target=${2:-}; shift ;;
@@ -40,6 +42,7 @@ while [ $# -gt 0 ]; do
     --no-visual) visual=0 ;;
     --by) by=${2:-}; shift ;;
     --allow-flagged) flagged=${2:-}; shift ;;
+    --allow-failed) allow_failed=${2:-}; shift ;;
     -h|--help) usage ;;
     -*) echo "unknown arg $1" >&2; exit 2 ;;
     *) [ -z "$target" ] || usage; target=$1 ;;
@@ -83,11 +86,21 @@ if [ "$mode" = accept ]; then
   sha=$(resolve "$target") || { echo "unknown commit $target" >&2; exit 2; }
   RUN=$G/runs/$sha
   [ -f "$RUN/results.env" ] || { echo "no gate run for $sha; run gate.sh $sha first" >&2; exit 1; }
+  red=""
   for s in $STEPS; do
     [ "$s" = visual ] && continue
     v=$(sed -n "s/^$s=//p" "$RUN/results.env")
-    [ "$v" = 0 ] || { echo "refused: step $s is '${v:-missing}' in the run for $sha; only a run whose other checks all passed can be accepted" >&2; exit 1; }
+    [ "$v" = 0 ] || red="$red $s=${v:-missing}"
   done
+  red=${red# }
+  if [ -n "$red" ]; then
+    case "$red" in *shots=*) echo "refused: the screenshots step did not pass ($red)" >&2; exit 1 ;; esac
+    if [ -z "$allow_failed" ]; then
+      echo "refused: other steps failed in the run for $sha ($red); only a run whose other checks all passed can be accepted (or --allow-failed \"<why>\" to update the baseline only)" >&2
+      exit 1
+    fi
+    ovh_gate_override_log "$sha" "$by" "$allow_failed" "accept-visual although $red"
+  fi
   [ -f "$RUN/visual/report.json" ] || { echo "refused: no visual report in $RUN/visual" >&2; exit 1; }
   read -r anomalies tight < <(node -e 'const s=require(process.argv[1]).summary;console.log(s.anomalies,s.edge_tight_new)' "$RUN/visual/report.json" 2>/dev/null \
     || python3 -c 'import json,sys;s=json.load(open(sys.argv[1]))["summary"];print(s["anomalies"],s["edge_tight_new"])' "$RUN/visual/report.json")
@@ -106,6 +119,12 @@ if [ "$mode" = accept ]; then
   cp "$RUN"/shots/*.png "$B/"
   { echo "SHA=$sha"; echo "ACCEPTED_BY=$by"; echo "TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "IMAGES=$(find "$B" -name '*.png' | wc -l)"; [ -z "$flagged" ] || echo "ALLOW_FLAGGED=$flagged"; } > "$B/BASELINE.txt"
   printf '%s\t%s\tby=%s\timages=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$sha" "$by" "$(find "$B" -name '*.png' | wc -l)" >> "$OVH_GATE_DIR/accepts.log"
+  if [ -n "$red" ]; then
+    ovh_gate_record "$sha" premerge fail "FAILED=$red" "VISUAL=accepted" "ACCEPTED_BY=$by" "RUN=$RUN" \
+      "CONTACT_SHEET=$RUN/visual/index.html" "BASE=$(ovh_gate_get "$sha" premerge BASE)"
+    echo "baseline updated: $(find "$B" -name '*.png' | wc -l) screenshots from $sha (by $by); pre-merge gate stays FAIL for $sha ($red)"
+    exit 0
+  fi
   ovh_gate_record "$sha" premerge pass "VISUAL=accepted" "ACCEPTED_BY=$by" "RUN=$RUN" \
     "CONTACT_SHEET=$RUN/visual/index.html" "BASE=$(ovh_gate_get "$sha" premerge BASE)"
   echo "accepted: baseline now has $(find "$B" -name '*.png' | wc -l) screenshots from $sha (by $by); pre-merge gate PASS for $sha"
