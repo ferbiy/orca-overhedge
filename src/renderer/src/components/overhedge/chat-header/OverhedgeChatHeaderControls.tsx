@@ -37,6 +37,8 @@ export function OverhedgeChatHeaderControls({
   const target = useMemo(() => structuredAgentSessionTargetForHost(owner), [owner])
   return (
     <>
+      {/* Marks the chat header for assets/overhedge.css (button size and spacing). */}
+      <span hidden data-overhedge-chat-header="" />
       {target && nativeChat.agent === 'claude' ? (
         <>
           <OverhedgeAccountPill target={target} chatId={nativeChat.sessionId} />

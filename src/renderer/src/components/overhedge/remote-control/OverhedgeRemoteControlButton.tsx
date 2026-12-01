@@ -151,7 +151,7 @@ function RemoteControlButton({
               <span
                 aria-hidden
                 className={cn(
-                  'absolute right-0.5 bottom-0.5 size-1.5 rounded-full ring-1 ring-background',
+                  'absolute right-1 bottom-1 size-1.5 rounded-full ring-1 ring-background',
                   remoteControlDotClass(remoteControlDot(view))
                 )}
               />
