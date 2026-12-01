@@ -67,7 +67,12 @@ function Reply({ content, scopeKey }: { content: string; scopeKey: string }): Re
   return (
     <DecisionMessageScopeContext.Provider value={scope}>
       <div className="max-w-full text-sm leading-relaxed text-chat-foreground">
-        <NativeChatMarkdown rowKey={scopeKey} content={content} variant="document" className="text-sm" />
+        <NativeChatMarkdown
+          rowKey={scopeKey}
+          content={content}
+          variant="document"
+          className="text-sm"
+        />
       </div>
     </DecisionMessageScopeContext.Provider>
   )
