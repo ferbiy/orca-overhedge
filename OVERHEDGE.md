@@ -1070,7 +1070,8 @@ draw differently in a native (structured) chat:
 - **D, above the composer:** while the latest assistant message has decisions and the person has not
   replied since (and the agent is not working on a turn), a compact bar shows the count, one line
   per decision (question shortened), a check once the draft holds that decision's answer line, and
-  "Show ↑", which scrolls to the card and focuses it. It goes away once the person sends anything
+  "Show ↑", which scrolls to the card and focuses it. Under 360px the bar's "1 of 2 answered" reads
+  "1/2" and the card's pills drop their indent (container queries). It goes away once the person sends anything
   (or a new turn starts).
 
 **Marker grammar** (`src/shared/overhedge-decisions/decision-grammar.ts`):
@@ -1094,8 +1095,12 @@ draw differently in a native (structured) chat:
 
 **Teaching the agent.** Native Claude chats get a short "Decisions in this Orca chat" section
 appended to the instructions Orca already appends to Claude's system prompt
-(`claudeBotSessionOptions`, which only structured Claude chats use). Terminal Claude, Codex and
-other agents are not taught (harmless: they never write the block; if they do, it still renders).
+(`claudeBotSessionOptions`: despite its name it runs for every structured Claude session, normal
+chats, coordinators and workers alike, because `claudeStructuredLaunchPart` spreads it into the
+launch options unconditionally and that is the one launch part of the one structured Claude adapter;
+pinned by `src/main/overhedge-decisions/claude-decision-launch.test.ts`). Terminal Claude (including
+a worker started as a terminal tab), Codex and other agents are not taught (harmless: they never
+write the block; if they do, it still renders).
 
 **How to use.** Nothing to switch on: ask Claude in a native chat for something with open choices;
 its decisions show as cards. Click answers (or "Other…" and type), then send the reply as usual.
@@ -1107,7 +1112,7 @@ block by block while it streams numbers the same as the finished one.
 
 **Files.** `src/shared/overhedge-decisions/decision-grammar.ts` (+ test: grammar, several blocks,
 no options, malformed → plain quote); `src/main/overhedge-decisions/claude-decision-instructions.ts`
-(+ test: the taught example parses); `src/renderer/src/components/overhedge/decisions/`:
+(+ test: the taught example parses), `claude-decision-launch.test.ts`; `src/renderer/src/components/overhedge/decisions/`:
 `remark-overhedge-decisions.ts` (marks blocks), `decision-markdown-extension.tsx` (card or upstream
 quote), `OverhedgeDecisionCard.tsx` (+ render test: numbering, block-by-block numbering, pill
 writes/replaces the draft line, quote fallbacks, non-decision text unchanged),

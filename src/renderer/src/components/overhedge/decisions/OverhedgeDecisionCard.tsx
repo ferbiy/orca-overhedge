@@ -46,7 +46,7 @@ export function OverhedgeDecisionCard({
       aria-labelledby={questionId}
       tabIndex={-1}
       data-overhedge-decision={decisionCardKey(messageId, number)}
-      className="my-3 overflow-hidden rounded-lg border border-status-warning-border outline-none first:mt-0 last:mb-0 focus-visible:ring-2 focus-visible:ring-ring/50 data-[flash]:ring-2 data-[flash]:ring-status-warning/60"
+      className="@container my-3 overflow-hidden rounded-lg border border-status-warning-border outline-none first:mt-0 last:mb-0 focus-visible:ring-2 focus-visible:ring-ring/50 data-[flash]:ring-2 data-[flash]:ring-status-warning/60"
     >
       <div className="flex items-start gap-2 bg-status-warning-background px-3 py-2">
         <span
@@ -66,7 +66,8 @@ export function OverhedgeDecisionCard({
         </div>
       </div>
       <div
-        className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-2 pl-[38px]"
+        // Under the number column; a narrow card gives the pills its whole width.
+        className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-2 pl-[38px] @max-[22.5rem]:pl-3"
         aria-label={t('overhedge.decisions.answersLabel', 'Answers to decision {{value0}}', {
           value0: number
         })}

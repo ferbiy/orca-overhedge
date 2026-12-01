@@ -220,6 +220,7 @@
       "answersLabel": "Answers to decision {{value0}}",
       "barLabel": "Decisions waiting for your answer",
       "barProgress": "{{value0}} of {{value1}} answered",
+      "barProgressShort": "{{value0}}/{{value1}}",
       "barTitle": "Needs your decision",
       "cardLabel": "Decision {{value0}}:",
       "chipTitle": "Put \"{{value0}}. {{value1}}\" in your reply",

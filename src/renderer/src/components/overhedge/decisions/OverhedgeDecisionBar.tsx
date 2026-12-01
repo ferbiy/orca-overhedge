@@ -50,7 +50,7 @@ export function OverhedgeDecisionBarView({
       data-overhedge-decision-bar=""
       aria-label={t('overhedge.decisions.barLabel', 'Decisions waiting for your answer')}
       className={cn(
-        'mb-1.5 flex min-w-0 flex-col gap-0.5 rounded-lg border border-status-warning-border bg-status-warning-background px-2.5 py-1.5 text-xs text-foreground',
+        '@container mb-1.5 flex min-w-0 flex-col gap-0.5 rounded-lg border border-status-warning-border bg-status-warning-background px-2.5 py-1.5 text-xs text-foreground',
         className
       )}
     >
@@ -61,11 +61,20 @@ export function OverhedgeDecisionBarView({
         <span className="shrink-0 font-medium">
           {t('overhedge.decisions.barTitle', 'Needs your decision')}
         </span>
-        <span className="ml-auto min-w-0 truncate text-muted-foreground">
-          {t('overhedge.decisions.barProgress', '{{value0}} of {{value1}} answered', {
-            value0: done,
-            value1: decisions.length
-          })}
+        {/* A narrow bar says "1/2"; the full words return when there is room. */}
+        <span className="ml-auto shrink-0 text-muted-foreground tabular-nums">
+          <span className="@max-[22.5rem]:hidden">
+            {t('overhedge.decisions.barProgress', '{{value0}} of {{value1}} answered', {
+              value0: done,
+              value1: decisions.length
+            })}
+          </span>
+          <span className="hidden @max-[22.5rem]:inline">
+            {t('overhedge.decisions.barProgressShort', '{{value0}}/{{value1}}', {
+              value0: done,
+              value1: decisions.length
+            })}
+          </span>
         </span>
       </div>
       <ul className="flex min-w-0 flex-col">
