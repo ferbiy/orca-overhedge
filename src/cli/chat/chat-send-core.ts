@@ -25,7 +25,7 @@ export type ChatSendRequest = {
 }
 
 /** What `orchestration.send` is called with; `on` only for a chat on a paired server, `onClient`
- *  only for a hub relay through a paired computer. */
+ *  for a chat on a desktop that pulls from this host or a hub relay through a paired computer. */
 export type ChatSendMail = {
   to: string
   on?: string
@@ -61,6 +61,9 @@ export type ChatHubRoute = { kind: 'hub'; via: string; server: string }
 export type ChatSendReceipt = {
   status: 'delivered' | 'held' | 'queued' | 'awaiting-approval' | 'dry-run'
   messageId: string | null
+  /** Why it waits, when `queued`: the recipient's computer is away, or (`--on-client`) it takes
+   *  the mail on its next pull. */
+  queuedReason?: string
   route: (ChatRoute | ChatHubRoute) & { host: string }
   to: {
     address: string
@@ -106,6 +109,10 @@ export function orchestrationCommand(mail: Omit<ChatSendMail, 'body'>): string {
 
 type SendAnswer = {
   message?: { id?: unknown }
+  /** `--on-client`: the computer it was queued for. */
+  client?: unknown
+  /** `--on-client` to an away computer (Overhedge): why it waits. */
+  queued?: { reason?: unknown }
   relay?: { messageId?: unknown }
   warnings?: { code?: unknown; message?: unknown }[]
 }
@@ -116,7 +123,7 @@ function isSendAnswer(value: unknown): value is SendAnswer {
 
 export function receiptOf(
   answer: unknown
-): Pick<ChatSendReceipt, 'status' | 'messageId' | 'warnings'> {
+): Pick<ChatSendReceipt, 'status' | 'messageId' | 'warnings' | 'queuedReason'> {
   if (!isSendAnswer(answer)) {
     return { status: 'delivered', messageId: null }
   }
@@ -126,9 +133,17 @@ export function receiptOf(
   const held = (answer.warnings ?? []).some((warning) => warning.code === 'recipient_delivery_held')
   const relayId = typeof answer.relay?.messageId === 'string' ? answer.relay.messageId : null
   const messageId = typeof answer.message?.id === 'string' ? answer.message.id : relayId
+  // `--on-client` mail always waits in this host's queue for the computer's pull.
+  const queuedReason =
+    typeof answer.queued?.reason === 'string'
+      ? answer.queued.reason
+      : typeof answer.client === 'string'
+        ? `${answer.client} takes it on its next pull (it is connected, so within seconds).`
+        : undefined
   return {
-    status: held ? 'held' : relayId && !answer.message ? 'queued' : 'delivered',
+    status: held ? 'held' : queuedReason || (relayId && !answer.message) ? 'queued' : 'delivered',
     messageId,
+    ...(queuedReason ? { queuedReason } : {}),
     ...(warnings.length > 0 ? { warnings } : {})
   }
 }

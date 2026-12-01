@@ -5,7 +5,7 @@ import {
   openChatKindLabel,
   type ChatDirectory
 } from '../../shared/chat-routing/chat-directory-contracts'
-import { chatHostSelector, chatRouteOf } from '../../shared/chat-routing/chat-route'
+import { chatHostSelector, chatRouteOf, clientNote } from '../../shared/chat-routing/chat-route'
 
 export type ChatListView = {
   hosts: {
@@ -14,6 +14,8 @@ export type ChatListView = {
     thisHost: boolean
     /** `--on` from here; absent for this host. */
     on?: string
+    /** A paired computer that pulls from here: `--on-client` and whether it is connected now. */
+    client?: { onClient: string; connected: boolean; note?: string }
     unreachable?: true
     legacy?: true
     chats: {
@@ -42,6 +44,17 @@ export function chatListView(directory: ChatDirectory): ChatListView {
         label: host.label,
         thisHost: route.kind === 'local',
         ...(route.kind === 'paired' ? { on: route.on } : {}),
+        ...(route.kind === 'client' && host.client
+          ? {
+              client: {
+                onClient: route.onClient,
+                connected: route.connected,
+                ...(clientNote(host.label, host.client)[0]
+                  ? { note: clientNote(host.label, host.client)[0] }
+                  : {})
+              }
+            }
+          : {}),
         ...(host.unreachable ? { unreachable: true as const } : {}),
         ...(host.legacy ? { legacy: true as const } : {}),
         chats: [...host.chats]
@@ -70,9 +83,14 @@ export function formatChatList(view: ChatListView): string {
   const blocks = view.hosts.map((host) => {
     const heading = host.thisHost
       ? `${host.label} (this host)`
-      : `${host.label} (paired server, --on ${host.on})`
+      : host.client
+        ? `${host.label} (paired computer, ${host.client.connected ? 'connected' : 'not connected: delivered when it connects, within 24 h'}, --on-client ${host.client.onClient})`
+        : `${host.label} (paired server, --on ${host.on})`
     if (host.unreachable) {
       return `${heading}\n  did not answer just now`
+    }
+    if (host.client?.note) {
+      return `${heading}\n  ${host.client.note}`
     }
     const note = host.legacy ? '\n  runs an older Orca: chats only, no names' : ''
     if (host.chats.length === 0) {

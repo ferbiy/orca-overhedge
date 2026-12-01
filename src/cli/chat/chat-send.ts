@@ -76,6 +76,7 @@ export async function runChatSend(
   const mail: ChatSendMail = {
     to: chat.address,
     ...(route.kind === 'paired' ? { on: route.on } : {}),
+    ...(route.kind === 'client' ? { onClient: route.onClient } : {}),
     subject,
     body: request.body,
     type: request.type
@@ -98,7 +99,12 @@ export async function runChatSend(
   }
   const limit = {
     to: chat.address,
-    host: route.kind === 'paired' ? (route.environmentId ?? route.on) : 'local',
+    host:
+      route.kind === 'paired'
+        ? (route.environmentId ?? route.on)
+        : route.kind === 'client'
+          ? `client:${route.onClient}`
+          : 'local',
     name: chatDisplayName(chat),
     route: route.kind,
     length: request.body.length
@@ -123,6 +129,8 @@ function routeText(route: ChatSendReceipt['route']): string {
       return `local mail on ${route.host}`
     case 'paired':
       return `peer mail through this host's pairing with ${route.host} (--on ${route.on})`
+    case 'client':
+      return `mail queued here for ${route.host}, which takes it when it pulls (--on-client ${route.onClient}; delivered when it is connected${route.connected ? ', as it is now' : ''})`
     case 'hub':
       return `hub relay through ${route.via} to ${route.server}`
   }
@@ -142,6 +150,7 @@ export function formatChatSendReceipt(receipt: ChatSendReceipt): string {
       : [
           `${SENT_VERB[receipt.status]}${receipt.messageId ? ` ${receipt.messageId}` : ''} to ${who}`,
           `Route: ${via}`,
+          ...(receipt.queuedReason ? [`Queued: ${receipt.queuedReason}`] : []),
           ...(receipt.warnings ?? []).map((warning) => `Warning: ${warning}`),
           ...hubNotes(receipt)
         ]

@@ -299,3 +299,107 @@ describe('runChatSend limits and hub relay', () => {
     expect(receipt.command).toContain('--to hub-relay:build-b/term_abc')
   })
 })
+
+// Overhedge: server → Mac chat delivery. From a server, a desktop that pulls from it is a host too.
+const MAC_CHATS: ChatDirectory = {
+  hosts: [
+    { hostId: 'local', label: 'orca-ide', chats: [] },
+    {
+      hostId: 'client:install-a',
+      label: "Alice's Mac",
+      client: { onClient: 'install-a', connected: false, capable: true, allowed: true },
+      chats: [
+        {
+          address: 'orca_session_id:macchat-0001',
+          kind: 'chat',
+          agent: 'claude',
+          state: 'waiting',
+          workspace: 'notes',
+          title: 'Release Notes',
+          userName: 'Release Notes',
+          updatedAt: 1
+        }
+      ]
+    },
+    {
+      hostId: 'client:install-b',
+      label: 'Old Mac',
+      client: { onClient: 'install-b', connected: true, capable: false, allowed: false },
+      chats: []
+    }
+  ]
+}
+
+function macHarness(answer: unknown) {
+  const sent: ChatSendMail[] = []
+  const deps: ChatSendDeps = {
+    directory: async () => MAC_CHATS,
+    send: async (mail) => {
+      sent.push(mail)
+      return answer
+    }
+  }
+  return { deps, sent }
+}
+
+describe('runChatSend to a chat on a desktop that pulls from this server', () => {
+  it('routes with --on-client and reports queued with the reason while the desktop is away', async () => {
+    const h = macHarness({
+      message: { id: 'msg_9', to: 'orca_session_id:macchat-0001' },
+      client: "Alice's Mac",
+      queued: { reason: "Alice's Mac isn't connected; delivered when it connects." }
+    })
+    const receipt = await runChatSend(request({ to: 'release notes' }), h.deps)
+    expect(h.sent).toEqual([
+      {
+        to: 'orca_session_id:macchat-0001',
+        onClient: 'install-a',
+        subject: 'Build is green',
+        body: 'Build is green',
+        type: 'status'
+      }
+    ])
+    expect(receipt).toMatchObject({
+      status: 'queued',
+      messageId: 'msg_9',
+      queuedReason: "Alice's Mac isn't connected; delivered when it connects.",
+      route: { kind: 'client', onClient: 'install-a', connected: false, host: "Alice's Mac" }
+    })
+    const text = formatChatSendReceipt(receipt)
+    expect(text).toContain('--on-client install-a; delivered when it is connected')
+    expect(text).toContain("Queued: Alice's Mac isn't connected")
+  })
+
+  it('names the --on-client command on a dry run, addressed by the computer name', async () => {
+    const h = macHarness({})
+    const receipt = await runChatSend(
+      request({ to: "release notes@alice's mac", dryRun: true }),
+      h.deps
+    )
+    expect(h.sent).toEqual([])
+    expect(receipt.command).toContain('--on-client install-a')
+    expect(receipt.to.address).toBe('orca_session_id:macchat-0001@install-a')
+  })
+
+  it('says why an older desktop has no chats to send to', async () => {
+    await expect(
+      runChatSend(request({ to: 'orca_session_id:macchat-0002@install-b' }), macHarness({}).deps)
+    ).rejects.toMatchObject({
+      code: 'not_found',
+      message: expect.stringContaining(
+        "Old Mac runs an older Orca that can't take mail for its chats"
+      )
+    })
+  })
+
+  it('lists the desktop as a paired computer with its state and note', () => {
+    const text = formatChatList(chatListView(MAC_CHATS))
+    expect(text).toContain(
+      "Alice's Mac (paired computer, not connected: delivered when it connects, within 24 h, --on-client install-a)"
+    )
+    expect(text).toContain('    orca_session_id:macchat-0001@install-a')
+    expect(text).toContain(
+      'Old Mac (paired computer, connected, --on-client install-b)\n  Old Mac runs an older Orca'
+    )
+  })
+})
