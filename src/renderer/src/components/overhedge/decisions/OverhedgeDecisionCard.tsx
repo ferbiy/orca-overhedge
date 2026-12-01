@@ -87,9 +87,7 @@ export function OverhedgeDecisionCard({
             className={CHIP}
             onClick={() => answerDecisionInDraft(draftScopeKey, number, option)}
           >
-            {chosen === option ? (
-              <Check aria-hidden className="text-status-warning-text" />
-            ) : null}
+            {chosen === option ? <Check aria-hidden className="text-status-warning-text" /> : null}
             <span className="truncate">{option}</span>
           </Button>
         ))}
