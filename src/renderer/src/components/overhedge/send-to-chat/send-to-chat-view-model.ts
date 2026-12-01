@@ -16,6 +16,7 @@ import {
 } from '../../../../../shared/chat-mentions/send-to-chat-contract'
 
 import { translate } from '@/i18n/i18n'
+import { sendToChatAccountLabel, type SendToChatAccounts } from './send-to-chat-accounts'
 
 const SEPARATOR = ' · '
 
@@ -51,7 +52,7 @@ export function describeSendToChatSenderProblem(
     case 'remote-chat':
       return translate(
         'overhedge.sendToChat.remoteChat',
-        'This chat runs on a paired server. Send to chat works from a chat on this computer.'
+        'This chat runs on a paired server. Send to chat works from a chat on this computer; a server chat reaches chats here with orca chat send once you allow its server (Cmd+J, Let chats on paired servers message chats here).'
       )
     case 'unknown-host':
       return translate(
@@ -67,8 +68,11 @@ export type SendToChatRow = {
   /** The name the user gave the chat, else its Orca title, else its workspace. Never invented. */
   name: string
   named: boolean
-  /** `workspace · host · agent` under the name. */
+  /** `workspace · host · agent · account` under the name; the account only for a Claude chat
+   *  whose host reported accounts. */
   secondary: string
+  /** The Claude account segment, when shown (`—` when its host can't tell). */
+  account?: string
   state: string
   agent: string | null
   address: string
@@ -108,10 +112,12 @@ function rowDisabledReason(listing: OpenChatSourceListing, address: string): str
   return undefined
 }
 
-/** Every open chat, grouped by host (this computer first), without the sending chat. */
+/** Every open chat, grouped by host (this computer first), without the sending chat. `accounts`:
+ *  each host's Claude accounts by `hostId`, as far as they are read. */
 export function sendToChatGroups(
   listings: readonly OpenChatSourceListing[],
-  sender: SendToChatSender | null
+  sender: SendToChatSender | null,
+  accounts: SendToChatAccounts = new Map()
 ): SendToChatGroup[] {
   const groups: SendToChatGroup[] = []
   const ordered = [...listings].sort((a, b) => Number(b.sameHost) - Number(a.sameHost))
@@ -124,13 +130,20 @@ export function sendToChatGroups(
       const userName = chat.userName?.trim()
       const name = userName || chat.title?.trim() || chat.workspace
       const disabledReason = rowDisabledReason(listing, chat.address)
+      const account = sendToChatAccountLabel(accounts.get(listing.hostId), chat)
       rows.push({
         key: `${listing.hostId}:${chat.address}`,
         name,
         named: Boolean(userName),
-        secondary: [chat.workspace, listing.hostLabel, openChatKindLabel(chat.kind, chat.agent)]
+        secondary: [
+          chat.workspace,
+          listing.hostLabel,
+          openChatKindLabel(chat.kind, chat.agent),
+          account
+        ]
           .filter(Boolean)
           .join(SEPARATOR),
+        ...(account ? { account } : {}),
         state: chat.state,
         agent: chat.agent,
         address: chat.address,

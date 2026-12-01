@@ -1,5 +1,6 @@
 // Overhedge: `orca chat send`, mail to a chat by the name its user gave it, on this host or a
-// server this host paired. See OVERHEDGE.md, "Send to any chat by name".
+// server this host paired, or through a paired computer to one it did not (chat-send-hub.ts). See
+// OVERHEDGE.md, "Send to any chat by name".
 import { parseChatAddress } from '../../shared/chat-routing/chat-address'
 import {
   openChatKindLabel,
@@ -9,114 +10,37 @@ import {
   chatDisplayName,
   matchChatHosts,
   resolveChatAddress,
-  type ChatCandidate,
-  type ChatRoute
+  type ChatCandidate
 } from '../../shared/chat-routing/chat-route'
 import {
   chatMessageTextProblem,
   defaultChatSubject
 } from '../../shared/chat-routing/chat-message-text'
+import {
+  ChatSendRefusal,
+  checkChatSendLimit,
+  orchestrationCommand,
+  receiptOf,
+  recordChatSend,
+  type ChatSendDeps,
+  type ChatSendMail,
+  type ChatSendReceipt,
+  type ChatSendRequest
+} from './chat-send-core'
+import { sendThroughHub } from './chat-send-hub'
 
-export const CHAT_MESSAGE_TYPES = ['status', 'question', 'handoff'] as const
-export type ChatMessageType = (typeof CHAT_MESSAGE_TYPES)[number]
-
-export function isChatMessageType(value: string): value is ChatMessageType {
-  return CHAT_MESSAGE_TYPES.some((type) => type === value)
-}
-
-export type ChatSendRequest = {
-  to: string
-  body: string
-  subject?: string
-  type: ChatMessageType
-  dryRun: boolean
-}
-
-/** What `orchestration.send` is called with; `on` only for a chat on a paired server. */
-export type ChatSendMail = {
-  to: string
-  on?: string
-  subject: string
-  body: string
-  type: ChatMessageType
-}
-
-export type ChatSendDeps = {
-  directory: (options: { localOnly: boolean }) => Promise<ChatDirectory>
-  send: (mail: ChatSendMail) => Promise<unknown>
-}
-
-export type ChatSendReceipt = {
-  status: 'delivered' | 'held' | 'queued' | 'dry-run'
-  messageId: string | null
-  route: ChatRoute & { host: string }
-  to: {
-    address: string
-    target: string
-    name: string
-    matchedBy: 'name' | 'title' | 'address'
-    host: string
-    workspace: string
-    agent: string
-  }
-  /** The `orchestration send` this resolves to (what a dry run would send). */
-  command: string
-  warnings?: string[]
-}
-
-export class ChatSendRefusal extends Error {
-  constructor(
-    readonly code: string,
-    message: string,
-    readonly candidates?: ChatCandidate[]
-  ) {
-    super(message)
-  }
-}
-
-function shellWord(text: string): string {
-  return /^[A-Za-z0-9._:@/-]+$/.test(text) ? text : `'${text.replace(/'/g, `'\\''`)}'`
-}
-
-function orchestrationCommand(mail: Omit<ChatSendMail, 'body'>): string {
-  return [
-    'orca orchestration send',
-    `--to ${mail.to}`,
-    mail.on ? `--on ${shellWord(mail.on)}` : null,
-    `--type ${mail.type}`,
-    `--subject ${shellWord(mail.subject)}`,
-    '--body <message>'
-  ]
-    .filter(Boolean)
-    .join(' ')
-}
-
-type SendAnswer = {
-  message?: { id?: unknown }
-  relay?: { messageId?: unknown }
-  warnings?: { code?: unknown; message?: unknown }[]
-}
-
-function isSendAnswer(value: unknown): value is SendAnswer {
-  return typeof value === 'object' && value !== null
-}
-
-function receiptOf(answer: unknown): Pick<ChatSendReceipt, 'status' | 'messageId' | 'warnings'> {
-  if (!isSendAnswer(answer)) {
-    return { status: 'delivered', messageId: null }
-  }
-  const warnings = (answer.warnings ?? []).flatMap((warning) =>
-    typeof warning.message === 'string' ? [warning.message] : []
-  )
-  const held = (answer.warnings ?? []).some((warning) => warning.code === 'recipient_delivery_held')
-  const relayId = typeof answer.relay?.messageId === 'string' ? answer.relay.messageId : null
-  const messageId = typeof answer.message?.id === 'string' ? answer.message.id : relayId
-  return {
-    status: held ? 'held' : relayId && !answer.message ? 'queued' : 'delivered',
-    messageId,
-    ...(warnings.length > 0 ? { warnings } : {})
-  }
-}
+export {
+  CHAT_MESSAGE_TYPES,
+  ChatSendRefusal,
+  isChatMessageType,
+  type ChatHubRoute,
+  type ChatMessageType,
+  type ChatSendDeps,
+  type ChatSendLimitCall,
+  type ChatSendMail,
+  type ChatSendReceipt,
+  type ChatSendRequest
+} from './chat-send-core'
 
 /** Resolve `--to` in this host's chat directory, pick the route, then send (or, dry, don't).
  *  Anything it can't route is refused before a word is sent. */
@@ -139,12 +63,20 @@ export async function runChatSend(
   const directory = await deps.directory({ localOnly })
   const resolution = resolveChatAddress(directory, parsed.address)
   if (!resolution.ok) {
+    const hubComputers = deps.hubComputers
+    if (resolution.code === 'host_unknown' && host !== undefined && hubComputers) {
+      return sendThroughHub(request, { ...parsed.address, host }, subject, resolution.message, {
+        ...deps,
+        hubComputers
+      })
+    }
     throw new ChatSendRefusal(resolution.code, resolution.message, resolution.candidates)
   }
   const { chat, route } = resolution
   const mail: ChatSendMail = {
     to: chat.address,
     ...(route.kind === 'paired' ? { on: route.on } : {}),
+    ...(route.kind === 'client' ? { onClient: route.onClient } : {}),
     subject,
     body: request.body,
     type: request.type
@@ -165,23 +97,48 @@ export async function runChatSend(
   if (request.dryRun) {
     return { status: 'dry-run', messageId: null, ...base }
   }
-  // TODO(overhedge): rate limit per (sender, recipient), routing.md section 2.5.
-  return { ...receiptOf(await deps.send(mail)), ...base }
+  const limit = {
+    to: chat.address,
+    host:
+      route.kind === 'paired'
+        ? (route.environmentId ?? route.on)
+        : route.kind === 'client'
+          ? `client:${route.onClient}`
+          : 'local',
+    name: chatDisplayName(chat),
+    route: route.kind,
+    length: request.body.length
+  }
+  await checkChatSendLimit(deps, limit)
+  const receipt = { ...receiptOf(await deps.send(mail)), ...base }
+  await recordChatSend(deps, limit)
+  return receipt
 }
 
 const SENT_VERB: Record<ChatSendReceipt['status'], string> = {
   delivered: 'Sent',
   held: 'Sent (held until the chat can take it)',
   queued: 'Queued',
+  'awaiting-approval': 'Handed to the relaying computer',
   'dry-run': 'Would send'
+}
+
+function routeText(route: ChatSendReceipt['route']): string {
+  switch (route.kind) {
+    case 'local':
+      return `local mail on ${route.host}`
+    case 'paired':
+      return `peer mail through this host's pairing with ${route.host} (--on ${route.on})`
+    case 'client':
+      return `mail queued here for ${route.host}, which takes it when it pulls (--on-client ${route.onClient}; delivered when it is connected${route.connected ? ', as it is now' : ''})`
+    case 'hub':
+      return `hub relay through ${route.via} to ${route.server}`
+  }
 }
 
 export function formatChatSendReceipt(receipt: ChatSendReceipt): string {
   const who = `"${receipt.to.name}" (${[receipt.to.workspace, receipt.to.host, receipt.to.agent].filter(Boolean).join(' · ')})`
-  const via =
-    receipt.route.kind === 'local'
-      ? `local mail on ${receipt.route.host}`
-      : `peer mail through this host's pairing with ${receipt.route.host} (--on ${receipt.route.on})`
+  const via = routeText(receipt.route)
   const lines =
     receipt.status === 'dry-run'
       ? [
@@ -193,7 +150,9 @@ export function formatChatSendReceipt(receipt: ChatSendReceipt): string {
       : [
           `${SENT_VERB[receipt.status]}${receipt.messageId ? ` ${receipt.messageId}` : ''} to ${who}`,
           `Route: ${via}`,
-          ...(receipt.warnings ?? []).map((warning) => `Warning: ${warning}`)
+          ...(receipt.queuedReason ? [`Queued: ${receipt.queuedReason}`] : []),
+          ...(receipt.warnings ?? []).map((warning) => `Warning: ${warning}`),
+          ...hubNotes(receipt)
         ]
   if (receipt.to.matchedBy === 'title') {
     lines.push(
@@ -201,6 +160,17 @@ export function formatChatSendReceipt(receipt: ChatSendReceipt): string {
     )
   }
   return lines.join('\n')
+}
+
+function hubNotes(receipt: ChatSendReceipt): string[] {
+  if (receipt.route.kind !== 'hub') {
+    return []
+  }
+  return receipt.status === 'queued'
+    ? [`It waits for ${receipt.route.via} to connect (up to 24 h); if it expires you get a notice.`]
+    : [
+        `${receipt.route.via} relays it once a person there lets this server reach ${receipt.route.server} (Allow once or Always allow), or at once if they already did; a refusal comes back as a "Declined" reply.`
+      ]
 }
 
 export function formatChatCandidates(candidates: readonly ChatCandidate[]): string {

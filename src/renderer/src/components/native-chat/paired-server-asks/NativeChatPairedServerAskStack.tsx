@@ -88,7 +88,7 @@ export function PairedServerAskCardView({
     label ||
     t('components.native-chat.pairedServerAsk.thisServer', 'this server')
   const from = pairedAskSenderName(card)
-  const to = local?.name ?? card.botId
+  const to = local?.name ?? card.botName ?? card.botId
   const pill = (label: string, avatar: React.ReactNode) => (
     <NativeChatPromptPill icon={BotIcon} avatar={avatar} label={label} selected={false} />
   )

@@ -173,3 +173,27 @@ describe('SendToChatRequests', () => {
     expect(send).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('sendToChatMail limits', () => {
+  it('refuses past the limit with the recipient name, sending nothing', async () => {
+    const { ChatSendLimits } = await import('./chat-send-limits')
+    const limits = new ChatSendLimits([{ limit: 1, windowMs: 60_000 }], () => 0)
+    const audit = vi.fn()
+    const d = deps({ limits, audit })
+    await sendToChatMail(request({ toLabel: 'maestro' }), d)
+    expect(audit).toHaveBeenCalledWith(
+      expect.objectContaining({ role: 'sender', path: 'send-to-chat', length: 24 })
+    )
+    expect(JSON.stringify(audit.mock.calls)).not.toContain('Is the API change ready?')
+    const refusal = await sendToChatMail(request({ toLabel: 'maestro' }), d).catch(
+      (error: unknown) => error
+    )
+    expect(refusal).toBeInstanceOf(OrchestrationError)
+    expect(refusal).toMatchObject({
+      code: 'rate_limited',
+      message: 'Too many messages to maestro; try again in 1 min. Nothing was sent.',
+      data: { effectsApplied: false }
+    })
+    expect(d.send).toHaveBeenCalledTimes(1)
+  })
+})

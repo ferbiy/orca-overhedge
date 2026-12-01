@@ -20,6 +20,21 @@ export type ChatDirectoryHost = {
   unreachable?: true
   /** The server runs an Orca older than `agent.listOpenChats`: chats only, no user names. */
   legacy?: true
+  /** A paired computer (desktop) that pulls from this host and named its chats on a pull: mail
+   *  goes with `--on-client` and waits here while it is away. See OVERHEDGE.md, "Server → Mac
+   *  chat delivery". */
+  client?: ChatDirectoryClient
+}
+
+export type ChatDirectoryClient = {
+  /** What `--on-client` takes: its installation id. */
+  onClient: string
+  /** It pulled within the last minute; otherwise mail waits here for it (up to 24 h). */
+  connected: boolean
+  /** Its Orca can take chat mail (an older one names no chats). */
+  capable: boolean
+  /** A person there lets this host's chats message its chats. */
+  allowed: boolean
 }
 
 export type ChatDirectory = { hosts: ChatDirectoryHost[] }
@@ -32,7 +47,16 @@ const directoryHost = lazyZodSchema(() =>
     selector: z.string().min(1).optional(),
     chats: z.array(z.unknown()),
     unreachable: z.literal(true).optional(),
-    legacy: z.literal(true).optional()
+    legacy: z.literal(true).optional(),
+    client: z
+      .object({
+        onClient: z.string().min(1),
+        connected: z.boolean(),
+        capable: z.boolean(),
+        allowed: z.boolean()
+      })
+      .optional()
+      .catch(undefined)
   })
 )
 

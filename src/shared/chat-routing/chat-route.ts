@@ -8,10 +8,12 @@ import {
   type ChatDirectoryHost
 } from './chat-directory-contracts'
 
-/** How the mail travels: local orchestration mail, or this host's `--on <server>` peer mail. */
+/** How the mail travels: local orchestration mail, this host's `--on <server>` peer mail, or
+ *  `--on-client <computer>` to a desktop that pulls from this host (it waits here while away). */
 export type ChatRoute =
   | { kind: 'local' }
   | { kind: 'paired'; on: string; environmentId: string | null }
+  | { kind: 'client'; onClient: string; connected: boolean }
 
 export type ChatCandidate = {
   /** What to pass to `--to` to pick exactly this one. */
@@ -53,12 +55,16 @@ export function matchChatHosts(directory: ChatDirectory, written: string): ChatD
     (host) =>
       same(host.hostId, written) ||
       same(host.environmentId, written) ||
-      same(host.selector, written)
+      same(host.selector, written) ||
+      same(host.client?.onClient, written)
   )
   return exact.length > 0 ? exact : directory.hosts.filter((host) => same(host.label, written))
 }
 
 export function chatRouteOf(host: ChatDirectoryHost): ChatRoute {
+  if (host.client) {
+    return { kind: 'client', onClient: host.client.onClient, connected: host.client.connected }
+  }
   return host.hostId === 'local'
     ? { kind: 'local' }
     : {
@@ -71,7 +77,7 @@ export function chatRouteOf(host: ChatDirectoryHost): ChatRoute {
 /** The host part of a chat's address as written from here: none for this host. */
 export function chatHostSelector(host: ChatDirectoryHost): string | null {
   const route = chatRouteOf(host)
-  return route.kind === 'local' ? null : route.on
+  return route.kind === 'local' ? null : route.kind === 'client' ? route.onClient : route.on
 }
 
 export function chatDisplayName(chat: OpenChatRow): string {
@@ -106,7 +112,27 @@ function resolved(
 
 function unreachableNote(hosts: readonly ChatDirectoryHost[]): string {
   const away = hosts.filter((host) => host.unreachable).map((host) => host.label)
-  return away.length > 0 ? ` (${away.join(', ')} did not answer just now)` : ''
+  const notes = [
+    ...(away.length > 0 ? [`${away.join(', ')} did not answer just now`] : []),
+    ...hosts.flatMap((host) => (host.client ? clientNote(host.label, host.client) : []))
+  ]
+  return notes.length > 0 ? ` (${notes.join('; ')})` : ''
+}
+
+/** Why a paired computer's chats can't be listed from here, if they can't. */
+export function clientNote(
+  label: string,
+  client: NonNullable<ChatDirectoryHost['client']>
+): string[] {
+  if (!client.capable) {
+    return [`${label} runs an older Orca that can't take mail for its chats`]
+  }
+  if (!client.allowed) {
+    return [
+      `${label} doesn't let this host's chats message its chats; a person there allows it with Cmd+J "Let chats on <this host> message chats here"`
+    ]
+  }
+  return []
 }
 
 function hostsNote(directory: ChatDirectory): string {
@@ -127,7 +153,7 @@ function scopeOf(directory: ChatDirectory, host: string | undefined): Scope {
     return {
       ok: false,
       code: 'host_unknown',
-      message: `${host} is not reachable from here: this host reaches ${hostsNote(directory)}. Only servers this host has paired can be sent to (a server cannot reach a Mac's chats yet). Nothing was sent.`
+      message: `${host} is not reachable from here: this host reaches ${hostsNote(directory)}. Only servers this host has paired, and computers that pull from it and allow its chats, can be sent to. Nothing was sent.`
     }
   }
   if (hosts.length > 1) {

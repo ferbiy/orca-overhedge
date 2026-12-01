@@ -79,7 +79,7 @@ function OverhedgeLimitAccountMenu({
           <ChevronDown className="size-3" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-80">
+      <DropdownMenuContent align="start" className="w-96">
         <ClaudeChatAccountMenuBody
           heading={
             chat.source === 'pin'

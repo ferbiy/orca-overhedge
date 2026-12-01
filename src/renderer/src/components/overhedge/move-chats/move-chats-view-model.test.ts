@@ -6,6 +6,7 @@ import {
   moveChatEffect,
   moveChatName,
   moveChatsCounts,
+  moveChatsCountsText,
   moveChatsOutcome,
   moveChatsParams,
   moveChatsUniverse,
@@ -201,5 +202,14 @@ describe('move chats view model', () => {
     expect(moveChatName(COORD)).toEqual({ text: 'maestro', dimmed: false })
     expect(moveChatName(SOLO)).toEqual({ text: 'Fix flaky test', dimmed: true })
     expect(moveChatName(W1)).toEqual({ text: null, dimmed: true })
+  })
+})
+
+describe('moveChatsCountsText', () => {
+  it('says 1 chat / 1 terminal in the singular and leaves out a zero part', () => {
+    expect(moveChatsCountsText({ total: 3, chats: 2, terminals: 1 })).toBe('2 chats, 1 terminal')
+    expect(moveChatsCountsText({ total: 1, chats: 1, terminals: 0 })).toBe('1 chat')
+    expect(moveChatsCountsText({ total: 2, chats: 0, terminals: 2 })).toBe('2 terminals')
+    expect(moveChatsCountsText({ total: 0, chats: 0, terminals: 0 })).toBe('0 chats')
   })
 })
