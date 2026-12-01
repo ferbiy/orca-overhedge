@@ -42,8 +42,6 @@ export {
   type ChatSendRequest
 } from './chat-send-core'
 
-}
-
 /** Resolve `--to` in this host's chat directory, pick the route, then send (or, dry, don't).
  *  Anything it can't route is refused before a word is sent. */
 export async function runChatSend(

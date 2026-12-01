@@ -51,7 +51,11 @@ export type HubRelayDeps = {
   now: () => number
 }
 
-export const DEFAULT_DEPS: HubRelayDeps = { limits: chatSendLimits, audit: auditChatSend, now: Date.now }
+export const DEFAULT_DEPS: HubRelayDeps = {
+  limits: chatSendLimits,
+  audit: auditChatSend,
+  now: Date.now
+}
 
 export function safeJson(value: string): unknown {
   try {
@@ -105,7 +109,11 @@ export function hubRelayCardName(
   return held ? `${held.hubRelay.target} on ${toSafeDisplayLine(held.hubRelay.serverName)}` : null
 }
 
-export function isDeclined(db: OrchestrationDb, conversationId: string, messageId: string): boolean {
+export function isDeclined(
+  db: OrchestrationDb,
+  conversationId: string,
+  messageId: string
+): boolean {
   return (
     db.db
       .prepare(

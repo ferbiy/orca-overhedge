@@ -114,7 +114,9 @@ function isSendAnswer(value: unknown): value is SendAnswer {
   return typeof value === 'object' && value !== null
 }
 
-export function receiptOf(answer: unknown): Pick<ChatSendReceipt, 'status' | 'messageId' | 'warnings'> {
+export function receiptOf(
+  answer: unknown
+): Pick<ChatSendReceipt, 'status' | 'messageId' | 'warnings'> {
   if (!isSendAnswer(answer)) {
     return { status: 'delivered', messageId: null }
   }
