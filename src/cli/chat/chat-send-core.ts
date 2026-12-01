@@ -133,8 +133,6 @@ export function receiptOf(
   }
 }
 
-/** Resolve `--to` in this host's chat directory, pick the route, then send (or, dry, don't).
-
 export type LimitInfo = Omit<Parameters<ChatSendLimitCall>[0], 'action'>
 
 export async function checkChatSendLimit(deps: ChatSendDeps, info: LimitInfo): Promise<void> {
