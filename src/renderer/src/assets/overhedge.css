@@ -89,3 +89,41 @@
     padding: 0 4px;
   }
 }
+
+/* The pill's name sits above the text-clearing backing, which spans the whole pill. */
+.pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+  [data-overhedge-account-pill]
+  > .truncate {
+  position: relative;
+}
+
+.pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+  .pane-title-split-trigger[data-overhedge-account-pill]::before {
+  width: calc(100% + 6px);
+  border-radius: 8px;
+}
+
+/* A very narrow pane (a three-way split on a laptop): the smallest row; the pill shows its icons. */
+@container (max-width: 260px) {
+  .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header]) .pane-title-actions {
+    gap: 0;
+  }
+
+  .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+    .pane-title-split-trigger {
+    width: 20px;
+    min-width: 20px;
+  }
+
+  .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+    .pane-title-split-trigger[data-overhedge-account-pill] {
+    width: auto;
+    padding: 0 2px;
+  }
+
+  .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+    [data-overhedge-account-pill]
+    > .truncate {
+    display: none;
+  }
+}
