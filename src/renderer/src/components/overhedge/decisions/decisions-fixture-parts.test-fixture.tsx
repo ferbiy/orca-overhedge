@@ -111,14 +111,23 @@ export function Bar({
 export function Chat({
   content,
   scopeKey,
-  bar = true
+  bar = true,
+  canvas = false
 }: {
   content: string
   scopeKey: string
   bar?: boolean
+  /** Inside a pane, the transcript sits on the chat canvas, as the header's backings expect. */
+  canvas?: boolean
 }): React.JSX.Element {
   return (
-    <div className="native-chat-appearance flex flex-col gap-4 bg-background p-4">
+    <div
+      className={
+        canvas
+          ? 'native-chat-appearance flex flex-col gap-4 p-4'
+          : 'native-chat-appearance flex flex-col gap-4 bg-background p-4'
+      }
+    >
       <Reply content={content} scopeKey={scopeKey} />
       <div className="flex flex-col">
         {bar ? <Bar content={content} scopeKey={scopeKey} /> : null}

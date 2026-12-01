@@ -77,7 +77,7 @@ function Pane({ scopeKey, height }: { scopeKey: string; height: number }): React
         handOff={{ open: () => {}, disabled: false }}
       />
       <div className="pt-(--orca-pane-title-height)">
-        <Chat content={TWO} scopeKey={scopeKey} />
+        <Chat content={TWO} scopeKey={scopeKey} canvas />
       </div>
     </div>
   )

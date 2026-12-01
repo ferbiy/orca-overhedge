@@ -34,11 +34,13 @@
   height: 15px;
 }
 
-/* The backing that clears transcript text behind each button grows with it. */
+/* The backing that clears transcript text behind each button is the button's own box (any size
+   below too), rounded like it, so it never reaches past the button onto the transcript. */
 .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
   .pane-title-split-trigger::before {
-  width: 30px;
-  height: 30px;
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
 }
 
 /* The account pill keeps its text: as wide as its name, same height as the buttons. */
@@ -99,8 +101,8 @@
 
 .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
   .pane-title-split-trigger[data-overhedge-account-pill]::before {
-  width: calc(100% + 6px);
-  border-radius: 8px;
+  width: 100%;
+  border-radius: 7px;
 }
 
 /* A very narrow pane (a three-way split on a laptop): the smallest row; the pill shows its icons. */
