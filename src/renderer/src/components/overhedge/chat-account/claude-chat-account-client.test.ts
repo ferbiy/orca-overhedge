@@ -17,6 +17,7 @@ const {
   moveClaudeChat,
   onClaudeChatAccountsChanged,
   readClaudeChatAccount,
+  readClaudeChatAccounts,
   resetClaudeChatAccountClientForTests
 } = await import('./claude-chat-account-client')
 
@@ -134,5 +135,42 @@ describe('change announcements', () => {
     stop()
     announceClaudeChatAccountsChanged(SERVER)
     expect(server).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('readClaudeChatAccounts', () => {
+  it('reads several chats in one call, keeps only the asked ones, and caps the ids', async () => {
+    rpc.call.mockResolvedValue({
+      accounts: [TEAM],
+      chats: [
+        { chatId: 'chat-1', accountId: TEAM.id, source: 'pin' },
+        { chatId: 'stranger', accountId: null, source: 'global' },
+        { chatId: 'chat-2', accountId: null, source: 'global' }
+      ]
+    })
+    const ids = Array.from({ length: 300 }, (_, index) => `chat-${index + 1}`)
+    const read = await readClaudeChatAccounts(LOCAL, ids)
+    expect(rpc.call.mock.calls[0]?.[2]).toEqual({ chatIds: ids.slice(0, 256) })
+    expect(read).toEqual({
+      kind: 'ready',
+      accounts: [TEAM],
+      chats: [
+        { chatId: 'chat-1', accountId: TEAM.id, source: 'pin' },
+        { chatId: 'chat-2', accountId: null, source: 'global' }
+      ],
+      canChange: true
+    })
+  })
+
+  it('settles as unsupported on method_not_found and stops asking that host', async () => {
+    rpc.call.mockRejectedValue(failure('method_not_found'))
+    expect(await readClaudeChatAccounts(SERVER, ['a'])).toEqual({ kind: 'unsupported' })
+    expect(await readClaudeChatAccounts(SERVER, ['b'])).toEqual({ kind: 'unsupported' })
+    expect(rpc.call).toHaveBeenCalledTimes(1)
+  })
+
+  it('throws on other failures so the caller keeps what it showed', async () => {
+    rpc.call.mockRejectedValue(failure('timeout'))
+    await expect(readClaudeChatAccounts(LOCAL, ['a'])).rejects.toBeInstanceOf(RuntimeRpcCallError)
   })
 })

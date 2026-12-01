@@ -725,7 +725,8 @@ else the Orca title (dimmed), else the workspace — never an invented name — 
 `workspace · host · agent` and a status dot. A row without a mail address or a paired server with
 no `--on` route is listed disabled with the reason. A sending chat on a paired server, an
 unresolvable host or no active chat disables Send with the reason (mail must leave from a chat on
-this computer). There is no account in the secondary line: `agent.listOpenChats` does not report one.
+this computer). A Claude chat's row also ends in its Claude account (see "Account in the Send to
+chat rows" below).
 
 **Delivery** (`agent.sendToChat`, new; `src/main/chat-routing/send-to-chat-mail.ts`):
 
@@ -767,6 +768,52 @@ Upstream files touched: `NativeChatPaneHeader.tsx` (header slot, 2 lines),
 
 Not verified live: no real chat was messaged; delivery through `--on` to a paired server is
 upstream's peer mail path, exercised only by unit tests with a mocked send.
+
+## Account in the Send to chat rows (branch `overhedge/picker-account-live`)
+
+Built 2026-11-30 (spec: `decisions/visual-and-routing/features-ui.md` §3.5.1, the row's
+`workspace · host · agent · account`).
+
+**What it does.** Each Claude chat's row in the "Send to chat…" picker ends in the account the
+chat runs under, in the Account pill's words: the name the user gave the account, else the part of
+its email before `@`, or "System default". "—" when the chat's host cannot tell (a terminal Claude,
+whose pane maps to no structured chat, or a chat the host did not report). The segment is left out
+for other agents, while a host's read is pending or failed, for a host with no managed Claude
+accounts (as the pill hides there), and on a host whose Orca predates `accounts.claudeChatAccounts`
+(`method_not_found`, remembered per host, like the pill). The picker's search also matches it, so
+typing an account name finds that account's chats.
+
+**How.** One `accounts.claudeChatAccounts { chatIds }` per listed host (this computer and each
+reachable, non-legacy paired server), with the rows' `chatSessionId`s (at most 256, the RPC's cap),
+read in the background once per set of chats while the dialog is open. Account names come from the
+host's account list (`fetchProviderAccountsSnapshot`, given up after 3 s: the email's local part is
+shown then). No new RPC and no server change.
+
+**Files.** `src/renderer/src/components/overhedge/send-to-chat/send-to-chat-accounts.ts` (+ test:
+labels, targets, ids), `use-send-to-chat-accounts.ts` (the per-host reads),
+`send-to-chat-view-model.ts` (the `account` segment; tests in `send-to-chat-accounts.test.ts`),
+`OverhedgeSendToChatDialog.tsx` (1 hook call); `chat-account/claude-chat-account-client.ts`
+(`readClaudeChatAccounts` for many chats; `readClaudeChatAccount` now uses it; + tests),
+`claude-chat-account-view-model.ts` (`claudeChatAccountShortLabel`).
+
+**Fixtures** (component screenshots: `pnpm fixtures:shot 'overhedge/*' --theme both`):
+`overhedge/fixture-support/overhedge-fixture-runtime.ts` (stand-in runtime answers for our RPCs,
+open-a-menu helpers), `chat-account/OverhedgeAccountPill.fixture.tsx` (pill closed/stale/long name,
+menu open, read-only, limit row closed/open), `remote-control/OverhedgeRemoteControlButton.fixture.tsx`
+(off, starting, on with QR, on without a link, error, no Claude, unreachable, the `⋯` entry),
+`send-to-chat/OverhedgeSendToChat.fixture.tsx` (header button, list, filtered, no chat, compose,
+over the limit, every receipt toast), `move-chats/OverhedgeMoveChatsDialog.fixture.tsx` (opened,
+preview), `cmd-j/OverhedgeCmdJ.fixture.tsx` (both palette entries). Screenshots and the isolated
+live check: `decisions/visual-and-routing/screenshots/` and `live-check.md` (outside the repo).
+
+**Visual fixes found with the fixtures** (fork files only): the Remote Control popover had no
+inner padding (upstream's `PopoverContent` adds none; the panel now pads itself); the account pill's
+and usage-limit row's menus were `w-80`, which cut account emails to about 14 characters next to the
+usage gauge (now `w-96`); the Move dialog's footer said "1 terminals" (now `moveChatsCountsText`:
+"1 chat", "2 chats, 1 terminal", a zero part left out; tested).
+
+Upstream files touched: `src/renderer/src/i18n/locales/en.json` (our `overhedge.moveChats` block:
+`counts` replaced by `countChat`/`countChats`/`countTerminal`/`countTerminals`, +3 lines).
 
 ## Move chats to account dialog (branch `overhedge/move-dialog`)
 

@@ -29,6 +29,7 @@ import {
   defaultMoveChatsSelection,
   groupMoveChatRows,
   moveChatsCounts,
+  moveChatsCountsText,
   moveChatsOutcome,
   setMoveChatsCrewMode,
   toggleMoveChat,
@@ -266,10 +267,7 @@ function OverhedgeMoveChatsDialog({
             {load.kind === 'ready' && rows.length > 0
               ? preview.loading
                 ? t('overhedge.moveChats.checking', 'Checking…')
-                : t('overhedge.moveChats.counts', '{{chats}} chats, {{terminals}} terminals', {
-                    chats: counts.chats,
-                    terminals: counts.terminals
-                  })
+                : moveChatsCountsText(counts)
               : null}
           </span>
           <div className="flex gap-2">

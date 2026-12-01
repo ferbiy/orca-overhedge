@@ -1,6 +1,7 @@
 // Overhedge: the Move dialog's view model, kept free of React so it is tested on its own: the
 // tree (workspaces, coordinators with their workers), the default ticks, the counts and what each
 // row will do, from the host's structured `plan`.
+import { translate } from '@/i18n/i18n'
 import type {
   ClaudeMigrationPlanRow,
   MigrateClaudeChatsParams
@@ -192,6 +193,24 @@ export function moveChatsCounts(
   const chosen = rows.filter((row) => selected.has(row.chatId))
   const terminals = chosen.filter((row) => row.kind === 'terminal').length
   return { total: chosen.length, chats: chosen.length - terminals, terminals }
+}
+
+/** The footer's tally: `1 chat, 2 terminals`, `3 chats`; a zero part is left out. */
+export function moveChatsCountsText(counts: MoveChatsCounts): string {
+  const chats =
+    counts.chats === 1
+      ? translate('overhedge.moveChats.countChat', '1 chat')
+      : translate('overhedge.moveChats.countChats', '{{count}} chats', { count: counts.chats })
+  const terminals =
+    counts.terminals === 1
+      ? translate('overhedge.moveChats.countTerminal', '1 terminal')
+      : translate('overhedge.moveChats.countTerminals', '{{count}} terminals', {
+          count: counts.terminals
+        })
+  if (counts.terminals === 0) {
+    return chats
+  }
+  return counts.chats === 0 ? terminals : `${chats}, ${terminals}`
 }
 
 export type MoveChatsDestination = { kind: 'account'; accountId: string } | { kind: 'host-default' }

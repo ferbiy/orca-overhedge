@@ -36,6 +36,7 @@ import {
   type SendToChatRow
 } from './send-to-chat-view-model'
 import { sendToChat, sendToChatToast } from './send-to-chat-send'
+import { useSendToChatAccounts } from './use-send-to-chat-accounts'
 import {
   closeSendToChat,
   keptSendToChatDraft,
@@ -75,7 +76,11 @@ export function OverhedgeSendToChatDialog({ open }: { open: SendToChatOpen }): R
   const senderProblem = sendToChatSenderProblem(sender)
   // Read as from this computer: the sender must run here, so its paired servers are reachable.
   const snapshot = useOpenChatSnapshotFor(null, true)
-  const groups = useMemo(() => sendToChatGroups(snapshot.listings, sender), [snapshot, sender])
+  const accounts = useSendToChatAccounts(snapshot.listings)
+  const groups = useMemo(
+    () => sendToChatGroups(snapshot.listings, sender, accounts),
+    [snapshot, sender, accounts]
+  )
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<string | undefined>(open.preselectAddress)
   const [step, setStep] = useState<'pick' | 'compose'>(open.preselectAddress ? 'compose' : 'pick')

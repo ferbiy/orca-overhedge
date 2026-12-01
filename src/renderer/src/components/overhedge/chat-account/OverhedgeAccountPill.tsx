@@ -107,7 +107,7 @@ export function OverhedgeAccountPill({
       </Tooltip>
       <DropdownMenuContent
         align="end"
-        className="w-80"
+        className="w-96"
         onClick={(event) => event.stopPropagation()}
       >
         <ClaudeChatAccountMenuBody

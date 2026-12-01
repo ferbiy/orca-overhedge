@@ -77,6 +77,14 @@ function nameOf(
   return short ? claudeAccountShortName(account) : claudeAccountFullName(account)
 }
 
+/** What the pill would say for a chat on `accountId` (null: System default). */
+export function claudeChatAccountShortLabel(
+  accounts: readonly ClaudeChatAccountOption[],
+  accountId: string | null
+): string {
+  return nameOf(accounts, accountId, true)
+}
+
 /** Null hides the pill: no managed accounts on the host (nothing to choose) or no such chat. */
 export function claudeChatAccountPillView(
   t: Translate,

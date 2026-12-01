@@ -216,7 +216,7 @@ function RemoteControlPanel({
     }
   }
   return (
-    <div className="flex flex-col gap-3 text-xs">
+    <div className="flex flex-col gap-3 p-3 text-xs">
       <div className="flex items-center justify-between gap-2">
         <Label htmlFor={switchId}>{t('overhedge.remoteControl.title', 'Remote Control')}</Label>
         <Switch
