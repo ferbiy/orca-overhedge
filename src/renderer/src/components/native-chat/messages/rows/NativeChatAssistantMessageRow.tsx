@@ -23,6 +23,7 @@ import { NativeChatForkAction } from '../actions/NativeChatForkAction'
 import type { useNativeChatWorkRun } from '../../tools/runs/use-native-chat-work-run'
 import { useTranslate } from '@/i18n/use-translate'
 import { NativeChatGalleryMessageContext } from '../../media/images/gallery/native-chat-image-gallery-context'
+import { OverhedgeDecisionScope } from '@/components/overhedge/decisions/OverhedgeDecisionScope'
 
 function messageIsStreaming(
   message: NativeChatMessage,
@@ -105,6 +106,9 @@ export function NativeChatAssistantMessageRow({
         enablePreview={runtimeContext !== undefined}
       />
       {shownWords ? (
+        <OverhedgeDecisionScope messageId={message.id} content={shownWords}
+          enabled={message.role === 'assistant'}
+        >
         <NativeChatPacedMarkdown
           rowKey={message.id}
           savedRevision={message.journalRevision}
@@ -118,6 +122,7 @@ export function NativeChatAssistantMessageRow({
           // Only the live turn’s prose frontier can be mid-sentence; structured rows have no per-row streaming flag.
           streaming={streaming}
         />
+        </OverhedgeDecisionScope>
       ) : null}
       {quiet.nothingToReport ? (
         <p className="text-xs text-chat-foreground-faint">

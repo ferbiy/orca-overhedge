@@ -1,0 +1,86 @@
+// Overhedge: adds the `[!DECISION]` card to a native chat markdown extension (document variant).
+// The plugin marks decision blockquotes; this blockquote renderer draws the card where the message
+// has a decision scope, and upstream's ordinary quote everywhere else.
+import { Children, isValidElement, useContext, type ReactNode } from 'react'
+import type { ExtraProps } from 'react-markdown'
+import type { CommentMarkdownExtension } from '@/components/comment-markdown/CommentMarkdown'
+import { createDocumentCommentMarkdownComponents } from '@/components/comment-markdown/comment-markdown-element-renderers'
+import { CommentMarkdownBlockLineContext } from '@/components/comment-markdown/comment-markdown-code-renderers'
+import {
+  DECISION_LINE_PROPERTY,
+  DECISION_LIST_PROPERTY,
+  DECISION_OPTIONS_PROPERTY,
+  readDecisionOptions,
+  remarkOverhedgeDecisions
+} from '../../../../../shared/overhedge-decisions/decision-grammar'
+import { useDecisionMessageScope } from './OverhedgeDecisionScope'
+import { OverhedgeDecisionCard } from './OverhedgeDecisionCard'
+
+type BlockquoteProps = React.ComponentPropsWithoutRef<'blockquote'> & ExtraProps
+
+const fallbackBlockquote = createDocumentCommentMarkdownComponents(undefined).blockquote
+
+function FallbackQuote(props: BlockquoteProps): React.JSX.Element {
+  if (typeof fallbackBlockquote === 'function') {
+    const Quote = fallbackBlockquote
+    return <Quote {...props} />
+  }
+  return <blockquote>{props.children}</blockquote>
+}
+
+type ElementWithNode = { node?: { properties?: Record<string, unknown> } }
+
+function withoutOptionsList(children: ReactNode): ReactNode[] {
+  return Children.toArray(children).filter(
+    (child) =>
+      !(
+        isValidElement<ElementWithNode>(child) &&
+        child.props.node?.properties?.[DECISION_LIST_PROPERTY] !== undefined
+      )
+  )
+}
+
+function DecisionBlockquote(props: BlockquoteProps): React.JSX.Element {
+  const scope = useDecisionMessageScope()
+  const blockLine = useContext(CommentMarkdownBlockLineContext)
+  const properties = props.node?.properties
+  const line = Number(properties?.[DECISION_LINE_PROPERTY])
+  // Lines in the tree count from the rendered block's start.
+  const decision =
+    scope && Number.isFinite(line) && line > 0
+      ? scope.decisions.find((item) => item.line === blockLine + line - 1)
+      : undefined
+  if (!scope || !decision) {
+    return <FallbackQuote {...props} />
+  }
+  return (
+    <OverhedgeDecisionCard
+      messageId={scope.messageId}
+      number={decision.number}
+      question={withoutOptionsList(props.children)}
+      questionText={decision.question}
+      // The drawn block's own options: a reply still arriving may hold fewer than the whole one.
+      options={readDecisionOptions(properties?.[DECISION_OPTIONS_PROPERTY])}
+      draftScopeKey={scope.draftScopeKey}
+    />
+  )
+}
+
+/** The extension with decision blocks marked and drawn. */
+export function withOverhedgeDecisions(extension: CommentMarkdownExtension): CommentMarkdownExtension {
+  return {
+    ...extension,
+    remarkPlugins: [...extension.remarkPlugins, remarkOverhedgeDecisions],
+    sanitizeAttributes: {
+      ...extension.sanitizeAttributes,
+      blockquote: [
+        ...(extension.sanitizeAttributes.blockquote ?? []),
+        DECISION_LINE_PROPERTY,
+        DECISION_OPTIONS_PROPERTY
+      ],
+      ul: [...(extension.sanitizeAttributes.ul ?? []), DECISION_LIST_PROPERTY],
+      ol: [...(extension.sanitizeAttributes.ol ?? []), DECISION_LIST_PROPERTY]
+    },
+    components: { ...extension.components, blockquote: DecisionBlockquote }
+  }
+}

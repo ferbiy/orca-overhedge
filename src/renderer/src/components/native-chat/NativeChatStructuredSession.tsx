@@ -83,6 +83,7 @@ import {
   NativeChatWorkerApprovalTimeline,
   nativeChatWorkerApprovalParty
 } from './worker-approvals/NativeChatWorkerApprovals'
+import { OverhedgeDecisionBar } from '@/components/overhedge/decisions/OverhedgeDecisionBar'
 
 export function NativeChatStructuredSession(props: Omit<NativeChatStructuredViewProps, 'mode'>) {
   const { ownerWorktreeId, turnBot, bot: chatBot } = useBotChatOwner(props)
@@ -386,6 +387,9 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                     inCard={viewState.kind === 'ready' && bot.setupFailed}
                   />
                 )}
+                {composerShown ? (
+                  <OverhedgeDecisionBar sessionId={props.sessionId} messages={session.messages} working={controller.isWorking} />
+                ) : null}
                 {composerShown ? (
                   <NativeChatComposer
                     ref={composerRef}
