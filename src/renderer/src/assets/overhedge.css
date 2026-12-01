@@ -7,9 +7,10 @@
    chromeless like the terminal overlays, and both carry data-pane-title-surface, so the marker is
    what tells them apart; terminal titles are untouched. */
 
-/* The header's height is a variable the transcript and find bar also read: raise it on the
-   header's parent (the chat pane) so the header and the content under it move together. */
-:has(> .pane-title-bar > .pane-title-actions [data-overhedge-chat-header]) {
+/* The chat header is chromeless: a transparent, click-through row over the transcript. Its own
+   height grows to hold 28px buttons; the transcript offset and the find bar keep reading the
+   pane's 24px, so nothing under it moves, and the buttons' backings clear text as upstream's do. */
+.pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header]) {
   --orca-pane-title-height: 30px;
 }
 
