@@ -99,6 +99,6 @@ function pane(width: number, height: number, scopeKey: string) {
 }
 
 /** A wide pane: header, two decision cards (one answered), the bar and the draft. */
-export const wide = pane(720, 640, 'fixture-decisions-pane-wide')
+export const wide = pane(720, 470, 'fixture-decisions-pane-wide')
 /** A narrow pane: the header's smaller row, full-width pills and the short "1/2" bar. */
-export const narrow = pane(320, 960, 'fixture-decisions-pane-narrow')
+export const narrow = pane(320, 660, 'fixture-decisions-pane-narrow')
