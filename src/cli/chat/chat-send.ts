@@ -1,5 +1,6 @@
 // Overhedge: `orca chat send`, mail to a chat by the name its user gave it, on this host or a
-// server this host paired. See OVERHEDGE.md, "Send to any chat by name".
+// server this host paired, or through a paired computer to one it did not (chat-send-hub.ts). See
+// OVERHEDGE.md, "Send to any chat by name".
 import { parseChatAddress } from '../../shared/chat-routing/chat-address'
 import {
   openChatKindLabel,
@@ -9,144 +10,38 @@ import {
   chatDisplayName,
   matchChatHosts,
   resolveChatAddress,
-  type ChatCandidate,
-  type ChatRoute
+  type ChatCandidate
 } from '../../shared/chat-routing/chat-route'
 import {
   chatMessageTextProblem,
   defaultChatSubject
 } from '../../shared/chat-routing/chat-message-text'
-import type { ChatAddress } from '../../shared/chat-routing/chat-address'
 import {
-  formatHubRelayAddress,
-  HUB_RELAY_QUEUE_TTL_MS
-} from '../../shared/chat-routing/hub-relay-address'
-import type { ChatSendLimitResult } from '../../shared/chat-routing/chat-send-limit-contract'
+  ChatSendRefusal,
+  checkChatSendLimit,
+  orchestrationCommand,
+  receiptOf,
+  recordChatSend,
+  type ChatSendDeps,
+  type ChatSendMail,
+  type ChatSendReceipt,
+  type ChatSendRequest
+} from './chat-send-core'
+import { sendThroughHub } from './chat-send-hub'
 
-export const CHAT_MESSAGE_TYPES = ['status', 'question', 'handoff'] as const
-export type ChatMessageType = (typeof CHAT_MESSAGE_TYPES)[number]
+export {
+  CHAT_MESSAGE_TYPES,
+  ChatSendRefusal,
+  isChatMessageType,
+  type ChatHubRoute,
+  type ChatMessageType,
+  type ChatSendDeps,
+  type ChatSendLimitCall,
+  type ChatSendMail,
+  type ChatSendReceipt,
+  type ChatSendRequest
+} from './chat-send-core'
 
-export function isChatMessageType(value: string): value is ChatMessageType {
-  return CHAT_MESSAGE_TYPES.some((type) => type === value)
-}
-
-export type ChatSendRequest = {
-  to: string
-  body: string
-  subject?: string
-  type: ChatMessageType
-  dryRun: boolean
-  /** Through a hub: let the send wait up to 24 h for the relaying computer. */
-  queue?: boolean
-  /** Through a hub: the paired computer that relays (its name or installation id). */
-  via?: string
-}
-
-/** What `orchestration.send` is called with; `on` only for a chat on a paired server, `onClient`
- *  only for a hub relay through a paired computer. */
-export type ChatSendMail = {
-  to: string
-  on?: string
-  onClient?: string
-  subject: string
-  body: string
-  type: ChatMessageType
-}
-
-/** One limit call to this host; null when the host has no limits (an older build). */
-export type ChatSendLimitCall = (params: {
-  action: 'check' | 'record'
-  to: string
-  host: string
-  name: string
-  route: string
-  length: number
-}) => Promise<ChatSendLimitResult | null>
-
-export type ChatSendDeps = {
-  directory: (options: { localOnly: boolean }) => Promise<ChatDirectory>
-  send: (mail: ChatSendMail) => Promise<unknown>
-  /** Per (sender, recipient) limits and the audit line, kept by the host process. */
-  limit?: ChatSendLimitCall
-  /** Paired computers connected now that can relay; null when the host can't tell (older build). */
-  hubComputers?: () => Promise<{ name: string; onClient: string }[] | null>
-  now?: () => number
-}
-
-/** A hub relay: through a paired computer, to a server this host is not paired with. */
-export type ChatHubRoute = { kind: 'hub'; via: string; server: string }
-
-export type ChatSendReceipt = {
-  status: 'delivered' | 'held' | 'queued' | 'awaiting-approval' | 'dry-run'
-  messageId: string | null
-  route: (ChatRoute | ChatHubRoute) & { host: string }
-  to: {
-    address: string
-    target: string
-    name: string
-    matchedBy: 'name' | 'title' | 'address'
-    host: string
-    workspace: string
-    agent: string
-  }
-  /** The `orchestration send` this resolves to (what a dry run would send). */
-  command: string
-  warnings?: string[]
-}
-
-export class ChatSendRefusal extends Error {
-  constructor(
-    readonly code: string,
-    message: string,
-    readonly candidates?: ChatCandidate[]
-  ) {
-    super(message)
-  }
-}
-
-function shellWord(text: string): string {
-  return /^[A-Za-z0-9._:@/-]+$/.test(text) ? text : `'${text.replace(/'/g, `'\\''`)}'`
-}
-
-function orchestrationCommand(mail: Omit<ChatSendMail, 'body'>): string {
-  return [
-    'orca orchestration send',
-    `--to ${mail.to}`,
-    mail.on ? `--on ${shellWord(mail.on)}` : null,
-    mail.onClient ? `--on-client ${shellWord(mail.onClient)}` : null,
-    `--type ${mail.type}`,
-    `--subject ${shellWord(mail.subject)}`,
-    '--body <message>'
-  ]
-    .filter(Boolean)
-    .join(' ')
-}
-
-type SendAnswer = {
-  message?: { id?: unknown }
-  relay?: { messageId?: unknown }
-  warnings?: { code?: unknown; message?: unknown }[]
-}
-
-function isSendAnswer(value: unknown): value is SendAnswer {
-  return typeof value === 'object' && value !== null
-}
-
-function receiptOf(answer: unknown): Pick<ChatSendReceipt, 'status' | 'messageId' | 'warnings'> {
-  if (!isSendAnswer(answer)) {
-    return { status: 'delivered', messageId: null }
-  }
-  const warnings = (answer.warnings ?? []).flatMap((warning) =>
-    typeof warning.message === 'string' ? [warning.message] : []
-  )
-  const held = (answer.warnings ?? []).some((warning) => warning.code === 'recipient_delivery_held')
-  const relayId = typeof answer.relay?.messageId === 'string' ? answer.relay.messageId : null
-  const messageId = typeof answer.message?.id === 'string' ? answer.message.id : relayId
-  return {
-    status: held ? 'held' : relayId && !answer.message ? 'queued' : 'delivered',
-    messageId,
-    ...(warnings.length > 0 ? { warnings } : {})
-  }
 }
 
 /** Resolve `--to` in this host's chat directory, pick the route, then send (or, dry, don't).
@@ -214,124 +109,6 @@ export async function runChatSend(
   const receipt = { ...receiptOf(await deps.send(mail)), ...base }
   await recordChatSend(deps, limit)
   return receipt
-}
-
-type LimitInfo = Omit<Parameters<ChatSendLimitCall>[0], 'action'>
-
-async function checkChatSendLimit(deps: ChatSendDeps, info: LimitInfo): Promise<void> {
-  const checked = await deps.limit?.({ action: 'check', ...info })
-  if (checked && !checked.ok) {
-    throw new ChatSendRefusal(checked.code, checked.message)
-  }
-}
-
-/** Counted after the send went; a failure to count never turns a sent message into an error. */
-async function recordChatSend(deps: ChatSendDeps, info: LimitInfo): Promise<void> {
-  await deps.limit?.({ action: 'record', ...info }).catch(() => null)
-}
-
-const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
-
-/** Which paired computer relays: `--via`, else the only one connected now. */
-function pickHub(
-  computers: readonly { name: string; onClient: string }[],
-  request: ChatSendRequest,
-  server: string
-): { via: string; name: string; live: boolean } {
-  const via = request.via?.trim()
-  if (via) {
-    const live = computers.find(
-      (computer) => same(computer.onClient, via) || same(computer.name, via)
-    )
-    if (live) {
-      return { via: live.onClient, name: live.name, live: true }
-    }
-    if (request.queue) {
-      return { via, name: via, live: false }
-    }
-    throw new ChatSendRefusal(
-      'remote_runtime_unavailable',
-      `${via} is not connected to this host now, so it can't relay to ${server}. Add --queue to let the message wait for it (up to 24 h). Nothing was sent.`
-    )
-  }
-  if (computers.length === 1) {
-    return { via: computers[0]!.onClient, name: computers[0]!.name, live: true }
-  }
-  if (computers.length === 0) {
-    throw new ChatSendRefusal(
-      'host_unknown',
-      `${server} is not paired with this host, and no paired computer is connected to relay to it. Pair the two servers (orca environment add), or name the computer with --via <computer> --queue to let it wait. Nothing was sent.`
-    )
-  }
-  throw new ChatSendRefusal(
-    'hub_ambiguous',
-    `${server} is not paired with this host; pick the computer that relays with --via: ${computers.map((computer) => `${computer.name} (${computer.onClient})`).join(', ')}. Nothing was sent.`
-  )
-}
-
-/** routing.md 2.2 case 4: a server this host is not paired with, through a paired computer that is.
- *  Only a chat's id reaches there: this host has no directory of that server's chats. */
-async function sendThroughHub(
-  request: ChatSendRequest,
-  address: ChatAddress & { host: string },
-  subject: string,
-  unknownHost: string,
-  deps: ChatSendDeps & Required<Pick<ChatSendDeps, 'hubComputers'>>
-): Promise<ChatSendReceipt> {
-  const computers = await deps.hubComputers()
-  if (computers === null) {
-    throw new ChatSendRefusal('host_unknown', unknownHost)
-  }
-  if (address.kind !== 'target') {
-    throw new ChatSendRefusal(
-      'hub_needs_address',
-      `${address.host} is not paired with this host. Through a computer paired with both, only a chat's address reaches it: run orca chat list on that computer and send to "orca_session_id:<id>@${address.host}". Nothing was sent.`
-    )
-  }
-  const hub = pickHub(computers, request, address.host)
-  const now = deps.now?.() ?? Date.now()
-  const mail: ChatSendMail = {
-    to: formatHubRelayAddress({
-      server: address.host,
-      target: address.target,
-      ...(request.queue ? { until: now + HUB_RELAY_QUEUE_TTL_MS } : {})
-    }),
-    onClient: hub.via,
-    subject,
-    body: request.body,
-    type: request.type
-  }
-  const base = {
-    route: { kind: 'hub' as const, via: hub.name, server: address.host, host: address.host },
-    to: {
-      address: `${address.target}@${address.host}`,
-      target: address.target,
-      name: address.target,
-      matchedBy: 'address' as const,
-      host: address.host,
-      workspace: '',
-      agent: ''
-    },
-    command: orchestrationCommand(mail)
-  }
-  if (request.dryRun) {
-    return { status: 'dry-run', messageId: null, ...base }
-  }
-  const limit = {
-    to: address.target,
-    host: address.host,
-    name: `${address.target} on ${address.host}`,
-    route: 'hub',
-    length: request.body.length
-  }
-  await checkChatSendLimit(deps, limit)
-  const sent = receiptOf(await deps.send(mail))
-  await recordChatSend(deps, limit)
-  return {
-    ...sent,
-    status: hub.live ? 'awaiting-approval' : 'queued',
-    ...base
-  }
 }
 
 const SENT_VERB: Record<ChatSendReceipt['status'], string> = {

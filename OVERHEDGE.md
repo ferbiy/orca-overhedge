@@ -875,13 +875,13 @@ paired with each other.
   route?, length? })` → `{ ok: true } | { ok: false, code, message, retryInMs? }`;
   `agent.hubRelayComputers({})` → `{ computers: [{ name, onClient }] }` (paired computers that pulled
   within the last minute).
-- Files (new): `src/main/chat-routing/{chat-send-limits,hub-relay,hub-relay-queue}.ts`, `src/main/runtime/rpc/methods/agent-conversations/chat-send-limit-method.ts`
+- Files (new): `src/main/chat-routing/{chat-send-limits,hub-relay,hub-relay-shared,hub-relay-forward,hub-relay-queue}.ts`, `src/main/runtime/rpc/methods/agent-conversations/chat-send-limit-method.ts`
   (+ tests for the three chat-routing files), `src/shared/chat-routing/{hub-relay-address,chat-send-limit-contract}.ts`
   (+ address test). Fork files changed: `src/main/chat-routing/send-to-chat-mail.ts` (limits +
   audit deps), `src/main/runtime/rpc/methods/agent-conversations/send-to-chat-method.ts` (passes
   them, `toLabel`), `src/shared/chat-mentions/send-to-chat-contract.ts` (`toLabel`),
   `src/renderer/src/components/overhedge/send-to-chat/send-to-chat-send.ts` (sends `toLabel`),
-  `src/cli/chat/{chat-send,chat-commands,chat-specs}.ts` (hub route, `--via`, `--queue`, limits).
+  `src/cli/chat/{chat-send,chat-commands,chat-specs}.ts` (hub route, `--via`, `--queue`, limits), with new `src/cli/chat/chat-send-core.ts` (types, refusal, receipt, limit calls) and `chat-send-hub.ts` (the hub route).
 - Upstream files touched (one-line slots/hooks):
   - `src/main/runtime/orchestration/federation/peer-mail/peer-mail-relay.ts`: +9 -1 (import;
     `importHubRelayAsk(...) ||` before `asksLoop.importAsk` in `pullOnce`; `forwardHubRelayReply`

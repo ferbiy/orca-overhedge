@@ -117,6 +117,9 @@ export function scheduleQueuedHubRelayExpiry(
   deadline: number,
   now: number = Date.now()
 ): void {
-  const timer = setTimeout(() => expireQueuedHubRelays(runtime), Math.max(0, deadline - now) + 1_000)
+  const timer = setTimeout(
+    () => expireQueuedHubRelays(runtime),
+    Math.max(0, deadline - now) + 1_000
+  )
   timer.unref?.()
 }
