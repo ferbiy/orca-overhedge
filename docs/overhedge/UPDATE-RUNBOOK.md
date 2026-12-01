@@ -302,7 +302,10 @@ By hand (a feature wave before or after the coordinator merges it):
   writes `visual-baseline/BASELINE.txt` (sha, who, when), logs to `state/gate/accepts.log` and marks
   the pre-merge gate passed for that sha. Broken-looking renders (blank, tiny, size jump, new
   edge-tight panel) are refused too, unless `--allow-flagged "<why>"` (logged to
-  `state/gate/overrides.log`). The first baseline was accepted from `ca5f3e2690` (build 44).
+  `state/gate/overrides.log`). `--allow-failed "<why>"` accepts the screenshots of a run whose other
+  steps failed (baseline only; the gate stays failed, logged). The first baseline (54 screenshots)
+  was seeded that way from `ca5f3e2690` (build 44, whose ASCII-source test was red); `d2f53687af`
+  then passed the whole gate against it with zero differing pixels.
 - `gate-post-ci.sh` runs `static-compare.sh` (content-hashed bundle chunks and mobile-web assets
   `/<16 hex>.js(.br)` are not "missing files" any more), `smoke.sh`, and `live-e2e.sh`: a throwaway
   `ubuntu:24.04` container with the deb, headless serve, a fake Claude and four throwaway chats
