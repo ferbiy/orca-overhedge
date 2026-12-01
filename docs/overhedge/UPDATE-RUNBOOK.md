@@ -74,8 +74,12 @@ and 8) are deterministic. Canonical copy: `docs/overhedge/UPDATE-RUNBOOK.md` on 
    allowlist is denied, see section 11), at most `CLAUDE_MAX_HOURS` (10 h).
 4. After Claude: reads `state/result-<id>.env`. For `RESULT=ready` it re-validates the deb (in
    `artifacts/SHA256SUMS`, package `orca-ide`, version `<ver>+overhedge.*`, above the installed one)
-   and writes `state/pending/<host>` for every host in `hosts.conf`. Appends the agent's report plus
-   the outcome to `update-log.md` and notifies.
+   and requires the release gate (4.6.1) for the deb's exact commit: when the session did not leave
+   passing `premerge` / `postci` records, it runs `gate.sh <sha> --auto` and `gate-post-ci.sh`
+   itself (headless). Gate not passed -> no pending markers, `state/stopped-<id>`, a
+   "STOPPED ... release gate failed, not deployed" entry with the failed steps and the contact
+   sheet path. Gate passed -> writes `state/pending/<host>` for every host in `hosts.conf`.
+   Appends the agent's report plus the outcome to `update-log.md` and notifies.
 
 ## 4. The port (what the Claude session does)
 
@@ -238,6 +242,22 @@ and `postci.env` for `RESULT=pass` and refuses otherwise (also with `--dry-run`)
 on orca-ide only, in Docker; they never touch the `orca-ide` service, `/usr/bin/orca*`,
 `~/.config/orca` or real chats.
 
+In the scheduled port (this session), after 4.6 and before 4.7, on the port commit the deb was
+built from (`g<sha10>`):
+
+```bash
+~/overhedge-build/scripts/gate.sh <port sha> --auto        # base = upstream tag v<new>, visual tolerance 0.3%
+~/overhedge-build/scripts/gate-post-ci.sh <deb file name> <new version>
+~/overhedge-build/scripts/gate.sh --status <port sha>      # must print GATE OK before promote / release
+```
+
+Gate not passed: no promote, no release, `RESULT=stopped` (stop condition 10) with the failed steps
+and, for a visual failure, the contact sheet path in the report. Never accept visual changes in
+the session: `--accept-visual` is for a person. run-update.sh checks the gate again before it writes
+any pending marker, so a session that skipped it still deploys nothing.
+
+By hand (a feature wave before or after the coordinator merges it):
+
 ```bash
 # before merging / promoting, on the commit that will be built (a branch name or a sha):
 ~/overhedge-build/scripts/gate.sh <sha>          # ~25-40 min; GATE PASS / GATE FAIL + per-step lines
@@ -258,7 +278,12 @@ on orca-ide only, in Docker; they never touch the `orca-ide` service, `/usr/bin/
   `--base <port base>` if the default makes the format check cover the whole upstream diff.
 - Visual diff (`tools/overhedge/visual/`, plain node): each screenshot against the same file in
   `~/overhedge-build/visual-baseline/` (pixel diff: a pixel counts when a channel moves by more than
-  32; an image changes when more than max(8 px, 0.02%) differ). Also flagged, independent of the
+  32; an image changes when more than max(8 px, tolerance) of its pixels differ). Tolerance:
+  `GATE_VISUAL_TOLERANCE` (default 0.0002 = 0.02%) by hand, `GATE_AUTO_VISUAL_TOLERANCE` (default
+  0.003 = 0.3%) with `--auto` (the nightly port: upstream restyles that move a few pixels release
+  automatically, real layout changes stop for a person); both can be set in `update.conf`.
+  Differences within tolerance pass and are listed as "minor" on the contact sheet and in the
+  record (`VISUAL=within-tolerance(...)`); the baseline is not changed by them. Also flagged, independent of the
   baseline: blank renders (99.7% one colour), tiny renders, a size jump over 2x, and new
   "edge-tight" panels (a bordered box whose content touches its border, the missing-padding bug of
   build 42). Contact sheet: `~/overhedge-build/gate/runs/<sha>/visual/index.html` (problems first,
@@ -409,6 +434,9 @@ permission prompt counts as busy), or a Claude chat process under the service us
 7. Disk: less than 40 GB free during the run (`df -h ~`), even after `cleanup.sh`.
 8. A major/minor version bump (e.g. 1.4.x -> 1.5.0): release ids and drift assumptions change.
 9. Anything that would need a hard rule broken (section 2).
+10. The release gate (4.6.1) does not pass for the port commit: a red step after the fix rounds of
+    4.4 / 4.5, or a visual change beyond tolerance (report the contact sheet path; a person looks and
+    runs `gate.sh --accept-visual <sha> --by <name>`, then `run-update.sh --retry`).
 
 ## 7. Post-deploy verification and rollback (done by deploy.sh)
 

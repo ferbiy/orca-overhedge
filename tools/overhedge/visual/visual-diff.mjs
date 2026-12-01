@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-// visual-diff.mjs --current <dir> --baseline <dir> --out <dir> [--title <text>]
+// visual-diff.mjs --current <dir> --baseline <dir> --out <dir> [--title <text>] [--tolerance <ratio>]
 //
 // Compares every PNG in --current with the same file name in --baseline and writes:
 //   <out>/report.json   per image: status (unchanged|changed|new|removed), diff pixels,
 //                        anomalies (blank, tiny, size jump), edge-tight panels (no inner padding)
 //   <out>/index.html    contact sheet: problems first, then before / after / diff per changed image
 //   <out>/img/          copies of the images the sheet shows
+// --tolerance: share of an image's pixels that may differ before it counts as changed (default
+// 0.0002; the nightly automation uses a larger one). Smaller differences are listed as "minor".
 // Prints one summary line: VISUAL total=.. unchanged=.. changed=.. new=.. removed=.. anomalies=..
 // edge_tight_new=..
 // Exit 0: nothing changed, no anomaly, no new edge-tight panel. Exit 1: something to look at.
@@ -77,6 +79,7 @@ export function summarize(entries) {
     changed: count('changed'),
     new: count('new'),
     removed: count('removed'),
+    minor: entries.filter((e) => e.status === 'unchanged' && e.diffPixels > 0).length,
     anomalies: entries.filter((e) => e.anomalies.length).length,
     edge_tight_new: entries.filter((e) => e.newEdgeTight).length
   }
@@ -165,7 +168,8 @@ function main() {
       current: { type: 'string' },
       baseline: { type: 'string' },
       out: { type: 'string' },
-      title: { type: 'string', default: 'Visual gate' }
+      title: { type: 'string', default: 'Visual gate' },
+      tolerance: { type: 'string' }
     }
   })
   if (!values.current || !values.out) {
@@ -176,7 +180,16 @@ function main() {
     console.error(`no PNGs in ${values.current}`)
     process.exit(2)
   }
-  const entries = compareDirs(values.current, values.baseline)
+  const opts = {}
+  if (values.tolerance) {
+    const t = Number(values.tolerance)
+    if (!(t >= 0 && t < 1)) {
+      console.error(`bad --tolerance ${values.tolerance}`)
+      process.exit(2)
+    }
+    opts.minChangedRatio = t
+  }
+  const entries = compareDirs(values.current, values.baseline, opts)
   const s = writeReport(entries, {
     currentDir: values.current,
     baselineDir: values.baseline,
@@ -190,6 +203,7 @@ function main() {
     }
   }
   const { pass, ...rest } = s
+  console.log(`TOLERANCE=${opts.minChangedRatio ?? 0.0002}`)
   console.log(`VISUAL ${Object.entries(rest).map(([k, v]) => `${k}=${v}`).join(' ')} result=${pass ? 'pass' : 'fail'}`)
   console.log(`CONTACT_SHEET=${path.resolve(values.out, 'index.html')}`)
   process.exit(pass ? 0 : 1)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# gate.sh <sha|branch> [--base <ref>] [--no-visual]       pre-merge / pre-release gate
+# gate.sh <sha|branch> [--base <ref>] [--auto] [--no-visual]   pre-merge / pre-release gate
 # gate.sh --accept-visual <sha> --by <who> [--allow-flagged <why>] [--allow-failed <why>]
 # gate.sh --status <sha|branch>
 #
@@ -13,7 +13,11 @@
 #   (~/overhedge-build/visual-baseline): pixel diff, blank / tiny / size-jump renders, panels whose
 #   content touches their border (no padding).
 # Base: --base, else the merge base with origin/overhedge/main; when <sha> is already on
-# overhedge/main, the previous release tag (v*-overhedge.*) before it.
+# overhedge/main, the previous release tag (v*-overhedge.*) before it; for a port commit (its
+# package.json version differs from overhedge/main's) the upstream tag v<version>, like checks.sh.
+# Visual tolerance: an image counts as changed when more than GATE_VISUAL_TOLERANCE of its pixels
+# differ (default 0.0002 = 0.02%). --auto (the nightly automation) uses GATE_AUTO_VISUAL_TOLERANCE
+# (default 0.003 = 0.3%) instead; both can be set in update.conf. Smaller diffs pass as "minor".
 # Output: ~/overhedge-build/gate/runs/<sha>/ (results.env, <step>.log, shots/, visual/index.html =
 # the contact sheet) and the record state/gate/<sha>/premerge.env (RESULT=pass|fail) that
 # release.sh requires together with gate-post-ci.sh's postci.env.
@@ -29,17 +33,19 @@ set -uo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=lib.sh
 . "$here/lib.sh"
-usage() { sed -n '2,31p' "$0"; exit 2; }
+usage() { sed -n '2,36p' "$0"; exit 2; }
+ovh_load_conf
 G=$OVH_HOME/gate; SRC=$G/src; M=$OVH_MAIN_BRANCH
 STEPS="install rpc_catalog tc lint tests mobile_web fmt shots visual"
 
-mode=run; target=""; base=""; visual=1; by=""; flagged=""; allow_failed=""
+mode=run; target=""; base=""; visual=1; by=""; flagged=""; allow_failed=""; auto=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --accept-visual) mode=accept; target=${2:-}; shift ;;
     --status) mode=status; target=${2:-}; shift ;;
     --base) base=${2:-}; shift ;;
     --no-visual) visual=0 ;;
+    --auto) auto=1 ;;
     --by) by=${2:-}; shift ;;
     --allow-flagged) flagged=${2:-}; shift ;;
     --allow-failed) allow_failed=${2:-}; shift ;;
@@ -140,13 +146,17 @@ git -C "$SRC" rev-parse -q --verify "refs/tags/v$ver" >/dev/null || git -C "$SRC
   || { echo "cannot fetch upstream tag v$ver" >&2; exit 1; }
 if [ -z "$base" ]; then
   base=$(git -C "$SRC" merge-base "$sha" "origin/$M")
-  if [ "$base" = "$sha" ]; then
+  main_ver=$(git -C "$SRC" show "origin/$M:package.json" | sed -nE 's/^  "version": "([^"]+)".*/\1/p' | head -1)
+  if [ "$ver" != "$main_ver" ]; then
+    base=$(git -C "$SRC" rev-parse "v$ver^{commit}")   # a port: the patch against its upstream tag
+  elif [ "$base" = "$sha" ]; then
     prev=$(git -C "$SRC" describe --tags --abbrev=0 --match 'v*-overhedge.*' "$sha^" 2>/dev/null)
     base=$(git -C "$SRC" rev-parse "${prev:-v$ver}^{commit}")
   fi
 else
   base=$(git -C "$SRC" rev-parse -q --verify "$base^{commit}") || { echo "unknown base" >&2; exit 2; }
 fi
+if [ "$auto" = 1 ]; then tol=${GATE_AUTO_VISUAL_TOLERANCE:-0.003}; else tol=${GATE_VISUAL_TOLERANCE:-0.0002}; fi
 RUN=$G/runs/$sha
 [ -d "$RUN" ] && docker run --rm -v "$RUN":/x ubuntu:24.04 sh -c 'rm -rf /x/* /x/.[!.]*' >/dev/null 2>&1
 rm -rf "$RUN"; mkdir -p "$RUN" "$OVH_VISUAL_BASELINE"
@@ -169,7 +179,7 @@ docker run --rm --name "ovh-gate-${sha:0:10}" --cpus "${GATE_CPUS:-4}" \
   -v "$SRC":/w -v "$OVH_HOME/fork":"$OVH_HOME/fork":ro -v "$RUN":/run-gate -v "$here":/gate-tools:ro \
   -v "$OVH_VISUAL_BASELINE":/baseline:ro \
   -v oh-pnpm-store:/root/.local/share/pnpm/store -v oh-pw-cache:/root/.cache/ms-playwright \
-  -e ORCA_CODE_QUALITY_BASE="$base" -e GATE_SHA="$sha" -e GATE_VISUAL="$visual" \
+  -e ORCA_CODE_QUALITY_BASE="$base" -e GATE_SHA="$sha" -e GATE_VISUAL="$visual" -e GATE_VISUAL_TOLERANCE="$tol" \
   -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" -w /w node:24 bash /gate-tools/gate-inside.sh 2> "$RUN/gate.log"
 mins=$(( ($(date +%s) - start) / 60 ))
 
@@ -190,11 +200,13 @@ sheet=""
 [ -f "$RUN/visual/index.html" ] && sheet=$RUN/visual/index.html && echo "CONTACT_SHEET=$sheet"
 failed=${failed# }
 if [ -z "$failed" ]; then
-  ovh_gate_record "$sha" premerge pass "BASE=$base" "RUN=$RUN" "CONTACT_SHEET=$sheet" "VISUAL=unchanged" "MINUTES=$mins"
+  minor=$(sed -nE 's/^VISUAL .* minor=([0-9]+).*/\1/p' "$RUN/visual.log" 2>/dev/null)
+  vis=unchanged; [ "${minor:-0}" = 0 ] || vis="within-tolerance($minor minor, tolerance $tol)"
+  ovh_gate_record "$sha" premerge pass "BASE=$base" "RUN=$RUN" "CONTACT_SHEET=$sheet" "VISUAL=$vis" "TOLERANCE=$tol" "AUTO=$auto" "MINUTES=$mins"
   echo "GATE PASS (pre-merge) $sha"
   exit 0
 fi
-ovh_gate_record "$sha" premerge fail "FAILED=$failed" "BASE=$base" "RUN=$RUN" "CONTACT_SHEET=$sheet" "MINUTES=$mins"
+ovh_gate_record "$sha" premerge fail "FAILED=$failed" "BASE=$base" "RUN=$RUN" "CONTACT_SHEET=$sheet" "TOLERANCE=$tol" "AUTO=$auto" "MINUTES=$mins"
 echo "GATE FAIL (pre-merge) $sha: $failed"
 if [ "$failed" = visual ]; then
   echo "Only the visual step failed. Look at $sheet; if every change is intended:"

@@ -9,8 +9,11 @@
 #  3. otherwise starts `claude -p` (model from update.conf, settings claude-settings.json,
 #     permission mode dontAsk) with automation-prompt.md; the runbook is its source of truth
 #  4. reads the agent's result file state/result-<id>.env; for RESULT=ready validates the deb
-#     (checksum, package, version above the installed one) and writes state/pending/<host>
-#     for every host in hosts.conf; overhedge-deploy.timer acts on them per DEPLOY_POLICY
+#     (checksum, package, version above the installed one), requires the release gate for the
+#     deb's exact commit (gate.sh --auto + gate-post-ci.sh; runs them itself when the session did
+#     not leave passing records; a failure stops the run for a human, nothing is deployed) and
+#     writes state/pending/<host> for every host in hosts.conf; overhedge-deploy.timer acts on them
+#     per DEPLOY_POLICY
 #  5. appends the agent's report and the outcome to update-log.md and notifies
 # --rehearsal vX.Y.Z  full pipeline for that release on overhedge/rehearsal/* branches, never deploys,
 #                     never moves overhedge/main and never publishes a GitHub Release
@@ -130,6 +133,35 @@ case "$RESULT" in
       summary "FAILED validation for $TAG: $why" <<<"$report"$'\n\n'"$tail_note"
       exit 1
     fi
+    # Release gate (UPDATE-RUNBOOK 4.6.1) for the deb's exact commit. The session runs it before
+    # promote/release (release.sh refuses without it); whatever it left, nothing is deployed
+    # without both records passing. Missing or failed records: run the gates here, headless.
+    gsha=$(git -C "$OVH_HOME/fork" rev-parse -q --verify "$(sed -nE 's/.*\.g([0-9a-f]{10})$/\1/p' <<<"$dv")^{commit}" 2>/dev/null || true)
+    gate_why=""
+    if [ -z "$gsha" ]; then
+      gate_why="the commit of $dv is not in $OVH_HOME/fork"
+    else
+      if [ "$(ovh_gate_get "$gsha" premerge RESULT)" != pass ]; then
+        log "running the pre-merge gate for $gsha"
+        "$here/gate.sh" "$gsha" --auto >> "$OVH_LOG_FILE" 2>&1 || true
+      fi
+      if [ "$(ovh_gate_get "$gsha" postci RESULT)" != pass ]; then
+        log "running the post-CI gate for $(basename "$DEB")"
+        "$here/gate-post-ci.sh" "$(basename "$DEB")" "$VER" >> "$OVH_LOG_FILE" 2>&1 || true
+      fi
+      ovh_gate_check "$gsha" 2>> "$OVH_LOG_FILE" \
+        || gate_why="pre-merge: $(ovh_gate_get "$gsha" premerge RESULT) $(ovh_gate_get "$gsha" premerge FAILED); post-CI: $(ovh_gate_get "$gsha" postci RESULT) $(ovh_gate_get "$gsha" postci FAILED)"
+    fi
+    if [ -n "$gate_why" ]; then
+      sheet=""; [ -z "$gsha" ] || sheet=$(ovh_gate_get "$gsha" premerge CONTACT_SHEET)
+      gate_note="Release gate for \`${gsha:-?}\` did not pass ($gate_why). Nothing was deployed."
+      [ -z "$sheet" ] || gate_note+=" Contact sheet: \`$sheet\`."
+      gate_note+=" Details: \`$OVH_SCRIPTS/gate.sh --status ${gsha:-<sha>}\`. A visual change beyond tolerance needs a person: look at the contact sheet, then \`$OVH_SCRIPTS/gate.sh --accept-visual ${gsha:-<sha>} --by <name>\` and \`$OVH_SCRIPTS/run-update.sh --retry\`."
+      [ -n "$rehearsal" ] || printf '%s: release gate failed (%s)\n' "$RUN_TS" "$gate_why" > "$OVH_STATE/stopped-$RID"
+      summary "STOPPED for $TAG: release gate failed, not deployed" <<<"$report"$'\n\n'"$gate_note"$'\n\n'"$tail_note"
+      exit 0
+    fi
+    tail_note+=" Release gate passed for \`${gsha:0:10}\` ($(ovh_gate_get "$gsha" premerge VISUAL))."
     if [ -n "$rehearsal" ]; then
       # Rehearsal builds never stay around: they would take a keep slot and sort above real builds.
       rm -f "$DEB" "$DEB.sha256"

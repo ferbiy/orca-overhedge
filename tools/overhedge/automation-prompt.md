@@ -29,3 +29,7 @@ Context of this run:
 Nobody watches this session and nobody can answer questions during it: where the runbook names a
 stop condition, the run ends with RESULT=stopped and a report that explains the decision the founder
 has to make.
+
+Nothing is promoted, released or marked ready before the release gate (runbook 4.6.1: `gate.sh
+<port sha> --auto` and `gate-post-ci.sh`) passes for the exact commit the deb was built from; a gate
+that does not pass is stop condition 10. Visual changes are never accepted in this session.

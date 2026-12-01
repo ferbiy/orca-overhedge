@@ -28,6 +28,8 @@ if ! step install install_deps; then
 fi
 # The committed RPC params catalog must match what the code generates.
 rpc_catalog() {
+  # The generator imports the workspace packages' dist/ (built by `pnpm tc` too; a clean checkout has none).
+  node config/scripts/workspace-package-build/build-workspace-packages.mjs || return 1
   pnpm generate:rpc-params-catalog || return 1
   if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     echo "the generated RPC params catalog differs from the committed one:"; git status --short; git diff --stat
@@ -73,7 +75,7 @@ else
   }
   if step shots shots; then
     step visual node /gate-tools/visual/visual-diff.mjs --current "$R/shots" --baseline /baseline \
-      --out "$R/visual" --title "Visual gate ${GATE_SHA:-}"
+      --out "$R/visual" --title "Visual gate ${GATE_SHA:-}" --tolerance "${GATE_VISUAL_TOLERANCE:-0.0002}"
   else
     skip visual "shots failed"
   fi

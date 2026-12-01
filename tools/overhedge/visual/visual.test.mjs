@@ -139,6 +139,22 @@ test('compareDirs + writeReport: statuses, contact sheet and pass/fail', () => {
   fs.rmSync(tmp, { recursive: true, force: true })
 })
 
+test('a larger tolerance turns a small change into a minor one', () => {
+  const a = panelWithContent(20)
+  const b = panelWithContent(20)
+  rect(b, 300, 20, 10, 10, [255, 255, 255]) // 100 px of 80000 = 0.125%
+  assert.equal(compareImages(a, b).changed, true)
+  assert.equal(compareImages(a, b, { minChangedRatio: 0.003 }).changed, false)
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vis-'))
+  fs.mkdirSync(path.join(tmp, 'b')); fs.mkdirSync(path.join(tmp, 'c'))
+  fs.writeFileSync(path.join(tmp, 'b', 'x.png'), encodePng(a))
+  fs.writeFileSync(path.join(tmp, 'c', 'x.png'), encodePng(b))
+  const s = summarize(compareDirs(path.join(tmp, 'c'), path.join(tmp, 'b'), { minChangedRatio: 0.003 }))
+  assert.equal(s.pass, true)
+  assert.equal(s.minor, 1)
+  fs.rmSync(tmp, { recursive: true, force: true })
+})
+
 test('an empty baseline means every render is new (needs an accept)', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vis-'))
   fs.writeFileSync(path.join(tmp, 'a.png'), encodePng(panelWithContent(20)))
