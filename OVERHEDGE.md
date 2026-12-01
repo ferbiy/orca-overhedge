@@ -819,6 +819,33 @@ usage gauge (now `w-96`); the Move dialog's footer said "1 terminals" (now `move
 Upstream files touched: `src/renderer/src/i18n/locales/en.json` (our `overhedge.moveChats` block:
 `counts` replaced by `countChat`/`countChats`/`countTerminal`/`countTerminals`, +3 lines).
 
+## Chat header buttons (branch `overhedge/header-buttons`)
+
+Built 2026-12-01 (founder request: the native chat header buttons were too small and looked
+glued together).
+
+**What it does.** In the native chat pane header only, every button (upstream hand off, resume in
+CLI, split, settings; our account pill, Remote Control, Send to chat) is a 28px target with a 15px
+icon, with a 3px gap between buttons, instead of the chromeless 18px-wide strip with 12px icons
+and no gap. The account pill keeps its name (it was squeezed to 18px before) and the Remote
+Control dot sits inside its own button. Below a 320px-wide pane the row goes back to 24px buttons,
+13px icons and a 1px gap, and the pill caps at 72px, so it never runs over the title. The header
+is chromeless (a transparent, click-through row over the transcript): its own height grows to
+30px; the transcript offset and the find bar still read the pane's 24px, so nothing under it moves.
+
+**How.** One fork stylesheet, `src/renderer/src/assets/overhedge.css`, scoped to a pane title bar
+holding our slot's hidden marker `[data-overhedge-chat-header]` (rendered by
+`OverhedgeChatHeaderControls`). Terminal title overlays also carry `data-chromeless` and
+`data-pane-title-surface`, so the marker is what tells the chat header apart; terminal titles are
+untouched. Every `:has()` is anchored on `.pane-title-bar` (passes `check:has-restyle-scope`).
+
+**Files.** `src/renderer/src/assets/overhedge.css` (new), `chat-header/OverhedgeChatHeaderControls.tsx`
+(the marker), `remote-control/OverhedgeRemoteControlButton.tsx` (dot inset 4px),
+`chat-header/OverhedgeChatHeader.fixture.tsx` (the whole header row at 720/300/240px; before/after
+screenshots in `decisions/visual-and-routing/screenshots/header-*.png`, outside the repo).
+
+Upstream files touched: `src/renderer/src/assets/main.css` (`@import './overhedge.css';`, 1 line).
+
 ## Move chats to account dialog (branch `overhedge/move-dialog`)
 
 Built 2026-11-30 (spec: `decisions/visual-and-routing/features-ui.md` §3.3, P1; wording from
