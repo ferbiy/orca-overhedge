@@ -32,8 +32,12 @@ if diff "$S/off.top" "$S/pat.top"; then echo same; else verdict=1; fi
 (cd "$S/off/root" && find . -type f -o -type l | sort) > "$S/off.files"; (cd "$S/pat/root" && find . -type f -o -type l | sort) > "$S/pat.files"
 only_off=$(comm -23 "$S/off.files" "$S/pat.files")
 echo "== files only in official: $(printf '%s' "$only_off" | grep -c . )"; printf '%s\n' "$only_off" | head -40
-# Bundlers rename hashed chunks; only a missing non-chunk file is structural.
-printf '%s\n' "$only_off" | grep -vE '(chunk|-[A-Za-z0-9_-]{8}\.(js|css|mjs)|\.map)$' | grep -q . && { echo "NON-CHUNK FILES MISSING FROM THE PATCHED DEB"; verdict=1; }
+# Bundlers rename hashed chunks and content-hashed assets (lib.sh ovh_static_structural_missing);
+# only a missing file outside those is structural.
+structural=$(printf '%s\n' "$only_off" | ovh_static_structural_missing)
+if [ -n "$structural" ]; then
+  echo "NON-CHUNK FILES MISSING FROM THE PATCHED DEB: $(printf '%s\n' "$structural" | grep -c .)"; printf '%s\n' "$structural" | head -40; verdict=1
+fi
 echo "== files only in patched: $(comm -13 "$S/off.files" "$S/pat.files" | wc -l)"; comm -13 "$S/off.files" "$S/pat.files" | head -40
 echo "== common files with different content"
 comm -12 "$S/off.files" "$S/pat.files" | while read -r f; do cmp -s "$S/off/root/$f" "$S/pat/root/$f" || echo "$f $(stat -c%s "$S/off/root/$f") -> $(stat -c%s "$S/pat/root/$f")"; done > "$S/changed.txt"

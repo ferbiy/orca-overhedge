@@ -119,3 +119,65 @@ ovh_hosts() {
     echo "orca-ide local local"
   fi
 }
+
+# ---- release gate (gate.sh, gate-post-ci.sh, release.sh) --------------------------------------
+# Records live in $OVH_GATE_DIR/<40-char sha>/{premerge,postci}.env as KEY=value lines; RESULT=pass
+# is what release.sh looks for. Overrides are appended to $OVH_GATE_DIR/overrides.log.
+OVH_GATE_DIR=${OVH_GATE_DIR:-$OVH_STATE/gate}
+OVH_VISUAL_BASELINE=${OVH_VISUAL_BASELINE:-$OVH_HOME/visual-baseline}
+
+# ovh_static_structural_missing: stdin = paths only in the official deb; stdout = the ones that
+# matter. Bundlers rename hashed chunks, so these are not structural: *chunk*, *-<8 chars>.js|css|mjs,
+# *.map, and content-hashed assets named /<16 hex>.<ext> (the mobile web bundle), each optionally
+# precompressed (.br / .gz).
+ovh_static_structural_missing() {
+  grep -vE '(chunk[^/]*|-[A-Za-z0-9_-]{8}\.(js|css|mjs)|\.map|/[0-9a-f]{16}\.(js|mjs|css|wasm|json|svg|png|woff2?))(\.br|\.gz)?$' | grep . || true
+}
+
+# ovh_gate_record <sha40> <premerge|postci> <pass|fail> [KEY=value...]: writes the record.
+ovh_gate_record() {
+  local sha=$1 stage=$2 result=$3 d f kv
+  shift 3
+  [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "ovh_gate_record: not a full sha: $sha" >&2; return 2; }
+  case "$stage" in premerge|postci) ;; *) echo "ovh_gate_record: bad stage $stage" >&2; return 2 ;; esac
+  case "$result" in pass|fail) ;; *) echo "ovh_gate_record: bad result $result" >&2; return 2 ;; esac
+  d=$OVH_GATE_DIR/$sha; f=$d/$stage.env
+  mkdir -p "$d"
+  {
+    echo "SHA=$sha"; echo "STAGE=$stage"; echo "RESULT=$result"
+    echo "TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "HOST=$(hostname)"
+    for kv in "$@"; do printf '%s\n' "${kv//$'\n'/ }"; done
+  } > "$f.tmp" && mv "$f.tmp" "$f"
+}
+
+# ovh_gate_get <sha40> <stage> <KEY>: prints the value (empty when missing).
+ovh_gate_get() {
+  local f=$OVH_GATE_DIR/$1/$2.env
+  [ -f "$f" ] && sed -n "s/^$3=//p" "$f" | tail -1
+  return 0
+}
+
+# ovh_gate_check <sha40>: exit 0 when both gate stages passed for exactly this commit; otherwise
+# prints why to stderr and returns 1.
+ovh_gate_check() {
+  local sha=$1 stage r ok=0
+  [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "gate: not a full commit sha: $sha" >&2; return 1; }
+  for stage in premerge postci; do
+    r=$(ovh_gate_get "$sha" "$stage" RESULT)
+    if [ "$r" = pass ]; then continue; fi
+    ok=1
+    if [ -z "$r" ]; then
+      echo "gate: no $stage gate record for $sha ($OVH_GATE_DIR/$sha/$stage.env)" >&2
+    else
+      echo "gate: $stage gate for $sha is '$r' ($(ovh_gate_get "$sha" "$stage" FAILED))" >&2
+    fi
+  done
+  return $ok
+}
+
+# ovh_gate_override_log <sha40> <who> <why> <what>: appends one line to overrides.log.
+ovh_gate_override_log() {
+  mkdir -p "$OVH_GATE_DIR"
+  printf '%s\t%s\tby=%s\tuser=%s\twhat=%s\twhy=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" \
+    "${SUDO_USER:-$(id -un)}" "$4" "$(printf '%s' "$3" | tr '\t\n' '  ')" >> "$OVH_GATE_DIR/overrides.log"
+}
