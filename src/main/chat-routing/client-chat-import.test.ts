@@ -7,6 +7,7 @@ import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { OrchestrationError } from '../runtime/orchestration/orchestration-error'
 import { PeerMailClientAsksPull } from '../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
 import type { OpenChatRow } from '../../shared/chat-mentions/open-chat-contracts'
+import { clientChatRowsOf } from '../../shared/chat-routing/client-chat-roster-contract'
 import { importClientChatAsk } from './client-chat-import'
 import { clientChatRosterParams } from './client-chat-roster'
 import { listClientChatGrants, setClientChatServerAllowed } from './client-chat-grant'
@@ -47,7 +48,13 @@ describe('the desktop side of server → Mac chat mail', () => {
     const store = vi.fn()
     const decline = vi.fn()
     expect(
-      await importClientChatAsk(db, SERVER, ITEM, { to: 'bot:Docs', subject: 's' }, { store, decline })
+      await importClientChatAsk(
+        db,
+        SERVER,
+        ITEM,
+        { to: 'bot:Docs', subject: 's' },
+        { store, decline }
+      )
     ).toBe(false)
     expect(store).not.toHaveBeenCalled()
     expect(decline).not.toHaveBeenCalled()
@@ -61,7 +68,7 @@ describe('the desktop side of server → Mac chat mail', () => {
     expect(decline).toHaveBeenCalledWith({ ...ITEM, ...ASK })
   })
 
-  it('stores it as the chat\'s mail once allowed', async () => {
+  it("stores it as the chat's mail once allowed", async () => {
     setClientChatServerAllowed(db, SERVER, true)
     const store = vi.fn(async () => true)
     const decline = vi.fn()
@@ -113,7 +120,7 @@ describe('the desktop side of server → Mac chat mail', () => {
     await vi.waitFor(() => expect(reader).toHaveBeenCalledOnce())
     await new Promise((resolve) => setTimeout(resolve, 0))
     const { chats } = clientChatRosterParams(runtime, db, SERVER, { reader, now: 100_001 })
-    expect(chats?.rows.map((entry) => (entry as OpenChatRow).address)).toEqual([
+    expect(clientChatRowsOf(chats?.rows ?? []).map((entry) => entry.address)).toEqual([
       'term_abc',
       'orca_session_id:older-chat-0001'
     ])

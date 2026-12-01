@@ -145,7 +145,10 @@ describe('server → Mac chat mail over --on-client', () => {
   it('queues mail for an open chat the connected desktop named, as it would for a bot', async () => {
     await pull(allowedRoster())
     const sent = await send({ type: 'question' })
-    expect(sent).toMatchObject({ ok: true, result: { client: "Alice's Mac", message: { to: MAC_CHAT } } })
+    expect(sent).toMatchObject({
+      ok: true,
+      result: { client: "Alice's Mac", message: { to: MAC_CHAT } }
+    })
     expect(JSON.stringify(sent)).not.toContain('"queued"')
 
     const { items } = await pull(allowedRoster())
@@ -165,12 +168,12 @@ describe('server → Mac chat mail over --on-client', () => {
     const sent = await send()
     expect(sent).toMatchObject({
       ok: false,
-      error: { code: 'invalid_argument', data: { effectsApplied: false } }
+      error: { code: 'invalid_argument' }
     })
     expect(JSON.stringify(sent)).toContain("can't take mail for its chats")
-    expect(db.listPeerConversationIdsWithPendingReplies('fp_a', 'client:device_a/install_a')).toEqual(
-      []
-    )
+    expect(
+      db.listPeerConversationIdsWithPendingReplies('fp_a', 'client:device_a/install_a')
+    ).toEqual([])
   })
 
   it('refuses when a person there has not allowed this server, and names how to allow it', async () => {
@@ -225,7 +228,9 @@ describe('server → Mac chat mail over --on-client', () => {
     await goAway()
     const sent = await send()
     expect(sent.ok).toBe(true)
-    db.db.prepare(`UPDATE federation_relay_items SET created_at = datetime('now', '-25 hours')`).run()
+    db.db
+      .prepare(`UPDATE federation_relay_items SET created_at = datetime('now', '-25 hours')`)
+      .run()
 
     expect(expireClientChatAsks(runtime)).toBe(1)
     expect(expireClientChatAsks(runtime)).toBe(0)

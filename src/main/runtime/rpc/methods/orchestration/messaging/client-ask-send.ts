@@ -30,7 +30,10 @@ import type { SendRecipientWarning } from './recipient-routing'
 import { peerMailLocalCaller } from './peer-mail-local-caller'
 import { peerMailSendingAskers } from './peer-mail-sending-askers'
 import { clientAskCard } from './client-ask-card'
-import { clientChatQueuedReceipt, requireClientForAsk } from '../../../../../chat-routing/client-chat-ask' // overhedge
+import {
+  clientChatQueuedReceipt,
+  requireClientForAsk
+} from '../../../../../chat-routing/client-chat-ask' // overhedge
 
 const NOTHING_SENT = { effectsApplied: false } as const
 

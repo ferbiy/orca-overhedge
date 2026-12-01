@@ -21,7 +21,10 @@ import {
   useServerChatMailOpen
 } from './server-chat-mail-client'
 
-type Load = { kind: 'loading' } | { kind: 'unsupported' } | { kind: 'ready'; list: ServerChatMailList }
+type Load =
+  | { kind: 'loading' }
+  | { kind: 'unsupported' }
+  | { kind: 'ready'; list: ServerChatMailList }
 
 /** Mount once; opens on `openServerChatMailDialog()`. */
 export function OverhedgeServerChatMailDialogHost(): React.JSX.Element | null {
@@ -65,12 +68,20 @@ function OverhedgeServerChatMailDialog(): React.JSX.Element {
       )
       toast.success(
         allowed
-          ? t('overhedge.serverChatMail.allowed', 'Chats on {{server}} can now message chats here', {
-              server: name
-            })
-          : t('overhedge.serverChatMail.stopped', 'Chats on {{server}} can no longer message chats here', {
-              server: name
-            })
+          ? t(
+              'overhedge.serverChatMail.allowed',
+              'Chats on {{server}} can now message chats here',
+              {
+                server: name
+              }
+            )
+          : t(
+              'overhedge.serverChatMail.stopped',
+              'Chats on {{server}} can no longer message chats here',
+              {
+                server: name
+              }
+            )
       )
     } catch (error) {
       toast.error(
@@ -87,7 +98,9 @@ function OverhedgeServerChatMailDialog(): React.JSX.Element {
     <Dialog open onOpenChange={(open) => !open && closeServerChatMailDialog()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t('overhedge.serverChatMail.title', 'Chats on paired servers')}</DialogTitle>
+          <DialogTitle>
+            {t('overhedge.serverChatMail.title', 'Chats on paired servers')}
+          </DialogTitle>
           <DialogDescription>
             {t(
               'overhedge.serverChatMail.description',
@@ -123,10 +136,16 @@ function OverhedgeServerChatMailDialog(): React.JSX.Element {
                 <Switch
                   checked={server.allowed}
                   disabled={!load.list.canChange || busy !== null}
-                  aria-label={t('overhedge.serverChatMail.toggle', 'Let chats on {{server}} message chats here', {
-                    server: server.name
-                  })}
-                  onCheckedChange={(checked) => void toggle(server.environmentId, server.name, checked)}
+                  aria-label={t(
+                    'overhedge.serverChatMail.toggle',
+                    'Let chats on {{server}} message chats here',
+                    {
+                      server: server.name
+                    }
+                  )}
+                  onCheckedChange={(checked) =>
+                    void toggle(server.environmentId, server.name, checked)
+                  }
                 />
               </li>
             ))}

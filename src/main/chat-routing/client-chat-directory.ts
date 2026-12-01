@@ -14,8 +14,7 @@ export function clientChatDirectoryHosts(
   options: { now?: number; connected?: ReadonlySet<string> } = {}
 ): ChatDirectoryHost[] {
   const connected =
-    options.connected ??
-    new Set(connectedClientRosters(owner).map((client) => client.onClient))
+    options.connected ?? new Set(connectedClientRosters(owner).map((client) => client.onClient))
   const entries = rememberedClientChatRosters(owner, options.now)
   // Two computers sharing an installation id (a copied profile) can't be told apart by
   // `--on-client`: only the newest is listed, as only one of them would get the mail.

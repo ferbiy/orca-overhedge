@@ -131,11 +131,7 @@ function receiptOf(
         ? `${answer.client} takes it on its next pull (it is connected, so within seconds).`
         : undefined
   return {
-    status: held
-      ? 'held'
-      : queuedReason || (relayId && !answer.message)
-        ? 'queued'
-        : 'delivered',
+    status: held ? 'held' : queuedReason || (relayId && !answer.message) ? 'queued' : 'delivered',
     messageId,
     ...(queuedReason ? { queuedReason } : {}),
     ...(warnings.length > 0 ? { warnings } : {})

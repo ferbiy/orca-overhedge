@@ -35,10 +35,12 @@ vi.mock('../runtime/hosts/platform-probe/host-descriptor', async (original) => (
   ...(await original<object>()),
   getPublishedHostDescriptor: () => ({ installationId: 'install_a' })
 }))
-vi.mock('../runtime/rpc/methods/orchestration/messaging/recipient-routing', async (importOriginal) =>
-  (
-    await import('../runtime/rpc/methods/orchestration/messaging/bot-recipient.test-fixture')
-  ).recipientRoutingMock(await importOriginal<typeof RecipientRouting>())
+vi.mock(
+  '../runtime/rpc/methods/orchestration/messaging/recipient-routing',
+  async (importOriginal) =>
+    (
+      await import('../runtime/rpc/methods/orchestration/messaging/bot-recipient.test-fixture')
+    ).recipientRoutingMock(await importOriginal<typeof RecipientRouting>())
 )
 // The desktop's open chats, as `agent.listOpenChats` would read them.
 vi.mock('../runtime/rpc/methods/agent-conversations/open-chat-list-method', () => ({
@@ -56,7 +58,9 @@ vi.mock('../runtime/rpc/methods/agent-conversations/open-chat-list-method', () =
   ]
 }))
 
-const ASKER = 'orca_session_id:serverchat-0001'
+// The sending agent is a terminal on the server, the reply's recipient a chat on the desktop.
+const ASKER = 'term_s'
+const ASKER_PANE = 'tab_s:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const MAC_CHAT = 'orca_session_id:macchat-0001'
 
 type Side = { db: OrchestrationDb; runtime: OrcaRuntimeService; dispatcher: RpcDispatcher }
@@ -75,6 +79,7 @@ function sessionCaller(address: string): OrchestrationSessionCaller {
 }
 
 const PullParams = z.record(z.string(), z.unknown())
+const SendReceipt = z.object({ message: z.object({ id: z.string() }) })
 
 describe('a chat on a paired server mailing a chat on this desktop, end to end', () => {
   let dir: string
@@ -140,6 +145,12 @@ describe('a chat on a paired server mailing a chat on this desktop, end to end',
     vi.spyOn(runtime.bots, 'enabled').mockReturnValue(true)
     vi.spyOn(runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
     vi.spyOn(runtime, 'listAutomationRuns').mockReturnValue([])
+    vi.spyOn(runtime, 'getLiveTerminalPaneKey').mockImplementation((handle) =>
+      handle === ASKER ? ASKER_PANE : null
+    )
+    vi.spyOn(runtime, 'getTerminalPaneKey').mockImplementation((handle) =>
+      handle === ASKER ? ASKER_PANE : null
+    )
     runtime.setOrchestrationDb(db)
     return {
       db,
@@ -180,13 +191,17 @@ describe('a chat on a paired server mailing a chat on this desktop, end to end',
     )
   }
 
+  let sends = 0
+  /** The server chat's agent sends, as its `orca orchestration send --on-client` would. */
   async function send(params: Record<string, unknown> = {}) {
-    const method = ORCHESTRATION_METHODS.find((entry) => entry.name === 'orchestration.send')!
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a test double carrying only the fields the code under test reads.
-    const context = { runtime: server.runtime, orchestrationCaller: sessionCaller(ASKER) } as RpcContext
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the send handler's receipt for a paired computer carries its message id.
-    return (await method.handler(
-      {
+    sends += 1
+    return await server.dispatcher.dispatch({
+      id: `send_${sends}`,
+      authToken: 'local',
+      orchestrationContractVersion: ORCHESTRATION_CONTRACT_VERSION,
+      orchestrationRequestId: `request_${sends}`,
+      method: 'orchestration.send',
+      params: {
         from: ASKER,
         onClient: 'install_a',
         to: MAC_CHAT,
@@ -194,9 +209,8 @@ describe('a chat on a paired server mailing a chat on this desktop, end to end',
         body: 'Are the notes done?',
         type: 'question',
         ...params
-      },
-      context
-    )) as { message: { id: string }; client: string }
+      }
+    })
   }
 
   const rosterOnServer = () => clientChatDirectoryHosts(server.runtime)[0]
@@ -209,7 +223,7 @@ describe('a chat on a paired server mailing a chat on this desktop, end to end',
     expect(rosterOnServer()).toBeUndefined()
   })
 
-  it('announces the chats once allowed, delivers mail as the chat\'s own, and carries the reply back', async () => {
+  it("announces the chats once allowed, delivers mail as the chat's own, and carries the reply back", async () => {
     expect(await setAllowed(true)).toMatchObject({ ok: true, result: { allowed: true } })
     await vi.waitFor(() =>
       expect(rosterOnServer()).toMatchObject({
@@ -219,8 +233,12 @@ describe('a chat on a paired server mailing a chat on this desktop, end to end',
       })
     )
 
-    const sent = await send()
-    expect(sent).toMatchObject({ client: "Alice's Mac", message: { to: MAC_CHAT } })
+    const response = await send()
+    expect(response).toMatchObject({
+      ok: true,
+      result: { client: "Alice's Mac", message: { to: MAC_CHAT } }
+    })
+    const sent = SendReceipt.parse(response.ok ? response.result : null)
 
     await vi.waitFor(() => expect(computer.db.getUnreadMessages(MAC_CHAT)).toHaveLength(1))
     const [mail] = computer.db.getUnreadMessages(MAC_CHAT)
@@ -248,6 +266,6 @@ describe('a chat on a paired server mailing a chat on this desktop, end to end',
     await setAllowed(false)
     await vi.waitFor(() => expect(rosterOnServer()?.client?.allowed).toBe(false))
     expect(rosterOnServer()?.chats).toEqual([])
-    await expect(send()).rejects.toMatchObject({ code: 'forbidden' })
+    expect(await send()).toMatchObject({ ok: false, error: { code: 'forbidden' } })
   })
 })

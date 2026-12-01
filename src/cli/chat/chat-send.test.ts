@@ -275,7 +275,9 @@ describe('runChatSend to a chat on a desktop that pulls from this server', () =>
       runChatSend(request({ to: 'orca_session_id:macchat-0002@install-b' }), macHarness({}).deps)
     ).rejects.toMatchObject({
       code: 'not_found',
-      message: expect.stringContaining("Old Mac runs an older Orca that can't take mail for its chats")
+      message: expect.stringContaining(
+        "Old Mac runs an older Orca that can't take mail for its chats"
+      )
     })
   })
 
@@ -285,6 +287,8 @@ describe('runChatSend to a chat on a desktop that pulls from this server', () =>
       "Alice's Mac (paired computer, not connected: delivered when it connects, within 24 h, --on-client install-a)"
     )
     expect(text).toContain('    orca_session_id:macchat-0001@install-a')
-    expect(text).toContain("Old Mac (paired computer, connected, --on-client install-b)\n  Old Mac runs an older Orca")
+    expect(text).toContain(
+      'Old Mac (paired computer, connected, --on-client install-b)\n  Old Mac runs an older Orca'
+    )
   })
 })

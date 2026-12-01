@@ -149,7 +149,10 @@ export function clientChatQueuedReceipt(
 // One deadline timer per runtime, armed for the oldest waiting chat mail and stopped once none
 // waits: never a fixed cadence. At least a minute apart, so a row it can't settle never spins it.
 const MIN_EXPIRY_DELAY_MS = 60_000
-const expiryTimers = new WeakMap<OrcaRuntimeService, { at: number; timer: ReturnType<typeof setTimeout> }>()
+const expiryTimers = new WeakMap<
+  OrcaRuntimeService,
+  { at: number; timer: ReturnType<typeof setTimeout> }
+>()
 
 function armExpiry(runtime: OrcaRuntimeService, at: number, now: number): void {
   const armed = expiryTimers.get(runtime)
@@ -198,7 +201,7 @@ const WAITING_SQL = `SELECT i.dispatch_id, i.message_id, i.payload, i.created_at
     AND c.role = 'home' AND c.environment_id LIKE ?1`
 
 function sqliteTime(value: unknown): number | null {
-  const parsed = typeof value === 'string' ? Date.parse(`${value.replace(' ', 'T')}Z`) : NaN
+  const parsed = typeof value === 'string' ? Date.parse(`${value.replace(' ', 'T')}Z`) : Number.NaN
   return Number.isFinite(parsed) ? parsed : null
 }
 

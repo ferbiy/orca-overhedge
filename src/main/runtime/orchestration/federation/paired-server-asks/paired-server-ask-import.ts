@@ -273,7 +273,11 @@ export async function importPairedServerItem(
   }
   openReversedConversation(db, asks, item.conversationId)
   // overhedge: mail for a chat here, not a bot (OVERHEDGE.md "Server → Mac chat delivery").
-  if (await importPairedServerChatItem(runtime, db, asks, item, plain(ask.data), (a) => declinePairedServerAsk(runtime, db, a))) {
+  if (
+    await importPairedServerChatItem(runtime, db, asks, item, plain(ask.data), (a) =>
+      declinePairedServerAsk(runtime, db, a)
+    )
+  ) {
     return { card: false }
   }
   decideAsk(runtime, db, asks, item, plain(ask.data))
