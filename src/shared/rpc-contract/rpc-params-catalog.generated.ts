@@ -51,6 +51,10 @@ import {
   ChatSendLimitParams,
   HubRelayComputersParams
 } from '../chat-routing/chat-send-limit-contract'
+import {
+  ServerChatMailListParams,
+  ServerChatMailSetParams
+} from '../chat-routing/server-chat-mail-contract'
 import { MobileWebBundleChunkParamsSchema } from '../mobile-web-bundle/bundle-rpc-contract'
 import { MobileWebBundleLocaleCatalogParamsSchema } from '../mobile-web-bundle/locale-catalog-contract'
 import { OrcadMigrationBlobChunkRequestSchema } from '../orcad-migration/orcad-migration-blob-transfer'
@@ -1221,6 +1225,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'agent.listOpenChats': OpenChatListParams,
   'agent.read': AgentReadParams,
   'agent.sendToChat': SendToChatParams,
+  'agent.serverChatMail': ServerChatMailListParams,
+  'agent.setServerChatMail': ServerChatMailSetParams,
   'agent.show': AgentShowParams,
   'agentActivity.clear': AgentActivityClearParams,
   'agentActivity.orchestration': AgentActivityOrchestrationParams,
