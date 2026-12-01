@@ -883,7 +883,7 @@ paired with each other.
   `src/renderer/src/components/overhedge/send-to-chat/send-to-chat-send.ts` (sends `toLabel`),
   `src/cli/chat/{chat-send,chat-commands,chat-specs}.ts` (hub route, `--via`, `--queue`, limits), with new `src/cli/chat/chat-send-core.ts` (types, refusal, receipt, limit calls) and `chat-send-hub.ts` (the hub route).
 - Upstream files touched (one-line slots/hooks):
-  - `src/main/runtime/orchestration/federation/peer-mail/peer-mail-relay.ts`: +9 -1 (import;
+  - `src/main/runtime/orchestration/federation/peer-mail/peer-mail-relay.ts`: +10 -3 (import;
     `importHubRelayAsk(...) ||` before `asksLoop.importAsk` in `pullOnce`; `forwardHubRelayReply`
     first in `importItem`).
   - `src/main/runtime/orchestration/federation/paired-server-asks/paired-server-ask-admission.ts`:
@@ -894,7 +894,7 @@ paired with each other.
     +1 -1 (`card.botName` before `card.botId` in the card title).
   - `src/main/runtime/rpc/methods/agent-conversations/agent-conversation-methods.ts`: +3 -1 (import,
     spread of `CHAT_SEND_LIMIT_METHODS`).
-  - `src/shared/rpc-contract/rpc-params-catalog.generated.ts`: from `pnpm
+  - `src/shared/rpc-contract/rpc-params-catalog.generated.ts`: +6, from `pnpm
     generate:rpc-params-catalog` (rerun it after a port instead of merging by hand).
   - Sibling `overhedge/server-to-mac` hooks `client-ask-send.ts` and `paired-server-ask-import.ts`;
     this branch touches neither.
