@@ -55,7 +55,13 @@ export const PLAIN = [
   'Should I open the pull request now?'
 ].join('\n')
 
-export function Reply({ content, scopeKey }: { content: string; scopeKey: string }): React.JSX.Element {
+export function Reply({
+  content,
+  scopeKey
+}: {
+  content: string
+  scopeKey: string
+}): React.JSX.Element {
   const scope = useMemo<DecisionMessageScope>(
     () => ({ messageId: scopeKey, decisions: parseDecisions(content), draftScopeKey: scopeKey }),
     [content, scopeKey]
@@ -84,7 +90,13 @@ export function DraftBox({ scopeKey }: { scopeKey: string }): React.JSX.Element 
   )
 }
 
-export function Bar({ content, scopeKey }: { content: string; scopeKey: string }): React.JSX.Element {
+export function Bar({
+  content,
+  scopeKey
+}: {
+  content: string
+  scopeKey: string
+}): React.JSX.Element {
   const draft = useDecisionDraft(scopeKey)
   const decisions = useMemo(() => parseDecisions(content), [content])
   return (
