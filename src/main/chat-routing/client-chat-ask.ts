@@ -1,8 +1,8 @@
-// Overhedge: server → Mac chat delivery, the server's side. `send --on-client <computer> --to
-// orca_session_id:…|term_…` mails a chat on a paired desktop. Upstream's `sendClientAsk` builds
+// Overhedge: server -> Mac chat delivery, the server's side. `send --on-client <computer> --to
+// orca_session_id:...|term_...` mails a chat on a paired desktop. Upstream's `sendClientAsk` builds
 // and queues the item as it does for a bot; this only decides which computer it goes to and
 // whether it may (see requireClientForAsk), and expires what waited too long. See OVERHEDGE.md,
-// "Server → Mac chat delivery".
+// "Server -> Mac chat delivery".
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { OrchestrationError } from '../runtime/orchestration/orchestration-error'

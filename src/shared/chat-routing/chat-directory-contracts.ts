@@ -21,7 +21,7 @@ export type ChatDirectoryHost = {
   /** The server runs an Orca older than `agent.listOpenChats`: chats only, no user names. */
   legacy?: true
   /** A paired computer (desktop) that pulls from this host and named its chats on a pull: mail
-   *  goes with `--on-client` and waits here while it is away. See OVERHEDGE.md, "Server → Mac
+   *  goes with `--on-client` and waits here while it is away. See OVERHEDGE.md, "Server -> Mac
    *  chat delivery". */
   client?: ChatDirectoryClient
 }

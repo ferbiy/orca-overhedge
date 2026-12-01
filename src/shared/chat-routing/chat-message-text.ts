@@ -22,5 +22,5 @@ export function chatMessageTextProblem(body: string, subject: string): string | 
 /** The subject when none is given: the body's first line, shortened. */
 export function defaultChatSubject(body: string): string {
   const first = body.trim().split('\n', 1)[0]!.trim()
-  return first.length > 72 ? `${first.slice(0, 71)}…` : first
+  return first.length > 72 ? `${first.slice(0, 71)}\u2026` : first
 }

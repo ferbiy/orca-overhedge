@@ -18,7 +18,7 @@ import {
   type ChatSendLimits
 } from './chat-send-limits'
 
-/** The pseudo agent id the admission store keeps the (A → B) grant and A's waiting asks under. */
+/** The pseudo agent id the admission store keeps the (A -> B) grant and A's waiting asks under. */
 export const HUB_RELAY_GRANT_PREFIX = 'hub-relay:'
 /** The local party of this computer's conversation with B, naming A's conversation it carries. */
 export const HUB_RELAY_PARTY_PREFIX = 'hub-relay:'

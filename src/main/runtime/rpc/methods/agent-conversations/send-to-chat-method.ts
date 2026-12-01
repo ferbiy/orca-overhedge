@@ -1,4 +1,4 @@
-// Overhedge: `agent.sendToChat`, the "Send to chat…" dialog's delivery. See OVERHEDGE.md,
+// Overhedge: `agent.sendToChat`, the "Send to chat..." dialog's delivery. See OVERHEDGE.md,
 // "Send to chat".
 import { defineMethod, type RpcContext } from '../../core'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'

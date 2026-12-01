@@ -18,7 +18,7 @@ const PAIRED_READ_TIMEOUT_MS = 8_000
 export type ChatDirectorySources = {
   localRows: () => Promise<OpenChatRow[]>
   paired: OpenChatPairedServers
-  /** Paired computers that pull from this host and named their chats (server → Mac mail). */
+  /** Paired computers that pull from this host and named their chats (server -> Mac mail). */
   clients?: () => ChatDirectoryHost[]
   localLabel?: string
 }

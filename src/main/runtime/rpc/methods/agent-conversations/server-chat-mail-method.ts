@@ -1,6 +1,6 @@
 // Overhedge: `agent.serverChatMail` / `agent.setServerChatMail`, which paired servers' chats may
-// message the chats on this desktop (server → Mac chat delivery). Changing it is for a person on
-// this computer only, never an agent. See OVERHEDGE.md, "Server → Mac chat delivery".
+// message the chats on this desktop (server -> Mac chat delivery). Changing it is for a person on
+// this computer only, never an agent. See OVERHEDGE.md, "Server -> Mac chat delivery".
 import { defineMethod, type RpcContext } from '../../core'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import { isPersonCaller } from '../orchestration/access/worker-approval-access'

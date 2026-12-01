@@ -19,7 +19,7 @@ export type ChatCandidate = {
   /** What to pass to `--to` to pick exactly this one. */
   address: string
   name: string
-  /** `workspace · host · agent`, as the @ menu tells same-named chats apart. */
+  /** `workspace - host - agent`, as the @ menu tells same-named chats apart. */
   detail: string
 }
 
@@ -91,7 +91,7 @@ function candidateOf(host: ChatDirectoryHost, chat: OpenChatRow): ChatCandidate 
     name: chatDisplayName(chat),
     detail: [chat.workspace || null, where, openChatKindLabel(chat.kind, chat.agent)]
       .filter(Boolean)
-      .join(' · ')
+      .join(' \u00B7 ')
   }
 }
 
