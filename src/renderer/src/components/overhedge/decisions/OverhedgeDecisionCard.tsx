@@ -76,7 +76,8 @@ export function OverhedgeDecisionCard({
           <Button
             key={option}
             type="button"
-            variant="outline"
+            // The picked answer fills, as a pressed toggle does.
+            variant={chosen === option ? 'secondary' : 'outline'}
             size="pill"
             aria-pressed={chosen === option}
             title={t(
@@ -93,7 +94,8 @@ export function OverhedgeDecisionCard({
         ))}
         <Button
           type="button"
-          variant="ghost-muted"
+          // Quiet beside suggested answers; the one action when there are none.
+          variant={options.length > 0 ? 'ghost-muted' : 'outline'}
           size="pill"
           aria-pressed={otherChosen}
           aria-label={t('overhedge.decisions.otherLabel', 'Other answer to "{{value0}}"', {

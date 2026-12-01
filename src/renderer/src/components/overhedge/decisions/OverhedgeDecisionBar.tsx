@@ -58,10 +58,10 @@ export function OverhedgeDecisionBarView({
         <span className="rounded-full bg-status-warning px-1.5 text-[11px] font-semibold leading-4 text-background">
           {decisions.length}
         </span>
-        <span className="min-w-0 truncate font-medium">
+        <span className="shrink-0 font-medium">
           {t('overhedge.decisions.barTitle', 'Needs your decision')}
         </span>
-        <span className="ml-auto shrink-0 text-muted-foreground">
+        <span className="ml-auto min-w-0 truncate text-muted-foreground">
           {t('overhedge.decisions.barProgress', '{{value0}} of {{value1}} answered', {
             value0: done,
             value1: decisions.length

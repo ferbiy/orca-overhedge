@@ -40,10 +40,8 @@ const LONG = [
   'One thing before I continue:',
   '',
   '> [!DECISION]',
-  '> The nightly export job now overlaps with the backup window on the primary database, which',
-  '> slows both down by roughly forty percent; should I move the export to the read replica, shift',
-  '> it two hours later, or leave the schedule alone and accept the slowdown for now?',
-  '> - Move the export to the read replica (needs a new connection secret)',
+  '> The nightly export job now overlaps with the backup window on the primary database, which slows both down by roughly forty percent; should I move the export to the read replica, shift it two hours later, or leave the schedule alone and accept the slowdown for now?',
+  '> - Move the export to the read replica (needs a new connection secret and a firewall rule)',
   '> - Shift it two hours later',
   '> - Leave it'
 ].join('\n')
