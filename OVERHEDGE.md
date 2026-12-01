@@ -2,7 +2,7 @@
 
 The server (`orca-ide`, Ubuntu 24.04, headless `orca serve` from the `orca-ide` .deb) runs patched
 code; from 1.4.273 on the fork also builds an ad-hoc-signed macOS app from the same branch (see
-"macOS app" below). Base: upstream tag `v1.4.282`; the patched code is `overhedge/main`, the
+"macOS app" below). Base: upstream tag `v1.4.285`; the patched code is `overhedge/main`, the
 fork's default branch.
 
 Branches, tags and releases (since 2026-11-26):
@@ -15,12 +15,33 @@ Branches, tags and releases (since 2026-11-26):
 - `overhedge/ci`: the CI workflows and the update tooling (`tools/overhedge/`,
   `docs/overhedge/UPDATE-RUNBOOK.md`). `main` mirrors upstream `main` and is never pushed by us.
 - Tags: `overhedge-port/vX.Y.Z` = the head of each port (linear history on the upstream tag:
-  `overhedge-port/v1.4.282`, `v1.4.280`, `v1.4.278`, `v1.4.273`, `v1.4.266`); `vX.Y.Z-overhedge.<n>` = a GitHub Release
+  `overhedge-port/v1.4.285`, `v1.4.282`, `v1.4.280`, `v1.4.278`, `v1.4.273`, `v1.4.266`); `vX.Y.Z-overhedge.<n>` = a GitHub Release
   (<https://github.com/ferbiy/orca-overhedge/releases>), `<n>` = the server deb's build number;
   `archive/overhedge/<name>` = every former branch (`base-*`, `patch-*`, `patch` for 1.4.251,
   `peers`, `accounts-migration`, `remote-control`, `task-sources`, `status-colors`,
   `task-board`, `chat-send`), so `git log archive/overhedge/patch-273` still works. Branch names
   in the port notes below are the names those branches had at the time.
+
+Port 282 -> 285 (2026-12-01, automated run; upstream 283, 284, 285): the squashed
+`v1.4.282..overhedge/main` diff was re-applied onto v1.4.285 with a 3-way apply. Six conflicts,
+no behavior change. `worktree-create.ts`: upstream added `--retry-request`; kept with our
+`--account`. `claude-structured-launch-resolution.ts`: upstream renamed the launch env to
+`baseEnv` (#53378, host MCP drift); the chat record still goes to `prepareClaudeLaunchAccount`,
+so a pinned chat launches on its pin. `NativeChatUsageLimitActions.tsx`: upstream moved the
+usage-limit notice into a dock card joined to the composer (#53104, #53408) and made the row's
+account control a `useMemo` value; it is now `upstreamAccount`, and `overhedgeLimitAccount` wraps
+it in a second `useMemo` ("Move this chat to" with upstream's host-wide switch as the last item,
+as before). The plugin authoring `host-api.md` keeps upstream's new `blocked`/`waiting` sentence and
+our `agents.list` `hostId`; `bundled-skill-guides.ts` and `orca-testing.mjs` were taken from
+upstream and regenerated. Upstream reworked the release updater (manifests carry the daemon
+protocol and older-protocol releases are skipped, #53115; rollout flags; a latest-stable lookup);
+no new `app.isPackaged` gate appeared, so the overhedge guard still covers every check, download
+and nudge. Upstream turned on MCP servers in Orca (#48972) and now installs Claude's default hooks
+into `CLAUDE_CONFIG_DIR` (#53308); a pinned chat's launch sets that to the pin's folder, so both
+apply per account. Upstream's "keep chats alive through orcad and orca serve restarts" (#52854)
+was reverted inside 285 (#53772). Upstream's kept-agent relay changes (#53090 line pump, #51086
+bot tool relay) applied without conflict; our `enableRemoteControl` on the kept query is unchanged
+and its two contract-test cases still apply.
 
 Port 280 -> 282 (2026-11-29, automated run; upstream 281, 282): the squashed
 `v1.4.280..overhedge/main` diff was re-applied onto v1.4.282 with a 3-way apply. Six conflicts.
@@ -145,12 +166,13 @@ Remote Control test. Then the `overhedge/peers` code commits were cherry-picked 
   on the Mac allowed that server; mail for an away Mac waits up to 24 h. See "Server → Mac chat
   delivery" below.
 
-## Overlap with upstream (checked against v1.4.282)
+## Overlap with upstream (checked against v1.4.285)
 
 - Remote Control in native Claude chats (`/rc`, `/remote-control`, phone prompts shown in the
-  chat): not in upstream (re-checked in 1.4.282). Upstream has no `enableRemoteControl` call; its
-  `remoteControl` strings are Codex app-server status, runtime-environment diagnostics and Claude
-  settings keys carried between profiles. Still needed. Since 1.4.282 a Claude chat agent can
+  chat): not in upstream (re-checked in 1.4.285). Upstream has no `enableRemoteControl` call; its
+  `remoteControl` strings are Codex app-server status (1.4.285 adds the `remoteControl/status/changed`
+  frame as status chrome), runtime-environment diagnostics and Claude settings keys carried between
+  profiles (1.4.285 adds `autoAddRemoteControlDaemonWorker`). Still needed. Since 1.4.282 a Claude chat agent can
   outlive Orca (#47819) and is then driven through `ClaudeKeptAgentQuery`; our
   `enableRemoteControl` on it must stay in step with the SDK (the kept-agent contract test checks it).
 - Slash-menu entries for our commands: still needed (upstream lists the provider's catalog only;
@@ -161,11 +183,11 @@ Remote Control test. Then the `overhedge/peers` code commits were cherry-picked 
   `retireStructuredAgentSessionChildOnOtherAccount`). "Other account" is measured against the
   launch account home, which our patch resolves to the pin for a pinned chat, so pinned chats keep
   their agent and pin; unpinned chats follow upstream. Compatible, nothing to change.
-- Chat mentions of open chats: upstream 1.4.282's `@` menu (unchanged since 1.4.280) lists this chat's crew (its manager,
+- Chat mentions of open chats: upstream 1.4.285's `@` menu (unchanged since 1.4.280) lists this chat's crew (its manager,
   workers and peers) only. On each port check whether upstream widened crew mentions to every
   open chat (`useNativeChatComposerMentions`, `crewAgentMentions`); if it did, drop ours.
-- Plugin chat send (`chat.list`/`chat.send`) and Badge/status colours: not in upstream 1.4.282
-  (no `chat:send` capability; Badge has no `color`; `ui.catalog` still 4).
+- Plugin chat send (`chat.list`/`chat.send`) and Badge/status colours: not in upstream 1.4.285
+  (no `chat:send` capability; Badge has no `color`; `ui.catalog` was 4 in 1.4.282).
 - Per-chat account pins and `--account` on launches: not in upstream. Upstream's account model is
   host-wide: `orca account select`, the status-bar switcher and Settings -> Claude ("add accounts
   only if you want quick switching without moving chat sessions"; all present since 1.4.266).
@@ -180,8 +202,11 @@ Remote Control test. Then the `overhedge/peers` code commits were cherry-picked 
   (#51498): agy only, and it still switches the host-wide selection, not one chat. It reuses the
   same "launched on another account" retirement as Claude's switch, comparing a saved-account key
   only where the home cannot tell accounts apart (agy); Claude chats are still compared by
-  launch account home, so pinned chats stay on their pin. "Auto account switching" is still under
-  "Coming soon". Still needed.
+  launch account home, so pinned chats stay on their pin. 1.4.283-285: account list search and an
+  active badge (#52261), the Claude organization in the account list (#52166), agy login
+  follow-up (#51255), Claude's default hooks written to `CLAUDE_CONFIG_DIR` (#53308); still
+  host-wide, and "Auto account switching" is no longer listed under "Coming soon" in 1.4.284/285
+  without having shipped. Still needed.
 - Terminal restart on an account change: upstream restarts running terminal Claude tabs when the
   host-wide account switches (Settings "When you switch accounts while Claude is running in
   terminals": Ask / Always restart / Never restart; `claude-running-pane-account-move.ts`,
@@ -195,9 +220,10 @@ Remote Control test. Then the `overhedge/peers` code commits were cherry-picked 
 - Cross-session/peer messaging: upstream 1.4.273 adds paired-host peer questions
   (`peer_questions_out`, orchestration schema 50); it does not share Claude's `sessions` folder
   across accounts. Our peers change stays.
-- Plugin task sources on the Tasks page: not in upstream (1.4.282 still keeps
+- Plugin task sources on the Tasks page: not in upstream (1.4.285 still keeps
   `contributes.taskSources` reserved and empty; 1.4.278 adds plugin-contributed MCP servers, a
-  different contribution point); community PR #26282 (still open on 2026-11-29) would add it. On every port check
+  different contribution point); community PR #26282 (still open on 2026-12-01, last updated that
+  day) would add it. On every port check
   `git grep -n taskSources v<new> -- src` and whether #26282 or a similar change landed: if
   upstream ships plugin task sources, the founder decides whether our plugin moves to upstream's
   contract (our item/filter/detail shapes follow #26282, so that should be a small change).
@@ -634,6 +660,7 @@ chat-commands}.ts` (+ tests), `overhedge-quick-actions.ts`, `OverhedgeSendToChat
 (mounts the dialog), `send-to-chat-view-model.ts` (the "remote chat" reason names this route).
 
 Upstream files touched:
+
 - `src/main/runtime/rpc/methods/orchestration/messaging/client-ask-send.ts`: import, the `to`
   check's message names chat addresses, `requireListeningClient` → `requireClientForAsk`, the
   receipt spreads `clientChatQueuedReceipt` (≈8 lines; `requireListeningClient` import becomes
@@ -936,7 +963,7 @@ link an earlier build made, so a chat sees only peers under the same account.
 - Re-apply after an Orca update: part of the patch on `overhedge/main`, so a port carries it (the
   original commits: tag `archive/overhedge/peers`). If upstream changed
   `shareClaudeProfileHistory`, keep its other steps and put the `shareClaudeProfileSessions` call
-  where the `sessions` step is. Unchanged in v1.4.273, v1.4.278, v1.4.280 and v1.4.282. Drop this change if upstream starts
+  where the `sessions` step is. Unchanged in v1.4.273, v1.4.278, v1.4.280, v1.4.282 and v1.4.285. Drop this change if upstream starts
   sharing `sessions` itself.
 - `~/relink-sessions.sh` on the server (a manual workaround that relinks one account's `sessions`) is no longer
   needed with this build; its `sessions.plain-*` / `sessions.bak-*` folders are left alone.
@@ -1153,8 +1180,8 @@ drop-in with the bar), `OverhedgeDecisions.fixture.tsx` (screenshots
 Upstream files touched: `NativeChatMarkdown.tsx` (import + `return withOverhedgeDecisions({…})`,
 3 lines), `NativeChatAssistantMessageRow.tsx` (import swapped, `OverhedgeDecisionPacedMarkdown` in
 place of `NativeChatPacedMarkdown`, one `decisions` prop; 3 lines),
-`NativeChatStructuredSession.tsx` (import swapped, `OverhedgeDecisionComposer` in place of
-`NativeChatComposer`; 2 lines, the file is at its 400-line cap),
+`pane/dock/NativeChatStructuredDockFooter.tsx` (upstream 1.4.285 moved the structured composer
+here: one import, `OverhedgeDecisionComposer` in place of `NativeChatComposer`; 2 lines),
 `claude-bot-session-options.ts` (import + wrap of the instructions read, 4 lines), `en.json`
 (`overhedge.decisions` keys).
 
@@ -1180,12 +1207,12 @@ gh run watch <run-id> -R ferbiy/orca-overhedge --exit-status
 - It runs upstream's `qualified-orcad-template.yml` (the same server-template qualification
   release-cut uses, on GitHub-hosted runners), then builds and packages the deb only. That reusable
   workflow, `node-server-tests.yml` and `.github/actions` are taken from `overhedge/ci`, which is
-  synced to v1.4.282; keep them in step with the base when it moves again.
+  synced to v1.4.285; keep them in step with the base when it moves again.
 - No secrets are needed. The build is unsigned and has telemetry compiled to null.
 - Package version: `<package.json version>+overhedge.<run number>.g<sha10>`, e.g.
-  `1.4.282+overhedge.21.g0123456789`. dpkg sorts it above `1.4.282`. The app's own version checks
+  `1.4.285+overhedge.21.g0123456789`. dpkg sorts it above `1.4.285`. The app's own version checks
   ignore the `+...` part (`src/shared/app-lifecycle/identity/app-version.ts`), so the app still
-  counts as 1.4.282 (also for the chat store's old-journal retirement, which waits for a later
+  counts as 1.4.285 (also for the chat store's old-journal retirement, which waits for a later
   version than the one that copied the profile).
 - Use a full 40-character SHA for `-f ref=<sha>`: actions/checkout cannot fetch a short one.
 - Pushing an edit of the workflow file to an `overhedge/**` branch starts a run that skips every
@@ -1295,7 +1322,7 @@ A CI run's artifact (builds that were not released):
 
 ```bash
 gh run download <run-id> -R ferbiy/orca-overhedge -D ~/orca-debs/
-# -> ~/orca-debs/orca-ide_1.4.282+overhedge.N.g<sha>_amd64/orca-ide_..._amd64.deb (+ .sha256)
+# -> ~/orca-debs/orca-ide_1.4.285+overhedge.N.g<sha>_amd64/orca-ide_..._amd64.deb (+ .sha256)
 scp ~/orca-debs/orca-ide_*overhedge*/orca-ide_*_amd64.deb orca-ide-ts:/tmp/
 ```
 
@@ -1332,6 +1359,24 @@ scp ~/orca-debs/orca-ide_*overhedge*/orca-ide_*_amd64.deb orca-ide-ts:/tmp/
 - Desktop and mobile clients drop the websocket for the few seconds of the restart and then
   reconnect. A structured-chat turn that is streaming during the restart may be interrupted
   (inferred, not tested).
+
+## What changes between 1.4.282 and 1.4.285 (server and Mac)
+
+- Daemon protocol 64 -> 66 (`TOOL_RELAY_FRONT_PROTOCOL_VERSION` 65: bot chats keep their tools
+  across a restart, #51086). New terminals start in a `daemon-v66`; the running `daemon-v64` is
+  kept as a legacy daemon, so terminals stay over the upgrade. A rollback to 1.4.282 does not
+  attach `daemon-v66`: terminals started under 285 are lost on rollback. Upstream's updater now
+  refuses to move an install to an older daemon protocol (#53115); that is the release updater
+  only, not `apt-get`/`deploy.sh`.
+- `orchestration.db` schema unchanged (52). The chat store now writes finished tool outputs
+  compressed (#52722); 1.4.282 already reads that format (`journal-stored-output.ts`). Model
+  catalog rows are zstd-compressed (#52684), a cache. Deleting a workspace now deletes its Orca
+  chats (#51700).
+- Behavior to expect: MCP servers added in Orca for every agent (#48972), the native Rust file
+  watcher on by default (`orca-sidecar`), visited chats kept loaded, usage-limit notices in one
+  dock card above the composer (our "Move this chat to" sits in it), one status-bar pill for
+  resumes and updates, lower desktop memory. Upstream's "keep chats alive through orcad restarts"
+  (#52854) was reverted before 1.4.285 shipped.
 
 ## What changes between 1.4.280 and 1.4.282 (server and Mac)
 
@@ -1411,7 +1456,7 @@ ts=$(date +%Y%m%d-%H%M%S)
 tar -C ~/.config -czf ~/orca-debs/orca-config-$ts.tgz \
   --exclude='orca/orcad-artifacts' --exclude='orca/Cache' --exclude='orca/Code Cache' --exclude='*.sock' orca
 tar -C ~ -czf ~/orca-debs/dot-orca-$ts.tgz .orca
-sudo apt-get install -y ~/overhedge-build/artifacts/orca-ide_1.4.282+overhedge.N.g<sha>_amd64.deb
+sudo apt-get install -y ~/overhedge-build/artifacts/orca-ide_1.4.285+overhedge.N.g<sha>_amd64.deb
 sudo systemctl start orca-serve
 dpkg-query -W orca-ide
 journalctl -u orca-serve -n 100 --no-pager
@@ -1419,20 +1464,24 @@ journalctl -u orca-serve -n 100 --no-pager
 
 ## Rollback
 
-- To the official 1.4.282 (same data format, nothing to undo): `deploy.sh` fetches
-  `orca-ide_1.4.282_amd64.deb` from the release into `artifacts/`; install it with
+- To the official 1.4.285 (same data format, nothing to undo): `deploy.sh` fetches
+  `orca-ide_1.4.285_amd64.deb` from the release into `artifacts/`; install it with
   `sudo apt-get install -y --allow-downgrades <deb>` between `systemctl stop` and `start`. Pins
   (`claude-profiles/`) are ignored by the official build.
-- To the previous install, `artifacts/orca-ide_1.4.280+overhedge.35.g87163f40ec_amd64.deb`, or the
+- To the previous install, `artifacts/orca-ide_1.4.282+overhedge.42.gf0899ac23e_amd64.deb`, or the
+  official `artifacts/orca-ide_1.4.282_amd64.deb`: possible (see the 282 -> 285 notes: no schema
+  change, compressed tool outputs are readable by 282; terminals started under 285 in `daemon-v66`
+  are lost).
+- To 1.4.280, `artifacts/orca-ide_1.4.280+overhedge.35.g87163f40ec_amd64.deb`, or the
   official `artifacts/orca-ide_1.4.280_amd64.deb`: possible (see the 280 -> 282 notes: no schema
-  change; terminals started under 282 in `daemon-v64` are lost; a Claude chat whose agent ran in
+  change; terminals started under 282 or 285 in `daemon-v64`/`daemon-v66` are lost; a Claude chat whose agent ran in
   that daemon's relay starts a new agent on its next message, inferred, not tested).
 - To 1.4.278, `artifacts/orca-ide_1.4.278+overhedge.28.g7cc005ec10_amd64.deb`, or the
   official `artifacts/orca-ide_1.4.278_amd64.deb`: possible (see the 278 -> 280 notes: additive
-  schema; terminals started under 280 or 282 in `daemon-v63`/`daemon-v64` are lost).
+  schema; terminals started under 280, 282 or 285 in `daemon-v63`/`daemon-v64`/`daemon-v66` are lost).
 - To 1.4.273, `artifacts/orca-ide_1.4.273+overhedge.18.ge5c6fe334d_amd64.deb`, or the
   official `artifacts/orca-ide_1.4.273_amd64.deb`: as for 1.4.278 (the 273 -> 278 step changed no
-  data format); terminals started under 280 or 282 are lost.
+  data format); terminals started under 280, 282 or 285 are lost.
 - To 1.4.266, `old/orca-ide_1.4.266+overhedge.14.g327df9075c_amd64.deb`, or the
   official `old/orca-ide_1.4.266_amd64.deb`: possible (see the 266 -> 273 notes: additive schemas;
   terminals started under 273 in `daemon-v62` are lost).
