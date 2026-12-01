@@ -1,7 +1,7 @@
 // Overhedge: server → Mac chat delivery. A desktop names its open chats on its pulls from a paired
 // server (next to its bot roster), and that server's agents can then mail those chats with
 // `--on-client`. See OVERHEDGE.md, "Server → Mac chat delivery".
-import { z } from 'zod'
+import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { openChatRowOf, type OpenChatRow } from '../chat-mentions/open-chat-contracts'
 import { CHAT_TERMINAL_ADDRESS } from './chat-address'

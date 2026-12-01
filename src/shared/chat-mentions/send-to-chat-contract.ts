@@ -1,6 +1,6 @@
 // Overhedge: "Send to chat…", a person's message into another open chat as agent mail. See
 // OVERHEDGE.md, "Send to chat".
-import { z } from 'zod'
+import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { isPluginChatText, PLUGIN_CHAT_TEXT_MAX } from '../plugins/workers/plugin-host-api-chat'
 

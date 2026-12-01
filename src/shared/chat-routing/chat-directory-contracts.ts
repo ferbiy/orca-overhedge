@@ -1,6 +1,6 @@
 // Overhedge: `agent.chatDirectory`, every open chat this host can send to: its own and its paired
 // servers'. See OVERHEDGE.md, "Send to any chat by name".
-import { z } from 'zod'
+import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { openChatRowOf, type OpenChatRow } from '../chat-mentions/open-chat-contracts'
 
