@@ -1,7 +1,7 @@
 // Overhedge: decision cards in an agent reply and the "Needs your decision" bar above a stand-in
 // composer, with synthetic text. Each fixture writes its own draft scope.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import { Chat, LONG, NO_OPTIONS, PLAIN, TWO, seed } from './decisions-fixture-parts'
+import { Chat, LONG, NO_OPTIONS, PLAIN, TWO, seed } from './decisions-fixture-parts.test-fixture'
 
 /** Two decisions, nothing answered yet: the bar lists both. */
 export const twoDecisions = defineFixture({

@@ -16,7 +16,7 @@ import { resetClaudeChatAccountClientForTests } from '../chat-account/claude-cha
 import { resetRemoteControlClientForTests } from '../remote-control/remote-control-client'
 import { resetSendToChatStoreForTests } from '../send-to-chat/send-to-chat-store'
 import { stubOverhedgeRuntime, waitForElement } from '../fixture-support/overhedge-fixture-runtime'
-import { Chat, TWO, seed } from './decisions-fixture-parts'
+import { Chat, TWO, seed } from './decisions-fixture-parts.test-fixture'
 
 const WT = 'wt-decisions-pane'
 const SESSION = '22222222-3333-4444-8555-666666666666'
