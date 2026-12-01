@@ -45,7 +45,13 @@ function plainText(node: Nodes): string {
   if ('value' in node && typeof node.value === 'string') {
     return node.value
   }
-  return 'children' in node ? (node.children as Nodes[]).map(plainText).join('') : ''
+  let text = ''
+  if ('children' in node) {
+    for (const child of node.children) {
+      text += plainText(child)
+    }
+  }
+  return text
 }
 
 const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim()

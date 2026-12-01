@@ -5,13 +5,14 @@ import { pendingDecisions, shortDecisionQuestion } from './decision-bar-model'
 const DECISION = '> [!DECISION]\n> Drop the table?\n> - Drop now\n> - Keep'
 
 function message(id: string, role: NativeChatMessage['role'], text = ''): NativeChatMessage {
-  return {
+  const item: NativeChatMessage = {
     id,
     role,
     blocks: text ? [{ type: 'text', text }] : [],
     timestamp: null,
     source: 'transcript'
-  } as NativeChatMessage
+  }
+  return item
 }
 
 const words = (item: NativeChatMessage): string =>

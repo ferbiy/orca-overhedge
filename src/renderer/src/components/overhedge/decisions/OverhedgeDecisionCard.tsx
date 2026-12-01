@@ -2,8 +2,8 @@
 // answers as chips plus "Other…". A chip writes `N. <answer>` into the composer draft (replacing
 // that decision's line), never sends, and leaves focus where it is.
 import { useId, type ReactNode } from 'react'
+import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { decisionAnswerInDraft } from './decision-draft'
 import { decisionCardKey } from './decision-message-context'
@@ -24,8 +24,8 @@ export type OverhedgeDecisionCardProps = {
   draftScopeKey: string
 }
 
-const CHIP =
-  'h-auto min-h-6 max-w-full whitespace-normal break-words rounded-full px-2.5 py-0.5 text-left text-xs font-normal leading-snug'
+// Chips keep upstream's pill shape; only layout is ours. A long answer shortens, its title whole.
+const CHIP = 'min-w-0 max-w-full'
 
 export function OverhedgeDecisionCard({
   messageId,
@@ -77,44 +77,37 @@ export function OverhedgeDecisionCard({
             key={option}
             type="button"
             variant="outline"
-            size="xs"
+            size="pill"
             aria-pressed={chosen === option}
             title={t(
               'overhedge.decisions.chipTitle',
               'Put "{{value0}}. {{value1}}" in your reply',
-              {
-                value0: number,
-                value1: option
-              }
+              { value0: number, value1: option }
             )}
-            className={cn(
-              CHIP,
-              chosen === option &&
-                'border-status-warning bg-status-warning-background text-foreground hover:bg-status-warning-background dark:border-status-warning dark:bg-status-warning-background'
-            )}
+            className={CHIP}
             onClick={() => answerDecisionInDraft(draftScopeKey, number, option)}
           >
-            {option}
+            {chosen === option ? (
+              <Check aria-hidden className="text-status-warning-text" />
+            ) : null}
+            <span className="truncate">{option}</span>
           </Button>
         ))}
         <Button
           type="button"
-          variant="outline"
-          size="xs"
+          variant="ghost-muted"
+          size="pill"
           aria-pressed={otherChosen}
           aria-label={t('overhedge.decisions.otherLabel', 'Other answer to "{{value0}}"', {
             value0: questionText
           })}
-          className={cn(
-            CHIP,
-            'border-dashed text-muted-foreground',
-            otherChosen && 'border-status-warning text-foreground dark:border-status-warning'
-          )}
+          className={CHIP}
           onClick={() => promptDecisionInDraft(draftScopeKey, number)}
         >
+          {otherChosen ? <Check aria-hidden className="text-status-warning-text" /> : null}
           {options.length > 0
-            ? t('overhedge.decisions.other', 'Other…')
-            : t('overhedge.decisions.answer', 'Answer…')}
+            ? t('overhedge.decisions.other', 'Other\u2026')
+            : t('overhedge.decisions.answer', 'Answer\u2026')}
         </Button>
       </div>
     </div>

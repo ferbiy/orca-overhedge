@@ -18,14 +18,15 @@ import { OverhedgeDecisionCard } from './OverhedgeDecisionCard'
 
 type BlockquoteProps = React.ComponentPropsWithoutRef<'blockquote'> & ExtraProps
 
-const fallbackBlockquote = createDocumentCommentMarkdownComponents(undefined).blockquote
+// Capitalised: the React Compiler inlines a local alias, and a lowercase name would draw as a tag.
+const UpstreamBlockquote = createDocumentCommentMarkdownComponents(undefined).blockquote
 
 function FallbackQuote(props: BlockquoteProps): React.JSX.Element {
-  if (typeof fallbackBlockquote === 'function') {
-    const Quote = fallbackBlockquote
-    return <Quote {...props} />
-  }
-  return <blockquote>{props.children}</blockquote>
+  return typeof UpstreamBlockquote === 'function' ? (
+    <UpstreamBlockquote {...props} />
+  ) : (
+    <blockquote>{props.children}</blockquote>
+  )
 }
 
 type ElementWithNode = { node?: { properties?: Record<string, unknown> } }

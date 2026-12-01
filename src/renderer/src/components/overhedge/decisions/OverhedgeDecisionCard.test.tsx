@@ -117,10 +117,15 @@ describe('decision cards', () => {
 
   it('writes the answer line into the draft, replacing it on a second pick, without sending', () => {
     const view = renderMessage(CONTENT)
-    const chip = (name: string): HTMLElement =>
-      Array.from(view.container.querySelectorAll<HTMLElement>('button')).find(
+    const chip = (name: string): HTMLElement => {
+      const found = Array.from(view.container.querySelectorAll<HTMLElement>('button')).find(
         (button) => button.textContent === name
-      ) as HTMLElement
+      )
+      if (!found) {
+        throw new Error(`no chip ${name}`)
+      }
+      return found
+    }
     drafts.texts.set(SCOPE_KEY, 'Thanks!')
     act(() => fireEvent.click(chip('Drop now')))
     expect(drafts.texts.get(SCOPE_KEY)).toBe('Thanks!\n1. Drop now')
