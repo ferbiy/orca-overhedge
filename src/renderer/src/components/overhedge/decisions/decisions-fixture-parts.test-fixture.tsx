@@ -129,7 +129,7 @@ export function Chat({
       }
     >
       <Reply content={content} scopeKey={scopeKey} />
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-1.5">
         {bar ? <Bar content={content} scopeKey={scopeKey} /> : null}
         <DraftBox scopeKey={scopeKey} />
       </div>
