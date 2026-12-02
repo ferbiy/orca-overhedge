@@ -174,6 +174,48 @@ fi
 } > "$RUN/meta.env"
 log "gate $sha (base ${base:0:10}, upstream v$ver, $(grep -c . "$RUN/tests.txt") fork test files, $(grep -c . "$RUN/fmt.txt") changed files)"
 start=$(date +%s)
+where=$(ovh_gate_where)
+[ "$where" != none ] || { echo "gate host $GATE_REMOTE unreachable (GATE_REMOTE_FALLBACK=$GATE_REMOTE_FALLBACK)" >&2; exit 1; }
+echo "GATE_HOST=$([ "$where" = remote ] && echo "${GATE_REMOTE#*@}" || hostname)" >> "$RUN/meta.env"
+if [ "$where" = remote ]; then
+  # Same container on the gate host (UPDATE-RUNBOOK 4.6.2): its own clone of the public fork,
+  # this tooling and the baseline copied in, the run dir copied back. Nothing secret goes there.
+  RH=$GATE_REMOTE_HOME; RR=$RH/gate/runs/$sha
+  log "gate container on $GATE_REMOTE (cpus $GATE_REMOTE_CPUS, memory $GATE_REMOTE_MEMORY, cgroup $GATE_REMOTE_CGROUP)"
+  rfail() { echo "could not prepare the gate on $GATE_REMOTE: $1" >&2; exit 1; }
+  ovh_remote_sync_scripts "$here" || rfail "copy the scripts"
+  ovh_rssh "mkdir -p '$RH/visual-baseline'" && ovh_rsync --delete "$OVH_VISUAL_BASELINE/" "$GATE_REMOTE:$RH/visual-baseline/" \
+    || rfail "copy the visual baseline"
+  ovh_rssh bash -s -- "$RH" "$sha" "$base" "https://github.com/$OVH_FORK_REPO" "https://github.com/$OVH_UPSTREAM_REPO" <<'EOF' || rfail "check out $sha"
+set -u
+RH=$1 sha=$2 base=$3 fork=$4 up=$5 S=$1/gate/src R=$1/gate/runs/$2
+mkdir -p "$RH/gate/runs" "$RH/cache/pnpm-store" "$RH/cache/ms-playwright"
+# Older run dirs (the container wrote them as root before handing them back): keep the last 5.
+ls -1dt "$RH"/gate/runs/*/ 2>/dev/null | tail -n +6 | while read -r d; do
+  docker run --rm -v "$d":/x ubuntu:24.04 sh -c 'rm -rf /x/* /x/.[!.]*' >/dev/null 2>&1; rm -rf "$d"; done
+[ -d "$S/.git" ] || git clone -q "$fork" "$S" || exit 1
+git -C "$S" fetch -q --prune origin || exit 1
+git -C "$S" cat-file -e "$sha^{commit}" 2>/dev/null || git -C "$S" fetch -q origin "$sha" || exit 1
+git -C "$S" cat-file -e "$base^{commit}" 2>/dev/null || git -C "$S" fetch -q origin "$base" 2>/dev/null \
+  || git -C "$S" fetch -q "$up" "$base" || exit 1
+docker run --rm -v "$S":/w ubuntu:24.04 chown -R "$(id -u):$(id -g)" /w >/dev/null 2>&1
+git -C "$S" checkout -q -f --detach "$sha" && git -C "$S" clean -q -ffdx -e node_modules || exit 1
+[ -d "$R" ] && docker run --rm -v "$R":/x ubuntu:24.04 sh -c 'rm -rf /x/* /x/.[!.]*' >/dev/null 2>&1
+rm -rf "$R"; mkdir -p "$R"
+EOF
+  ovh_rsync "$RUN/tests.txt" "$RUN/fmt.txt" "$RUN/meta.env" "$GATE_REMOTE:$RR/" || rfail "copy the run inputs"
+  ovh_rssh bash -s -- "$RH" "$sha" "$base" "$visual" "$tol" "$GATE_REMOTE_CPUS" "$GATE_REMOTE_MEMORY" "$GATE_REMOTE_CGROUP" <<'EOF'
+RH=$1 sha=$2 base=$3 visual=$4 tol=$5 cpus=$6 mem=$7 cg=$8
+docker rm -f "ovh-gate-${sha:0:10}" >/dev/null 2>&1
+docker run --rm --name "ovh-gate-${sha:0:10}" --cpus "$cpus" --memory "$mem" --cgroup-parent "$cg" \
+  -v "$RH/gate/src":/w -v "$RH/gate/runs/$sha":/run-gate -v "$RH/scripts":/gate-tools:ro \
+  -v "$RH/visual-baseline":/baseline:ro \
+  -v "$RH/cache/pnpm-store":/root/.local/share/pnpm/store -v "$RH/cache/ms-playwright":/root/.cache/ms-playwright \
+  -e ORCA_CODE_QUALITY_BASE="$base" -e GATE_SHA="$sha" -e GATE_VISUAL="$visual" -e GATE_VISUAL_TOLERANCE="$tol" \
+  -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" -w /w node:24 bash /gate-tools/gate-inside.sh 2> "$RH/gate/runs/$sha/gate.log"
+EOF
+  ovh_rsync --exclude meta.env "$GATE_REMOTE:$RH/gate/runs/$sha/" "$RUN/" || echo "could not copy the run dir back from $GATE_REMOTE" >&2
+else
 docker rm -f "ovh-gate-${sha:0:10}" >/dev/null 2>&1
 docker run --rm --name "ovh-gate-${sha:0:10}" --cpus "${GATE_CPUS:-4}" \
   -v "$SRC":/w -v "$OVH_HOME/fork":"$OVH_HOME/fork":ro -v "$RUN":/run-gate -v "$here":/gate-tools:ro \
@@ -181,6 +223,7 @@ docker run --rm --name "ovh-gate-${sha:0:10}" --cpus "${GATE_CPUS:-4}" \
   -v oh-pnpm-store:/root/.local/share/pnpm/store -v oh-pw-cache:/root/.cache/ms-playwright \
   -e ORCA_CODE_QUALITY_BASE="$base" -e GATE_SHA="$sha" -e GATE_VISUAL="$visual" -e GATE_VISUAL_TOLERANCE="$tol" \
   -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" -w /w node:24 bash /gate-tools/gate-inside.sh 2> "$RUN/gate.log"
+fi
 mins=$(( ($(date +%s) - start) / 60 ))
 
 failed=""

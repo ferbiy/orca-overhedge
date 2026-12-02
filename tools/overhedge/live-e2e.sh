@@ -32,7 +32,7 @@ docker rm -f "$C" >/dev/null 2>&1
 [ -d "$W" ] && docker run --rm -v "$W":/x ubuntu:24.04 sh -c 'rm -rf /x/* /x/.[!.]*' >/dev/null 2>&1
 mkdir -p "$OUT"
 cp "$here"/e2e/* "$W/"
-docker run -d --name "$C" --cpus "${CPUS:-3}" --memory 8g --network bridge \
+docker run -d --name "$C" --cpus "${CPUS:-3}" --memory 8g ${OVH_DOCKER_CGROUP:+--cgroup-parent "$OVH_DOCKER_CGROUP"} --network bridge \
   -v "$OVH_ARTIFACTS":/artifacts:ro -v "$W":/e2e ubuntu:24.04 sleep infinity >/dev/null
 docker exec "$C" bash -lc "export DEBIAN_FRONTEND=noninteractive; apt-get update -qq && apt-get install -y -qq /artifacts/$DEB procps git jq python3 xvfb xauth dbus dbus-x11 >/dev/null 2>&1; dpkg-query -W orca-ide" > "$OUT/install.txt" 2>&1
 if grep -q '^orca-ide' "$OUT/install.txt"; then

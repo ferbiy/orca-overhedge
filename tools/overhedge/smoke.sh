@@ -19,7 +19,7 @@ while [ $# -gt 0 ]; do case "$1" in --control) CTRL=$2; shift ;; *) echo "unknow
 one() { # <label> <deb>
   local l=$1 d=$2 out=$OVH_HOME/smoke/$1 c=ovh-smoke-$1
   rm -rf "$out"; mkdir -p "$out"; docker rm -f "$c" >/dev/null 2>&1
-  docker run -d --name "$c" --cpus "${CPUS:-3}" --memory 8g --network bridge \
+  docker run -d --name "$c" --cpus "${CPUS:-3}" --memory 8g ${OVH_DOCKER_CGROUP:+--cgroup-parent "$OVH_DOCKER_CGROUP"} --network bridge \
     -v "$OVH_ARTIFACTS":/artifacts:ro -v "$here":/scripts:ro ubuntu:24.04 sleep infinity >/dev/null
   docker exec "$c" bash -lc "export DEBIAN_FRONTEND=noninteractive; apt-get update -qq && apt-get install -y -qq /artifacts/$d procps git iproute2 >/dev/null 2>&1; useradd -m tester; dpkg-query -W orca-ide" > "$out/install.txt" 2>&1
   u() { docker exec -u tester -e HOME=/home/tester -e LIBGL_ALWAYS_SOFTWARE=1 -w /home/tester "$c" bash -lc "$1"; }

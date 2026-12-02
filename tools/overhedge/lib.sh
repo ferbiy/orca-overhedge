@@ -181,3 +181,46 @@ ovh_gate_override_log() {
   printf '%s\t%s\tby=%s\tuser=%s\twhat=%s\twhy=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" \
     "${SUDO_USER:-$(id -un)}" "$4" "$(printf '%s' "$3" | tr '\t\n' '  ')" >> "$OVH_GATE_DIR/overrides.log"
 }
+
+# ---- remote gate host (gate.sh, gate-post-ci.sh) ----------------------------------------------
+# With GATE_REMOTE set in update.conf the gates' Docker work runs on that host (the shared CI
+# server ovh-ci-1, user ci-orca-overhedge) instead of here; orca-ide keeps driving them and keeps
+# the records, run dirs and contact sheets. Nothing secret goes there: the source is cloned from
+# the public fork, scripts / visual baseline / debs are copied in with rsync. See UPDATE-RUNBOOK 4.6.2.
+#   GATE_REMOTE=ci-orca-overhedge@<address>       empty (default) = run here
+#   GATE_REMOTE_KEY=$HOME/.ssh/ci-orca-overhedge  ssh key for that user
+#   GATE_REMOTE_HOME=/home/ci-orca-overhedge/overhedge-build
+#   GATE_REMOTE_CPUS=6  GATE_REMOTE_MEMORY=20g     the pre-merge container's limits there
+#   GATE_REMOTE_CGROUP=ci-orca-overhedge.slice     cgroup parent of every container there (the
+#                                                  slice caps them all together: CPU and memory)
+#   GATE_REMOTE_FALLBACK=local                     remote unreachable: local (run here) | fail
+GATE_REMOTE=${GATE_REMOTE:-}
+GATE_REMOTE_KEY=${GATE_REMOTE_KEY:-$HOME/.ssh/ci-orca-overhedge}
+GATE_REMOTE_HOME=${GATE_REMOTE_HOME:-/home/ci-orca-overhedge/overhedge-build}
+GATE_REMOTE_CPUS=${GATE_REMOTE_CPUS:-6}
+GATE_REMOTE_MEMORY=${GATE_REMOTE_MEMORY:-20g}
+GATE_REMOTE_CGROUP=${GATE_REMOTE_CGROUP:-ci-orca-overhedge.slice}
+GATE_REMOTE_FALLBACK=${GATE_REMOTE_FALLBACK:-local}
+
+ovh_rssh_opts() { printf '%s' "-i $GATE_REMOTE_KEY -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=6"; }
+# ovh_rssh <command string>: runs it on the gate host (login shell not needed; plain bash).
+ovh_rssh() {
+  # shellcheck disable=SC2046
+  ssh $(ovh_rssh_opts) "$GATE_REMOTE" "$@"
+}
+# ovh_rsync <rsync args...>: rsync over the same ssh options (remote paths as $GATE_REMOTE:<path>).
+ovh_rsync() { rsync -a -e "ssh $(ovh_rssh_opts)" "$@"; }
+
+# ovh_gate_where: prints "remote" when GATE_REMOTE is set and answers with a working Docker,
+# "local" when it is unset (or unreachable with GATE_REMOTE_FALLBACK=local), "none" otherwise.
+ovh_gate_where() {
+  [ -n "$GATE_REMOTE" ] || { echo local; return 0; }
+  if ovh_rssh 'docker info >/dev/null 2>&1 && echo ok' 2>/dev/null | grep -qx ok; then echo remote; return 0; fi
+  echo "gate host $GATE_REMOTE unreachable or without Docker" >&2
+  if [ "$GATE_REMOTE_FALLBACK" = local ]; then echo "running here instead (GATE_REMOTE_FALLBACK=local)" >&2; echo local; else echo none; fi
+}
+
+# ovh_remote_sync_scripts <local scripts dir>: mirrors this tooling to $GATE_REMOTE_HOME/scripts.
+ovh_remote_sync_scripts() {
+  ovh_rssh "mkdir -p '$GATE_REMOTE_HOME/scripts'" && ovh_rsync --delete --exclude '*.conf' "$1/" "$GATE_REMOTE:$GATE_REMOTE_HOME/scripts/"
+}
