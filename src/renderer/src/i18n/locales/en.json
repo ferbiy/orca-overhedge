@@ -213,6 +213,22 @@
         "pairedServer": "paired server",
         "serverChats": "server chats"
       }
+    },
+    "decisions": {
+      "answer": "Answer…",
+      "answered": "Answered:",
+      "answersLabel": "Answers to decision {{value0}}",
+      "barLabel": "Decisions waiting for your answer",
+      "barProgress": "{{value0}} of {{value1}} answered",
+      "barProgressShort": "{{value0}}/{{value1}}",
+      "barTitle": "Needs your decision",
+      "cardLabel": "Decision {{value0}}:",
+      "chipTitle": "Put \"{{value0}}. {{value1}}\" in your reply",
+      "notAnswered": "Not answered yet:",
+      "other": "Other…",
+      "otherLabel": "Other answer to \"{{value0}}\"",
+      "show": "Show",
+      "showLabel": "Show decision {{value0}}"
     }
   },
   "agentLaunch": {

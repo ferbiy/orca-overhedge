@@ -157,6 +157,10 @@ Remote Control test. Then the `overhedge/peers` code commits were cherry-picked 
   hub) is rate limited per (sender, recipient) and audited without bodies; a server can reach a
   chat on another server it is not paired with through the desktop as hub, after the founder
   allows that server pair once. See "Chat send limits and hub relay" below.
+- Decisions in native chats: an agent marks what it needs the person to decide with
+  `> [!DECISION]` blocks; the chat draws each as a card with quick answers that write `1. <answer>`
+  into the composer, and a "Needs your decision" bar above the composer. See "Decision cards and
+  bar" below.
 - Server → Mac chat delivery: a chat on a paired server messages a chat on the desktop that pulls
   from it (`orca chat send --to "<name>@<Mac>"`, over a chat-capable `--on-client`), once a person
   on the Mac allowed that server; mail for an away Mac waits up to 24 h. See "Server → Mac chat
@@ -842,6 +846,33 @@ usage gauge (now `w-96`); the Move dialog's footer said "1 terminals" (now `move
 Upstream files touched: `src/renderer/src/i18n/locales/en.json` (our `overhedge.moveChats` block:
 `counts` replaced by `countChat`/`countChats`/`countTerminal`/`countTerminals`, +3 lines).
 
+## Chat header buttons (branch `overhedge/header-buttons`)
+
+Built 2026-12-01 (founder request: the native chat header buttons were too small and looked
+glued together).
+
+**What it does.** In the native chat pane header only, every button (upstream hand off, resume in
+CLI, split, settings; our account pill, Remote Control, Send to chat) is a 28px target with a 15px
+icon, with a 3px gap between buttons, instead of the chromeless 18px-wide strip with 12px icons
+and no gap. The account pill keeps its name (it was squeezed to 18px before) and the Remote
+Control dot sits inside its own button. Below a 320px-wide pane the row goes back to 24px buttons,
+13px icons and a 1px gap, and the pill caps at 72px, so it never runs over the title. The header
+is chromeless (a transparent, click-through row over the transcript): its own height grows to
+30px; the transcript offset and the find bar still read the pane's 24px, so nothing under it moves.
+
+**How.** One fork stylesheet, `src/renderer/src/assets/overhedge.css`, scoped to a pane title bar
+holding our slot's hidden marker `[data-overhedge-chat-header]` (rendered by
+`OverhedgeChatHeaderControls`). Terminal title overlays also carry `data-chromeless` and
+`data-pane-title-surface`, so the marker is what tells the chat header apart; terminal titles are
+untouched. Every `:has()` is anchored on `.pane-title-bar` (passes `check:has-restyle-scope`).
+
+**Files.** `src/renderer/src/assets/overhedge.css` (new), `chat-header/OverhedgeChatHeaderControls.tsx`
+(the marker), `remote-control/OverhedgeRemoteControlButton.tsx` (dot inset 4px),
+`chat-header/OverhedgeChatHeader.fixture.tsx` (the whole header row at 720/300/240px; before/after
+screenshots in `decisions/visual-and-routing/screenshots/header-*.png`, outside the repo).
+
+Upstream files touched: `src/renderer/src/assets/main.css` (`@import './overhedge.css';`, 1 line).
+
 ## Move chats to account dialog (branch `overhedge/move-dialog`)
 
 Built 2026-11-30 (spec: `decisions/visual-and-routing/features-ui.md` §3.3, P1; wording from
@@ -1076,6 +1107,89 @@ paired with each other.
     `paired-server-ask-import.ts`; this feature touches neither. Both share `orca chat send`: a send
     goes local, `--on` (paired server), `--on-client` (a desktop that pulls from this host) or through
     the hub, and the limits apply to all four.
+
+## Decision cards and bar (branch `overhedge/decisions`)
+
+Built 2026-12-01 (variants B + D of the founder's decision-UI mockups).
+
+**What it does.** An agent reply stays one message, but the parts that need the person's decision
+draw differently in a native (structured) chat:
+
+- **B, in the message:** each decision block is a card: its number, the question (its own markdown,
+  e.g. inline code), the suggested answers as pills, and "Other…" ("Answer…" when there are no
+  suggestions). A pill writes `N. <answer>` into the chat's composer draft and never sends; picking
+  another answer for the same decision replaces that line, so several picks build one reply. The
+  picked pill fills with a check. "Other…" adds an empty `N. ` line (or keeps the existing one) and
+  focuses the composer. Works for history and reloaded messages: cards are drawn from the text.
+- **D, above the composer:** while the latest assistant message has decisions and the person has not
+  replied since (and the agent is not working on a turn), a compact bar shows the count, one line
+  per decision (question shortened), a check once the draft holds that decision's answer line, and
+  "Show ↑", which scrolls to the card and focuses it. Under 360px the bar's "1 of 2 answered" reads
+  "1/2" and the card's pills drop their indent (container queries). It goes away once the person sends anything
+  (or a new turn starts).
+
+**Marker grammar** (`src/shared/overhedge-decisions/decision-grammar.ts`):
+
+```
+> [!DECISION]
+> Drop the old users_old table now, or keep it 30 days?
+> - Drop now
+> - Keep 30 days
+```
+
+- A top-level blockquote whose first line is exactly `[!DECISION]` (any case, nothing else on it).
+- Then the question: one or more lines, not empty.
+- Then optionally one list (`-`, `*`, `+` or `1.`), last in the block: 0 to 8 suggested answers, one
+  line each.
+- Anything else (no question, a nested list, text after the list, the marker sharing its line, more
+  than 8 options, inside a list or code block) is not a decision and stays the quote it is.
+- Decisions are numbered 1, 2, ... in message order; the person answers with lines `1. <answer>`.
+- Never guessed from text: no `?` heuristics. In the CLI, a terminal chat, a mobile client, an
+  official or older Orca build, the block reads as an ordinary quote.
+
+**Teaching the agent.** Native Claude chats get a short "Decisions in this Orca chat" section
+appended to the instructions Orca already appends to Claude's system prompt
+(`claudeBotSessionOptions`: despite its name it runs for every structured Claude session, normal
+chats, coordinators and workers alike, because `claudeStructuredLaunchPart` spreads it into the
+launch options unconditionally and that is the one launch part of the one structured Claude adapter;
+pinned by `src/main/overhedge-decisions/claude-decision-launch.test.ts`). Terminal Claude (including
+a worker started as a terminal tab), Codex and other agents are not taught (harmless: they never
+write the block; if they do, it still renders).
+
+**How to use.** Nothing to switch on: ask Claude in a native chat for something with open choices;
+its decisions show as cards. Click answers (or "Other…" and type), then send the reply as usual.
+
+**Where it draws.** Only an assistant row of a structured chat's transcript (where the chat's draft
+scope is known through the visual owner), never in a subagent's read-only sheet, a user message or
+agent mail; there the block stays a quote. Cards are numbered by source line, so a reply rendered
+block by block while it streams numbers the same as the finished one.
+
+**Files.** `src/shared/overhedge-decisions/decision-grammar.ts` (+ test: grammar, several blocks,
+no options, malformed → plain quote); `src/main/overhedge-decisions/claude-decision-instructions.ts`
+(+ test: the taught example parses), `claude-decision-launch.test.ts`; `src/renderer/src/components/overhedge/decisions/`:
+`remark-overhedge-decisions.ts` (marks blocks), `decision-markdown-extension.tsx` (card or upstream
+quote), `OverhedgeDecisionCard.tsx` (+ render test: numbering, block-by-block numbering, pill
+writes/replaces the draft line, quote fallbacks, non-decision text unchanged),
+`decision-message-context.ts`, `OverhedgeDecisionScope.tsx` (scope + the row's drop-in
+`OverhedgeDecisionPacedMarkdown`), `decision-draft.ts` (+ test: insert/replace/Other/answered),
+`use-decision-draft.ts` (reads/writes the composer's own draft store), `decision-bar-model.ts`
+(+ test: bar visibility), `OverhedgeDecisionBar.tsx`, `OverhedgeDecisionComposer.tsx` (composer
+drop-in with the bar), `OverhedgeDecisions.fixture.tsx` (screenshots
+`decisions/visual-and-routing/screenshots/decisions-*.png`, light + dark).
+
+Upstream files touched: `NativeChatMarkdown.tsx` (import + `return withOverhedgeDecisions({…})`,
+3 lines), `NativeChatAssistantMessageRow.tsx` (import swapped, `OverhedgeDecisionPacedMarkdown` in
+place of `NativeChatPacedMarkdown`, one `decisions` prop; 3 lines),
+`pane/dock/NativeChatStructuredDockFooter.tsx` (upstream 1.4.285 moved the structured composer
+here: one import added, upstream's composer import made type-only, `OverhedgeDecisionComposer` in
+place of `NativeChatComposer`; 3 lines),
+`claude-bot-session-options.ts` (import + wrap of the instructions read, 4 lines), `en.json`
+(`overhedge.decisions` keys).
+
+Limits: a pill rewrites the draft as text, so a pill already in the draft (a file or agent
+reference) becomes its plain token text; "Show ↑" only reaches a card that is mounted (the latest
+reply normally is); mobile shows the quote. No RPC, so nothing to hide on `method_not_found`. Not
+verified live in a real chat (fixtures and unit tests only).
 
 ## Build a commit
 
