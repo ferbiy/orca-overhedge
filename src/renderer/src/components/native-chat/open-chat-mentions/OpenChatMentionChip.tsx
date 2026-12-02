@@ -26,8 +26,9 @@ import {
   type OpenChatMentionBlock
 } from './open-chat-mention-target'
 
+// Its own tint and hairline: the bubble's surface is the accent colour in light themes.
 const CHIP =
-  'mx-px inline-flex max-w-full items-baseline gap-1 rounded-sm bg-accent px-1 align-baseline font-medium text-foreground'
+  'mx-px inline-flex max-w-[min(100%,18rem)] items-baseline gap-1 rounded-sm bg-foreground/[0.07] px-1 align-baseline font-medium ring-1 ring-inset ring-foreground/10'
 
 /** The open tab of the mentioned chat as `worktreeId\0tabId`, or null; a string keeps the store
  *  selector stable. */
@@ -133,7 +134,7 @@ function MentionChip({
             onClick={open}
             className={cn(
               CHIP,
-              'cursor-pointer border-0 outline-none hover:bg-accent/70 hover:underline focus-visible:ring-1 focus-visible:ring-ring'
+              'cursor-pointer border-0 text-foreground outline-none hover:bg-foreground/[0.12] focus-visible:ring-ring'
             )}
           >
             {content}
@@ -143,7 +144,9 @@ function MentionChip({
       <TooltipContent side="top" className="max-w-72">
         <div className="font-medium">{mention.label}</div>
         <div>{facts}</div>
-        {reason ? <div className="opacity-80">{reason}</div> : null}
+        <div className="opacity-80">
+          {reason ?? t('overhedge.chatMentions.chipOpen', 'Click to open this chat')}
+        </div>
       </TooltipContent>
     </Tooltip>
   )
