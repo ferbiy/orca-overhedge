@@ -18,8 +18,10 @@ function harness(initial: string | null = null) {
   const writes: string[] = []
   const timers: (() => void)[] = []
   const ledger = new ClaudeAccountLedger({
-    read: () => initial,
-    write: (contents) => writes.push(contents),
+    read: async () => initial,
+    write: async (contents) => {
+      writes.push(contents)
+    },
     now: () => clock,
     schedule: (fn) => timers.push(fn)
   })
@@ -29,7 +31,10 @@ function harness(initial: string | null = null) {
     advance: (ms: number) => {
       clock += ms
     },
-    runTimers: () => timers.splice(0).forEach((fn) => fn())
+    runTimers: async () => {
+      timers.splice(0).forEach((fn) => fn())
+      await Promise.resolve()
+    }
   }
 }
 
@@ -48,21 +53,24 @@ describe('parseClaudeTranscriptPath', () => {
 })
 
 describe('ClaudeAccountLedger', () => {
-  it('records each session and folder once and writes after the debounce', () => {
+  it('records each session and folder once, also before the file is read, and writes after the debounce', async () => {
     const h = harness()
     h.ledger.record('s1', path(WORK, 's1'))
+    expect(h.ledger.entries()).toHaveLength(0)
+    await h.ledger.whenLoaded()
     h.ledger.record('s1', path(WORK, 's1'))
     expect(h.ledger.entries()).toHaveLength(1)
     expect(h.writes).toHaveLength(0)
-    h.runTimers()
+    await h.runTimers()
     const saved = parseClaudeAccountLedger(h.writes[0])
     expect(saved?.entries).toEqual([
       { id: 's1', file: null, home: WORK, firstSeenAt: 1_000, lastSeenAt: 1_000 }
     ])
   })
 
-  it('keeps a session that moved accounts under both folders and moves lastSeen slowly', () => {
+  it('keeps a session that moved accounts under both folders and moves lastSeen slowly', async () => {
     const h = harness()
+    await h.ledger.whenLoaded()
     h.ledger.record('s1', path(SYSTEM, 'file-1'))
     h.advance(30_000)
     h.ledger.record('s1', path(SYSTEM, 'file-1'))
@@ -75,7 +83,7 @@ describe('ClaudeAccountLedger', () => {
     expect(entries[0]).toMatchObject({ file: 'file-1', lastSeenAt: 91_000 })
   })
 
-  it('loads an existing ledger and drops the oldest past the cap', () => {
+  it('loads an existing ledger and drops the oldest past the cap', async () => {
     const entries = Array.from({ length: MAX_LEDGER_ENTRIES }, (_, index) => ({
       id: `s${index}`,
       file: null,
@@ -85,6 +93,7 @@ describe('ClaudeAccountLedger', () => {
     }))
     const h = harness(JSON.stringify({ version: 1, startedAt: 5, entries }))
     h.ledger.record('new', path(WORK, 'new'))
+    await h.ledger.whenLoaded()
     expect(h.ledger.entries()).toHaveLength(MAX_LEDGER_ENTRIES)
     expect(h.ledger.entries().some((entry) => entry.id === 's0')).toBe(false)
     expect(h.ledger.entries().some((entry) => entry.id === 'new')).toBe(true)

@@ -4,7 +4,7 @@
 // `transcript_path` still names the folder Claude was started with (`$CLAUDE_CONFIG_DIR`).
 // Written by the hook server's process, read by the usage service (same userData folder).
 // See OVERHEDGE.md, "Stats & Usage: period, all computers, accounts".
-import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 
 export const CLAUDE_ACCOUNT_LEDGER_FILE = 'overhedge-claude-account-ledger.json'
@@ -84,10 +84,12 @@ export function parseClaudeAccountLedger(text: string | null): ClaudeAccountLedg
   }
 }
 
-export function readClaudeAccountLedger(userDataPath: string): ClaudeAccountLedgerFile | null {
+export async function readClaudeAccountLedger(
+  userDataPath: string
+): Promise<ClaudeAccountLedgerFile | null> {
   try {
     return parseClaudeAccountLedger(
-      readFileSync(join(userDataPath, CLAUDE_ACCOUNT_LEDGER_FILE), 'utf8')
+      await readFile(join(userDataPath, CLAUDE_ACCOUNT_LEDGER_FILE), 'utf8')
     )
   } catch {
     return null
@@ -95,14 +97,17 @@ export function readClaudeAccountLedger(userDataPath: string): ClaudeAccountLedg
 }
 
 export type ClaudeAccountLedgerIo = {
-  read(): string | null
-  write(contents: string): void
+  read(): Promise<string | null>
+  write(contents: string): Promise<void>
   now(): number
   schedule(fn: () => void, ms: number): void
 }
 
 export class ClaudeAccountLedger {
   private file: ClaudeAccountLedgerFile | null = null
+  private loading: Promise<void> | null = null
+  /** Hooks seen before the file was read; applied once it is. */
+  private pending: { sessionId: string; home: string; file: string; at: number }[] = []
   private readonly byKey = new Map<string, ClaudeAccountLedgerEntry>()
   private writeScheduled = false
 
@@ -114,52 +119,75 @@ export class ClaudeAccountLedger {
     if (!parsed || !sessionId) {
       return
     }
-    const file = this.load()
-    const now = this.io.now()
-    const key = `${sessionId}\u0000${parsed.home}`
+    const seen = { sessionId, home: parsed.home, file: parsed.file, at: this.io.now() }
+    if (!this.file) {
+      this.pending.push(seen)
+      void this.whenLoaded()
+      return
+    }
+    if (this.apply(this.file, seen)) {
+      this.scheduleWrite()
+    }
+  }
+
+  whenLoaded(): Promise<void> {
+    this.loading ??= this.io
+      .read()
+      .catch(() => null)
+      .then((text) => {
+        const file = parseClaudeAccountLedger(text) ?? {
+          version: LEDGER_VERSION,
+          startedAt: this.io.now(),
+          entries: []
+        }
+        for (const entry of file.entries) {
+          this.byKey.set(`${entry.id}\u0000${entry.home}`, entry)
+        }
+        this.file = file
+        const changed = this.pending.map((seen) => this.apply(file, seen)).some(Boolean)
+        this.pending = []
+        if (changed) {
+          this.scheduleWrite()
+        }
+      })
+    return this.loading
+  }
+
+  /** Empty until loaded. */
+  entries(): readonly ClaudeAccountLedgerEntry[] {
+    return this.file?.entries ?? []
+  }
+
+  async flush(): Promise<void> {
+    if (this.file) {
+      await this.io.write(JSON.stringify(this.file))
+    }
+  }
+
+  private apply(
+    file: ClaudeAccountLedgerFile,
+    seen: { sessionId: string; home: string; file: string; at: number }
+  ): boolean {
+    const key = `${seen.sessionId}\u0000${seen.home}`
     const existing = this.byKey.get(key)
     if (existing) {
-      if (now - existing.lastSeenAt < LAST_SEEN_STEP_MS) {
-        return
+      if (seen.at - existing.lastSeenAt < LAST_SEEN_STEP_MS) {
+        return false
       }
-      existing.lastSeenAt = now
-    } else {
-      const entry: ClaudeAccountLedgerEntry = {
-        id: sessionId,
-        file: parsed.file === sessionId ? null : parsed.file,
-        home: parsed.home,
-        firstSeenAt: now,
-        lastSeenAt: now
-      }
-      file.entries.push(entry)
-      this.byKey.set(key, entry)
-      this.trim(file)
+      existing.lastSeenAt = seen.at
+      return true
     }
-    this.scheduleWrite()
-  }
-
-  entries(): readonly ClaudeAccountLedgerEntry[] {
-    return this.load().entries
-  }
-
-  flush(): void {
-    if (this.file) {
-      this.io.write(JSON.stringify(this.file))
+    const entry: ClaudeAccountLedgerEntry = {
+      id: seen.sessionId,
+      file: seen.file === seen.sessionId ? null : seen.file,
+      home: seen.home,
+      firstSeenAt: seen.at,
+      lastSeenAt: seen.at
     }
-  }
-
-  private load(): ClaudeAccountLedgerFile {
-    if (!this.file) {
-      this.file = parseClaudeAccountLedger(this.io.read()) ?? {
-        version: LEDGER_VERSION,
-        startedAt: this.io.now(),
-        entries: []
-      }
-      for (const entry of this.file.entries) {
-        this.byKey.set(`${entry.id}\u0000${entry.home}`, entry)
-      }
-    }
-    return this.file
+    file.entries.push(entry)
+    this.byKey.set(key, entry)
+    this.trim(file)
+    return true
   }
 
   private trim(file: ClaudeAccountLedgerFile): void {
@@ -179,11 +207,9 @@ export class ClaudeAccountLedger {
     this.writeScheduled = true
     this.io.schedule(() => {
       this.writeScheduled = false
-      try {
-        this.flush()
-      } catch (error) {
+      this.flush().catch((error: unknown) => {
         console.warn('[overhedge-usage] Could not save the Claude account ledger:', error)
-      }
+      })
     }, WRITE_DEBOUNCE_MS)
   }
 }

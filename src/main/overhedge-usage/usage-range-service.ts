@@ -158,7 +158,7 @@ export async function answerOverhedgeUsageRange(
   if (claude?.status !== 'ok' || !Array.isArray(sessions)) {
     return { providers, claudeAccounts: null }
   }
-  const ledger = readClaudeAccountLedger(userDataPath)
+  const ledger = await readClaudeAccountLedger(userDataPath)
   const totals = claudeSummaryTotals(claude)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: A supported Claude cache (schema 6/7) stores ClaudeUsageSession rows.
   const claudeSessions = sessions as ClaudeAccountSession[]

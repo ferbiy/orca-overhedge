@@ -1,9 +1,9 @@
 // Overhedge: the hook server's slot into the Claude account ledger (claude-account-ledger.ts).
 // Called once per accepted Claude hook; never throws into hook handling.
 import { join } from 'node:path'
-import { readFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { writeFileAtomically } from '../filesystem/atomic-file-publication'
 import { CLAUDE_ACCOUNT_LEDGER_FILE, ClaudeAccountLedger } from './claude-account-ledger'
 
 let ledger: ClaudeAccountLedger | null = null
@@ -25,14 +25,17 @@ function hostLedger(): ClaudeAccountLedger | null {
     }
     const filePath = join(dataPath, CLAUDE_ACCOUNT_LEDGER_FILE)
     ledger = new ClaudeAccountLedger({
-      read: () => {
+      read: () => readFile(filePath, 'utf8').catch(() => null),
+      write: async (contents) => {
+        // Temp file + rename, so the usage service never reads a torn ledger.
+        const temporary = `${filePath}.${process.pid}.${randomUUID()}.tmp`
         try {
-          return readFileSync(filePath, 'utf8')
-        } catch {
-          return null
+          await writeFile(temporary, contents, { encoding: 'utf8', mode: 0o600 })
+          await rename(temporary, filePath)
+        } finally {
+          await rm(temporary, { force: true }).catch(() => undefined)
         }
       },
-      write: (contents) => writeFileAtomically(filePath, contents, { mode: 0o600 }),
       now: () => Date.now(),
       schedule: (fn, ms) => {
         const timer = setTimeout(fn, ms)

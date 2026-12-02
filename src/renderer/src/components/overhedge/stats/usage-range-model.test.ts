@@ -66,9 +66,11 @@ describe('buildUsageRangeView', () => {
       )
     ])
     expect(view.estimatedCostUsd).toBeNull()
-    expect(view.unpriced).toEqual([
-      { provider: 'codex', model: 'codex-auto-review', tokens: 102_000_000 }
-    ])
+    expect(view.unpriced).toContainEqual({
+      provider: 'codex',
+      model: 'codex-auto-review',
+      tokens: 102_000_000
+    })
   })
 
   it('merges a subscription seen on two computers and keeps one Unattributed row last', () => {

@@ -4,6 +4,8 @@ import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translat
 import { formatUsageCost, formatUsageTokens } from '../../stats/usage-overview-model'
 import type { UsageRangeNotCounted, UsageRangeView } from './usage-range-model'
 import { UsageSectionHeading } from './usage-range-sections'
+import { boundHostList } from '../../host-picker/bounded-host-list'
+import { HostListOverflowNote } from '../../host-picker/HostListOverflowNote'
 
 function shareWidth(part: number, whole: number): string {
   return `${whole > 0 && part > 0 ? Math.max((part / whole) * 100, 2) : 0}%`
@@ -29,6 +31,8 @@ function notCountedReason(item: UsageRangeNotCounted, t: Translate): string {
 export function UsageHostRows({ view }: { view: UsageRangeView }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
+  // Paired servers are few, but the list is still bounded like every host list.
+  const bounded = boundHostList(view.hosts.map((row) => ({ ...row, id: row.key, label: row.name })))
   return (
     <section className="space-y-2" data-overhedge-usage-hosts>
       <UsageSectionHeading
@@ -42,7 +46,7 @@ export function UsageHostRows({ view }: { view: UsageRangeView }): React.JSX.Ele
         )}
       />
       <div className="divide-y divide-border/50 rounded-lg border border-border/60 bg-card/40">
-        {view.hosts.map((host) => (
+        {bounded.shown.map((host) => (
           <div key={host.key} className="px-3 py-2">
             <div className="flex items-center justify-between gap-3 text-sm">
               <span className="min-w-0 truncate font-medium text-foreground">{host.name}</span>
@@ -64,6 +68,7 @@ export function UsageHostRows({ view }: { view: UsageRangeView }): React.JSX.Ele
             </div>
           </div>
         ))}
+        <HostListOverflowNote hiddenCount={bounded.hiddenCount} />
         {view.notCounted.length > 0 ? (
           <div className="px-3 py-2 text-xs text-muted-foreground" data-overhedge-usage-not-counted>
             <span className="font-medium text-foreground/80">
