@@ -15,8 +15,8 @@ and 8) are deterministic. Canonical copy: `docs/overhedge/UPDATE-RUNBOOK.md` on 
 | Releases | `github.com/ferbiy/orca-overhedge/releases`: one per verified port (deb, mac zip, Linux AppImage when built, `SHA256SUMS`; never updater metadata), marked latest, created by `release.sh` |
 | How `overhedge/main` moves | `promote.sh`: a merge commit with the old `overhedge/main` as first parent and the port head as second, whose tree is exactly the port head's tree. Append-only, no force push; `git log --first-parent overhedge/main` lists one "port to vX.Y.Z" per port plus fixes made between ports |
 | Patch description | `OVERHEDGE.md` on `overhedge/main`: what the patch adds, overlap with upstream, how the last port went |
-| CI | `overhedge-server-deb.yml` (server .deb), `overhedge-mac-app.yml` (ad-hoc signed macOS zip); both dispatched from `overhedge/ci` with `-f ref=<full sha>` |
-| Build host | orca-ide (Ubuntu 24.04 x86_64, 16 CPUs). Work dir `~/overhedge-build/` |
+| CI | one run of `overhedge-server-deb.yml` ("Overhedge server deb + mac app", dispatched from `overhedge/ci` with `-f ref=<full sha>`) qualifies the orcad template once and builds the server .deb (+ AppImage) and, through `overhedge-mac-app.yml` as a called workflow, the ad-hoc signed macOS zip; `overhedge-mac-app.yml` can still be dispatched on its own |
+| Build host | orca-ide (Ubuntu 24.04 x86_64, 16 CPUs). Work dir `~/overhedge-build/`. The gates' Docker work can run on the shared CI server ovh-ci-1 (section 4.6.2) |
 | Scripts | `~/overhedge-build/scripts/` (installed from `tools/overhedge/` by `install.sh`) |
 | Clone used by the automation | `~/overhedge-build/fork` (origin = fork, upstream = stablyai/orca, pre-push guard installed); port worktrees `~/overhedge-build/base-<id>` (detached at the upstream tag), `port-<id>` (branch `overhedge/port-<id>`), `ci` |
 | Artifacts | `~/overhedge-build/artifacts/` (+ `SHA256SUMS`), `old/`, `rollback/`, `mac/`, `linux/` (desktop AppImage) |
@@ -196,14 +196,28 @@ git -C ~/overhedge-build/port-<id> push origin <prefix>/port-<id>
 ~/overhedge-build/scripts/sync-ci.sh v<new> --commit     # upstream CI files on overhedge/ci -> v<new>
 git -C ~/overhedge-build/ci push origin overhedge/ci                    # skip in a rehearsal of the deployed release when nothing changed
 git -C ~/overhedge-build/port-<id> rev-parse HEAD             # -> <full sha>
-~/overhedge-build/scripts/ci-build.sh <full sha>
+~/overhedge-build/scripts/ci-build.sh <full sha> --post-ci-gate <new version>
 ```
 
 `sync-ci.sh` also reports whether upstream's `release-mac-build.yml` or `release-cut.yml` changed
 since the previous base: if so, compare their build steps with `overhedge-mac-app.yml` /
 `overhedge-server-deb.yml` and port the relevant step changes (same commit style:
-`ci(overhedge): ...`). `ci-build.sh` dispatches both workflows, waits (often 40-90 minutes), and
-prints `DEB_RUN DEB_RESULT DEB_ARTIFACT MAC_RUN MAC_RESULT MAC_ARTIFACT`.
+`ci(overhedge): ...`). `ci-build.sh` dispatches one run of `overhedge-server-deb.yml` (deb, AppImage
+and, unless `--no-mac`, the mac app through `overhedge-mac-app.yml` as a called workflow), waits
+(about 25 minutes), and prints `DEB_RUN DEB_RESULT DEB_ARTIFACT MAC_RUN MAC_RESULT MAC_ARTIFACT`
+(`MAC_RUN` = `DEB_RUN`: one run). In that run the orcad template qualification (16 jobs on 6
+platforms, about 8 minutes) runs once, next to the deb and mac jobs, which build the app meanwhile
+and wait for the `orcad-template` artifact only right before packaging (they fail as soon as a
+qualification lane fails). The deb and the mac zip carry the same build number.
+With `--post-ci-gate <version>`, as soon as the deb artifact is uploaded (before the AppImage,
+usually while the mac job still builds) it runs `fetch-and-verify.sh <run> <version>` and
+`gate-post-ci.sh` in the background and adds `GATE_POSTCI=pass|fail|not-run` and
+`GATE_POSTCI_LOG=<file>`; then 4.6 still fetches the AppImage and the mac zip (the deb is not
+downloaded again) and 4.6.1 only needs the pre-merge gate and `gate.sh --status`.
+Why the qualification lanes stay (Windows, Windows ARM, macOS Intel, Linux ARM, musl, glibc
+2.17): the template is what `orca serve` installs on SSH hosts of every platform, and its
+assembler refuses a template without every platform slot (`build:orcad-prebuilds --require-slots`),
+so a lane we do not ship a desktop build for still builds a slot the deb and the mac app carry.
 
 A failed CI run: read the failing job's log (`gh run view <id> -R ferbiy/orca-overhedge --log-failed | tail -200`).
 Infrastructure flakes (runner lost, download timeouts, the packaged node-pty floor smoke) -> re-run
@@ -214,7 +228,7 @@ the server deb: report it.
 ### 4.6 Verify the artifacts
 
 ```bash
-~/overhedge-build/scripts/fetch-and-verify.sh <DEB_RUN> <version> --mac-run <MAC_RUN>
+~/overhedge-build/scripts/fetch-and-verify.sh <DEB_RUN> <version> --mac-run <MAC_RUN>   # same run id twice
 ~/overhedge-build/scripts/static-compare.sh ~/overhedge-build/artifacts/<deb> <version>
 ~/overhedge-build/scripts/smoke.sh <id> <deb file name> --control orca-ide_<version>_amd64.deb
 ```
@@ -238,16 +252,17 @@ the server deb: report it.
 
 Nothing is released without a passing gate for **exactly** the commit the deb was built from
 (`g<sha10>` in its version). `release.sh` checks `~/overhedge-build/state/gate/<sha>/premerge.env`
-and `postci.env` for `RESULT=pass` and refuses otherwise (also with `--dry-run`). Both scripts run
-on orca-ide only, in Docker; they never touch the `orca-ide` service, `/usr/bin/orca*`,
-`~/.config/orca` or real chats.
+and `postci.env` for `RESULT=pass` and refuses otherwise (also with `--dry-run`). Both scripts are
+started on orca-ide and keep their records, run dirs and contact sheets there; their Docker work
+runs on orca-ide, or on the gate host when `GATE_REMOTE` is set (4.6.2). They never touch the
+`orca-ide` service, `/usr/bin/orca*`, `~/.config/orca` or real chats.
 
 In the scheduled port (this session), after 4.6 and before 4.7, on the port commit the deb was
 built from (`g<sha10>`):
 
 ```bash
 ~/overhedge-build/scripts/gate.sh <port sha> --auto        # base = upstream tag v<new>, visual tolerance 0.3%
-~/overhedge-build/scripts/gate-post-ci.sh <deb file name> <new version>
+~/overhedge-build/scripts/gate-post-ci.sh <deb file name> <new version>   # skip when ci-build.sh --post-ci-gate printed GATE_POSTCI=pass
 ~/overhedge-build/scripts/gate.sh --status <port sha>      # must print GATE OK before promote / release
 ```
 
@@ -260,9 +275,9 @@ By hand (a feature wave before or after the coordinator merges it):
 
 ```bash
 # before merging / promoting, on the commit that will be built (a branch name or a sha):
-~/overhedge-build/scripts/gate.sh <sha>          # ~25-40 min; GATE PASS / GATE FAIL + per-step lines
-# after ci-build.sh + fetch-and-verify.sh:
-~/overhedge-build/scripts/gate-post-ci.sh <deb file name> <version>   # ~10 min
+~/overhedge-build/scripts/gate.sh <sha>          # ~10-15 min (start it next to ci-build.sh); GATE PASS / GATE FAIL + per-step lines
+# after ci-build.sh + fetch-and-verify.sh (or let ci-build.sh --post-ci-gate <version> do it):
+~/overhedge-build/scripts/gate-post-ci.sh <deb file name> <version>   # ~5-8 min
 ~/overhedge-build/scripts/gate.sh --status <sha>  # both records; "GATE OK" when release.sh will accept
 ```
 
@@ -320,7 +335,43 @@ By hand (a feature wave before or after the coordinator merges it):
   appends the override to `state/gate/overrides.log` and `update-log.md`. Never use it to skip a
   red check.
 - Tests of the gate itself: `tools/overhedge/tests/run-gate-tests.sh` runs
-  `node --test visual/visual.test.mjs` and `tests/gate-tests.sh` in disposable containers on orca-ide.
+  `node --test visual/visual.test.mjs` and `tests/gate-tests.sh` in disposable containers (on
+  orca-ide, or copy `tools/overhedge` to the gate host and run it there).
+
+### 4.6.2 Gate host: the shared CI server ovh-ci-1
+
+orca-ide also serves the team's live `orca serve`, so the gates' heavy Docker work (the pre-merge
+`node:24` container: install, tc, lint, tests, mobile web, screenshots; the post-CI smoke and live
+E2E containers) can run on the shared CI server ovh-ci-1 (18 vCPU, 96 GB; rules:
+`decisions/ci/ovh-ci-1-shared-server.md`, change log: `orca-ide:/home/ubuntu/ci-server-projects.md`).
+orca-ide keeps driving the gates and keeps everything `release.sh` and `run-update.sh` read: the
+records (`state/gate/<sha>/`), the run dirs and contact sheets (`gate/runs/<sha>/`, copied back
+after the run) and the post-CI logs (`logs/gate-post-ci-<sha10>/`, with `smoke/` and
+`live-e2e-out/` copied back). Each record says `GATE_HOST=`.
+
+Settings in `~/overhedge-build/update.conf` (all optional; without `GATE_REMOTE` everything runs on
+orca-ide as before):
+
+```bash
+GATE_REMOTE=ci-orca-overhedge@<ovh-ci-1 address>   # address: column 9 of
+                                                   # ~/workflow-handover-2026-11-18/lanes/57-ci-server/instance.txt
+GATE_REMOTE_KEY=$HOME/.ssh/ci-orca-overhedge       # key pair on orca-ide only; public key on ovh-ci-1
+GATE_REMOTE_FALLBACK=local                         # ovh-ci-1 unreachable: local (run here) | fail
+GATE_REMOTE_CPUS=6 GATE_REMOTE_MEMORY=20g          # the pre-merge container's limits there
+```
+
+On ovh-ci-1 (set up 2026-12-02): user `ci-orca-overhedge` (group `docker`, no runner, no secrets:
+the source is cloned from the public fork, scripts / visual baseline / the deb are copied in with
+rsync), work dir `/home/ci-orca-overhedge/overhedge-build/` (`gate/src`, `gate/runs/<sha>` (last 5),
+`scripts/`, `visual-baseline/`, `artifacts/` (last 3 debs), `smoke/`, `live-e2e/`, `cache/pnpm-store`
+and `cache/ms-playwright` as bind mounts: the server's daily prune removes idle named volumes), and
+the systemd slice `ci-orca-overhedge.slice` (`CPUQuota=600%`, `MemoryHigh=24G`, `MemoryMax=28G`)
+that every one of its containers joins (`--cgroup-parent`), so all of them together stay within 6
+CPUs and 28 GB next to the Overhedge runners `ci-r1..r6`, which nothing here touches. Never run a
+global `docker system prune` there. On ovh-ci-1 the smoke and live E2E containers (3 CPUs each)
+run side by side; on orca-ide they stay one after the other.
+
+Measured (build 47's commit `0e37c74d6f`, 2026-12-02): see the table in 10a.
 
 ### 4.7 Go / no-go
 

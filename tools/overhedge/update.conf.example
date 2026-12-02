@@ -24,3 +24,11 @@ CLAUDE_MAX_HOURS=10
 
 # Notifier: a shell command; gets the subject as $1 and the body on stdin. Empty = log file only.
 NOTIFY_CMD=
+
+# Gate host (UPDATE-RUNBOOK 4.6.2): run the gates' Docker work on the shared CI server ovh-ci-1
+# instead of here. Records, run dirs and contact sheets stay here. Empty = run here.
+#GATE_REMOTE=ci-orca-overhedge@<ovh-ci-1 address>
+#GATE_REMOTE_KEY=$HOME/.ssh/ci-orca-overhedge
+#GATE_REMOTE_FALLBACK=local    # unreachable: local (run here) | fail
+#GATE_REMOTE_CPUS=6
+#GATE_REMOTE_MEMORY=20g
