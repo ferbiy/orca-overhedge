@@ -33,18 +33,36 @@ const store: Partial<AppState> = {
   activeGroupIdByWorktree: { [WT]: `group-${WT}` }
 }
 
+// Why: typing starts the palette's task-source search 600 ms later; the fixture has no task
+// sources, so the search failed and added "Some task sources could not be searched" whenever the
+// shot came after it. With no visible task providers no request is made and that row never shows.
+// Held by a subscription, not set once: settings can be written again after setup (seen on the
+// gate host); it ends when the next fixture replaces the store (this workspace is gone).
+function hideTaskProvidersWhileMounted(): void {
+  const enforce = (state: AppState): boolean => {
+    if (!state.unifiedTabsByWorktree[WT]?.some((tab) => tab.id === chat.id)) {
+      return false
+    }
+    if (state.settings && state.settings.visibleTaskProviders.length > 0) {
+      useAppStore.setState({ settings: { ...state.settings, visibleTaskProviders: [] } })
+    }
+    return true
+  }
+  enforce(useAppStore.getState())
+  const unsubscribe = useAppStore.subscribe((state) => {
+    if (!enforce(state)) {
+      unsubscribe()
+    }
+  })
+}
+
 function entries(query: string) {
   return defineFixture({
     width: 900,
     store,
     setup: () => {
       resetSendToChatStoreForTests(true)
-      // Why: typing starts the palette's task-source search 600 ms later; with no task sources in
-      // the fixture it fails and adds "Some task sources could not be searched", so the shot
-      // depended on timing. No visible task providers: no request is made, no status row ever.
-      useAppStore.setState((state) =>
-        state.settings ? { settings: { ...state.settings, visibleTaskProviders: [] } } : {}
-      )
+      hideTaskProvidersWhileMounted()
     },
     render: () => <WorktreeJumpPalette />,
     interact: async (frame) => {
