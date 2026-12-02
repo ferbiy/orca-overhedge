@@ -62,7 +62,8 @@ else
     (pnpm exec playwright-core install --with-deps chromium-headless-shell || npx -y playwright@1.64.1 install --with-deps chromium-headless-shell) > "$R/playwright-install.log" 2>&1 || { echo "playwright install failed"; tail -20 "$R/playwright-install.log"; return 1; }
     # Fork fixtures: ids under overhedge/ or files under a fork-owned overhedge/ folder.
     pnpm --silent fixtures:shot --list > "$R/fixtures-all.txt" || return 1
-    awk -F'\t' -v pat="${GATE_FIXTURE_PATTERN:-overhedge}" '$1 ~ "^" pat "/" || $2 ~ "/" pat "/" {print $1}' "$R/fixtures-all.txt" | sort -u > "$R/fixtures.txt"
+    # Plus every fixture of a *.fixture.tsx the fork adds or changes against upstream (gate.sh).
+    bash /gate-tools/select-fixtures.sh "$R/fixtures-all.txt" "$R/fixture-files.txt" "${GATE_FIXTURE_PATTERN:-overhedge}" > "$R/fixtures.txt"
     echo "$(wc -l < "$R/fixtures.txt") fixtures"
     [ -s "$R/fixtures.txt" ] || { echo "no fork fixtures found"; return 1; }
     rm -rf "$R/shots"; mkdir -p "$R/shots"

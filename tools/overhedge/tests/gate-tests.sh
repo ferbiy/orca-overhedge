@@ -178,9 +178,24 @@ ovh_gate_record "$E" premerge fail "FAILED=lint"
 [ "$(ovh_gate_same_tree_pass "$R" "$C")" = "$D" ] && ok "a commit with its own failed record still finds the same-tree pass" || bad "same-tree lookup"
 ovh_gate_same_tree_pass "$R" 0000000000000000000000000000000000000000 >/dev/null && bad "unknown commit" || ok "an unknown commit carries nothing"
 
+# ---- which fixtures the gate shoots (select-fixtures.sh)
+printf '%s\t%s\n' \
+  overhedge/cmd-j/OverhedgeCmdJ:moveChats src/renderer/src/components/overhedge/cmd-j/OverhedgeCmdJ.fixture.tsx \
+  native-chat/open-chat-mentions/OpenChatMentionChips:chips src/renderer/src/components/native-chat/open-chat-mentions/OpenChatMentionChips.fixture.tsx \
+  native-chat/open-chat-mentions/OpenChatMentionChips:chipsDark src/renderer/src/components/native-chat/open-chat-mentions/OpenChatMentionChips.fixture.tsx \
+  activity/sidebar/activity-inbox-v1:bellIdle src/renderer/src/components/activity/sidebar/activity-inbox-v1.fixture.tsx \
+  plugins/PluginThing:x src/renderer/src/components/overhedge/plugins/PluginThing.fixture.tsx > "$W/fixtures-all.txt"
+echo src/renderer/src/components/native-chat/open-chat-mentions/OpenChatMentionChips.fixture.tsx > "$W/fixture-files.txt"
+sel=$(bash "$T/select-fixtures.sh" "$W/fixtures-all.txt" "$W/fixture-files.txt" | tr '\n' ' ')
+[ "$sel" = "native-chat/open-chat-mentions/OpenChatMentionChips:chips native-chat/open-chat-mentions/OpenChatMentionChips:chipsDark overhedge/cmd-j/OverhedgeCmdJ:moveChats plugins/PluginThing:x " ] \
+  && ok "gate shoots overhedge/** plus every fixture of the fork's changed fixture files, nothing else" || bad "fixture selection" "$sel"
+sel=$(bash "$T/select-fixtures.sh" "$W/fixtures-all.txt" "$W/no-such-file.txt" | tr '\n' ' ')
+[ "$sel" = "overhedge/cmd-j/OverhedgeCmdJ:moveChats plugins/PluginThing:x " ] \
+  && ok "without a fixture-files list it shoots overhedge/** only (older runs)" || bad "fixture selection without list" "$sel"
+
 # ---- shellcheck
 if command -v shellcheck >/dev/null; then
-  if (cd "$T" && shellcheck -x gate.sh gate-inside.sh gate-post-ci.sh live-e2e.sh smoke.sh ci-build.sh fetch-and-verify.sh release.sh static-compare.sh lib.sh e2e/inside.sh e2e/claude-wrapper.sh tests/gate-tests.sh tests/run-gate-tests.sh) > "$W/sc.txt" 2>&1; then
+  if (cd "$T" && shellcheck -x gate.sh gate-inside.sh select-fixtures.sh gate-post-ci.sh live-e2e.sh smoke.sh ci-build.sh fetch-and-verify.sh release.sh static-compare.sh lib.sh e2e/inside.sh e2e/claude-wrapper.sh tests/gate-tests.sh tests/run-gate-tests.sh) > "$W/sc.txt" 2>&1; then
     ok "shellcheck clean"
   else bad "shellcheck" "$(head -30 "$W/sc.txt")"; fi
 else

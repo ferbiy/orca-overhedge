@@ -8,8 +8,9 @@
 #   install (frozen lockfile) · RPC params catalog up to date · pnpm tc · pnpm lint
 #   (ORCA_CODE_QUALITY_BASE = the base, below) · vitest on every fork test file (test files that
 #   differ from upstream v<version>) · pnpm run build:mobile-web · oxfmt --check on files changed
-#   since the base · component-fixture screenshots of every fork fixture (ids under overhedge/ or
-#   files under an overhedge/ folder), light + dark, scale 2 · visual diff against the baseline
+#   since the base · component-fixture screenshots of every fork fixture (ids under overhedge/,
+#   files under an overhedge/ folder, and every *.fixture.tsx the fork adds or changes against
+#   upstream v<version>, e.g. native-chat/...), light + dark, scale 2 · visual diff against the baseline
 #   (~/overhedge-build/visual-baseline): pixel diff, blank / tiny / size-jump renders, panels whose
 #   content touches their border (no padding).
 # Base: --base, else the merge base with origin/overhedge/main; when <sha> is already on
@@ -173,13 +174,15 @@ rm -rf "$RUN"; mkdir -p "$RUN" "$OVH_VISUAL_BASELINE"
 git -C "$SRC" diff --name-only --diff-filter=AMR "v$ver" "$sha" -- src config packages 2>/dev/null \
   | grep -E '\.test\.(ts|tsx)$' > "$RUN/tests.txt"
 git -C "$SRC" diff --name-only --diff-filter=AMR "$base" "$sha" -- src | grep -E '\.(ts|tsx|json)$' > "$RUN/fmt.txt"
+# Fixtures to shoot besides overhedge/**: the fork's own fixture files outside those folders.
+git -C "$SRC" diff --name-only --diff-filter=AMR "v$ver" "$sha" -- src | grep -E '\.fixture\.tsx$' > "$RUN/fixture-files.txt"
 if ! git -C "$SRC" checkout -q -f --detach "$sha" || ! git -C "$SRC" clean -q -ffdx -e node_modules; then
   echo "checkout of $sha failed (root-owned files? see $SRC)" >&2; exit 1
 fi
 {
   echo "SHA=$sha"; echo "BASE=$base"; echo "UPSTREAM=v$ver"
   echo "SUBJECT=$(git -C "$SRC" log -1 --format=%s "$sha")"
-  echo "TEST_FILES=$(grep -c . "$RUN/tests.txt")"; echo "FMT_FILES=$(grep -c . "$RUN/fmt.txt")"
+  echo "TEST_FILES=$(grep -c . "$RUN/tests.txt")"; echo "FMT_FILES=$(grep -c . "$RUN/fmt.txt")"; echo "FIXTURE_FILES=$(grep -c . "$RUN/fixture-files.txt")"
   echo "BASELINE=$(sed -n 's/^SHA=//p' "$OVH_VISUAL_BASELINE/BASELINE.txt" 2>/dev/null)"
 } > "$RUN/meta.env"
 log "gate $sha (base ${base:0:10}, upstream v$ver, $(grep -c . "$RUN/tests.txt") fork test files, $(grep -c . "$RUN/fmt.txt") changed files)"
@@ -215,7 +218,7 @@ git -C "$S" checkout -q -f --detach "$sha" && git -C "$S" clean -q -ffdx -e node
 [ -d "$R" ] && docker run --rm -v "$R":/x ubuntu:24.04 sh -c 'rm -rf /x/* /x/.[!.]*' >/dev/null 2>&1
 rm -rf "$R"; mkdir -p "$R"
 EOF
-  ovh_rsync "$RUN/tests.txt" "$RUN/fmt.txt" "$RUN/meta.env" "$GATE_REMOTE:$RR/" || rfail "copy the run inputs"
+  ovh_rsync "$RUN/tests.txt" "$RUN/fmt.txt" "$RUN/fixture-files.txt" "$RUN/meta.env" "$GATE_REMOTE:$RR/" || rfail "copy the run inputs"
   ovh_rssh bash -s -- "$RH" "$sha" "$base" "$visual" "$tol" "$GATE_REMOTE_CPUS" "$GATE_REMOTE_MEMORY" "$GATE_REMOTE_CGROUP" "${GATE_REMOTE_CPUSET:-none}" <<'EOF'
 RH=$1 sha=$2 base=$3 visual=$4 tol=$5 cpus=$6 mem=$7 cg=$8 cpuset=$9
 pin=(); [ "$cpuset" = none ] || pin=(--cpuset-cpus "$cpuset")

@@ -291,7 +291,10 @@ By hand (a feature wave before or after the coordinator merges it):
   (`ORCA_CODE_QUALITY_BASE` = the base), vitest on every fork test file (test files that differ from
   upstream `v<version>`), `pnpm run build:mobile-web` (catches zod locale tables reaching the
   mobile page), `oxfmt --check` on files changed since the base, then screenshots of every fork
-  component fixture (ids under `overhedge/`, files under an `overhedge/` folder), light and dark,
+  component fixture (ids under `overhedge/`, files under an `overhedge/` folder, and every
+  `*.fixture.tsx` the fork adds or changes against upstream `v<version>`, e.g.
+  `native-chat/open-chat-mentions/...`; `select-fixtures.sh`, list in the run's
+  `fixture-files.txt`), light and dark,
   scale 2, and the visual diff. Base: `--base <ref>`, else the merge base with `overhedge/main`, or
   the previous release tag when `<sha>` is already on `overhedge/main`. For a port commit pass
   `--base <port base>` if the default makes the format check cover the whole upstream diff.
@@ -314,6 +317,10 @@ By hand (a feature wave before or after the coordinator merges it):
   build 42). Contact sheet: `~/overhedge-build/gate/runs/<sha>/visual/index.html` (problems first,
   before / after / diff per changed screenshot; copy the folder to a Mac to view it:
   `scp -r orca-ide:overhedge-build/gate/runs/<sha>/visual .`).
+- A fixture newly covered (a new fork fixture file, or one outside `overhedge/` that the rule
+  above now picks up) comes in as NEW and fails the gate once: its first screenshots enter the
+  baseline only through `--accept-visual` by the founder or the coordinator (logged in
+  `state/gate/accepts.log`), never by an automated run or a worker.
 - Any changed, new or removed screenshot fails the gate (`GATE FAIL ... visual`). Look at the
   contact sheet. If every change is intended, approve it (a human, or the coordinator for a wave it
   reviewed):
