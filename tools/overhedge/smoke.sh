@@ -34,7 +34,7 @@ one() { # <label> <deb>
   u "cat serve.log" 2>&1 | ovh_redact > "$out/serve.log"
   u "cd ~/.config/orca/logs 2>/dev/null && for f in *; do echo \"== \$f\"; cat \"\$f\"; done" 2>&1 | ovh_redact > "$out/logs.txt"
   docker rm -f "$c" >/dev/null && echo "removed $c" >> "$out/uptime.txt"
-  echo "== $l: $(cat "$out/install.txt" | tail -1) | $(head -1 "$out/uptime.txt") | crash-ish lines: $(grep -ciE 'crash|fatal|uncaught' "$out/serve.log")"
+  echo "== $l: $(tail -1 "$out/install.txt") | $(head -1 "$out/uptime.txt") | crash-ish lines: $(grep -ciE 'crash|fatal|uncaught' "$out/serve.log")"
 }
 rc=0
 one "$L" "$DEB"

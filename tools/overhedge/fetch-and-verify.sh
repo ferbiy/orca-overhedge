@@ -55,7 +55,7 @@ if [ "$want" = "$got" ]; then echo "OK CI deb sha256 matches its .sha256"; else 
 [ "$(dpkg-deb -f "$A/$NAME.deb" Architecture)" = amd64 ] || { echo "FAIL architecture"; exit 1; }
 v=$(dpkg-deb -f "$A/$NAME.deb" Version)
 case "$v" in "$OFFV"+overhedge.*) ;; *) echo "FAIL version $v is not $OFFV+overhedge.*"; exit 1 ;; esac
-dpkg --compare-versions "$v" gt "$OFFV" && echo "OK $v > $OFFV" || { echo "FAIL $v does not sort above $OFFV"; exit 1; }
+if dpkg --compare-versions "$v" gt "$OFFV"; then echo "OK $v > $OFFV"; else echo "FAIL $v does not sort above $OFFV"; exit 1; fi
 (cd "$A" && sha256sum ./*.deb | sed 's# \./# #' > SHA256SUMS)
 echo "installed on host: $(ovh_installed_version)"
 

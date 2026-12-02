@@ -7,7 +7,7 @@
 # Covers: ovh_static_structural_missing, ovh_gate_record / ovh_gate_get / ovh_gate_check,
 # gate.sh --accept-visual refusals and acceptance, gate.sh --status, release.sh refusing a commit
 # without a passing gate (also --dry-run), passing with one, --override-gate needing --by and
-# logging, and shellcheck over every gate script.
+# logging, the remote gate host selection (ovh_gate_where) and shellcheck over every gate script.
 set -uo pipefail
 T=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)   # tools/overhedge (read-only is fine)
 W=$(mktemp -d); export OVH_HOME=$W/ovh HOME=$W/home
@@ -109,9 +109,23 @@ ovh_gate_record "$SHA" postci pass
 out=$("$T/release.sh" --deb "$DEB" --dry-run 2>&1); rc=$?
 [ $rc = 0 ] && grep -q "OK release gate passed for $SHA" <<<"$out" && ok "release.sh --dry-run passes with both gates" || bad "release with gate" "$rc $(tail -5 <<<"$out")"
 
+# ---- remote gate host selection (ssh is a stub: "up" answers ok, anything else fails)
+mkdir -p "$W/bin"
+cat > "$W/bin/ssh" <<'EOF'
+#!/bin/bash
+for a in "$@"; do case "$a" in *@up) echo ok; exit 0 ;; esac; done
+exit 255
+EOF
+chmod +x "$W/bin/ssh"
+where_with() { (PATH=$W/bin:$PATH; GATE_REMOTE=$1; GATE_REMOTE_FALLBACK=$2; ovh_gate_where 2>/dev/null); }
+[ "$(where_with "" local)" = local ] && ok "no GATE_REMOTE: the gate runs here" || bad "where unset"
+[ "$(where_with ci@up local)" = remote ] && ok "reachable GATE_REMOTE: the gate runs there" || bad "where remote"
+[ "$(where_with ci@down local)" = local ] && ok "unreachable GATE_REMOTE, fallback local: runs here" || bad "where fallback local"
+[ "$(where_with ci@down fail)" = none ] && ok "unreachable GATE_REMOTE, fallback fail: refuses" || bad "where fallback fail"
+
 # ---- shellcheck
 if command -v shellcheck >/dev/null; then
-  if (cd "$T" && shellcheck -x gate.sh gate-inside.sh gate-post-ci.sh live-e2e.sh release.sh static-compare.sh lib.sh e2e/inside.sh e2e/claude-wrapper.sh tests/gate-tests.sh tests/run-gate-tests.sh) > "$W/sc.txt" 2>&1; then
+  if (cd "$T" && shellcheck -x gate.sh gate-inside.sh gate-post-ci.sh live-e2e.sh smoke.sh ci-build.sh fetch-and-verify.sh release.sh static-compare.sh lib.sh e2e/inside.sh e2e/claude-wrapper.sh tests/gate-tests.sh tests/run-gate-tests.sh) > "$W/sc.txt" 2>&1; then
     ok "shellcheck clean"
   else bad "shellcheck" "$(head -30 "$W/sc.txt")"; fi
 else

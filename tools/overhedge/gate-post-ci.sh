@@ -37,6 +37,7 @@ log "post-CI gate $sha (build $n)"
 where=$(ovh_gate_where)
 [ "$where" != none ] || { echo "gate host $GATE_REMOTE unreachable (GATE_REMOTE_FALLBACK=$GATE_REMOTE_FALLBACK)" >&2; exit 1; }
 RH=$GATE_REMOTE_HOME
+if [ "$where" = remote ]; then gate_host=${GATE_REMOTE#*@}; else gate_host=$(hostname); fi
 if [ "$where" = remote ]; then
   log "smoke and live E2E on $GATE_REMOTE (cgroup $GATE_REMOTE_CGROUP)"
   # Keep the 3 newest debs there (ours only; the scripts dir is mirrored each run).
@@ -70,7 +71,7 @@ if [ "$where" = remote ]; then
   # The detail files (install, CLI matrix, serve logs, E2E output) next to the local logs.
   ovh_rsync "$GATE_REMOTE:$RH/smoke/gate-$sha10/" "$L/smoke/" 2>/dev/null
   ovh_rsync "$GATE_REMOTE:$RH/live-e2e/gate-$sha10/out/" "$L/live-e2e-out/" 2>/dev/null
-  echo "HOST=${GATE_REMOTE#*@}" > "$L/gate-host.txt"
+  echo "HOST=$gate_host" > "$L/gate-host.txt"
 fi
 if [ "$smoke" = 1 ]; then
   echo "$( [ $sm = 0 ] && echo PASS || echo FAIL ) smoke (exit $sm) — $L/smoke.txt"
@@ -82,10 +83,10 @@ echo "$( [ $le = 0 ] && echo PASS || echo FAIL ) live-e2e (exit $le, $(grep -E '
 [ $le = 0 ] || { failed="$failed live_e2e"; grep '^FAIL' "$L/live-e2e.txt" | head -10 | sed 's/^/        /'; }
 failed=${failed# }
 if [ -z "$failed" ]; then
-  ovh_gate_record "$sha" postci pass "DEB=$DEB" "BUILD=$n" "LOGS=$L" "GATE_HOST=$([ "$where" = remote ] && echo "${GATE_REMOTE#*@}" || hostname)"
+  ovh_gate_record "$sha" postci pass "DEB=$DEB" "BUILD=$n" "LOGS=$L" "GATE_HOST=$gate_host"
   echo "GATE PASS (post-CI) $sha build $n"
   exit 0
 fi
-ovh_gate_record "$sha" postci fail "DEB=$DEB" "BUILD=$n" "FAILED=$failed" "LOGS=$L" "GATE_HOST=$([ "$where" = remote ] && echo "${GATE_REMOTE#*@}" || hostname)"
+ovh_gate_record "$sha" postci fail "DEB=$DEB" "BUILD=$n" "FAILED=$failed" "LOGS=$L" "GATE_HOST=$gate_host"
 echo "GATE FAIL (post-CI) $sha build $n: $failed"
 exit 1

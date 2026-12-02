@@ -176,7 +176,8 @@ log "gate $sha (base ${base:0:10}, upstream v$ver, $(grep -c . "$RUN/tests.txt")
 start=$(date +%s)
 where=$(ovh_gate_where)
 [ "$where" != none ] || { echo "gate host $GATE_REMOTE unreachable (GATE_REMOTE_FALLBACK=$GATE_REMOTE_FALLBACK)" >&2; exit 1; }
-echo "GATE_HOST=$([ "$where" = remote ] && echo "${GATE_REMOTE#*@}" || hostname)" >> "$RUN/meta.env"
+if [ "$where" = remote ]; then gate_host=${GATE_REMOTE#*@}; else gate_host=$(hostname); fi
+echo "GATE_HOST=$gate_host" >> "$RUN/meta.env"
 if [ "$where" = remote ]; then
   # Same container on the gate host (UPDATE-RUNBOOK 4.6.2): its own clone of the public fork,
   # this tooling and the baseline copied in, the run dir copied back. Nothing secret goes there.
@@ -184,7 +185,7 @@ if [ "$where" = remote ]; then
   log "gate container on $GATE_REMOTE (cpus $GATE_REMOTE_CPUS, memory $GATE_REMOTE_MEMORY, cgroup $GATE_REMOTE_CGROUP)"
   rfail() { echo "could not prepare the gate on $GATE_REMOTE: $1" >&2; exit 1; }
   ovh_remote_sync_scripts "$here" || rfail "copy the scripts"
-  ovh_rssh "mkdir -p '$RH/visual-baseline'" && ovh_rsync --delete "$OVH_VISUAL_BASELINE/" "$GATE_REMOTE:$RH/visual-baseline/" \
+  { ovh_rssh "mkdir -p '$RH/visual-baseline'" && ovh_rsync --delete "$OVH_VISUAL_BASELINE/" "$GATE_REMOTE:$RH/visual-baseline/"; } \
     || rfail "copy the visual baseline"
   ovh_rssh bash -s -- "$RH" "$sha" "$base" "https://github.com/$OVH_FORK_REPO" "https://github.com/$OVH_UPSTREAM_REPO" <<'EOF' || rfail "check out $sha"
 set -u
