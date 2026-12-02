@@ -2,6 +2,8 @@
 // store's persisted state to a day range, and splitting Claude sessions by the account folder
 // they ran under.
 import type { OverhedgeUsageProviderId } from '../../shared/overhedge-usage/usage-range-contract'
+import * as z from 'zod'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { getLocalUsageDay } from '../usage/reporting/range-query/usage-calendar-range'
 import { estimateCostUsd } from '../claude-usage/claude-model-pricing'
 import {
@@ -27,24 +29,17 @@ export type RangeableUsageState = {
   sessions: { lastTimestamp: string }[]
 }
 
-function fieldType(value: unknown, field: string): string {
-  return typeof value === 'object' && value !== null
-    ? typeof Reflect.get(value, field)
-    : 'undefined'
-}
+// Loose: only the fields the range cut reads; every other field of a store's state passes through.
+const RangeableUsageStateSchema = lazyZodSchema(() =>
+  z.looseObject({
+    schemaVersion: z.number(),
+    dailyAggregates: z.array(z.looseObject({ day: z.string() })),
+    sessions: z.array(z.looseObject({ lastTimestamp: z.string() }))
+  })
+)
 
 export function isRangeableUsageState(value: unknown): value is RangeableUsageState {
-  if (fieldType(value, 'schemaVersion') !== 'number' || !value || typeof value !== 'object') {
-    return false
-  }
-  const daily: unknown = Reflect.get(value, 'dailyAggregates')
-  const sessions: unknown = Reflect.get(value, 'sessions')
-  return (
-    Array.isArray(daily) &&
-    Array.isArray(sessions) &&
-    daily.every((row) => fieldType(row, 'day') === 'string') &&
-    sessions.every((row) => fieldType(row, 'lastTimestamp') === 'string')
-  )
+  return RangeableUsageStateSchema.safeParse(value).success
 }
 
 export function usageStateSupported(

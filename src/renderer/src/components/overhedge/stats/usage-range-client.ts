@@ -1,5 +1,6 @@
 // Overhedge: asks hosts for `overhedge.usage.range`, in parallel, each with a timeout, and turns
 // every outcome into a UsageRangeHostAnswer. A host without the method is "too old", never zeros.
+import * as z from 'zod'
 import {
   OVERHEDGE_USAGE_RANGE_METHOD,
   type OverhedgeUsageRangeParams,
@@ -21,18 +22,17 @@ export type UsageRangeCaller = (
 
 const TOO_OLD_CODES = new Set(['method_not_found', 'incompatible_runtime'])
 
+const ErrorWithCode = z.looseObject({ code: z.string() })
+// Loose: only what the overview needs to tell an answer from something else.
+const RangeResultShape = z.looseObject({ hostId: z.string(), providers: z.array(z.unknown()) })
+
 function errorCode(error: unknown): string | null {
-  const code = error && typeof error === 'object' ? Reflect.get(error, 'code') : null
-  return typeof code === 'string' ? code : null
+  const parsed = ErrorWithCode.safeParse(error)
+  return parsed.success ? parsed.data.code : null
 }
 
 function isRangeResult(value: unknown): value is OverhedgeUsageRangeResult {
-  return (
-    !!value &&
-    typeof value === 'object' &&
-    typeof Reflect.get(value, 'hostId') === 'string' &&
-    Array.isArray(Reflect.get(value, 'providers'))
-  )
+  return RangeResultShape.safeParse(value).success
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
@@ -67,7 +67,7 @@ export async function fetchUsageRangeAnswer(
       timeoutMs + 1_000
     )
     if (!isRangeResult(result)) {
-      return { key: host.key, name: host.name, state: 'error', message: 'Unexpected answer' }
+      return { key: host.key, name: host.name, state: 'error' }
     }
     return { key: host.key, name: host.name, state: 'ok', result }
   } catch (error) {

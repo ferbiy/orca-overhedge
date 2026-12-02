@@ -20,7 +20,7 @@ function sameFolder(left: string, right: string): boolean {
 function profileIdFromHome(home: string): string | null {
   const parts = home.split(sep).filter(Boolean)
   const at = parts.lastIndexOf('claude-profiles')
-  return at >= 0 && parts[at + 2] === 'home' && at + 3 === parts.length ? parts[at + 1] : null
+  return at !== -1 && parts[at + 2] === 'home' && at + 3 === parts.length ? parts[at + 1] : null
 }
 
 function shortHome(home: string): string {

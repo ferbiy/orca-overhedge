@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildUsageRangeView, formatShare, type UsageRangeHostAnswer } from './usage-range-model'
-import { sampleAccount, sampleRangeResult } from './usage-range-sample-data'
+import { sampleAccount, sampleRangeResult } from './usage-range-sample.test-fixture'
 
 const ok = (
   key: string,

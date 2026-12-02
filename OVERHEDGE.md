@@ -1255,7 +1255,7 @@ Files: `src/shared/overhedge-usage/usage-range-contract.ts`,
 `OverhedgeUsageOverviewView.tsx`, `UsagePeriodBar.tsx`, `usage-range-sections.tsx`,
 `usage-range-breakdowns.tsx`, `OverhedgeLifetimeCards.tsx`, `usage-period.ts`,
 `usage-range-model.ts`, `usage-range-client.ts`, `usage-view-store.ts`,
-`usage-range-sample-data.ts`, tests, `OverhedgeUsageOverview.fixture.tsx`).
+`usage-range-sample.test-fixture.ts` (synthetic data), tests, `OverhedgeUsageOverview.fixture.tsx`).
 
 Upstream files touched (all one-line slots):
 `src/main/backend/usage-service.ts` (import + `registerOverhedgeUsageRange`, 2 lines),
@@ -1266,7 +1266,8 @@ Upstream files touched (all one-line slots):
 `src/renderer/src/components/stats/StatsPane.tsx` (2 imports; the cards line becomes
 `summary && OVERHEDGE_LIFETIME_CARDS ? <OverhedgeLifetimeCards/> : summary ? (` keeping upstream's
 block; `<UsageOverviewPane />` wrapped as our overview's `fallback`; 6 lines),
-`src/shared/rpc-contract/rpc-params-catalog.generated.ts` (regenerate, 2 lines).
+`src/shared/rpc-contract/rpc-params-catalog.generated.ts` (regenerate, 2 lines),
+`src/renderer/src/i18n/locales/en.json` (our `overhedge.stats` block, +99 lines).
 Watch upstream PR #29680 (overview range selector): if it lands, keep our caption, custom dates,
 all computers and accounts, and drop our presets in favour of its state.
 

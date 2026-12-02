@@ -37,7 +37,7 @@ export function usagePresetLabel(preset: UsagePeriodPreset, t: Translate): strin
       return t('overhedge.stats.period.90d', 'Last 90 days')
     case 'all':
       return t('overhedge.stats.period.all', 'All time')
-    default:
+    case 'custom':
       return t('overhedge.stats.period.custom', 'Custom')
   }
 }
@@ -54,7 +54,7 @@ function presetChip(preset: UsagePeriodPreset, t: Translate): string {
       return t('overhedge.stats.period.chip90d', '90d')
     case 'all':
       return t('overhedge.stats.period.chipAll', 'All')
-    default:
+    case 'custom':
       return t('overhedge.stats.period.chipCustom', 'Custom')
   }
 }
@@ -254,8 +254,8 @@ export function UsagePeriodBar(props: UsagePeriodBarProps): React.JSX.Element {
                 <DropdownMenuItem onSelect={() => props.onAllComputers(true)}>
                   <Network className="size-3.5 text-muted-foreground" aria-hidden />
                   <span>
-                    {t('overhedge.stats.computers.allCount', 'All my computers ({{count}})', {
-                      count: props.computerCount
+                    {t('overhedge.stats.computers.allCount', 'All my computers ({{value}})', {
+                      value: props.computerCount
                     })}
                   </span>
                   <Check

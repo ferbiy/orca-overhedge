@@ -16,7 +16,8 @@ import {
   earliestUsageDay,
   usageStateSupported,
   type ClaudeAccountHomeRow,
-  type ClaudeAccountSession
+  type ClaudeAccountSession,
+  type RangeableUsageState
 } from './usage-range-query'
 
 type RangeStore = {
@@ -56,8 +57,12 @@ function records(value: unknown): Record<string, unknown>[] {
     : []
 }
 
-function isThenable(value: unknown): boolean {
-  return !!value && typeof value === 'object' && typeof Reflect.get(value, 'then') === 'function'
+/** The persisted state every upstream usage store keeps in its protected `state` field. */
+type StoreWithState = { state: unknown }
+
+function storeState(store: RangeStore): StoreWithState {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Every store is a UsageProviderStoreLifecycle, whose persisted state lives in `state`; the range view reads it like the store's own builders do.
+  return store as unknown as StoreWithState
 }
 
 /** The store's own snapshot over a cut copy of its state. Synchronous on purpose: no other call can
@@ -67,17 +72,18 @@ function snapshotOverCutState(
   cut: unknown,
   scope: 'orca' | 'all'
 ): Record<string, unknown> | null {
-  const real: unknown = Reflect.get(store, 'state')
-  Reflect.set(store, 'state', cut)
+  const holder = storeState(store)
+  const real = holder.state
+  holder.state = cut
   try {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Every usage store accepts the shared 'orca' | 'all' scope and the 'all' range.
     const snapshot = store.getSnapshot(scope as never, 'all' as never, 0)
-    if (isThenable(snapshot)) {
+    if (snapshot instanceof Promise) {
       throw new Error('This usage store answers asynchronously; the range view needs an update.')
     }
     return record(snapshot)
   } finally {
-    Reflect.set(store, 'state', real)
+    holder.state = real
   }
 }
 
@@ -85,7 +91,7 @@ async function providerRange(
   id: OverhedgeUsageProviderId,
   store: RangeStore,
   params: { from: string; to: string; scope: 'orca' | 'all'; refresh?: boolean },
-  onClaudeState: (cut: unknown) => void
+  onClaudeState: (cut: RangeableUsageState) => void
 ): Promise<OverhedgeUsageProviderRange> {
   const empty = { scanState: null, summary: null, daily: [], modelBreakdown: [], earliestDay: null }
   try {
@@ -94,7 +100,7 @@ async function providerRange(
       // Never awaited: a first scan can take minutes; the client reads again later.
       void Promise.resolve(store.refresh(false)).catch(() => {})
     }
-    const state: unknown = Reflect.get(store, 'state')
+    const state = storeState(store).state
     if (!usageStateSupported(id, state)) {
       return { id, status: 'unsupported-schema', ...empty }
     }
@@ -145,17 +151,17 @@ export async function answerOverhedgeUsageRange(
   raw: unknown
 ): Promise<OverhedgeUsageRangeAnswer> {
   const params = OverhedgeUsageRangeParams.parse(raw)
-  let claudeCut: unknown = null
+  const claudeCut: { state: RangeableUsageState | null } = { state: null }
   const providers = await Promise.all(
     PROVIDER_STORES.map(([id, key]) =>
       providerRange(id, stores[key], params, (cut) => {
-        claudeCut = cut
+        claudeCut.state = cut
       })
     )
   )
   const claude = providers.find((provider) => provider.id === 'claude')
-  const sessions: unknown = claudeCut ? Reflect.get(claudeCut, 'sessions') : null
-  if (claude?.status !== 'ok' || !Array.isArray(sessions)) {
+  const sessions = claudeCut.state?.sessions
+  if (claude?.status !== 'ok' || !sessions) {
     return { providers, claudeAccounts: null }
   }
   const ledger = await readClaudeAccountLedger(userDataPath)

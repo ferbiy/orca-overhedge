@@ -6,6 +6,8 @@
 // See OVERHEDGE.md, "Stats & Usage: period, all computers, accounts".
 import { readFile } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
+import * as z from 'zod'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 
 export const CLAUDE_ACCOUNT_LEDGER_FILE = 'overhedge-claude-account-ledger.json'
 const LEDGER_VERSION = 1
@@ -47,41 +49,47 @@ export function parseClaudeTranscriptPath(
   return { home: dirname(projectsDir), file: basename(full, '.jsonl') }
 }
 
-function field(value: unknown, name: string): unknown {
-  return typeof value === 'object' && value !== null ? Reflect.get(value, name) : undefined
-}
+const LedgerEntrySchema = lazyZodSchema(() =>
+  z.object({
+    id: z.string(),
+    file: z.string().nullable(),
+    home: z.string(),
+    firstSeenAt: z.number(),
+    lastSeenAt: z.number()
+  })
+)
 
-function isEntry(value: unknown): value is ClaudeAccountLedgerEntry {
-  const file = field(value, 'file')
-  return (
-    typeof field(value, 'id') === 'string' &&
-    (file === null || typeof file === 'string') &&
-    typeof field(value, 'home') === 'string' &&
-    typeof field(value, 'firstSeenAt') === 'number' &&
-    typeof field(value, 'lastSeenAt') === 'number'
-  )
-}
+const LedgerFileSchema = lazyZodSchema(() =>
+  z.object({
+    version: z.literal(LEDGER_VERSION),
+    startedAt: z.number(),
+    entries: z.array(z.unknown())
+  })
+)
 
-/** Tolerant: a missing, torn or foreign file reads as an empty ledger. */
+/** Tolerant: a missing, torn or foreign file reads as an empty ledger; bad rows are dropped. */
 export function parseClaudeAccountLedger(text: string | null): ClaudeAccountLedgerFile | null {
   if (!text) {
     return null
   }
+  let json: unknown
   try {
-    const parsed: unknown = JSON.parse(text)
-    const startedAt = field(parsed, 'startedAt')
-    const entries = field(parsed, 'entries')
-    if (field(parsed, 'version') !== LEDGER_VERSION || typeof startedAt !== 'number') {
-      return null
-    }
-    return {
-      version: LEDGER_VERSION,
-      startedAt,
-      entries: Array.isArray(entries) ? entries.filter(isEntry) : []
-    }
+    json = JSON.parse(text)
   } catch {
     return null
   }
+  const parsed = LedgerFileSchema.safeParse(json)
+  if (!parsed.success) {
+    return null
+  }
+  const entries: ClaudeAccountLedgerEntry[] = []
+  for (const row of parsed.data.entries) {
+    const entry = LedgerEntrySchema.safeParse(row)
+    if (entry.success) {
+      entries.push(entry.data)
+    }
+  }
+  return { version: LEDGER_VERSION, startedAt: parsed.data.startedAt, entries }
 }
 
 export async function readClaudeAccountLedger(

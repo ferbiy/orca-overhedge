@@ -23,7 +23,7 @@ function notCountedReason(item: UsageRangeNotCounted, t: Translate): string {
       return t('overhedge.stats.hosts.duplicate', 'same computer as {{name}}', {
         name: item.sameAs ?? ''
       })
-    default:
+    case 'error':
       return t('overhedge.stats.hosts.error', 'could not read its usage')
   }
 }
@@ -37,8 +37,8 @@ export function UsageHostRows({ view }: { view: UsageRangeView }): React.JSX.Ele
     <section className="space-y-2" data-overhedge-usage-hosts>
       <UsageSectionHeading
         title={t('overhedge.stats.hosts.title', 'Computers')}
-        detail={t('overhedge.stats.hosts.counted', '{{count}} counted', {
-          count: view.hosts.length
+        detail={t('overhedge.stats.hosts.counted', '{{value}} counted', {
+          value: view.hosts.length
         })}
         tip={t(
           'overhedge.stats.hosts.tip',

@@ -70,7 +70,7 @@ export function UsageSummaryCards({
         icon={<Coins className="size-4" />}
         label={t('overhedge.stats.cards.cost', 'Est. cost')}
         value={formatUsageCost(view.estimatedCostUsd)}
-        hint={t('overhedge.stats.cards.costHint', COST_DISCLAIMER)}
+        hint={t('overhedge.stats.cards.costHint', 'API list-price equivalent, not your subscription bill')}
       />
       <SummaryCard
         icon={<CalendarDays className="size-4" />}

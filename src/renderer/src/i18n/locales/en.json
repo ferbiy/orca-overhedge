@@ -229,6 +229,105 @@
       "otherLabel": "Other answer to \"{{value0}}\"",
       "show": "Show",
       "showLabel": "Show decision {{value0}}"
+    },
+    "stats": {
+      "computers": {
+        "this": "This computer",
+        "all": "All my computers",
+        "allCount": "All my computers ({{value}})"
+      },
+      "lifetime": {
+        "empty": "Start your first agent to begin tracking",
+        "title": "Lifetime on {{host}}",
+        "since": "Since {{date}} · not affected by the period below",
+        "notPeriod": "Not affected by the period below",
+        "turns": "Agent turns",
+        "time": "Agent working time (summed)",
+        "prs": "PRs created"
+      },
+      "accounts": {
+        "since": "recorded since {{date}}",
+        "title": "Claude accounts",
+        "tip": "Claude logs do not say which account ran them, so Orca records the account when a Claude session runs. A session counts whole under the account it last ran on. Usage Orca did not see (before recording began, or outside Orca) is Unattributed.",
+        "unattributed": "Unattributed",
+        "system": "System default",
+        "removed": "Removed account",
+        "unattributedHint": "Before account recording began, or run outside Orca",
+        "otherFolder": "Another Claude folder",
+        "footnote": "Account rows count whole sessions that ended in this period, so a long session can include usage from before it."
+      },
+      "updated": "Updated {{time}}",
+      "title": "Usage Overview",
+      "notScanned": "Not scanned yet",
+      "earliest": "data from {{date}}",
+      "refresh": "Refresh usage",
+      "refreshShort": "Refresh",
+      "loading": "Reading usage…",
+      "noProviders": "No provider is tracking tokens here yet. Enable one below to scan its local agent logs.",
+      "providers": "Providers",
+      "period": {
+        "today": "Today",
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "90d": "Last 90 days",
+        "all": "All time",
+        "custom": "Custom",
+        "chipToday": "Today",
+        "chip7d": "7d",
+        "chip30d": "30d",
+        "chip90d": "90d",
+        "chipAll": "All",
+        "chipCustom": "Custom",
+        "label": "Period",
+        "from": "From",
+        "to": "To"
+      },
+      "scope": {
+        "orca": "Orca workspaces only",
+        "all": "All folders",
+        "orcaHint": "Sessions run inside an Orca workspace",
+        "allHint": "Every session found on the computer"
+      },
+      "hosts": {
+        "loading": "still answering",
+        "offline": "not reachable",
+        "tooOld": "runs an older Orca",
+        "duplicate": "same computer as {{name}}",
+        "error": "could not read its usage",
+        "title": "Computers",
+        "counted": "{{value}} counted",
+        "tip": "Each computer counts the agent logs on its own disk. A computer reached twice (for example over SSH and as a paired server) is counted once.",
+        "notCounted": "Not counted:"
+      },
+      "provider": {
+        "scanning": "Scanning",
+        "sessions": "{{value}} sessions",
+        "unsupported": "Not readable",
+        "on": "On",
+        "off": "Off",
+        "topModel": "Top model",
+        "topProject": "Top project",
+        "enable": "Enable"
+      },
+      "cards": {
+        "tokens": "Total tokens",
+        "sessions": "{{value}} sessions",
+        "cost": "Est. cost",
+        "costHint": "API list-price equivalent, not your subscription bill",
+        "activeDays": "Active days",
+        "activeDaysValue": "{{active}} of {{days}}",
+        "cacheReads": "Read from cache",
+        "cacheReadsHint": "of all input tokens (new, cache reads, cache writes)"
+      },
+      "notes": {
+        "unpriced": "No price, not in the cost: {{models}}",
+        "muse": "Muse has no prices; its tokens are not in the cost."
+      },
+      "daily": {
+        "weekly": "Tokens per week",
+        "daily": "Tokens per day",
+        "label": "Token activity in this period"
+      }
     }
   },
   "agentLaunch": {

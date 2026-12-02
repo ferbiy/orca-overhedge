@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fetchUsageRangeAnswers, type UsageRangeHost } from './usage-range-client'
-import { sampleRangeResult } from './usage-range-sample-data'
+import { sampleRangeResult } from './usage-range-sample.test-fixture'
 
 const params = { from: '2026-11-03', to: '2026-12-02', scope: 'orca' as const }
 const local: UsageRangeHost = { key: 'local', name: 'This computer', target: { kind: 'local' } }

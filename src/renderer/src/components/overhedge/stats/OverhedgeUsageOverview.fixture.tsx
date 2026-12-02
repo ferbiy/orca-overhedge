@@ -9,7 +9,7 @@ import {
 import { OverhedgeLifetimeCards } from './OverhedgeLifetimeCards'
 import { buildUsageRangeView } from './usage-range-model'
 import { resolveUsagePeriod, type UsagePeriodSelection } from './usage-period'
-import { sampleAccount, sampleRangeResult } from './usage-range-sample-data'
+import { sampleAccount, sampleRangeResult } from './usage-range-sample.test-fixture'
 
 const TODAY = '2026-12-02'
 const NARROW = 460
