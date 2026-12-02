@@ -358,6 +358,7 @@ GATE_REMOTE=ci-orca-overhedge@<ovh-ci-1 address>   # address: column 9 of
 GATE_REMOTE_KEY=$HOME/.ssh/ci-orca-overhedge       # key pair on orca-ide only; public key on ovh-ci-1
 GATE_REMOTE_FALLBACK=local                         # ovh-ci-1 unreachable: local (run here) | fail
 GATE_REMOTE_CPUS=6 GATE_REMOTE_MEMORY=20g          # the pre-merge container's limits there
+GATE_REMOTE_CPUSET=12-17                           # pinned cores (empty = quota only: see 10a)
 ```
 
 On ovh-ci-1 (set up 2026-12-02): user `ci-orca-overhedge` (group `docker`, no runner, no secrets:
@@ -371,7 +372,16 @@ CPUs and 28 GB next to the Overhedge runners `ci-r1..r6`, which nothing here tou
 global `docker system prune` there. On ovh-ci-1 the smoke and live E2E containers (3 CPUs each)
 run side by side; on orca-ide they stay one after the other.
 
-Measured (build 47's commit `0e37c74d6f`, 2026-12-02): see the table in 10a.
+Measured (build 47's commit `0e37c74d6f`, 2026-12-02): see the table in 10a. The gate host's cores
+are slower than orca-ide's (the pre-merge gate takes about twice as long there even with 6 CPUs),
+so the point is taking the load off the live server, not speed. The post-CI gate is faster there
+(smoke and live E2E side by side).
+
+Not moved: the CI deb job (Option A of the server doc, a self-hosted runner on ovh-ci-1). It needs
+no secrets, but the fork is public, so a runner would take workflow code from pull requests onto a
+shared host where the `docker` group is root; the cores are about half as fast as GitHub's for
+this work (lint above); and GitHub-hosted minutes cost nothing for a public repo. The mac build
+stays on GitHub-hosted macOS.
 
 ### 4.7 Go / no-go
 
@@ -583,6 +593,27 @@ continue-on-error, so it never blocks the server. It refuses a ref whose updater
 cover Linux. `fetch-and-verify.sh` puts it in `artifacts/linux/` (sha256 checked, `SHA256SUMS`);
 `cleanup.sh` keeps the newest `KEEP_BUILDS`; a rehearsal deletes it. Nothing installs it. Developer
 install guide: `~/overhedge-build/LINUX-DESKTOP-INSTALL.md` on orca-ide.
+
+## 10a. Pipeline timings (measured 2026-12-02 on `0e37c74d6f`, build 47's commit)
+
+| Step | Before (build 47: two runs, gates on orca-ide) | After (run 46900253770, gates on ovh-ci-1) |
+|---|---|---|
+| orcad template qualification | twice, 16 jobs each, 7.6 min each | once, 16 jobs, 7.8 min |
+| deb ready (from dispatch) | 26.4 min (deb job waited for the qualification) | 12.4 min (built during the qualification) |
+| CI run(s) complete | deb 28.0 min, mac 23.1 min | 13.7 min (deb + mac in one run) |
+| post-CI gate | 8.4 min after the deb run (on orca-ide, one container after another) | 6.6 min from the deb upload (smoke + live E2E side by side on ovh-ci-1) |
+| CI + post-CI gate | 36.4 min | 19.2 min |
+| pre-merge gate (next to CI) | 9.7 min on orca-ide (4 CPUs, warm) | 25.4 min cold (first run), 21.9 min warm on ovh-ci-1 (6 pinned cores; lint 11.5 min vs 4.6) |
+| whole pipeline (both gate records written) | 36.4 min | about 22 min (the pre-merge gate is now the longest leg) |
+
+Caveat: the baseline's deb job missed its pnpm cache (install 5.5 min); the measured run hit one
+(30 s). Without that, the measured CI run would take about 18.7 min, so the overlap and the single
+qualification save about 9 minutes and the early post-CI gate about 2 more. The pre-merge gate is
+started next to `ci-build.sh`, but on ovh-ci-1 it is now the longest leg (about 3 minutes past the
+CI + post-CI leg). It takes about an hour of CPU per run off the live server. Without pinning
+(`GATE_REMOTE_CPUSET` empty) the container saw 18 cores, ran 18 workers in a 6-CPU quota and
+timed out (a vitest case, the fixture page load); keep it pinned. More cores there (a bigger
+slice) would shorten it but is a change to the shared server's budget: ask the founder.
 
 ## 10. Scheduling and operations
 
