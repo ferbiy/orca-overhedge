@@ -65,6 +65,8 @@ const mac = sampleRangeResult({
   hostId: 'rt-mac',
   claudePerDay: 60_000_000,
   codexPerDay: 9_000_000,
+  claudeCostPerDay: 24,
+  codexCostPerDay: 4,
   topProject: 'orca-overhedge',
   accounts: [
     sampleAccount('managed', 'work@example.com', 1_300_000_000, 40, 520),
