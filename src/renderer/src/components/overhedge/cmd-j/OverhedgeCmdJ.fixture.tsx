@@ -3,6 +3,7 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { AppState } from '@/store/types'
+import { useAppStore } from '@/store/index'
 import WorktreeJumpPalette from '../../worktree-jump/WorktreeJumpPalette'
 import {
   makeGroup,
@@ -36,7 +37,15 @@ function entries(query: string) {
   return defineFixture({
     width: 900,
     store,
-    setup: () => resetSendToChatStoreForTests(true),
+    setup: () => {
+      resetSendToChatStoreForTests(true)
+      // Why: typing starts the palette's task-source search 600 ms later; with no task sources in
+      // the fixture it fails and adds "Some task sources could not be searched", so the shot
+      // depended on timing. No visible task providers: no request is made, no status row ever.
+      useAppStore.setState((state) =>
+        state.settings ? { settings: { ...state.settings, visibleTaskProviders: [] } } : {}
+      )
+    },
     render: () => <WorktreeJumpPalette />,
     interact: async (frame) => {
       const input = await waitForElement<HTMLInputElement>(frame.ownerDocument, '[cmdk-input]')
