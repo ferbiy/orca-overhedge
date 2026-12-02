@@ -50,7 +50,7 @@ export function OverhedgeDecisionBarView({
       data-overhedge-decision-bar=""
       aria-label={t('overhedge.decisions.barLabel', 'Decisions waiting for your answer')}
       className={cn(
-        '@container mb-1.5 flex min-w-0 flex-col gap-0.5 rounded-lg border border-status-warning-border bg-status-warning-background px-2.5 py-1.5 text-xs text-foreground',
+        '@container flex min-w-0 flex-col gap-0.5 rounded-lg border border-status-warning-border bg-status-warning-background px-2.5 py-1.5 text-xs text-foreground',
         className
       )}
     >
@@ -139,10 +139,31 @@ export function OverhedgeDecisionBar({
     return null
   }
   return (
-    <OverhedgeDecisionBarView
-      decisions={pending.decisions}
-      answered={answered}
-      onShow={(number, from) => showDecisionCard(from, decisionCardKey(pending.messageId, number))}
-    />
+    <OverhedgeDecisionBarColumn>
+      <OverhedgeDecisionBarView
+        decisions={pending.decisions}
+        answered={answered}
+        onShow={(number, from) =>
+          showDecisionCard(from, decisionCardKey(pending.messageId, number))
+        }
+      />
+    </OverhedgeDecisionBarColumn>
+  )
+}
+
+/** The composer's own column (NativeChatComposerField's docked wrappers): the same container, side
+ *  gutter and centered `--chat-content-max-width`, so the bar lines up with the box under it at every
+ *  pane width instead of spanning the dock edge to edge. */
+export function OverhedgeDecisionBarColumn({
+  children
+}: {
+  children: React.ReactNode
+}): React.JSX.Element {
+  return (
+    <div className="@container/composer-field shrink-0 bg-chat-pane">
+      <div className="native-chat-composer-gutter pt-2">
+        <div className="relative mx-auto w-full max-w-(--chat-content-max-width)">{children}</div>
+      </div>
+    </div>
   )
 }

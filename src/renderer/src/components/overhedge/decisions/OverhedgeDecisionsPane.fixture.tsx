@@ -16,7 +16,9 @@ import { resetClaudeChatAccountClientForTests } from '../chat-account/claude-cha
 import { resetRemoteControlClientForTests } from '../remote-control/remote-control-client'
 import { resetSendToChatStoreForTests } from '../send-to-chat/send-to-chat-store'
 import { stubOverhedgeRuntime, waitForElement } from '../fixture-support/overhedge-fixture-runtime'
-import { Chat, TWO, seed } from './decisions-fixture-parts.test-fixture'
+import { NATIVE_CHAT_TRANSCRIPT_COLUMN_CLASS } from '../../native-chat/appearance/native-chat-appearance-style'
+import { Bar, DraftBox, Reply, TWO, seed } from './decisions-fixture-parts.test-fixture'
+import { OverhedgeDecisionBarColumn } from './OverhedgeDecisionBar'
 
 const WT = 'wt-decisions-pane'
 const SESSION = '22222222-3333-4444-8555-666666666666'
@@ -76,8 +78,25 @@ function Pane({ scopeKey, height }: { scopeKey: string; height: number }): React
         colorScheme={light ? 'light' : 'dark'}
         handOff={{ open: () => {}, disabled: false }}
       />
-      <div className="pt-(--orca-pane-title-height)">
-        <Chat content={TWO} scopeKey={scopeKey} canvas />
+      {/* As NativeChatStructuredSession lays it out: the transcript in its centered column, then the
+          dock with the bar and the composer, each in the composer's own column. */}
+      <div className="native-chat-appearance flex h-full flex-col pt-(--orca-pane-title-height)">
+        <div className="min-h-0 flex-1 overflow-hidden px-3 pt-4 sm:px-4">
+          <div className={NATIVE_CHAT_TRANSCRIPT_COLUMN_CLASS}>
+            <Reply content={TWO} scopeKey={scopeKey} />
+          </div>
+        </div>
+        <OverhedgeDecisionBarColumn>
+          <Bar content={TWO} scopeKey={scopeKey} />
+        </OverhedgeDecisionBarColumn>
+        {/* A copy of NativeChatComposerField's docked wrappers around a stand-in box. */}
+        <div className="@container/composer-field shrink-0 bg-chat-pane">
+          <div className="native-chat-composer-gutter pt-2 pb-4">
+            <div className="relative mx-auto w-full max-w-(--chat-content-max-width)">
+              <DraftBox scopeKey={scopeKey} />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   )
@@ -99,6 +118,11 @@ function pane(width: number, height: number, scopeKey: string) {
 }
 
 /** A wide pane: header, two decision cards (one answered), the bar and the draft. */
-export const wide = pane(720, 470, 'fixture-decisions-pane-wide')
+export const wide = pane(720, 560, 'fixture-decisions-pane-wide')
+/** A realistic desktop pane: the column is narrower than the pane, so the transcript, the bar and
+ *  the composer must share one centered edge; anything spanning the pane shows. */
+export const desktop1000 = pane(1000, 520, 'fixture-decisions-pane-1000')
+/** A full-width pane on a large display. */
+export const desktop1400 = pane(1400, 520, 'fixture-decisions-pane-1400')
 /** A narrow pane: the header's smaller row, full-width pills and the short "1/2" bar. */
-export const narrow = pane(320, 660, 'fixture-decisions-pane-narrow')
+export const narrow = pane(320, 780, 'fixture-decisions-pane-narrow')

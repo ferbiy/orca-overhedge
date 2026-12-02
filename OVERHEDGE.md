@@ -1124,7 +1124,11 @@ draw differently in a native (structured) chat:
 - **D, above the composer:** while the latest assistant message has decisions and the person has not
   replied since (and the agent is not working on a turn), a compact bar shows the count, one line
   per decision (question shortened), a check once the draft holds that decision's answer line, and
-  "Show ↑", which scrolls to the card and focuses it. Under 360px the bar's "1 of 2 answered" reads
+  "Show ↑", which scrolls to the card and focuses it. The bar sits in the composer's own column
+  (`OverhedgeDecisionBarColumn`: the same `@container/composer-field`, `native-chat-composer-gutter`
+  and centered `--chat-content-max-width` wrappers as NativeChatComposerField), so it lines up with
+  the transcript and the box under it at every pane width (build 47 drew it edge to edge in a wide
+  pane; the pane fixtures now include 1000px and 1400px). Under 360px the bar's "1 of 2 answered" reads
   "1/2" and the card's pills drop their indent (container queries). It goes away once the person sends anything
   (or a new turn starts).
 
