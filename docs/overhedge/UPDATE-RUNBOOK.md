@@ -303,7 +303,8 @@ By hand (a feature wave before or after the coordinator merges it):
   instead of re-running (record: `CARRIED_FROM=<sha>`, `NOTE=carried from <sha>, same tree`, and
   the donor's `VISUAL` / `ACCEPTED_BY` / contact sheet). Typical case: the release's merge commit
   after its gated candidate (build 53 ran the gate twice for that: 25.5 + 22.5 min). Only passes
-  carry; `--no-carry` forces a run. Records now carry `TREE=`.
+  carry; `--no-carry` forces a run. Records now carry `TREE=`. The carry runs before the gate's
+  Docker lock, under a short records-only lock, so it works while another gate run is going.
 - Visual diff (`tools/overhedge/visual/`, plain node): each screenshot against the same file in
   `~/overhedge-build/visual-baseline/` (pixel diff: a pixel counts when a channel moves by more than
   32; an image changes when more than max(8 px, tolerance) of its pixels differ). Tolerance:

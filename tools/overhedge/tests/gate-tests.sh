@@ -178,6 +178,22 @@ ovh_gate_record "$E" premerge fail "FAILED=lint"
 [ "$(ovh_gate_same_tree_pass "$R" "$C")" = "$D" ] && ok "a commit with its own failed record still finds the same-tree pass" || bad "same-tree lookup"
 ovh_gate_same_tree_pass "$R" 0000000000000000000000000000000000000000 >/dev/null && bad "unknown commit" || ok "an unknown commit carries nothing"
 
+# ---- gate.sh carries a same-tree pass even while another gate run holds the Docker lock
+mkdir -p "$OVH_HOME/gate"; cp -R "$R" "$OVH_HOME/fork"
+G2=$(git -C "$OVH_HOME/fork" -c user.name=t -c user.email=t@t commit -q --allow-empty -m "merge-like again" && git -C "$OVH_HOME/fork" rev-parse HEAD)
+( exec 9>"$OVH_HOME/gate.lock"; flock 9; sleep 20 ) & holder=$!
+sleep 1
+out=$(timeout 15 "$T/gate.sh" "$G2" 2>&1); rc=$?
+[ $rc = 0 ] && grep -q "carried from" <<<"$out" && [ "$(ovh_gate_get "$G2" premerge RESULT)" = pass ] \
+  && ok "same-tree carry does not wait for the Docker lock" || bad "carry under a held lock" "rc=$rc $out"
+git -C "$OVH_HOME/fork" -c user.name=t -c user.email=t@t commit -q --allow-empty -m "noop"; echo x > "$OVH_HOME/fork/g"
+git -C "$OVH_HOME/fork" add g; git -C "$OVH_HOME/fork" -c user.name=t -c user.email=t@t commit -q -m "new tree"
+H2=$(git -C "$OVH_HOME/fork" rev-parse HEAD)
+out=$(timeout 15 "$T/gate.sh" "$H2" 2>&1); rc=$?
+[ $rc = 1 ] && grep -q "another gate.sh is running" <<<"$out" && [ ! -f "$OVH_GATE_DIR/$H2/premerge.env" ] \
+  && ok "a new tree still needs the Docker lock (refused while held, nothing recorded)" || bad "new tree under a held lock" "rc=$rc $out"
+kill "$holder" 2>/dev/null; wait "$holder" 2>/dev/null
+
 # ---- which fixtures the gate shoots (select-fixtures.sh)
 printf '%s\t%s\n' \
   overhedge/cmd-j/OverhedgeCmdJ:moveChats src/renderer/src/components/overhedge/cmd-j/OverhedgeCmdJ.fixture.tsx \

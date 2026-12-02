@@ -88,6 +88,26 @@ if [ "$mode" = status ]; then
 fi
 
 mkdir -p "$G" "$OVH_GATE_DIR"
+
+# Same-tree carry first: it only writes a record (no Docker), so it must not wait for, or be
+# refused by, a gate run holding the Docker lock below (build 55's merge commit was). It resolves
+# the commit in the automation's clone and takes only a short records lock.
+if [ "$mode" = run ] && [ "$carry" = 1 ] && [ -d "$OVH_HOME/fork/.git" ]; then
+  F=$OVH_HOME/fork
+  git -C "$F" fetch -q --prune origin 2>/dev/null
+  csha=$(git -C "$F" rev-parse -q --verify "origin/$target^{commit}" 2>/dev/null \
+    || git -C "$F" rev-parse -q --verify "$target^{commit}" 2>/dev/null) || csha=""
+  if [ -n "$csha" ]; then
+    exec 8>"$OVH_GATE_DIR/.records.lock"
+    if flock -w 30 8 && from=$(ovh_gate_carry "$F" "$csha"); then
+      log "gate $csha: same tree as $from, which passed; record carried over (--no-carry re-runs)"
+      echo "GATE PASS (pre-merge) $csha: carried from $from, same tree"
+      exit 0
+    fi
+    exec 8>&-
+  fi
+fi
+
 exec 9>"$G.lock"
 flock -n 9 || { echo "another gate.sh is running (lock $G.lock)" >&2; exit 1; }
 
