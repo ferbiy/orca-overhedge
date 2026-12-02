@@ -8,9 +8,22 @@ import { CLAUDE_ACCOUNT_LEDGER_FILE, ClaudeAccountLedger } from './claude-accoun
 
 let ledger: ClaudeAccountLedger | null = null
 
-function hostLedger(): ClaudeAccountLedger {
+function userDataPath(): string | null {
+  try {
+    return getAppEnvironment().getPath('userData')
+  } catch {
+    // No app environment (unit tests of the hook server): nothing to record into.
+    return null
+  }
+}
+
+function hostLedger(): ClaudeAccountLedger | null {
   if (!ledger) {
-    const filePath = join(getAppEnvironment().getPath('userData'), CLAUDE_ACCOUNT_LEDGER_FILE)
+    const dataPath = userDataPath()
+    if (!dataPath) {
+      return null
+    }
+    const filePath = join(dataPath, CLAUDE_ACCOUNT_LEDGER_FILE)
     ledger = new ClaudeAccountLedger({
       read: () => {
         try {
@@ -38,7 +51,7 @@ export function recordOverhedgeClaudeSession(providerSession: HookSession): void
     const id = providerSession?.id
     const transcriptPath = providerSession?.transcriptPath
     if (typeof id === 'string' && typeof transcriptPath === 'string') {
-      hostLedger().record(id, transcriptPath)
+      hostLedger()?.record(id, transcriptPath)
     }
   } catch (error) {
     console.warn('[overhedge-usage] Could not record the Claude session account:', error)

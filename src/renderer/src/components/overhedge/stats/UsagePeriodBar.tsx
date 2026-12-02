@@ -90,13 +90,13 @@ function DayPicker({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="xs" className="gap-1.5 font-normal">
+        <Button variant="outline" size="xs">
           <CalendarDays className="size-3 text-muted-foreground" aria-hidden />
           <span className="text-muted-foreground">{label}</span>
           <span className="text-foreground">{formatUsageDayLabel(day, intlLocale, true)}</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto p-2">
+      <PopoverContent align="start" className="w-auto">
         <MonthCalendar
           selected={toDate(day)}
           today={toDate(max)}
@@ -173,7 +173,6 @@ export function UsagePeriodBar(props: UsagePeriodBarProps): React.JSX.Element {
               key={preset}
               value={preset}
               title={usagePresetLabel(preset, t)}
-              className="h-7 px-2 text-xs data-[state=on]:bg-foreground/10 data-[state=on]:font-semibold data-[state=on]:text-foreground"
             >
               {presetChip(preset, t)}
             </ToggleGroupItem>
@@ -203,7 +202,7 @@ export function UsagePeriodBar(props: UsagePeriodBarProps): React.JSX.Element {
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="xs" className="gap-1 font-normal">
+              <Button variant="outline" size="xs">
                 {scopeLabel}
                 <ChevronDown className="size-3 text-muted-foreground" aria-hidden />
               </Button>
@@ -237,7 +236,7 @@ export function UsagePeriodBar(props: UsagePeriodBarProps): React.JSX.Element {
           {props.computerCount > 1 ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="xs" className="max-w-56 gap-1 font-normal">
+                <Button variant="outline" size="xs" className="max-w-56">
                   {allComputers ? (
                     <Network className="size-3 text-muted-foreground" aria-hidden />
                   ) : (

@@ -1191,6 +1191,85 @@ reference) becomes its plain token text; "Show ↑" only reaches a card that is 
 reply normally is); mobile shows the quote. No RPC, so nothing to hide on `method_not_found`. Not
 verified live in a real chat (fixtures and unit tests only).
 
+## Stats & Usage: period, all computers, accounts (branch `overhedge/stats-usage`)
+
+Built 2026-12-02 (research and decision: `decisions/stats-usage/research.md`, Option B).
+
+**What it does.** Settings → Stats & usage → Overview now says what its numbers cover and lets you
+change it:
+- **Period & coverage bar**: Today / 7d / 30d / 90d / All / Custom (From and To with the upstream
+  month calendar), "Orca workspaces only" or "All folders", and, with paired servers, the host
+  shown or **All my computers**. One caption under it states all three, e.g. "Last 30 days (Nov 3,
+  2026 – Dec 2, 2026) · Orca workspaces only · orca-ide".
+- **Cards**: Total tokens (with sessions), Est. cost labelled "API list-price equivalent, not your
+  subscription bill", Active days "x of N", and "Read from cache" (cache reads ÷ all input, one
+  decimal rounded down, so it never reads 100% unless it is).
+- **Notes**: unpriced models by name with their tokens ("No price, not in the cost:
+  codex-auto-review (51M)"), Muse has no prices; "Updated …" and "data from <earliest day>".
+- **Tokens per day** for the period (per week past 92 days).
+- **Providers** with "Top model" and "Top project" spelled out (the old "claude-opus-5-5 ·
+  maestro" read like an account).
+- **Computers** (All my computers): every paired host asked in parallel (background calls, 20 s
+  timeout, idle hosts are not woken), one row each, and "Not counted: …" naming hosts that are
+  offline, run an older Orca, failed, or are the **same computer** reached twice (deduplicated by
+  the runtime id the host answers with, so SSH + paired serve count once).
+- **Claude accounts**: per managed account (email), System default, another Claude folder, and
+  **Unattributed**. Transcripts carry no account and account homes link `projects/` to the default
+  home, so the account comes from a new ledger: every Claude hook's `transcript_path` names the
+  config folder Claude runs under (`$CLAUDE_CONFIG_DIR/projects/…`); the hook server records
+  `(session id, file id, folder, first/last seen)` in `<userData>/overhedge-claude-account-ledger.json`
+  (debounced, 20 000 sessions max). A session counts whole under the folder it was last seen in by
+  its last turn; everything not seen (before recording began, outside Orca) is the Unattributed rest
+  of the period's total. Rows show "recorded since <date>" and the footnote that whole sessions
+  that ended in the period count, so a long session may include earlier usage.
+- **Top cards**: "Lifetime on <host>" with "Since <date> · not affected by the period below";
+  "Agents spawned" is now **Agent turns** (it counts every start of work), "Agent working time
+  (summed)".
+
+**How it works.** New RPC `overhedge.usage.range` (`workspace` permission, read-only, params
+`{from, to, scope, refresh?}`, days are the answering host's local days). Its handler forwards to
+the host's usage service operation `overhedge:range` (desktop backend process or orcad), which for
+each provider cuts a copy of the store's persisted state to the days (daily rows by day, sessions
+by their last turn's local day, as upstream's presets do) and calls the store's own `getSnapshot`
+with range `all` while that copy is in place (synchronous swap, restored in `finally`), so totals,
+scope, prices and the unpriced flag are upstream's. **Upstream `getSnapshot` is unchanged.** A
+cache schema this build does not know answers `unsupported-schema` ("Not readable" badge); known
+versions are in `KNOWN_USAGE_SCHEMA_VERSIONS`, and `usage-range-query.test.ts` reads the stores'
+current versions so a re-port that bumps one fails until it is checked. `refresh: true` starts a
+background scan when stale; the overview re-reads every 8 s while any host scans. Labels for
+account folders are added in the main process from the account router. The renderer sums hosts
+with upstream's `buildUsageOverview` per host. **Hides on `method_not_found`**: when the shown host
+lacks the RPC, upstream's overview renders instead; in All my computers such a host is listed as
+"runs an older Orca".
+
+**Not exact by design.** Est. cost is list price, never a bill. Account rows: whole sessions;
+sessions Orca never saw are Unattributed; a `/login` inside a running Claude is not seen. Hosts
+bucket days in their own time zone.
+
+Files: `src/shared/overhedge-usage/usage-range-contract.ts`,
+`src/shared/rpc-contract/overhedge-usage-range-params.ts` (namespace zod import, mobile-safe),
+`src/main/overhedge-usage/` (`claude-account-ledger.ts`, `claude-account-ledger-recorder.ts`,
+`claude-account-labels.ts`, `usage-range-query.ts`, `usage-range-service.ts` + tests),
+`src/main/runtime/rpc/methods/host-management/overhedge-usage-range.ts`,
+`src/renderer/src/components/overhedge/stats/` (`OverhedgeUsageOverview.tsx` container,
+`OverhedgeUsageOverviewView.tsx`, `UsagePeriodBar.tsx`, `usage-range-sections.tsx`,
+`usage-range-breakdowns.tsx`, `OverhedgeLifetimeCards.tsx`, `usage-period.ts`,
+`usage-range-model.ts`, `usage-range-client.ts`, `usage-view-store.ts`,
+`usage-range-sample-data.ts`, tests, `OverhedgeUsageOverview.fixture.tsx`).
+
+Upstream files touched (all one-line slots):
+`src/main/backend/usage-service.ts` (import + `registerOverhedgeUsageRange`, 2 lines),
+`src/main/agent-hooks/server/server-ingest-normalization.ts` (import + record call, 2 lines),
+`src/main/agent-hooks/server/server-ingest-structured.ts` (import + record call, 2 lines),
+`src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts` (`overhedge.usage.` group, 4 lines),
+`src/main/runtime/rpc/methods/rpc-method-registry.ts` (import + spread, 2 lines),
+`src/renderer/src/components/stats/StatsPane.tsx` (2 imports; the cards line becomes
+`summary && OVERHEDGE_LIFETIME_CARDS ? <OverhedgeLifetimeCards/> : summary ? (` keeping upstream's
+block; `<UsageOverviewPane />` wrapped as our overview's `fallback`; 6 lines),
+`src/shared/rpc-contract/rpc-params-catalog.generated.ts` (regenerate, 2 lines).
+Watch upstream PR #29680 (overview range selector): if it lands, keep our caption, custom dates,
+all computers and accounts, and drop our presets in favour of its state.
+
 ## Build a commit
 
 Workflow: `.github/workflows/overhedge-server-deb.yml` (Actions tab: "Overhedge server deb").
