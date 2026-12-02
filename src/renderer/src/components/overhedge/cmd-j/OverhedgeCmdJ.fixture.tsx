@@ -12,7 +12,7 @@ import {
   makeWorktree
 } from '../../worktree-jump/worktree-jump-palette-test-fixtures'
 import { resetSendToChatStoreForTests } from '../send-to-chat/send-to-chat-store'
-import { typeInto, waitForElement } from '../fixture-support/overhedge-fixture-runtime'
+import { nextFrames, typeInto, waitForElement } from '../fixture-support/overhedge-fixture-runtime'
 
 const WT = 'wt-api'
 const chat: Tab = {
@@ -21,6 +21,11 @@ const chat: Tab = {
   agentSessionAgent: 'claude'
 }
 
+// Why: typing starts the palette's task-source search (600 ms debounce). In the fixture page every
+// source used to fail, adding "Some task sources could not be searched" whenever the screenshot came
+// after the search, so the shot depended on timing. Here no source can fail: GitHub and GitLab are
+// skipped (preflight: their CLIs are not installed), Linear and Jira answer "not connected"; and
+// interact waits until the search has settled, so the shot is always its final, empty state.
 const store: Partial<AppState> = {
   activeModal: 'worktree-palette',
   repos: [makeRepo()],
@@ -30,29 +35,39 @@ const store: Partial<AppState> = {
   activeWorktreeId: WT,
   unifiedTabsByWorktree: { [WT]: [chat] },
   groupsByWorktree: { [WT]: [makeGroup(WT, [chat.id])] },
-  activeGroupIdByWorktree: { [WT]: `group-${WT}` }
+  activeGroupIdByWorktree: { [WT]: `group-${WT}` },
+  preflightStatus: {
+    git: { installed: true },
+    gh: { installed: false, authenticated: false },
+    glab: { installed: false, authenticated: false }
+  },
+  preflightStatusChecked: true
 }
 
-// Why: typing starts the palette's task-source search 600 ms later; the fixture has no task
-// sources, so the search failed and added "Some task sources could not be searched" whenever the
-// shot came after it. With no visible task providers no request is made and that row never shows.
-// Held by a subscription, not set once: settings can be written again after setup (seen on the
-// gate host); it ends when the next fixture replaces the store (this workspace is gone).
-function hideTaskProvidersWhileMounted(): void {
-  const enforce = (state: AppState): boolean => {
-    if (!state.unifiedTabsByWorktree[WT]?.some((tab) => tab.id === chat.id)) {
-      return false
-    }
-    if (state.settings && state.settings.visibleTaskProviders.length > 0) {
-      useAppStore.setState({ settings: { ...state.settings, visibleTaskProviders: [] } })
-    }
-    return true
-  }
-  enforce(useAppStore.getState())
-  const unsubscribe = useAppStore.subscribe((state) => {
-    if (!enforce(state)) {
-      unsubscribe()
-    }
+/** The search's debounce (600 ms) and its loading timer (800 ms), with room to spare. */
+const TASK_SEARCH_SETTLED_MS = 1500
+
+let bridge: Pick<Window['api'], 'linear' | 'jira'> | null = null
+
+function isThisFixtureMounted(): boolean {
+  return (
+    useAppStore.getState().unifiedTabsByWorktree[WT]?.some((tab) => tab.id === chat.id) ?? false
+  )
+}
+
+/** Linear and Jira say "not connected" while this fixture is in the store; otherwise the bridge
+ *  answers as before (the fixture page is reused across fixtures). */
+function stubAccountTaskSources(): void {
+  bridge ??= { linear: window.api.linear, jira: window.api.jira }
+  const { linear, jira } = bridge
+  const notConnected = { connected: false, viewer: null }
+  Reflect.set(window.api, 'linear', {
+    ...linear,
+    status: async () => (isThisFixtureMounted() ? notConnected : linear.status())
+  })
+  Reflect.set(window.api, 'jira', {
+    ...jira,
+    status: async () => (isThisFixtureMounted() ? notConnected : jira.status())
   })
 }
 
@@ -62,12 +77,14 @@ function entries(query: string) {
     store,
     setup: () => {
       resetSendToChatStoreForTests(true)
-      hideTaskProvidersWhileMounted()
+      stubAccountTaskSources()
     },
     render: () => <WorktreeJumpPalette />,
     interact: async (frame) => {
       const input = await waitForElement<HTMLInputElement>(frame.ownerDocument, '[cmdk-input]')
       await typeInto(input, query)
+      await new Promise((resolve) => setTimeout(resolve, TASK_SEARCH_SETTLED_MS))
+      await nextFrames()
     }
   })
 }
