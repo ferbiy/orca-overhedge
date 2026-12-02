@@ -3,6 +3,7 @@
 // lifetime cards. Synthetic hosts, numbers and accounts only.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import {
+  OverhedgeUsageBreakdowns,
   OverhedgeUsageOverviewView,
   type OverhedgeUsageOverviewViewProps
 } from './OverhedgeUsageOverviewView'
