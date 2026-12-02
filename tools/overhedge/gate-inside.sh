@@ -67,7 +67,13 @@ else
     [ -s "$R/fixtures.txt" ] || { echo "no fork fixtures found"; return 1; }
     rm -rf "$R/shots"; mkdir -p "$R/shots"
     mapfile -t IDS < "$R/fixtures.txt"
-    pnpm --silent fixtures:shot "${IDS[@]}" --theme both --scale 2 --out "$R/shots" --json > "$R/shots.json"
+    # One retry: on slower hosts (the gate host ovh-ci-1) the first page load of a cold fixture
+    # server can pass Playwright's fixed 30 s goto timeout; the retry finds Vite's cache warm.
+    if ! pnpm --silent fixtures:shot "${IDS[@]}" --theme both --scale 2 --out "$R/shots" --json > "$R/shots.json"; then
+      echo "fixtures:shot failed once; retrying"
+      rm -rf "$R/shots"; mkdir -p "$R/shots"
+      pnpm --silent fixtures:shot "${IDS[@]}" --theme both --scale 2 --out "$R/shots" --json > "$R/shots.json"
+    fi
     pnpm --silent fixtures:shot --stop > /dev/null 2>&1
     # A fixture that fails to render fails the step; console errors on the page are reported only
     # (some fixtures log stand-in "not paired" errors by design).

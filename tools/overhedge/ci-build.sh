@@ -70,7 +70,7 @@ while :; do
   if [ "$(run_status "$run")" = completed ] || [ "$(date +%s)" -gt "$deadline" ]; then break; fi
   sleep 30
 done
-log "deb artifact: ${deb_ready:+ready}${deb_ready:-missing (deb job $(job_state "$run" deb))}"
+if [ -n "$deb_ready" ]; then log "deb artifact: ready"; else log "deb artifact: missing (deb job $(job_state "$run" deb))"; fi
 if [ -n "$gate_ver" ] && [ -n "$deb_ready" ]; then
   gate_log=$OVH_LOGS/ci-build-postci-${sha:0:10}-$(ovh_ts).log
   (
