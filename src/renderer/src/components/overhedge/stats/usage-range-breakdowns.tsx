@@ -48,7 +48,9 @@ export function UsageHostRows({ view }: { view: UsageRangeView }): React.JSX.Ele
               <span className="min-w-0 truncate font-medium text-foreground">{host.name}</span>
               <span className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
                 {host.isScanning ? (
-                  <Badge variant="outline">{t('overhedge.stats.provider.scanning', 'Scanning')}</Badge>
+                  <Badge variant="outline">
+                    {t('overhedge.stats.provider.scanning', 'Scanning')}
+                  </Badge>
                 ) : null}
                 <span>{formatUsageTokens(host.totalTokens, intlLocale)}</span>
                 <span className="w-16 text-right">{formatUsageCost(host.estimatedCostUsd)}</span>

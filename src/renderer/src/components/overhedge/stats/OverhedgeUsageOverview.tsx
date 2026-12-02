@@ -16,7 +16,11 @@ import { OverhedgeUsageOverviewView } from './OverhedgeUsageOverviewView'
 const SCAN_POLL_MS = 8_000
 const MAX_SCAN_POLLS = 40
 
-function useShownHosts(allComputers: boolean): { hosts: UsageRangeHost[]; hostName: string; computerCount: number } {
+function useShownHosts(allComputers: boolean): {
+  hosts: UsageRangeHost[]
+  hostName: string
+  computerCount: number
+} {
   const t = useTranslate()
   const statsHost = useAppStore((state) => state.statsHost)
   const environments = useAppStore((state) => state.runtimeEnvironments)
@@ -26,13 +30,11 @@ function useShownHosts(allComputers: boolean): { hosts: UsageRangeHost[]; hostNa
       name: t('overhedge.stats.computers.this', 'This computer'),
       target: { kind: 'local' }
     }
-    const remote = environments.map(
-      (environment): UsageRangeHost => ({
-        key: `environment:${environment.id}`,
-        name: environment.name || environment.id,
-        target: { kind: 'environment', environmentId: environment.id }
-      })
-    )
+    const remote = environments.map((environment): UsageRangeHost => ({
+      key: `environment:${environment.id}`,
+      name: environment.name || environment.id,
+      target: { kind: 'environment', environmentId: environment.id }
+    }))
     const shown =
       statsHost.kind === 'local'
         ? local
@@ -49,7 +51,11 @@ function useShownHosts(allComputers: boolean): { hosts: UsageRangeHost[]; hostNa
   }, [allComputers, environments, statsHost, t])
 }
 
-export function OverhedgeUsageOverview({ fallback }: { fallback: React.ReactNode }): React.JSX.Element {
+export function OverhedgeUsageOverview({
+  fallback
+}: {
+  fallback: React.ReactNode
+}): React.JSX.Element {
   const view = useOverhedgeUsageView()
   const epoch = useAppStore((state) => state.statsHostEpoch)
   // Upstream's own observation keeps the shown host's scans running, as its overview does.
@@ -96,7 +102,10 @@ export function OverhedgeUsageOverview({ fallback }: { fallback: React.ReactNode
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- requestKey covers hosts, period, scope and the host view; scanMarks and nonce ask again.
   }, [requestKey, scanMarks, nonce])
 
-  const rangeView = useMemo(() => (answers ? buildUsageRangeView(answers.answers) : null), [answers])
+  const rangeView = useMemo(
+    () => (answers ? buildUsageRangeView(answers.answers) : null),
+    [answers]
+  )
   const scanning = rangeView?.providers.some((provider) => provider.isScanning) ?? false
   useEffect(() => {
     if (!scanning || polls.current >= MAX_SCAN_POLLS) {

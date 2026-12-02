@@ -41,7 +41,9 @@ describe('parseClaudeTranscriptPath', () => {
   it('ignores relative paths, subagent logs and Codex rollouts', () => {
     expect(parseClaudeTranscriptPath('projects/-repo/a.jsonl')).toBeNull()
     expect(parseClaudeTranscriptPath(`${WORK}/projects/-repo/abc/subagents/x.jsonl`)).toBeNull()
-    expect(parseClaudeTranscriptPath('/home/me/.codex/sessions/2026/12/02/rollout.jsonl')).toBeNull()
+    expect(
+      parseClaudeTranscriptPath('/home/me/.codex/sessions/2026/12/02/rollout.jsonl')
+    ).toBeNull()
   })
 })
 
@@ -117,11 +119,11 @@ describe('ledgerHomeForSession', () => {
       entry('s', SYSTEM, Date.parse('2026-12-01T00:00:00Z')),
       entry('s', WORK, Date.parse('2026-12-02T00:00:00Z'))
     ])
-    expect(ledgerHomeForSession({ sessionId: 's', lastTimestamp: '2026-12-01T12:00:00Z' }, index)).toBe(
-      SYSTEM
-    )
-    expect(ledgerHomeForSession({ sessionId: 's', lastTimestamp: '2026-12-02T12:00:00Z' }, index)).toBe(
-      WORK
-    )
+    expect(
+      ledgerHomeForSession({ sessionId: 's', lastTimestamp: '2026-12-01T12:00:00Z' }, index)
+    ).toBe(SYSTEM)
+    expect(
+      ledgerHomeForSession({ sessionId: 's', lastTimestamp: '2026-12-02T12:00:00Z' }, index)
+    ).toBe(WORK)
   })
 })

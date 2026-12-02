@@ -7,23 +7,36 @@ import {
 } from './usage-period'
 
 const TODAY = '2026-12-02'
-const sel = (preset: Parameters<typeof resolveUsagePeriod>[0]['preset'], from: string | null = null, to: string | null = null) => ({
+const sel = (
+  preset: Parameters<typeof resolveUsagePeriod>[0]['preset'],
+  from: string | null = null,
+  to: string | null = null
+) => ({
   preset,
   customFrom: from,
   customTo: to
 })
 const words = {
-  presetLabel: (preset: string) => ({ today: 'Today', '30d': 'Last 30 days', all: 'All time' })[preset] ?? preset,
+  presetLabel: (preset: string) =>
+    ({ today: 'Today', '30d': 'Last 30 days', all: 'All time' })[preset] ?? preset,
   formatDay: (day: string) => day.slice(5)
 }
 
 describe('resolveUsagePeriod', () => {
   it('counts presets back from today, today included', () => {
-    expect(resolveUsagePeriod(sel('today'), TODAY)).toEqual({ preset: 'today', from: TODAY, to: TODAY })
+    expect(resolveUsagePeriod(sel('today'), TODAY)).toEqual({
+      preset: 'today',
+      from: TODAY,
+      to: TODAY
+    })
     expect(resolveUsagePeriod(sel('7d'), TODAY)).toMatchObject({ from: '2026-11-26', to: TODAY })
     expect(resolveUsagePeriod(sel('30d'), TODAY)).toMatchObject({ from: '2026-11-03', to: TODAY })
     expect(resolveUsagePeriod(sel('90d'), TODAY)).toMatchObject({ from: '2026-09-04' })
-    expect(resolveUsagePeriod(sel('all'), TODAY)).toEqual({ preset: 'all', from: ALL_TIME_FROM, to: TODAY })
+    expect(resolveUsagePeriod(sel('all'), TODAY)).toEqual({
+      preset: 'all',
+      from: ALL_TIME_FROM,
+      to: TODAY
+    })
   })
 
   it('orders a custom range, keeps it before tomorrow and falls back without days', () => {
@@ -55,7 +68,11 @@ describe('describeUsagePeriod', () => {
       'All time (08-19 – 12-02)'
     )
     expect(
-      describeUsagePeriod(resolveUsagePeriod(sel('custom', '2026-11-01', '2026-11-15'), TODAY), null, words)
+      describeUsagePeriod(
+        resolveUsagePeriod(sel('custom', '2026-11-01', '2026-11-15'), TODAY),
+        null,
+        words
+      )
     ).toBe('11-01 – 11-15')
   })
 

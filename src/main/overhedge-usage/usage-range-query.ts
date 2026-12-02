@@ -28,7 +28,9 @@ export type RangeableUsageState = {
 }
 
 function fieldType(value: unknown, field: string): string {
-  return typeof value === 'object' && value !== null ? typeof Reflect.get(value, field) : 'undefined'
+  return typeof value === 'object' && value !== null
+    ? typeof Reflect.get(value, field)
+    : 'undefined'
 }
 
 export function isRangeableUsageState(value: unknown): value is RangeableUsageState {

@@ -2,7 +2,10 @@
 // Claude accounts with Unattributed, a custom range) at a narrow and a wide Settings width, plus the
 // lifetime cards. Synthetic hosts, numbers and accounts only.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import { OverhedgeUsageOverviewView, type OverhedgeUsageOverviewViewProps } from './OverhedgeUsageOverviewView'
+import {
+  OverhedgeUsageOverviewView,
+  type OverhedgeUsageOverviewViewProps
+} from './OverhedgeUsageOverviewView'
 import { OverhedgeLifetimeCards } from './OverhedgeLifetimeCards'
 import { buildUsageRangeView } from './usage-range-model'
 import { resolveUsagePeriod, type UsagePeriodSelection } from './usage-period'
@@ -32,11 +35,21 @@ function bar(
 }
 
 const LAST_30: UsagePeriodSelection = { preset: '30d', customFrom: null, customTo: null }
-const CUSTOM: UsagePeriodSelection = { preset: 'custom', customFrom: '2026-11-10', customTo: '2026-11-23' }
+const CUSTOM: UsagePeriodSelection = {
+  preset: 'custom',
+  customFrom: '2026-11-10',
+  customTo: '2026-11-23'
+}
 
 const ACCOUNTS = [
   sampleAccount('managed', 'work@example.com', 9_400_000_000, 131, 3_870),
-  sampleAccount('managed', 'a-very-long-research-account-name@example.com', 4_100_000_000, 58, 1_690),
+  sampleAccount(
+    'managed',
+    'a-very-long-research-account-name@example.com',
+    4_100_000_000,
+    58,
+    1_690
+  ),
   sampleAccount('system', 'System default', 900_000_000, 12, 371),
   sampleAccount('unattributed', null, 1_400_000_000, 24, 592)
 ]
@@ -72,7 +85,12 @@ const custom = buildUsageRangeView([
     key: 'srv',
     name: 'orca-ide',
     state: 'ok',
-    result: sampleRangeResult({ hostId: 'rt-server', to: '2026-11-23', days: 14, accounts: ACCOUNTS })
+    result: sampleRangeResult({
+      hostId: 'rt-server',
+      to: '2026-11-23',
+      days: 14,
+      accounts: ACCOUNTS
+    })
   }
 ])
 

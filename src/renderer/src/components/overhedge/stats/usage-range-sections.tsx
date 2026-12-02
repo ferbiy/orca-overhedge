@@ -14,7 +14,13 @@ import { formatUsageDayLabel } from './UsagePeriodBar'
 export const COST_DISCLAIMER = 'API list-price equivalent, not your subscription bill'
 
 export function providerName(id: OverhedgeUsageProviderId): string {
-  return id === 'claude' ? 'Claude' : id === 'codex' ? 'Codex' : id === 'opencode' ? 'OpenCode' : 'Muse'
+  return id === 'claude'
+    ? 'Claude'
+    : id === 'codex'
+      ? 'Codex'
+      : id === 'opencode'
+        ? 'OpenCode'
+        : 'Muse'
 }
 
 function SummaryCard(props: {
@@ -29,9 +35,13 @@ function SummaryCard(props: {
         {props.icon}
       </div>
       <div className="min-w-0">
-        <p className="break-words text-lg font-semibold leading-tight text-foreground">{props.value}</p>
+        <p className="break-words text-lg font-semibold leading-tight text-foreground">
+          {props.value}
+        </p>
         <p className="text-xs text-muted-foreground">{props.label}</p>
-        {props.hint ? <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground/80">{props.hint}</p> : null}
+        {props.hint ? (
+          <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground/80">{props.hint}</p>
+        ) : null}
       </div>
     </div>
   )
@@ -74,7 +84,10 @@ export function UsageSummaryCards({
         icon={<DatabaseZap className="size-4" />}
         label={t('overhedge.stats.cards.cacheReads', 'Read from cache')}
         value={formatShare(view.cacheReadShare)}
-        hint={t('overhedge.stats.cards.cacheReadsHint', 'of all input tokens (new, cache reads, cache writes)')}
+        hint={t(
+          'overhedge.stats.cards.cacheReadsHint',
+          'of all input tokens (new, cache reads, cache writes)'
+        )}
       />
     </div>
   )
@@ -103,7 +116,9 @@ export function UsageNotes({
     )
   }
   if (view.providers.some((provider) => provider.id === 'muse' && provider.totalTokens > 0)) {
-    lines.push(t('overhedge.stats.notes.muse', 'Muse has no prices; its tokens are not in the cost.'))
+    lines.push(
+      t('overhedge.stats.notes.muse', 'Muse has no prices; its tokens are not in the cost.')
+    )
   }
   if (trackedSinceLabel) {
     lines.push(trackedSinceLabel)
@@ -164,12 +179,19 @@ export function UsageDailyBars({
             : t('overhedge.stats.daily.daily', 'Tokens per day')}
         </h4>
       </div>
-      <div className="flex h-20 items-end gap-px" role="img" aria-label={t('overhedge.stats.daily.label', 'Token activity in this period')}>
+      <div
+        className="flex h-20 items-end gap-px"
+        role="img"
+        aria-label={t('overhedge.stats.daily.label', 'Token activity in this period')}
+      >
         {bars.map((bar) => (
           <div
             key={bar.day}
             className="min-w-0 flex-1 rounded-t-[2px] bg-foreground/60"
-            style={{ height: `${bar.tokens > 0 ? Math.max(4, (bar.tokens / max) * 100) : 1}%`, opacity: bar.tokens > 0 ? 1 : 0.25 }}
+            style={{
+              height: `${bar.tokens > 0 ? Math.max(4, (bar.tokens / max) * 100) : 1}%`,
+              opacity: bar.tokens > 0 ? 1 : 0.25
+            }}
             title={`${bar.day}: ${bar.tokens.toLocaleString(intlLocale)}`}
           />
         ))}
@@ -209,7 +231,9 @@ export function UsageProviderRows({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h5 className="text-sm font-semibold text-foreground">{providerName(provider.id)}</h5>
+                <h5 className="text-sm font-semibold text-foreground">
+                  {providerName(provider.id)}
+                </h5>
                 <Badge variant={provider.enabled ? 'secondary' : 'outline'}>
                   {provider.unsupported
                     ? t('overhedge.stats.provider.unsupported', 'Not readable')
@@ -267,7 +291,9 @@ export function UsageSectionHeading(props: {
   return (
     <div className="flex items-baseline gap-2">
       <h4 className="text-sm font-semibold text-foreground">{props.title}</h4>
-      {props.detail ? <span className="truncate text-xs text-muted-foreground">{props.detail}</span> : null}
+      {props.detail ? (
+        <span className="truncate text-xs text-muted-foreground">{props.detail}</span>
+      ) : null}
       {props.tip ? (
         <Tooltip>
           <TooltipTrigger asChild>

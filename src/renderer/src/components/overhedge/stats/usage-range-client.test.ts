@@ -51,7 +51,12 @@ describe('fetchUsageRangeAnswers', () => {
       )
       await vi.advanceTimersByTimeAsync(2_500)
       const answers = await pending
-      expect(answers.map((answer) => answer.state)).toEqual(['error', 'too-old', 'offline', 'offline'])
+      expect(answers.map((answer) => answer.state)).toEqual([
+        'error',
+        'too-old',
+        'offline',
+        'offline'
+      ])
     } finally {
       vi.useRealTimers()
     }

@@ -133,7 +133,8 @@ function claudeSummaryTotals(provider: OverhedgeUsageProviderRange | undefined):
   }
   const cost = summary?.estimatedCostUsd
   return {
-    tokens: num('inputTokens') + num('outputTokens') + num('cacheReadTokens') + num('cacheWriteTokens'),
+    tokens:
+      num('inputTokens') + num('outputTokens') + num('cacheReadTokens') + num('cacheWriteTokens'),
     cost: typeof cost === 'number' ? cost : null
   }
 }

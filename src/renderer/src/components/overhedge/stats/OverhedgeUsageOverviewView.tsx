@@ -106,7 +106,10 @@ export function OverhedgeUsageOverviewView({
               </div>
             ) : (
               <>
-                <UsageSummaryCards view={view} dayCount={usagePeriodDayCount(period, earliestDay)} />
+                <UsageSummaryCards
+                  view={view}
+                  dayCount={usagePeriodDayCount(period, earliestDay)}
+                />
                 <UsageNotes view={view} trackedSinceLabel={null} />
                 <UsageDailyBars view={view} from={from} to={period.to} />
               </>

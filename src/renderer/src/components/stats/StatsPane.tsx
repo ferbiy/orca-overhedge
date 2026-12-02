@@ -9,7 +9,10 @@ import { OpenCodeUsagePane } from './OpenCodeUsagePane'
 import { MuseUsagePane } from './MuseUsagePane'
 import { UsageOverviewPane } from './UsageOverviewPane'
 import { OverhedgeUsageOverview } from '../overhedge/stats/OverhedgeUsageOverview'
-import { OverhedgeLifetimeCards, OVERHEDGE_LIFETIME_CARDS } from '../overhedge/stats/OverhedgeLifetimeCards'
+import {
+  OverhedgeLifetimeCards,
+  OVERHEDGE_LIFETIME_CARDS
+} from '../overhedge/stats/OverhedgeLifetimeCards'
 import {
   StatsHostCaption,
   StatsHostScope,

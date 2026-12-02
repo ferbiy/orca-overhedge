@@ -185,14 +185,18 @@ export function UsagePeriodBar(props: UsagePeriodBarProps): React.JSX.Element {
               label={t('overhedge.stats.period.from', 'From')}
               day={period.from}
               max={period.to}
-              onPick={(from) => props.onSelection({ ...selection, customFrom: from, customTo: period.to })}
+              onPick={(from) =>
+                props.onSelection({ ...selection, customFrom: from, customTo: period.to })
+              }
             />
             <DayPicker
               label={t('overhedge.stats.period.to', 'To')}
               day={period.to}
               min={period.from}
               max={props.today}
-              onPick={(to) => props.onSelection({ ...selection, customFrom: period.from, customTo: to })}
+              onPick={(to) =>
+                props.onSelection({ ...selection, customFrom: period.from, customTo: to })
+              }
             />
           </div>
         ) : null}
@@ -215,7 +219,10 @@ export function UsagePeriodBar(props: UsagePeriodBarProps): React.JSX.Element {
                     </div>
                     <div className="text-xs text-muted-foreground">
                       {value === 'orca'
-                        ? t('overhedge.stats.scope.orcaHint', 'Sessions run inside an Orca workspace')
+                        ? t(
+                            'overhedge.stats.scope.orcaHint',
+                            'Sessions run inside an Orca workspace'
+                          )
                         : t('overhedge.stats.scope.allHint', 'Every session found on the computer')}
                     </div>
                   </div>

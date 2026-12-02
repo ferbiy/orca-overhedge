@@ -43,7 +43,10 @@ function describeHome(
     const known = directory.accounts.find((account) => account.id === profileId)
     return { kind: 'managed', accountId: profileId, label: known?.email ?? null }
   }
-  if (sameFolder(home, directory.systemDefaultHome) || sameFolder(home, join(homedir(), '.claude'))) {
+  if (
+    sameFolder(home, directory.systemDefaultHome) ||
+    sameFolder(home, join(homedir(), '.claude'))
+  ) {
     return { kind: 'system', accountId: null, label: 'System default' }
   }
   return { kind: 'other', accountId: null, label: shortHome(home) }

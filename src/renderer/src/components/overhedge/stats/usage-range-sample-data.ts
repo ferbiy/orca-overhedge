@@ -35,15 +35,23 @@ export function sampleRangeResult(host: SampleHost): OverhedgeUsageRangeResult {
   const dayList = Array.from({ length: days }, (_, index) => shiftUsageDay(from, index))
   // Idle weekends-ish: every 7th day has nothing.
   const claudeDaily = dayList
-    .map((day, index) => ({ day, total: index % 7 === 5 ? 0 : Math.round(claudePerDay * wave(index)) }))
+    .map((day, index) => ({
+      day,
+      total: index % 7 === 5 ? 0 : Math.round(claudePerDay * wave(index))
+    }))
     .filter((entry) => entry.total > 0)
   const codexDaily = dayList
-    .map((day, index) => ({ day, total: index % 7 === 6 ? 0 : Math.round(codexPerDay * wave(index + 3)) }))
+    .map((day, index) => ({
+      day,
+      total: index % 7 === 6 ? 0 : Math.round(codexPerDay * wave(index + 3))
+    }))
     .filter((entry) => entry.total > 0)
   const claudeTotal = claudeDaily.reduce((sum, entry) => sum + entry.total, 0)
   const codexTotal = codexDaily.reduce((sum, entry) => sum + entry.total, 0)
-  const claudeCost = host.claudeCostPerDay === null ? null : (host.claudeCostPerDay ?? 210) * claudeDaily.length
-  const codexCost = host.codexCostPerDay === null ? null : (host.codexCostPerDay ?? 65) * codexDaily.length
+  const claudeCost =
+    host.claudeCostPerDay === null ? null : (host.claudeCostPerDay ?? 210) * claudeDaily.length
+  const codexCost =
+    host.codexCostPerDay === null ? null : (host.codexCostPerDay ?? 65) * codexDaily.length
   const scanState = (enabled: boolean, key: string) => ({
     enabled,
     isScanning: host.scanning ?? false,
@@ -71,7 +79,10 @@ export function sampleRangeResult(host: SampleHost): OverhedgeUsageRangeResult {
           outputTokens: Math.round(claudeTotal * 0.006),
           cacheReadTokens: Math.round(claudeTotal * 0.95),
           cacheWriteTokens:
-            claudeTotal - Math.round(claudeTotal * 0.0004) - Math.round(claudeTotal * 0.006) - Math.round(claudeTotal * 0.95),
+            claudeTotal -
+            Math.round(claudeTotal * 0.0004) -
+            Math.round(claudeTotal * 0.006) -
+            Math.round(claudeTotal * 0.95),
           estimatedCostUsd: claudeCost,
           hasUnpricedModels: false,
           topModel: 'claude-opus-5-5',
@@ -116,8 +127,18 @@ export function sampleRangeResult(host: SampleHost): OverhedgeUsageRangeResult {
         })),
         modelBreakdown: host.unpricedCodexModel
           ? [
-              { key: 'gpt-6.1-sol', label: 'gpt-6.1-sol', totalTokens: codexTotal - 51_000_000, estimatedCostUsd: codexCost },
-              { key: host.unpricedCodexModel, label: host.unpricedCodexModel, totalTokens: 51_000_000, estimatedCostUsd: null }
+              {
+                key: 'gpt-6.1-sol',
+                label: 'gpt-6.1-sol',
+                totalTokens: codexTotal - 51_000_000,
+                estimatedCostUsd: codexCost
+              },
+              {
+                key: host.unpricedCodexModel,
+                label: host.unpricedCodexModel,
+                totalTokens: 51_000_000,
+                estimatedCostUsd: null
+              }
             ]
           : [],
         earliestDay: '2026-07-11'

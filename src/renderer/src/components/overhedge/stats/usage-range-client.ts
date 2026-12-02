@@ -37,7 +37,10 @@ function isRangeResult(value: unknown): value is OverhedgeUsageRangeResult {
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(Object.assign(new Error('timeout'), { code: 'timeout' })), ms)
+    const timer = setTimeout(
+      () => reject(Object.assign(new Error('timeout'), { code: 'timeout' })),
+      ms
+    )
     promise.then(
       (value) => {
         clearTimeout(timer)

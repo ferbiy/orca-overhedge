@@ -11,7 +11,8 @@ import {
 } from './usage-range-query'
 import type { ClaudeAccountLedgerEntry } from './claude-account-ledger'
 
-const local = (day: string, hour = 12): string => new Date(`${day}T${String(hour).padStart(2, '0')}:00:00`).toISOString()
+const local = (day: string, hour = 12): string =>
+  new Date(`${day}T${String(hour).padStart(2, '0')}:00:00`).toISOString()
 
 const state = {
   schemaVersion: 7,
@@ -62,7 +63,10 @@ describe('usageStateSupported', () => {
       version('src/main/codex-usage/codex-usage-provider.ts', /CODEX_USAGE_SCHEMA_VERSION = (\d+)/)
     )
     expect(KNOWN_USAGE_SCHEMA_VERSIONS.opencode).toContain(
-      version('src/main/opencode-usage/persisted-state-normalization.ts', /const SCHEMA_VERSION = (\d+)/)
+      version(
+        'src/main/opencode-usage/persisted-state-normalization.ts',
+        /const SCHEMA_VERSION = (\d+)/
+      )
     )
     expect(KNOWN_USAGE_SCHEMA_VERSIONS.muse).toContain(
       version('src/main/muse-usage/muse-usage-provider.ts', /MUSE_USAGE_SCHEMA_VERSION = (\d+)/)
@@ -121,7 +125,9 @@ describe('buildClaudeAccountRows', () => {
       totalTokens: 1_000_000,
       totalCostUsd: null
     })
-    expect(rows).toEqual([{ home: '/work', sessions: 1, totalTokens: 5_000_000, estimatedCostUsd: 100 }])
+    expect(rows).toEqual([
+      { home: '/work', sessions: 1, totalTokens: 5_000_000, estimatedCostUsd: 100 }
+    ])
   })
 
   it('keeps an unpriced model out of the account cost', () => {
@@ -132,6 +138,8 @@ describe('buildClaudeAccountRows', () => {
       totalTokens: 1_000_000,
       totalCostUsd: null
     })
-    expect(rows).toEqual([{ home: '/work', sessions: 1, totalTokens: 1_000_000, estimatedCostUsd: null }])
+    expect(rows).toEqual([
+      { home: '/work', sessions: 1, totalTokens: 1_000_000, estimatedCostUsd: null }
+    ])
   })
 })

@@ -14,7 +14,12 @@ import type { UsageOverviewInput } from '../../stats/usage-overview-types'
 
 export type UsageRangeHostAnswer =
   | { key: string; name: string; state: 'ok'; result: OverhedgeUsageRangeResult }
-  | { key: string; name: string; state: 'loading' | 'offline' | 'too-old' | 'error'; message?: string }
+  | {
+      key: string
+      name: string
+      state: 'loading' | 'offline' | 'too-old' | 'error'
+      message?: string
+    }
 
 export type UsageRangeProviderRow = {
   id: OverhedgeUsageProviderId
@@ -100,7 +105,10 @@ function providerInput(range: OverhedgeUsageProviderRange | undefined) {
 
 function breakdownTokens(id: OverhedgeUsageProviderId, row: Record<string, unknown>): number {
   return id === 'claude'
-    ? num(row, 'inputTokens') + num(row, 'outputTokens') + num(row, 'cacheReadTokens') + num(row, 'cacheWriteTokens')
+    ? num(row, 'inputTokens') +
+        num(row, 'outputTokens') +
+        num(row, 'cacheReadTokens') +
+        num(row, 'cacheWriteTokens')
     : num(row, 'totalTokens')
 }
 
@@ -119,7 +127,8 @@ export function summarizeHostUsage(result: OverhedgeUsageRangeResult) {
   const claudeSummary = byId.get('claude')?.summary
   const cacheReadTokens = overview.providers.reduce(
     (sum, provider) =>
-      sum + (provider.id === 'claude' ? num(claudeSummary, 'cacheReadTokens') : provider.cacheTokens),
+      sum +
+      (provider.id === 'claude' ? num(claudeSummary, 'cacheReadTokens') : provider.cacheTokens),
     0
   )
   const unpriced: UsageRangeView['unpriced'] = []
@@ -265,7 +274,10 @@ export function buildUsageRangeView(answers: readonly UsageRangeHostAnswer[]): U
     if (earliestDay && (!view.earliestDay || earliestDay < view.earliestDay)) {
       view.earliestDay = earliestDay
     }
-    if (overview.lastUpdatedAt && (!view.lastUpdatedAt || overview.lastUpdatedAt > view.lastUpdatedAt)) {
+    if (
+      overview.lastUpdatedAt &&
+      (!view.lastUpdatedAt || overview.lastUpdatedAt > view.lastUpdatedAt)
+    ) {
       view.lastUpdatedAt = overview.lastUpdatedAt
     }
     view.hosts.push({
@@ -283,7 +295,10 @@ export function buildUsageRangeView(answers: readonly UsageRangeHostAnswer[]): U
         mergeAccountRow(accounts, answer.name, answer.result.hostId, row)
       }
       const since = answer.result.accounts.trackedSince
-      if (since !== null && (view.accountsTrackedSince === null || since < view.accountsTrackedSince)) {
+      if (
+        since !== null &&
+        (view.accountsTrackedSince === null || since < view.accountsTrackedSince)
+      ) {
         view.accountsTrackedSince = since
       }
     }

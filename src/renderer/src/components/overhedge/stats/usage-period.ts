@@ -48,7 +48,8 @@ export function resolveUsagePeriod(selection: UsagePeriodSelection, today: strin
     return { preset: 'all', from: ALL_TIME_FROM, to: today }
   }
   if (selection.preset === 'custom') {
-    const from = selection.customFrom && isUsageDay(selection.customFrom) ? selection.customFrom : null
+    const from =
+      selection.customFrom && isUsageDay(selection.customFrom) ? selection.customFrom : null
     const to = selection.customTo && isUsageDay(selection.customTo) ? selection.customTo : null
     if (from || to) {
       const start = from ?? to ?? today
