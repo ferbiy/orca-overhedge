@@ -118,7 +118,10 @@ function MentionChip({
             tabIndex={0}
             data-overhedge-open-chat-chip="blocked"
             aria-label={`${mention.label}, ${facts}. ${reason}`}
-            className={cn(CHIP, 'cursor-default outline-none focus-visible:ring-1 focus-visible:ring-ring')}
+            className={cn(
+              CHIP,
+              'cursor-default outline-none focus-visible:ring-1 focus-visible:ring-ring'
+            )}
           >
             {content}
           </span>

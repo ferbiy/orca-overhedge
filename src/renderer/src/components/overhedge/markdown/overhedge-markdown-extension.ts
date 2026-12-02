@@ -5,6 +5,8 @@ import type { CommentMarkdownExtension } from '@/components/comment-markdown/Com
 import { withOverhedgeDecisions } from '../decisions/decision-markdown-extension'
 import { withOverhedgeOpenChatMentions } from '../../native-chat/open-chat-mentions/open-chat-mention-markdown'
 
-export function withOverhedgeMarkdown(extension: CommentMarkdownExtension): CommentMarkdownExtension {
+export function withOverhedgeMarkdown(
+  extension: CommentMarkdownExtension
+): CommentMarkdownExtension {
   return withOverhedgeOpenChatMentions(withOverhedgeDecisions(extension))
 }

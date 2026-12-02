@@ -64,9 +64,7 @@ describe('open chat mention text', () => {
       })
     ].join('\n')
     const parsed = parseOpenChatMentionText(message)!
-    expect(parsed.text).toBe(
-      'ask 0 and 1 to compare @src/main/index.ts'
-    )
+    expect(parsed.text).toBe('ask 0 and 1 to compare @src/main/index.ts')
     expect(parsed.mentions[0]).toMatchObject({
       label: 'MAESTRO',
       workspace: 'maestro',
@@ -82,7 +80,13 @@ describe('open chat mention text', () => {
   })
 
   it('unescapes quoted labels and prefers the longest label', () => {
-    const facts = { host: 'local', hostLabel: 'this Mac', workspace: 'a "b"', kind: 'chat' as const, agent: null }
+    const facts = {
+      host: 'local',
+      hostLabel: 'this Mac',
+      workspace: 'a "b"',
+      kind: 'chat' as const,
+      agent: null
+    }
     const message = [
       '@x \\"y\\" then @x',
       '',
@@ -116,7 +120,11 @@ describe('open chat mention text', () => {
     // No empty line before the notes: not what the composer sends.
     expect(parseOpenChatMentionText(OLD.replace('\n\n', '\n'))).toBeNull()
     // A changed shape (`--to` naming another chat) stays text.
-    expect(parseOpenChatMentionText(OLD.replace('--to "orca_session_id:claude_d23d', '--to "orca_session_id:claude_ffff'))).toBeNull()
+    expect(
+      parseOpenChatMentionText(
+        OLD.replace('--to "orca_session_id:claude_d23d', '--to "orca_session_id:claude_ffff')
+      )
+    ).toBeNull()
     expect(openChatMentionMarkdown('plain **text**')).toBe('plain **text**')
   })
 
@@ -145,13 +153,21 @@ describe('open chat mention chip facts and target', () => {
     })
     // Sent in a chat on the server: "this machine" is the server.
     expect(
-      openChatMentionHost(mention, { kind: 'environment', environmentId: 'e1' }, environments, 'this Mac')
+      openChatMentionHost(
+        mention,
+        { kind: 'environment', environmentId: 'e1' },
+        environments,
+        'this Mac'
+      )
     ).toEqual({ label: 'orca-ide', target: { kind: 'environment', environmentId: 'e1' } })
     expect(openChatMentionFacts(mention, 'this Mac')).toBe('Claude chat · FUTURE · this Mac')
   })
 
   it('reaches a paired server by its name or selector, and not one this window lacks', () => {
-    const paired = { ...mention, host: { kind: 'paired' as const, label: 'gpu-box', selector: 'e1' } }
+    const paired = {
+      ...mention,
+      host: { kind: 'paired' as const, label: 'gpu-box', selector: 'e1' }
+    }
     expect(openChatMentionHost(paired, null, environments, 'this Mac').target).toEqual({
       kind: 'environment',
       environmentId: 'e1'
@@ -167,7 +183,12 @@ describe('open chat mention chip facts and target', () => {
     const sessionId = openChatMentionSessionId(mention)!
     expect(sessionId).toBe('claude_d23d5ddc_ba04_4cbb_9b74_56f1f6d63d47')
     expect(openChatMentionSessionId({ ...mention, terminal: true, address: 'term_x' })).toBeNull()
-    const tab = (id: string, worktreeId: string, entityId: string, contentType = 'agent-session') => ({
+    const tab = (
+      id: string,
+      worktreeId: string,
+      entityId: string,
+      contentType = 'agent-session'
+    ) => ({
       id,
       worktreeId,
       entityId,
@@ -178,7 +199,9 @@ describe('open chat mention chip facts and target', () => {
       w2: [tab('t3', 'w2', sessionId)],
       w3: [tab('t4', 'w3', sessionId)]
     }
-    expect(findOpenChatMentionTab(tabs, sessionId, (candidate) => candidate.worktreeId === 'w3')?.id).toBe('t4')
+    expect(
+      findOpenChatMentionTab(tabs, sessionId, (candidate) => candidate.worktreeId === 'w3')?.id
+    ).toBe('t4')
     expect(findOpenChatMentionTab(tabs, sessionId, () => false)).toBeNull()
   })
 })

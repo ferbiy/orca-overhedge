@@ -23,7 +23,11 @@ const MESSAGE =
   `[Orca chat "video" (Claude chat in workspace "FUTURE" on this machine): orca_session_id:${SESSION} — ` +
   `message it with orca chat send --to "orca_session_id:${SESSION}" --subject "<topic>" --body "<message>"]`
 
-const extension = withOverhedgeOpenChatMentions({ remarkPlugins: [], sanitizeAttributes: {}, components: {} })
+const extension = withOverhedgeOpenChatMentions({
+  remarkPlugins: [],
+  sanitizeAttributes: {},
+  components: {}
+})
 
 function draw(message = MESSAGE): HTMLElement {
   return render(
@@ -58,7 +62,9 @@ describe('open chat mention chip', () => {
     const chip = draw().querySelector('[data-overhedge-open-chat-chip]')!
     expect(chip.getAttribute('data-overhedge-open-chat-chip')).toBe('blocked')
     expect(chip.tagName).toBe('SPAN')
-    expect(chip.getAttribute('aria-label')).toMatch(/^video, Claude chat · FUTURE · this (Mac|computer)\. Not open on this (Mac|computer) now$/)
+    expect(chip.getAttribute('aria-label')).toMatch(
+      /^video, Claude chat · FUTURE · this (Mac|computer)\. Not open on this (Mac|computer) now$/
+    )
   })
 
   it('opens the chat tab on its host when it is open', () => {

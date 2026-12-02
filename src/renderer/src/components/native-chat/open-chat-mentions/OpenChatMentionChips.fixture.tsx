@@ -4,8 +4,15 @@ import { defineFixture, type ComponentFixture } from '../../../component-fixture
 import { executionHostIdForStructuredTarget } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import type { AppState } from '../../../store/types'
 import { MessageRow } from '../messages/rows/NativeChatMessageRow'
-import { encodeOpenChatHostKey, openChatReferenceNote, type OpenChatPillFacts } from './open-chat-reference'
-import { nextFrames, waitForElement } from '../../overhedge/fixture-support/overhedge-fixture-runtime'
+import {
+  encodeOpenChatHostKey,
+  openChatReferenceNote,
+  type OpenChatPillFacts
+} from './open-chat-reference'
+import {
+  nextFrames,
+  waitForElement
+} from '../../overhedge/fixture-support/overhedge-fixture-runtime'
 
 const VIDEO = 'orca_session_id:claude_d23d5ddc_ba04_4cbb_9b74_56f1f6d63d47'
 const REVIEW = 'orca_session_id:codex_00000001_a'
@@ -82,7 +89,13 @@ const store: Partial<AppState> = {
 function Row({ id, text }: { id: string; text: string }): React.JSX.Element {
   return (
     <MessageRow
-      message={{ id, role: 'user', timestamp: 0, source: 'transcript', blocks: [{ type: 'text', text }] }}
+      message={{
+        id,
+        role: 'user',
+        timestamp: 0,
+        source: 'transcript',
+        blocks: [{ type: 'text', text }]
+      }}
       expandSignal={false}
       onScrollMessageToTop={() => {}}
     />
@@ -101,7 +114,8 @@ function All(): React.JSX.Element {
   )
 }
 
-const at = (width: number): ComponentFixture => defineFixture({ width, store, render: () => <All /> })
+const at = (width: number): ComponentFixture =>
+  defineFixture({ width, store, render: () => <All /> })
 
 export const chips320 = at(320)
 export const chips720 = at(720)

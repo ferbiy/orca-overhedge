@@ -99,10 +99,7 @@ export function parseOpenChatMentionText(message: string): OpenChatMentionText |
     .flatMap((note) => (note ? [note.framed] : []))
     .map((framed, index) => ({ framed, index }))
     .sort((a, b) => b.framed.length - a.framed.length)
-  const pattern = new RegExp(
-    tokens.map(({ framed }) => `@${escapeRegExp(framed)}`).join('|'),
-    'g'
-  )
+  const pattern = new RegExp(tokens.map(({ framed }) => `@${escapeRegExp(framed)}`).join('|'), 'g')
   const indexByToken = new Map(tokens.map(({ framed, index }) => [`@${framed}`, index]))
   let found = false
   body = body.replace(pattern, (token) => {
@@ -176,7 +173,9 @@ export function openChatMentionMarkdown(
 export function readOpenChatMentionMark(mark: string): OpenChatMentionChipFacts | null {
   try {
     const facts = JSON.parse(fromBase64(mark)) as OpenChatMentionChipFacts
-    return facts && typeof facts.mention?.label === 'string' && typeof facts.mention.address === 'string'
+    return facts &&
+      typeof facts.mention?.label === 'string' &&
+      typeof facts.mention.address === 'string'
       ? facts
       : null
   } catch {

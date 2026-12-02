@@ -30,9 +30,7 @@ export function openChatMentionHost(
   const environment =
     environments.find((candidate) => candidate.name === label) ??
     (selector
-      ? environments.find(
-          (candidate) => candidate.id === selector || candidate.name === selector
-        )
+      ? environments.find((candidate) => candidate.id === selector || candidate.name === selector)
       : undefined)
   return environment
     ? { label: environment.name, target: { kind: 'environment', environmentId: environment.id } }
