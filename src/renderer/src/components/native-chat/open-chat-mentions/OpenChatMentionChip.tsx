@@ -28,7 +28,7 @@ import {
 
 // Its own tint and hairline: the bubble's surface is the accent colour in light themes.
 const CHIP =
-  'mx-px inline-flex max-w-[min(100%,18rem)] items-baseline gap-1 rounded-sm bg-foreground/[0.07] px-1 align-baseline font-medium ring-1 ring-inset ring-foreground/10'
+  'mx-px inline-flex max-w-full items-baseline gap-1 rounded-sm bg-foreground/[0.07] px-1 align-baseline font-medium ring-1 ring-inset ring-foreground/10'
 
 /** The open tab of the mentioned chat as `worktreeId\0tabId`, or null; a string keeps the store
  *  selector stable. */
@@ -100,7 +100,7 @@ function MentionChip({
   const content = (
     <>
       <Icon aria-hidden className="size-3 shrink-0 self-center text-muted-foreground" />
-      <span className="min-w-0 truncate">{mention.label}</span>
+      <span className="min-w-0 max-w-64 truncate">{mention.label}</span>
     </>
   )
   const open = (): void => {
