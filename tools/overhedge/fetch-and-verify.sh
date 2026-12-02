@@ -21,6 +21,18 @@ MAC_RUN=""
 while [ $# -gt 0 ]; do case "$1" in --mac-run) MAC_RUN=$2; shift ;; *) echo "unknown arg $1" >&2; exit 2 ;; esac; shift; done
 A=$OVH_ARTIFACTS; DL=$OVH_HOME/dl; mkdir -p "$A" "$DL"
 
+# dl <run> <artifact name> <dir>: gh run download, or (a run still in progress, e.g. the mac job of
+# ci-build.sh's combined run still building) the artifact's zip through the REST API.
+dl() {
+  rm -rf "$3"; mkdir -p "$3"
+  gh run download "$1" -R "$OVH_FORK_REPO" -n "$2" -D "$3" 2>/dev/null && return 0
+  local id
+  id=$(gh api "repos/$OVH_FORK_REPO/actions/runs/$1/artifacts?name=$2" --jq '.artifacts[0].id // empty')
+  [ -n "$id" ] || { echo "no artifact $2 in run $1" >&2; return 1; }
+  gh api "repos/$OVH_FORK_REPO/actions/artifacts/$id/zip" > "$3/.artifact.zip" \
+    && python3 -m zipfile -e "$3/.artifact.zip" "$3" && rm -f "$3/.artifact.zip"
+}
+
 OFF=orca-ide_${OFFV}_amd64.deb; YML=$A/latest-linux-$OFFV.yml
 if [ ! -f "$A/$OFF" ] || [ ! -f "$YML" ]; then
   rm -rf "$DL/off"; mkdir -p "$DL/off"
@@ -34,7 +46,7 @@ if [ -n "$want" ] && [ "$want" = "$got" ]; then echo "OK official $OFF sha512 ma
 NAME=$(gh api "repos/$OVH_FORK_REPO/actions/runs/$RUN/artifacts" --jq '[.artifacts[].name | select(startswith("orca-ide_"))] | first // empty')
 [ -n "$NAME" ] || { echo "FAIL no orca-ide_* artifact in run $RUN"; exit 1; }
 if [ ! -f "$A/$NAME.deb" ]; then
-  rm -rf "$DL/ci"; gh run download "$RUN" -R "$OVH_FORK_REPO" -n "$NAME" -D "$DL/ci"
+  dl "$RUN" "$NAME" "$DL/ci"
   mv "$DL/ci/$NAME.deb" "$DL/ci/$NAME.deb.sha256" "$A/"
 fi
 want=$(awk '{print $1}' "$A/$NAME.deb.sha256"); got=$(sha256sum "$A/$NAME.deb" | awk '{print $1}')
@@ -53,7 +65,7 @@ if [ -z "$LNAME" ]; then
   echo "WARN no linux-appimage-* artifact in run $RUN (AppImage step failed or skipped; the deb is unaffected)"
 else
   L=$A/linux; mkdir -p "$L"
-  rm -rf "$DL/linux"; gh run download "$RUN" -R "$OVH_FORK_REPO" -n "$LNAME" -D "$DL/linux"
+  dl "$RUN" "$LNAME" "$DL/linux"
   img=$(find "$DL/linux" -name '*.AppImage' | head -1); [ -n "$img" ] || { echo "FAIL no AppImage in $LNAME"; exit 1; }
   case "$(basename "$img")" in "Orca-${OFFV}_overhedge."*-linux-x86_64.AppImage) ;; *) echo "FAIL AppImage name $(basename "$img")"; exit 1 ;; esac
   mv "$img" "$img.sha256" "$L/"
@@ -67,7 +79,7 @@ if [ -n "$MAC_RUN" ]; then
   M=$A/mac; mkdir -p "$M"
   MNAME=$(gh api "repos/$OVH_FORK_REPO/actions/runs/$MAC_RUN/artifacts" --jq '[.artifacts[].name | select(startswith("Orca-") and contains("-mac-"))] | first // empty')
   [ -n "$MNAME" ] || { echo "FAIL no Orca-*-mac-* artifact in mac run $MAC_RUN"; exit 1; }
-  rm -rf "$DL/mac"; gh run download "$MAC_RUN" -R "$OVH_FORK_REPO" -n "$MNAME" -D "$DL/mac"
+  dl "$MAC_RUN" "$MNAME" "$DL/mac"
   zip=$(find "$DL/mac" -name '*.zip' | head -1); [ -n "$zip" ] || { echo "FAIL no zip in mac artifact"; exit 1; }
   mv "$zip" "$zip.sha256" "$M/"
   zip=$M/$(basename "$zip")
