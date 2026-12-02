@@ -169,11 +169,7 @@ export function UsagePeriodBar(props: UsagePeriodBarProps): React.JSX.Element {
           aria-label={t('overhedge.stats.period.label', 'Period')}
         >
           {PRESETS.map((preset) => (
-            <ToggleGroupItem
-              key={preset}
-              value={preset}
-              title={usagePresetLabel(preset, t)}
-            >
+            <ToggleGroupItem key={preset} value={preset} title={usagePresetLabel(preset, t)}>
               {presetChip(preset, t)}
             </ToggleGroupItem>
           ))}
