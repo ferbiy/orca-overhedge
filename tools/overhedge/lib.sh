@@ -191,6 +191,10 @@ ovh_gate_override_log() {
 #   GATE_REMOTE_KEY=$HOME/.ssh/ci-orca-overhedge  ssh key for that user
 #   GATE_REMOTE_HOME=/home/ci-orca-overhedge/overhedge-build
 #   GATE_REMOTE_CPUS=6  GATE_REMOTE_MEMORY=20g     the pre-merge container's limits there
+#   GATE_REMOTE_CPUSET=12-17                       cores it is pinned to (empty = none). Why: with a
+#                                                  bare CPU quota node/vitest/lint see all 18 cores,
+#                                                  start 18 workers and stall in throttling (vitest
+#                                                  and fixture page timeouts); pinned, they see 6
 #   GATE_REMOTE_CGROUP=ci-orca-overhedge.slice     cgroup parent of every container there (the
 #                                                  slice caps them all together: CPU and memory)
 #   GATE_REMOTE_FALLBACK=local                     remote unreachable: local (run here) | fail
@@ -199,6 +203,7 @@ GATE_REMOTE_KEY=${GATE_REMOTE_KEY:-$HOME/.ssh/ci-orca-overhedge}
 GATE_REMOTE_HOME=${GATE_REMOTE_HOME:-/home/ci-orca-overhedge/overhedge-build}
 GATE_REMOTE_CPUS=${GATE_REMOTE_CPUS:-6}
 GATE_REMOTE_MEMORY=${GATE_REMOTE_MEMORY:-20g}
+GATE_REMOTE_CPUSET=${GATE_REMOTE_CPUSET-12-17}
 GATE_REMOTE_CGROUP=${GATE_REMOTE_CGROUP:-ci-orca-overhedge.slice}
 GATE_REMOTE_FALLBACK=${GATE_REMOTE_FALLBACK:-local}
 

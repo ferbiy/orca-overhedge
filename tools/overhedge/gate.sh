@@ -182,7 +182,7 @@ if [ "$where" = remote ]; then
   # Same container on the gate host (UPDATE-RUNBOOK 4.6.2): its own clone of the public fork,
   # this tooling and the baseline copied in, the run dir copied back. Nothing secret goes there.
   RH=$GATE_REMOTE_HOME; RR=$RH/gate/runs/$sha
-  log "gate container on $GATE_REMOTE (cpus $GATE_REMOTE_CPUS, memory $GATE_REMOTE_MEMORY, cgroup $GATE_REMOTE_CGROUP)"
+  log "gate container on $GATE_REMOTE (cpus $GATE_REMOTE_CPUS, cores ${GATE_REMOTE_CPUSET:-any}, memory $GATE_REMOTE_MEMORY, cgroup $GATE_REMOTE_CGROUP)"
   rfail() { echo "could not prepare the gate on $GATE_REMOTE: $1" >&2; exit 1; }
   ovh_remote_sync_scripts "$here" || rfail "copy the scripts"
   { ovh_rssh "mkdir -p '$RH/visual-baseline'" && ovh_rsync --delete "$OVH_VISUAL_BASELINE/" "$GATE_REMOTE:$RH/visual-baseline/"; } \
@@ -205,10 +205,11 @@ git -C "$S" checkout -q -f --detach "$sha" && git -C "$S" clean -q -ffdx -e node
 rm -rf "$R"; mkdir -p "$R"
 EOF
   ovh_rsync "$RUN/tests.txt" "$RUN/fmt.txt" "$RUN/meta.env" "$GATE_REMOTE:$RR/" || rfail "copy the run inputs"
-  ovh_rssh bash -s -- "$RH" "$sha" "$base" "$visual" "$tol" "$GATE_REMOTE_CPUS" "$GATE_REMOTE_MEMORY" "$GATE_REMOTE_CGROUP" <<'EOF'
-RH=$1 sha=$2 base=$3 visual=$4 tol=$5 cpus=$6 mem=$7 cg=$8
+  ovh_rssh bash -s -- "$RH" "$sha" "$base" "$visual" "$tol" "$GATE_REMOTE_CPUS" "$GATE_REMOTE_MEMORY" "$GATE_REMOTE_CGROUP" "${GATE_REMOTE_CPUSET:-none}" <<'EOF'
+RH=$1 sha=$2 base=$3 visual=$4 tol=$5 cpus=$6 mem=$7 cg=$8 cpuset=$9
+pin=(); [ "$cpuset" = none ] || pin=(--cpuset-cpus "$cpuset")
 docker rm -f "ovh-gate-${sha:0:10}" >/dev/null 2>&1
-docker run --rm --name "ovh-gate-${sha:0:10}" --cpus "$cpus" --memory "$mem" --cgroup-parent "$cg" \
+docker run --rm --name "ovh-gate-${sha:0:10}" --cpus "$cpus" "${pin[@]}" --memory "$mem" --cgroup-parent "$cg" \
   -v "$RH/gate/src":/w -v "$RH/gate/runs/$sha":/run-gate -v "$RH/scripts":/gate-tools:ro \
   -v "$RH/visual-baseline":/baseline:ro \
   -v "$RH/cache/pnpm-store":/root/.local/share/pnpm/store -v "$RH/cache/ms-playwright":/root/.cache/ms-playwright \
