@@ -55,8 +55,8 @@ export function sampleRangeResult(host: SampleHost): OverhedgeUsageRangeResult {
   const scanState = (enabled: boolean, key: string) => ({
     enabled,
     isScanning: host.scanning ?? false,
-    lastScanStartedAt: 1_764_640_000_000,
-    lastScanCompletedAt: 1_764_640_020_000,
+    lastScanStartedAt: Date.parse('2026-12-02T09:40:00'),
+    lastScanCompletedAt: Date.parse('2026-12-02T09:41:00'),
     lastScanError: null,
     [key]: enabled
   })
@@ -66,7 +66,7 @@ export function sampleRangeResult(host: SampleHost): OverhedgeUsageRangeResult {
     from,
     to,
     scope: 'orca',
-    generatedAt: 1_764_640_030_000,
+    generatedAt: Date.parse('2026-12-02T09:42:00'),
     providers: [
       {
         id: 'claude',
@@ -168,7 +168,7 @@ export function sampleRangeResult(host: SampleHost): OverhedgeUsageRangeResult {
         : {
             provider: 'claude',
             rows: host.accounts ?? [],
-            trackedSince: host.accountsSince ?? 1_764_028_800_000
+            trackedSince: host.accountsSince ?? Date.parse('2026-11-25T08:00:00')
           }
   }
 }

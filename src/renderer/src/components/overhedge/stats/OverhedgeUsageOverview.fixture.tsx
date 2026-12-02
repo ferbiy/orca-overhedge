@@ -13,7 +13,8 @@ import { sampleAccount, sampleRangeResult } from './usage-range-sample.test-fixt
 
 const TODAY = '2026-12-02'
 const NARROW = 460
-const WIDE = 1400
+// Screenshots are captured at most 1280 CSS px wide; the Settings page is ~1400 at its widest.
+const WIDE = 1280
 
 function bar(
   selection: UsagePeriodSelection,
@@ -131,6 +132,21 @@ const customRange = both({
 })
 export const customRangeNarrow = customRange.narrow
 export const customRangeWide = customRange.wide
+
+// The parts under the overview box, which the full-page shots cut off at the capture height.
+function breakdowns(view: typeof oneHost, allComputers: boolean) {
+  const render = () => <OverhedgeUsageBreakdowns view={view} allComputers={allComputers} />
+  return {
+    narrow: defineFixture({ width: NARROW, render }),
+    wide: defineFixture({ width: WIDE, render })
+  }
+}
+const everywhereParts = breakdowns(allHosts, true)
+export const allComputersPartsNarrow = everywhereParts.narrow
+export const allComputersPartsWide = everywhereParts.wide
+const accountParts = breakdowns(oneHost, false)
+export const accountsPartsNarrow = accountParts.narrow
+export const accountsPartsWide = accountParts.wide
 
 const SUMMARY = {
   totalAgentsSpawned: 21_864,

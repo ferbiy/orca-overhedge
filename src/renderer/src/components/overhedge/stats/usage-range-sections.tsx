@@ -228,7 +228,7 @@ export function UsageProviderRows({
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   return (
-    <div className="grid gap-3 xl:grid-cols-2">
+    <div className="grid gap-3 @3xl:grid-cols-2">
       {view.providers.map((provider) => (
         <div key={provider.id} className="rounded-lg border border-border/60 bg-card/40 p-3">
           <div className="flex items-start justify-between gap-3">
@@ -270,7 +270,7 @@ export function UsageProviderRows({
               </Button>
             ) : null}
           </div>
-          <div className="mt-2 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <span>{formatUsageTokens(provider.totalTokens, intlLocale)}</span>
             <span>
               {t('overhedge.stats.provider.sessions', '{{value}} sessions', {

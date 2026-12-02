@@ -38,15 +38,6 @@ export function OverhedgeUsageOverviewView({
   const earliestDay = view?.earliestDay ?? null
   const { period } = bar
   const from = period.preset === 'all' ? (earliestDay ?? period.to) : period.from
-  const trackedSinceLabel = view?.accountsTrackedSince
-    ? t('overhedge.stats.accounts.since', 'recorded since {{date}}', {
-        date: new Date(view.accountsTrackedSince).toLocaleDateString(intlLocale, {
-          month: 'short',
-          day: 'numeric',
-          year: 'numeric'
-        })
-      })
-    : null
   const anyEnabled = view?.providers.some((provider) => provider.enabled) ?? false
   const updated = view?.lastUpdatedAt
     ? t('overhedge.stats.updated', 'Updated {{time}}', {
@@ -118,19 +109,52 @@ export function OverhedgeUsageOverviewView({
         )}
       </section>
       {view ? (
-        <div className={`space-y-4 ${loading ? 'opacity-60' : ''}`}>
-          <section className="space-y-2">
-            <UsageSectionHeading title={t('overhedge.stats.providers', 'Providers')} />
-            <UsageProviderRows view={view} {...(onEnable ? { onEnable } : {})} />
-          </section>
-          {bar.allComputers ? <UsageHostRows view={view} /> : null}
-          <UsageAccountRows
-            view={view}
-            allComputers={bar.allComputers}
-            trackedSinceLabel={trackedSinceLabel}
-          />
-        </div>
+        <OverhedgeUsageBreakdowns
+          view={view}
+          allComputers={bar.allComputers}
+          loading={loading}
+          {...(onEnable ? { onEnable } : {})}
+        />
       ) : null}
+    </div>
+  )
+}
+
+/** Providers, computers (All my computers) and Claude accounts: the part under the overview box. */
+export function OverhedgeUsageBreakdowns({
+  view,
+  allComputers,
+  loading = false,
+  onEnable
+}: {
+  view: UsageRangeView
+  allComputers: boolean
+  loading?: boolean
+  onEnable?: (id: OverhedgeUsageProviderId) => void
+}): React.JSX.Element {
+  const t = useTranslate()
+  const intlLocale = useIntlLocale()
+  const trackedSinceLabel = view.accountsTrackedSince
+    ? t('overhedge.stats.accounts.since', 'recorded since {{date}}', {
+        date: new Date(view.accountsTrackedSince).toLocaleDateString(intlLocale, {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        })
+      })
+    : null
+  return (
+    <div className={`@container space-y-4 ${loading ? 'opacity-60' : ''}`}>
+      <section className="space-y-2">
+        <UsageSectionHeading title={t('overhedge.stats.providers', 'Providers')} />
+        <UsageProviderRows view={view} {...(onEnable ? { onEnable } : {})} />
+      </section>
+      {allComputers ? <UsageHostRows view={view} /> : null}
+      <UsageAccountRows
+        view={view}
+        allComputers={allComputers}
+        trackedSinceLabel={trackedSinceLabel}
+      />
     </div>
   )
 }
