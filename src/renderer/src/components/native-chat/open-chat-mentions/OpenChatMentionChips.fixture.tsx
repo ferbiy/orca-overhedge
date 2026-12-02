@@ -83,8 +83,7 @@ const store: Partial<AppState> = {
         createdAt: 0
       }
     ]
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a fixture tab with the fields the chip and tab code read
-  } as unknown as AppState['unifiedTabsByWorktree']
+  }
 }
 
 function Row({ id, text }: { id: string; text: string }): React.JSX.Element {

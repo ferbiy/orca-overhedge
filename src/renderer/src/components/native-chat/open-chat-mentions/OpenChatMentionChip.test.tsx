@@ -72,7 +72,6 @@ describe('open chat mention chip', () => {
   })
 
   it('opens the chat tab on its host when it is open', () => {
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the chip reads only these tab fields; a full Tab adds nothing here
     useAppStore.setState({
       unifiedTabsByWorktree: {
         w1: [
@@ -82,11 +81,16 @@ describe('open chat mention chip', () => {
             groupId: 'g1',
             contentType: 'agent-session',
             entityId: SESSION,
-            executionHostId: executionHostIdForStructuredTarget({ kind: 'local' })
+            executionHostId: executionHostIdForStructuredTarget({ kind: 'local' }),
+            label: 'video',
+            customLabel: null,
+            color: null,
+            sortOrder: 0,
+            createdAt: 0
           }
         ]
       }
-    } as never)
+    })
     const chip = draw().querySelector('[data-overhedge-open-chat-chip]')!
     expect(chip.tagName).toBe('BUTTON')
     fireEvent.click(chip)
