@@ -71,7 +71,7 @@ else
   mv "$img" "$img.sha256" "$L/"
   APPIMAGE=$L/$(basename "$img")
   chmod 755 "$APPIMAGE"
-  (cd "$L" && sha256sum -c "$(basename "$APPIMAGE").sha256" >/dev/null) && echo "OK AppImage sha256" || { echo "FAIL AppImage sha256"; exit 1; }
+  if (cd "$L" && sha256sum -c "$(basename "$APPIMAGE").sha256" >/dev/null); then echo "OK AppImage sha256"; else echo "FAIL AppImage sha256"; exit 1; fi
   (cd "$L" && sha256sum ./*.AppImage | sed 's# \./# #' > SHA256SUMS)
 fi
 
@@ -83,7 +83,7 @@ if [ -n "$MAC_RUN" ]; then
   zip=$(find "$DL/mac" -name '*.zip' | head -1); [ -n "$zip" ] || { echo "FAIL no zip in mac artifact"; exit 1; }
   mv "$zip" "$zip.sha256" "$M/"
   zip=$M/$(basename "$zip")
-  (cd "$M" && sha256sum -c "$(basename "$zip").sha256" >/dev/null) && echo "OK mac zip sha256" || { echo "FAIL mac zip sha256"; exit 1; }
+  if (cd "$M" && sha256sum -c "$(basename "$zip").sha256" >/dev/null); then echo "OK mac zip sha256"; else echo "FAIL mac zip sha256"; exit 1; fi
   (cd "$M" && sha256sum ./*.zip | sed 's# \./# #' > SHA256SUMS)
 fi
 echo "DEB=$A/$NAME.deb"

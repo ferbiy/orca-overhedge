@@ -210,8 +210,10 @@ GATE_REMOTE_FALLBACK=${GATE_REMOTE_FALLBACK:-local}
 ovh_rssh_opts() { printf '%s' "-i $GATE_REMOTE_KEY -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=6"; }
 # ovh_rssh <command string>: runs it on the gate host (login shell not needed; plain bash).
 ovh_rssh() {
-  # shellcheck disable=SC2046
-  ssh $(ovh_rssh_opts) "$GATE_REMOTE" "$@"
+  local o
+  read -ra o <<< "$(ovh_rssh_opts)"
+  # shellcheck disable=SC2029  # callers build the remote command here on purpose
+  ssh "${o[@]}" "$GATE_REMOTE" "$@"
 }
 # ovh_rsync <rsync args...>: rsync over the same ssh options (remote paths as $GATE_REMOTE:<path>).
 ovh_rsync() { rsync -a -e "ssh $(ovh_rssh_opts)" "$@"; }
