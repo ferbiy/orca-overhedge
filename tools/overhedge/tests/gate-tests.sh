@@ -134,23 +134,49 @@ if command -v jq >/dev/null; then
 #!/bin/bash
 n=$(( $(cat "$GH_CALLS") + 1 )); echo "$n" > "$GH_CALLS"
 [ "$n" = 3 ] && exit 1
-jq_filter=""; while [ $# -gt 0 ]; do [ "$1" = --jq ] && jq_filter=$2; shift; done
-if [ "$n" -le 2 ]; then echo '[]'; else cat <<'J'
-[{"databaseId":3,"createdAt":"2026-12-02T10:00:20Z","displayTitle":"Overhedge server deb + mac app aaaa"},
- {"databaseId":2,"createdAt":"2026-12-02T10:00:10Z","displayTitle":"Overhedge server deb + mac app bbbb"},
- {"databaseId":1,"createdAt":"2026-12-02T09:00:00Z","displayTitle":"Overhedge server deb + mac app aaaa"}]
+# Like GitHub on build 53: a list filtered with --event / --branch leaves fresh runs out.
+filtered=""; jq_filter=""
+while [ $# -gt 0 ]; do case "$1" in --jq) jq_filter=$2 ;; --event|--branch) filtered=1 ;; esac; shift; done
+if [ "$n" -le 2 ] || [ -n "$filtered" ]; then echo '[]'; else cat <<'J'
+[{"databaseId":5,"createdAt":"2026-12-02T10:00:30Z","displayTitle":"Overhedge server deb + mac app aaaa","event":"push","headBranch":"overhedge/ci"},
+ {"databaseId":4,"createdAt":"2026-12-02T10:00:25Z","displayTitle":"Overhedge server deb + mac app aaaa","event":"workflow_dispatch","headBranch":"overhedge/other"},
+ {"databaseId":3,"createdAt":"2026-12-02T10:00:20Z","displayTitle":"Overhedge server deb + mac app aaaa","event":"workflow_dispatch","headBranch":"overhedge/ci"},
+ {"databaseId":2,"createdAt":"2026-12-02T10:00:10Z","displayTitle":"Overhedge server deb + mac app bbbb","event":"workflow_dispatch","headBranch":"overhedge/ci"},
+ {"databaseId":1,"createdAt":"2026-12-02T09:00:00Z","displayTitle":"Overhedge server deb + mac app aaaa","event":"workflow_dispatch","headBranch":"overhedge/ci"}]
 J
 fi | jq -r "$jq_filter"
 EOF
   chmod +x "$W/ghbin/gh"
   id=$(PATH=$W/ghbin:$PATH GH_CALLS=$W/gh-calls OVH_DISPATCH_WAITS="0 0 0 0 0" ovh_find_dispatched_run x.yml 2026-12-02T10:00:00Z aaaa)
-  [ "$id" = 3 ] && [ "$(cat "$W/gh-calls")" = 4 ] && ok "dispatched run found after empty lists and a failing call, by time and ref" || bad "find dispatched run" "id=$id calls=$(cat "$W/gh-calls")"
+  [ "$id" = 3 ] && [ "$(cat "$W/gh-calls")" = 4 ] && ok "dispatched run found in the unfiltered list (event, branch, time, ref in jq) after empty lists and a failing call" || bad "find dispatched run" "id=$id calls=$(cat "$W/gh-calls")"
   echo 0 > "$W/gh-calls"
   PATH=$W/ghbin:$PATH GH_CALLS=$W/gh-calls OVH_DISPATCH_WAITS="0 0" ovh_find_dispatched_run x.yml 2026-12-02T10:00:00Z aaaa >/dev/null \
     && bad "gives up when the run never shows" || ok "gives up (exit 1) when the run never shows within the waits"
 else
   bad "jq not installed"
 fi
+
+# ---- a passing pre-merge record carries over to a commit with the same tree
+R=$W/repo; mkdir -p "$R"; gitc() { git -C "$R" -c user.name=t -c user.email=t@t "$@"; }
+gitc init -q; echo a > "$R/f"; gitc add f; gitc commit -q -m a; A=$(gitc rev-parse HEAD)
+gitc commit -q --allow-empty -m "merge-like, same tree"; B=$(gitc rev-parse HEAD)
+echo c > "$R/f"; gitc commit -q -am c; C=$(gitc rev-parse HEAD)
+gitc commit -q --allow-empty -m "same tree as c"; D=$(gitc rev-parse HEAD)
+gitc commit -q --allow-empty -m "same tree as c again"; E=$(gitc rev-parse HEAD)
+ovh_gate_record "$A" premerge pass "BASE=base0" "VISUAL=accepted" "ACCEPTED_BY=tester" "CONTACT_SHEET=/x/index.html"
+ovh_gate_record "$C" premerge fail "FAILED=visual"
+from=$(ovh_gate_carry "$R" "$B")
+[ "$from" = "$A" ] && [ "$(ovh_gate_get "$B" premerge RESULT)" = pass ] && [ "$(ovh_gate_get "$B" premerge CARRIED_FROM)" = "$A" ] \
+  && [ "$(ovh_gate_get "$B" premerge NOTE)" = "carried from $A, same tree" ] && [ "$(ovh_gate_get "$B" premerge TREE)" = "$(gitc rev-parse "$B^{tree}")" ] \
+  && [ "$(ovh_gate_get "$B" premerge VISUAL)" = accepted ] && [ "$(ovh_gate_get "$B" premerge ACCEPTED_BY)" = tester ] \
+  && ok "same tree as a passing commit (no TREE= in its record): pass carried, with the note and the accept" || bad "carry" "from=$from $(cat "$OVH_GATE_DIR/$B/premerge.env" 2>/dev/null)"
+ovh_gate_carry "$R" "$D" >/dev/null && bad "a failed record must not carry" || ok "a failed record does not carry"
+[ -f "$OVH_GATE_DIR/$D/premerge.env" ] && bad "nothing written when nothing carries" || ok "nothing written when nothing carries"
+ovh_gate_record "$D" premerge pass "TREE=$(gitc rev-parse "$D^{tree}")"
+[ "$(ovh_gate_carry "$R" "$E")" = "$D" ] && ok "a pass on the same tree carries even when another same-tree commit failed" || bad "carry past a failed one"
+ovh_gate_record "$E" premerge fail "FAILED=lint"
+[ "$(ovh_gate_same_tree_pass "$R" "$C")" = "$D" ] && ok "a commit with its own failed record still finds the same-tree pass" || bad "same-tree lookup"
+ovh_gate_same_tree_pass "$R" 0000000000000000000000000000000000000000 >/dev/null && bad "unknown commit" || ok "an unknown commit carries nothing"
 
 # ---- shellcheck
 if command -v shellcheck >/dev/null; then

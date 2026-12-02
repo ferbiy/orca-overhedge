@@ -210,7 +210,8 @@ platforms, about 8 minutes) runs once, next to the deb and mac jobs, which build
 and wait for the `orcad-template` artifact only right before packaging (they fail as soon as a
 qualification lane fails). The deb and the mac zip carry the same build number. GitHub can take
 minutes to list a dispatched run: `ci-build.sh` looks for it for about 10 minutes with backoff,
-matching the dispatch time and the sha in the run title (`run-name`), and never dispatches twice;
+matching the dispatch time and the sha in the run title (`run-name`) in the unfiltered run list
+(`gh run list --event workflow_dispatch` left fresh runs out), and never dispatches twice;
 if it still gives up, look at the Actions page before dispatching again.
 With `--post-ci-gate <version>`, as soon as the deb artifact is uploaded (before the AppImage,
 usually while the mac job still builds) it runs `fetch-and-verify.sh <run> <version>` and
@@ -294,6 +295,12 @@ By hand (a feature wave before or after the coordinator merges it):
   scale 2, and the visual diff. Base: `--base <ref>`, else the merge base with `overhedge/main`, or
   the previous release tag when `<sha>` is already on `overhedge/main`. For a port commit pass
   `--base <port base>` if the default makes the format check cover the whole upstream diff.
+- Same tree, same gate: records are per commit, but when a commit with exactly the same tree
+  (`git rev-parse <sha>^{tree}`) already passed, `gate.sh <sha>` carries that pass over at once
+  instead of re-running (record: `CARRIED_FROM=<sha>`, `NOTE=carried from <sha>, same tree`, and
+  the donor's `VISUAL` / `ACCEPTED_BY` / contact sheet). Typical case: the release's merge commit
+  after its gated candidate (build 53 ran the gate twice for that: 25.5 + 22.5 min). Only passes
+  carry; `--no-carry` forces a run. Records now carry `TREE=`.
 - Visual diff (`tools/overhedge/visual/`, plain node): each screenshot against the same file in
   `~/overhedge-build/visual-baseline/` (pixel diff: a pixel counts when a channel moves by more than
   32; an image changes when more than max(8 px, tolerance) of its pixels differ). Tolerance:

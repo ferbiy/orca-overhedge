@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# gate.sh <sha|branch> [--base <ref>] [--auto] [--no-visual]   pre-merge / pre-release gate
+# gate.sh <sha|branch> [--base <ref>] [--auto] [--no-visual] [--no-carry]   pre-merge / pre-release gate
 # gate.sh --accept-visual <sha> --by <who> [--allow-flagged <why>] [--allow-failed <why>]
 # gate.sh --status <sha|branch>
 #
@@ -28,23 +28,27 @@
 # (blank, tiny, size jump, new edge-tight panel) are refused unless --allow-flagged "<why>" (logged).
 # A run where another step failed cannot be accepted, unless --allow-failed "<why>" (logged): that
 # only updates the baseline (e.g. to seed it); the gate stays failed for that sha.
+# Same tree: when a commit with exactly this commit's tree (git rev-parse <sha>^{tree}) already
+# passed, e.g. the release's merge commit after its candidate, the pass is carried over instead of
+# re-running ("carried from <sha>, same tree" in the record; CARRIED_FROM=). --no-carry re-runs.
 # Exit 0 pass, 1 fail, 2 usage.
 set -uo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=lib.sh
 . "$here/lib.sh"
-usage() { sed -n '2,36p' "$0"; exit 2; }
+usage() { sed -n '2,34p' "$0"; exit 2; }
 ovh_load_conf
 G=$OVH_HOME/gate; SRC=$G/src; M=$OVH_MAIN_BRANCH
 STEPS="install rpc_catalog tc lint tests mobile_web fmt shots visual"
 
-mode=run; target=""; base=""; visual=1; by=""; flagged=""; allow_failed=""; auto=0
+mode=run; target=""; base=""; visual=1; by=""; flagged=""; allow_failed=""; auto=0; carry=1
 while [ $# -gt 0 ]; do
   case "$1" in
     --accept-visual) mode=accept; target=${2:-}; shift ;;
     --status) mode=status; target=${2:-}; shift ;;
     --base) base=${2:-}; shift ;;
     --no-visual) visual=0 ;;
+    --no-carry) carry=0 ;;
     --auto) auto=1 ;;
     --by) by=${2:-}; shift ;;
     --allow-flagged) flagged=${2:-}; shift ;;
@@ -141,6 +145,12 @@ fi
 command -v docker >/dev/null || { echo "docker is required (run gate.sh on orca-ide, not on a Mac)" >&2; exit 2; }
 sync_src || { echo "could not sync $SRC" >&2; exit 1; }
 sha=$(resolve "$target") || { echo "unknown commit $target" >&2; exit 2; }
+tree=$(git -C "$SRC" rev-parse "$sha^{tree}")
+if [ "$carry" = 1 ] && from=$(ovh_gate_carry "$SRC" "$sha"); then
+  log "gate $sha: same tree as $from, which passed; record carried over (--no-carry re-runs)"
+  echo "GATE PASS (pre-merge) $sha: carried from $from, same tree"
+  exit 0
+fi
 ver=$(git -C "$SRC" show "$sha:package.json" | sed -nE 's/^  "version": "([^"]+)".*/\1/p' | head -1)
 git -C "$SRC" rev-parse -q --verify "refs/tags/v$ver" >/dev/null || git -C "$SRC" fetch -q upstream "refs/tags/v$ver:refs/tags/v$ver" \
   || { echo "cannot fetch upstream tag v$ver" >&2; exit 1; }
@@ -248,11 +258,11 @@ failed=${failed# }
 if [ -z "$failed" ]; then
   minor=$(sed -nE 's/^VISUAL .* minor=([0-9]+).*/\1/p' "$RUN/visual.log" 2>/dev/null)
   vis=unchanged; [ "${minor:-0}" = 0 ] || vis="within-tolerance($minor minor, tolerance $tol)"
-  ovh_gate_record "$sha" premerge pass "BASE=$base" "RUN=$RUN" "CONTACT_SHEET=$sheet" "VISUAL=$vis" "TOLERANCE=$tol" "AUTO=$auto" "MINUTES=$mins"
+  ovh_gate_record "$sha" premerge pass "TREE=$tree" "BASE=$base" "RUN=$RUN" "CONTACT_SHEET=$sheet" "VISUAL=$vis" "TOLERANCE=$tol" "AUTO=$auto" "MINUTES=$mins"
   echo "GATE PASS (pre-merge) $sha"
   exit 0
 fi
-ovh_gate_record "$sha" premerge fail "FAILED=$failed" "BASE=$base" "RUN=$RUN" "CONTACT_SHEET=$sheet" "TOLERANCE=$tol" "AUTO=$auto" "MINUTES=$mins"
+ovh_gate_record "$sha" premerge fail "TREE=$tree" "FAILED=$failed" "BASE=$base" "RUN=$RUN" "CONTACT_SHEET=$sheet" "TOLERANCE=$tol" "AUTO=$auto" "MINUTES=$mins"
 echo "GATE FAIL (pre-merge) $sha: $failed"
 if [ "$failed" = visual ]; then
   echo "Only the visual step failed. Look at $sheet; if every change is intended:"

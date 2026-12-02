@@ -182,9 +182,43 @@ ovh_gate_override_log() {
     "${SUDO_USER:-$(id -un)}" "$4" "$(printf '%s' "$3" | tr '\t\n' '  ')" >> "$OVH_GATE_DIR/overrides.log"
 }
 
+# ---- same tree, same gate (gate.sh) ------------------------------------------------------------
+# A release gates a candidate commit and then merges it; the merge commit's tree is often exactly
+# the candidate's, and records are per commit. These carry a passing pre-merge record over by tree.
+# ovh_gate_same_tree_pass <git dir> <sha40>: prints another commit with a passing premerge record
+# whose tree (TREE= in the record, else from git) is <sha>'s tree; exit 1 when there is none.
+ovh_gate_same_tree_pass() {
+  local g=$1 sha=$2 tree f d t
+  tree=$(git -C "$g" rev-parse -q --verify "$sha^{tree}" 2>/dev/null) || return 1
+  for f in "$OVH_GATE_DIR"/*/premerge.env; do
+    [ -f "$f" ] || continue
+    d=$(basename "$(dirname "$f")")
+    if ! [[ "$d" =~ ^[0-9a-f]{40}$ ]] || [ "$d" = "$sha" ]; then continue; fi
+    [ "$(sed -n 's/^RESULT=//p' "$f" | tail -1)" = pass ] || continue
+    t=$(sed -n 's/^TREE=//p' "$f" | tail -1)
+    [ -n "$t" ] || t=$(git -C "$g" rev-parse -q --verify "$d^{tree}" 2>/dev/null) || continue
+    if [ "$t" = "$tree" ]; then echo "$d"; return 0; fi
+  done
+  return 1
+}
+# ovh_gate_carry <git dir> <sha40>: when a commit with the same tree passed the pre-merge gate,
+# writes a passing premerge record for <sha> naming it (CARRIED_FROM, NOTE) and prints that sha;
+# exit 1 (nothing written) otherwise. Only passes carry: a failed or visual-pending run never does,
+# and a pass from --accept-visual carries like any other pass.
+ovh_gate_carry() {
+  local g=$1 sha=$2 from k kv=()
+  from=$(ovh_gate_same_tree_pass "$g" "$sha") || return 1
+  for k in BASE RUN CONTACT_SHEET VISUAL ACCEPTED_BY TOLERANCE AUTO; do
+    [ -z "$(ovh_gate_get "$from" premerge "$k")" ] || kv+=("$k=$(ovh_gate_get "$from" premerge "$k")")
+  done
+  ovh_gate_record "$sha" premerge pass "TREE=$(git -C "$g" rev-parse "$sha^{tree}")" "CARRIED_FROM=$from" \
+    "NOTE=carried from $from, same tree" "${kv[@]}" || return 1
+  echo "$from"
+}
+
 # ---- CI dispatch (ci-build.sh) -----------------------------------------------------------------
 # ovh_find_dispatched_run <workflow file> <since ISO-8601 UTC> <ref>: prints the id of the
-# workflow_dispatch run of <workflow> on $OVH_CI_BRANCH created at or after <since> whose title
+# workflow_dispatch run of <workflow> on $OVH_CI_BRANCH (filtered in jq, see below) created at or after <since> whose title
 # names <ref> (the workflows' run-name carries -f ref), the oldest such. GitHub can take minutes
 # to list a dispatched run, so it polls with backoff for about 10 minutes (OVH_DISPATCH_WAITS: the
 # waits in seconds) and survives failing gh calls. Exit 1 when nothing matched.
@@ -192,9 +226,10 @@ ovh_find_dispatched_run() {
   local wf=$1 since=$2 ref=$3 w id
   for w in ${OVH_DISPATCH_WAITS:-5 5 10 10 15 15 20 20 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30}; do
     sleep "$w"
-    id=$(gh run list -R "$OVH_FORK_REPO" --workflow "$wf" --event workflow_dispatch --branch "$OVH_CI_BRANCH" \
-      -L 30 --json databaseId,createdAt,displayTitle \
-      --jq "[.[] | select(.createdAt >= \"$since\" and (.displayTitle | contains(\"$ref\")))] | sort_by(.createdAt) | first | .databaseId // empty" \
+    # Unfiltered list, filtered in jq: `gh run list --event workflow_dispatch` (and --branch) left
+    # fresh dispatched runs out, even hours later, while the plain list showed them.
+    id=$(gh run list -R "$OVH_FORK_REPO" --workflow "$wf" -L 50 --json databaseId,createdAt,displayTitle,event,headBranch \
+      --jq "[.[] | select(.event == \"workflow_dispatch\" and .headBranch == \"$OVH_CI_BRANCH\" and .createdAt >= \"$since\" and (.displayTitle | contains(\"$ref\")))] | sort_by(.createdAt) | first | .databaseId // empty" \
       2>/dev/null) || id=""
     [ -z "$id" ] || { echo "$id"; return 0; }
   done
