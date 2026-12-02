@@ -36,7 +36,7 @@ log "post-CI gate $sha (build $n)"
 
 where=$(ovh_gate_where)
 [ "$where" != none ] || { echo "gate host $GATE_REMOTE unreachable (GATE_REMOTE_FALLBACK=$GATE_REMOTE_FALLBACK)" >&2; exit 1; }
-RH=$GATE_REMOTE_HOME
+RH=$(ovh_gate_remote_dir)
 if [ "$where" = remote ]; then gate_host=${GATE_REMOTE#*@}; else gate_host=$(hostname); fi
 if [ "$where" = remote ]; then
   log "smoke and live E2E on $GATE_REMOTE (cgroup $GATE_REMOTE_CGROUP)"

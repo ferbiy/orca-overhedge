@@ -189,7 +189,9 @@ ovh_gate_override_log() {
 # the public fork, scripts / visual baseline / debs are copied in with rsync. See UPDATE-RUNBOOK 4.6.2.
 #   GATE_REMOTE=ci-orca-overhedge@<address>       empty (default) = run here
 #   GATE_REMOTE_KEY=$HOME/.ssh/ci-orca-overhedge  ssh key for that user
-#   GATE_REMOTE_HOME=/home/ci-orca-overhedge/overhedge-build
+#   GATE_REMOTE_HOME=/home/ci-orca-overhedge/overhedge-build   each caller (host + OVH_HOME) works in
+#                                                  its own <id>/ below it (ovh_gate_remote_dir): two work
+#                                                  dirs on orca-ide never share a checkout there
 #   GATE_REMOTE_CPUS=6  GATE_REMOTE_MEMORY=20g     the pre-merge container's limits there
 #   GATE_REMOTE_CPUSET=12-17                       cores it is pinned to (empty = none). Why: with a
 #                                                  bare CPU quota node/vitest/lint see all 18 cores,
@@ -227,7 +229,14 @@ ovh_gate_where() {
   if [ "$GATE_REMOTE_FALLBACK" = local ]; then echo "running here instead (GATE_REMOTE_FALLBACK=local)" >&2; echo local; else echo none; fi
 }
 
-# ovh_remote_sync_scripts <local scripts dir>: mirrors this tooling to $GATE_REMOTE_HOME/scripts.
+# ovh_gate_remote_dir: this caller's dir on the gate host, $GATE_REMOTE_HOME/<8 hex of host:OVH_HOME>.
+# gate.sh's lock is per OVH_HOME, so one dir is never used by two gate runs at once.
+ovh_gate_remote_dir() {
+  printf '%s/%s' "$GATE_REMOTE_HOME" "$(printf '%s:%s' "$(hostname)" "$OVH_HOME" | sha1sum | cut -c1-8)"
+}
+# ovh_remote_sync_scripts <local scripts dir>: mirrors this tooling to <remote dir>/scripts.
 ovh_remote_sync_scripts() {
-  ovh_rssh "mkdir -p '$GATE_REMOTE_HOME/scripts'" && ovh_rsync --delete --exclude '*.conf' "$1/" "$GATE_REMOTE:$GATE_REMOTE_HOME/scripts/"
+  local d
+  d=$(ovh_gate_remote_dir)/scripts
+  ovh_rssh "mkdir -p '$d'" && ovh_rsync --delete --exclude '*.conf' "$1/" "$GATE_REMOTE:$d/"
 }

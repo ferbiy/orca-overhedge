@@ -363,9 +363,11 @@ GATE_REMOTE_CPUSET=12-17                           # pinned cores (empty = quota
 
 On ovh-ci-1 (set up 2026-12-02): user `ci-orca-overhedge` (group `docker`, no runner, no secrets:
 the source is cloned from the public fork, scripts / visual baseline / the deb are copied in with
-rsync), work dir `/home/ci-orca-overhedge/overhedge-build/` (`gate/src`, `gate/runs/<sha>` (last 5),
-`scripts/`, `visual-baseline/`, `artifacts/` (last 3 debs), `smoke/`, `live-e2e/`, `cache/pnpm-store`
-and `cache/ms-playwright` as bind mounts: the server's daily prune removes idle named volumes), and
+rsync), work dir `/home/ci-orca-overhedge/overhedge-build/<id>/`, one per calling work dir
+(`<id>` = 8 hex of `<host>:<OVH_HOME>`, so a test copy of the tooling never shares a checkout with
+the real gate; the gate log names it) with `gate/src` (pnpm's store in `gate/src/.pnpm-store`), `gate/runs/<sha>` (last 5),
+`scripts/`, `visual-baseline/`, `artifacts/` (last 3 debs), `smoke/`, `live-e2e/` and
+`cache/ms-playwright` (bind mounts, no named volumes: the server's daily prune removes idle ones)), and
 the systemd slice `ci-orca-overhedge.slice` (`CPUQuota=600%`, `MemoryHigh=24G`, `MemoryMax=28G`)
 that every one of its containers joins (`--cgroup-parent`), so all of them together stay within 6
 CPUs and 28 GB next to the Overhedge runners `ci-r1..r6`, which nothing here touches. Never run a

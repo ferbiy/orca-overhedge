@@ -122,6 +122,9 @@ where_with() { (PATH=$W/bin:$PATH; GATE_REMOTE=$1; GATE_REMOTE_FALLBACK=$2; ovh_
 [ "$(where_with ci@up local)" = remote ] && ok "reachable GATE_REMOTE: the gate runs there" || bad "where remote"
 [ "$(where_with ci@down local)" = local ] && ok "unreachable GATE_REMOTE, fallback local: runs here" || bad "where fallback local"
 [ "$(where_with ci@down fail)" = none ] && ok "unreachable GATE_REMOTE, fallback fail: refuses" || bad "where fallback fail"
+d1=$(OVH_HOME=/a/overhedge-build ovh_gate_remote_dir); d2=$(OVH_HOME=/b/overhedge-build ovh_gate_remote_dir)
+[[ "$d1" =~ ^$GATE_REMOTE_HOME/[0-9a-f]{8}$ ]] && [ "$d1" != "$d2" ] && [ "$d1" = "$(OVH_HOME=/a/overhedge-build ovh_gate_remote_dir)" ] \
+  && ok "each OVH_HOME gets its own stable dir on the gate host" || bad "remote dir per caller" "$d1 $d2"
 
 # ---- shellcheck
 if command -v shellcheck >/dev/null; then

@@ -181,8 +181,8 @@ echo "GATE_HOST=$gate_host" >> "$RUN/meta.env"
 if [ "$where" = remote ]; then
   # Same container on the gate host (UPDATE-RUNBOOK 4.6.2): its own clone of the public fork,
   # this tooling and the baseline copied in, the run dir copied back. Nothing secret goes there.
-  RH=$GATE_REMOTE_HOME; RR=$RH/gate/runs/$sha
-  log "gate container on $GATE_REMOTE (cpus $GATE_REMOTE_CPUS, cores ${GATE_REMOTE_CPUSET:-any}, memory $GATE_REMOTE_MEMORY, cgroup $GATE_REMOTE_CGROUP)"
+  RH=$(ovh_gate_remote_dir); RR=$RH/gate/runs/$sha
+  log "gate container on $GATE_REMOTE:$RH (cpus $GATE_REMOTE_CPUS, cores ${GATE_REMOTE_CPUSET:-any}, memory $GATE_REMOTE_MEMORY, cgroup $GATE_REMOTE_CGROUP)"
   rfail() { echo "could not prepare the gate on $GATE_REMOTE: $1" >&2; exit 1; }
   ovh_remote_sync_scripts "$here" || rfail "copy the scripts"
   { ovh_rssh "mkdir -p '$RH/visual-baseline'" && ovh_rsync --delete "$OVH_VISUAL_BASELINE/" "$GATE_REMOTE:$RH/visual-baseline/"; } \
@@ -200,7 +200,8 @@ git -C "$S" cat-file -e "$sha^{commit}" 2>/dev/null || git -C "$S" fetch -q orig
 git -C "$S" cat-file -e "$base^{commit}" 2>/dev/null || git -C "$S" fetch -q origin "$base" 2>/dev/null \
   || git -C "$S" fetch -q "$up" "$base" || exit 1
 docker run --rm -v "$S":/w ubuntu:24.04 chown -R "$(id -u):$(id -g)" /w >/dev/null 2>&1
-git -C "$S" checkout -q -f --detach "$sha" && git -C "$S" clean -q -ffdx -e node_modules || exit 1
+# .pnpm-store: pnpm keeps its store inside the checkout here (same filesystem as node_modules).
+git -C "$S" checkout -q -f --detach "$sha" && git -C "$S" clean -q -ffdx -e node_modules -e .pnpm-store || exit 1
 [ -d "$R" ] && docker run --rm -v "$R":/x ubuntu:24.04 sh -c 'rm -rf /x/* /x/.[!.]*' >/dev/null 2>&1
 rm -rf "$R"; mkdir -p "$R"
 EOF
