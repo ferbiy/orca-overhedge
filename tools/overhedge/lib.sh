@@ -182,6 +182,25 @@ ovh_gate_override_log() {
     "${SUDO_USER:-$(id -un)}" "$4" "$(printf '%s' "$3" | tr '\t\n' '  ')" >> "$OVH_GATE_DIR/overrides.log"
 }
 
+# ---- CI dispatch (ci-build.sh) -----------------------------------------------------------------
+# ovh_find_dispatched_run <workflow file> <since ISO-8601 UTC> <ref>: prints the id of the
+# workflow_dispatch run of <workflow> on $OVH_CI_BRANCH created at or after <since> whose title
+# names <ref> (the workflows' run-name carries -f ref), the oldest such. GitHub can take minutes
+# to list a dispatched run, so it polls with backoff for about 10 minutes (OVH_DISPATCH_WAITS: the
+# waits in seconds) and survives failing gh calls. Exit 1 when nothing matched.
+ovh_find_dispatched_run() {
+  local wf=$1 since=$2 ref=$3 w id
+  for w in ${OVH_DISPATCH_WAITS:-5 5 10 10 15 15 20 20 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30}; do
+    sleep "$w"
+    id=$(gh run list -R "$OVH_FORK_REPO" --workflow "$wf" --event workflow_dispatch --branch "$OVH_CI_BRANCH" \
+      -L 30 --json databaseId,createdAt,displayTitle \
+      --jq "[.[] | select(.createdAt >= \"$since\" and (.displayTitle | contains(\"$ref\")))] | sort_by(.createdAt) | first | .databaseId // empty" \
+      2>/dev/null) || id=""
+    [ -z "$id" ] || { echo "$id"; return 0; }
+  done
+  return 1
+}
+
 # ---- remote gate host (gate.sh, gate-post-ci.sh) ----------------------------------------------
 # With GATE_REMOTE set in update.conf the gates' Docker work runs on that host (the shared CI
 # server ovh-ci-1, user ci-orca-overhedge) instead of here; orca-ide keeps driving them and keeps

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2015,SC2181  # "cond && ok || bad": ok/bad always return 0
+# shellcheck disable=SC2015,SC2181,SC2030,SC2031  # "cond && ok || bad": ok/bad always return 0; stubs change PATH in subshells on purpose
 # shellcheck source-path=SCRIPTDIR/..
 # Tests of the release gate's shell logic, in a disposable container (never on a host with a real
 # ~/overhedge-build): run-gate-tests.sh starts ubuntu:24.04 with git, dpkg, nodejs and shellcheck
@@ -125,6 +125,32 @@ where_with() { (PATH=$W/bin:$PATH; GATE_REMOTE=$1; GATE_REMOTE_FALLBACK=$2; ovh_
 d1=$(OVH_HOME=/a/overhedge-build ovh_gate_remote_dir); d2=$(OVH_HOME=/b/overhedge-build ovh_gate_remote_dir)
 [[ "$d1" =~ ^$GATE_REMOTE_HOME/[0-9a-f]{8}$ ]] && [ "$d1" != "$d2" ] && [ "$d1" = "$(OVH_HOME=/a/overhedge-build ovh_gate_remote_dir)" ] \
   && ok "each OVH_HOME gets its own stable dir on the gate host" || bad "remote dir per caller" "$d1 $d2"
+
+# ---- ci-build.sh finds the run it dispatched (gh stub: no runs on the first two lists, then a
+# stale run, another commit's run and ours; a failing call in between)
+if command -v jq >/dev/null; then
+  mkdir -p "$W/ghbin"; echo 0 > "$W/gh-calls"
+  cat > "$W/ghbin/gh" <<'EOF'
+#!/bin/bash
+n=$(( $(cat "$GH_CALLS") + 1 )); echo "$n" > "$GH_CALLS"
+[ "$n" = 3 ] && exit 1
+jq_filter=""; while [ $# -gt 0 ]; do [ "$1" = --jq ] && jq_filter=$2; shift; done
+if [ "$n" -le 2 ]; then echo '[]'; else cat <<'J'
+[{"databaseId":3,"createdAt":"2026-12-02T10:00:20Z","displayTitle":"Overhedge server deb + mac app aaaa"},
+ {"databaseId":2,"createdAt":"2026-12-02T10:00:10Z","displayTitle":"Overhedge server deb + mac app bbbb"},
+ {"databaseId":1,"createdAt":"2026-12-02T09:00:00Z","displayTitle":"Overhedge server deb + mac app aaaa"}]
+J
+fi | jq -r "$jq_filter"
+EOF
+  chmod +x "$W/ghbin/gh"
+  id=$(PATH=$W/ghbin:$PATH GH_CALLS=$W/gh-calls OVH_DISPATCH_WAITS="0 0 0 0 0" ovh_find_dispatched_run x.yml 2026-12-02T10:00:00Z aaaa)
+  [ "$id" = 3 ] && [ "$(cat "$W/gh-calls")" = 4 ] && ok "dispatched run found after empty lists and a failing call, by time and ref" || bad "find dispatched run" "id=$id calls=$(cat "$W/gh-calls")"
+  echo 0 > "$W/gh-calls"
+  PATH=$W/ghbin:$PATH GH_CALLS=$W/gh-calls OVH_DISPATCH_WAITS="0 0" ovh_find_dispatched_run x.yml 2026-12-02T10:00:00Z aaaa >/dev/null \
+    && bad "gives up when the run never shows" || ok "gives up (exit 1) when the run never shows within the waits"
+else
+  bad "jq not installed"
+fi
 
 # ---- shellcheck
 if command -v shellcheck >/dev/null; then

@@ -208,7 +208,10 @@ and, unless `--no-mac`, the mac app through `overhedge-mac-app.yml` as a called 
 (`MAC_RUN` = `DEB_RUN`: one run). In that run the orcad template qualification (16 jobs on 6
 platforms, about 8 minutes) runs once, next to the deb and mac jobs, which build the app meanwhile
 and wait for the `orcad-template` artifact only right before packaging (they fail as soon as a
-qualification lane fails). The deb and the mac zip carry the same build number.
+qualification lane fails). The deb and the mac zip carry the same build number. GitHub can take
+minutes to list a dispatched run: `ci-build.sh` looks for it for about 10 minutes with backoff,
+matching the dispatch time and the sha in the run title (`run-name`), and never dispatches twice;
+if it still gives up, look at the Actions page before dispatching again.
 With `--post-ci-gate <version>`, as soon as the deb artifact is uploaded (before the AppImage,
 usually while the mac job still builds) it runs `fetch-and-verify.sh <run> <version>` and
 `gate-post-ci.sh` in the background and adds `GATE_POSTCI=pass|fail|not-run` and

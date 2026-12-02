@@ -1,4 +1,6 @@
 name: Overhedge server deb + mac app
+# The ref in the title lets ci-build.sh find the run it dispatched (ovh_find_dispatched_run).
+run-name: Overhedge server deb + mac app ${{ inputs.ref || github.ref_name }}
 
 # Fork-only: build the unsigned Linux x64 orca-ide .deb for the headless server from any ref of
 # this fork and keep it as a workflow artifact. With `mac` (default on) the same run also builds

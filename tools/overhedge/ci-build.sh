@@ -35,17 +35,15 @@ WF=overhedge-server-deb.yml
 mkdir -p "$OVH_STATE" "$OVH_LOGS"
 
 dispatch() { # <workflow> <extra -f args...> ; prints run id
-  local wf=$1 since id
+  local wf=$1 since
   shift
-  since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-  gh workflow run "$wf" -R "$R" --ref "$OVH_CI_BRANCH" -f ref="$sha" "$@" >&2
-  for _ in $(seq 1 30); do
-    sleep 5
-    id=$(gh run list -R "$R" --workflow "$wf" --event workflow_dispatch -L 10 --json databaseId,createdAt \
-      --jq "[.[] | select(.createdAt >= \"$since\")] | sort_by(.createdAt) | first | .databaseId // empty")
-    [ -n "$id" ] && { echo "$id"; return 0; }
-  done
-  echo "could not find the dispatched $wf run" >&2; return 1
+  # 30 s of slack for clock skew; the title (run-name) must also name this sha.
+  since=$(date -u -d '-30 sec' +%Y-%m-%dT%H:%M:%SZ)
+  gh workflow run "$wf" -R "$R" --ref "$OVH_CI_BRANCH" -f ref="$sha" "$@" >&2 || { echo "dispatching $wf failed" >&2; return 1; }
+  ovh_find_dispatched_run "$wf" "$since" "$sha" && return 0
+  # Do not dispatch again: the run may exist and show up later.
+  echo "dispatched $wf for $sha but GitHub did not list the run within ~10 minutes; look at https://github.com/$R/actions/workflows/$wf before dispatching again" >&2
+  return 1
 }
 # Product artifacts only (the run also uploads orcad-* build intermediates).
 artifacts_of() { gh api "repos/$R/actions/runs/$1/artifacts" --jq "[.artifacts[].name | select($2)] | join(\",\")"; }
