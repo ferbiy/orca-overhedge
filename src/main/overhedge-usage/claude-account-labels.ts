@@ -16,7 +16,7 @@ function sameFolder(left: string, right: string): boolean {
   return trim(left) === trim(right)
 }
 
-/** `<userData>/claude-profiles/<id>/home` → `<id>`: an account removed since keeps its id. */
+/** `<userData>/claude-profiles/<id>/home` -> `<id>`: an account removed since keeps its id. */
 function profileIdFromHome(home: string): string | null {
   const parts = home.split(sep).filter(Boolean)
   const at = parts.lastIndexOf('claude-profiles')

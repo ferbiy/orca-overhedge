@@ -34,7 +34,7 @@ export type ClaudeAccountLedgerFile = {
   entries: ClaudeAccountLedgerEntry[]
 }
 
-/** `<home>/projects/<encoded-cwd>/<file>.jsonl` → its parts; any other shape → null. */
+/** `<home>/projects/<encoded-cwd>/<file>.jsonl` -> its parts; any other shape -> null. */
 export function parseClaudeTranscriptPath(
   transcriptPath: string
 ): { home: string; file: string } | null {
