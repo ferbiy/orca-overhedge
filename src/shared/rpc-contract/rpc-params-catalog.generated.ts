@@ -787,6 +787,7 @@ import {
 import { WorkerStartParams } from './orchestration/orchestration-worker-start-params'
 import { WorkerDispatchParams as WorkerDispatchParamsOfOrchestrationWorkerStopParams } from './orchestration/orchestration-worker-stop-params'
 import { OverhedgeRemoteControlParams } from './overhedge-remote-control-params'
+import { OverhedgeUsageRangeParams } from './overhedge-usage-range-params'
 import {
   PairedServerAllowParams,
   PairedServerAllowancesParams,
@@ -2112,6 +2113,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerStop': WorkerDispatchParamsOfOrchestrationWorkerStopParams,
   'orchestration.workerTerminalUserInput': OrchestrationWorkerSubjectParams,
   'orchestration.workerTranscript': WorkerTranscriptParams,
+  'overhedge.usage.range': OverhedgeUsageRangeParams,
   'pairedServerAsks.allow': PairedServerAllowParams,
   'pairedServerAsks.allowances': PairedServerAllowancesParams,
   'pairedServerAsks.decide': PairedServerAskDecideParams,
