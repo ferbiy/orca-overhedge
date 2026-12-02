@@ -73,15 +73,20 @@ else
     # (some fixtures log stand-in "not paired" errors by design).
     node /gate-tools/visual/shots-check.mjs "$R/shots.json" "$(( $(wc -l < "$R/fixtures.txt") * 2 ))"
   }
-  # One retry of the whole step: on slower hosts (the gate host ovh-ci-1) the first page load of a
-  # cold fixture server (in --list or in the shots) can pass Playwright's fixed 30 s goto timeout.
-  shots_once_more() {
-    shots && return 0
-    echo "== shots failed once; stopping the fixture server and retrying"
+  # Up to 3 attempts: on slower hosts (the gate host ovh-ci-1) the first page load of a cold
+  # fixture server (in --list or in the shots) can pass Playwright's fixed 30 s goto timeout. The
+  # server keeps running between attempts (it stops itself when idle), so Vite's transforms done
+  # during the timed-out load make the next one fast; shots() stops it after a full success.
+  shots_retry() {
+    local i
+    for i in 1 2 3; do
+      shots && return 0
+      [ "$i" = 3 ] || echo "== shots attempt $i failed; retrying with the fixture server still warm"
+    done
     pnpm --silent fixtures:shot --stop > /dev/null 2>&1
-    shots
+    return 1
   }
-  if step shots shots_once_more; then
+  if step shots shots_retry; then
     step visual node /gate-tools/visual/visual-diff.mjs --current "$R/shots" --baseline /baseline \
       --out "$R/visual" --title "Visual gate ${GATE_SHA:-}" --tolerance "${GATE_VISUAL_TOLERANCE:-0.0002}"
   else
