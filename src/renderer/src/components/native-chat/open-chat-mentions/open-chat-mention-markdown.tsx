@@ -71,6 +71,7 @@ type SpanProps = ComponentPropsWithoutRef<'span'> & ExtraProps
 export function withOverhedgeOpenChatMentions(
   extension: CommentMarkdownExtension
 ): CommentMarkdownExtension {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every native chat span override (upstream's mention span) is a component taking span props
   const Previous = extension.components.span as ComponentType<SpanProps> | undefined
   function OpenChatMentionSpan(props: SpanProps & { 'data-orca-open-chat'?: string }) {
     const { 'data-orca-open-chat': mark, node, ...rest } = props

@@ -2,7 +2,11 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-const opened = vi.hoisted(() => ({ workspaces: [] as string[], tabs: [] as unknown[] }))
+const opened = vi.hoisted(() => {
+  const workspaces: string[] = []
+  const tabs: unknown[] = []
+  return { workspaces, tabs }
+})
 vi.mock('@/lib/workspace/activation/worktree-activation', () => ({
   activateAndRevealWorkspace: (id: string) => opened.workspaces.push(id)
 }))
@@ -68,6 +72,7 @@ describe('open chat mention chip', () => {
   })
 
   it('opens the chat tab on its host when it is open', () => {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the chip reads only these tab fields; a full Tab adds nothing here
     useAppStore.setState({
       unifiedTabsByWorktree: {
         w1: [

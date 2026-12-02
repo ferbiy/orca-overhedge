@@ -4,6 +4,8 @@
 //
 // The note is `openChatReferenceNote`'s line; messages sent before this change have the same shape,
 // so no marker is needed. A line that does not parse is left as text.
+import { z } from 'zod'
+import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 
 /** One open chat a sent message mentions, as its note describes it. */
 export type OpenChatMention = {
@@ -169,16 +171,31 @@ export function openChatMentionMarkdown(
   })
 }
 
+const chipFacts = lazyZodSchema(() =>
+  z.object({
+    mention: z.object({
+      label: z.string(),
+      address: z.string().min(1),
+      kindLabel: z.string(),
+      terminal: z.boolean(),
+      workspace: z.string().nullable(),
+      host: z.discriminatedUnion('kind', [
+        z.object({ kind: z.literal('sender') }),
+        z.object({ kind: z.literal('paired'), label: z.string(), selector: z.string().nullable() })
+      ])
+    }),
+    sender: z.string().nullable()
+  })
+)
+
 /** The facts a chip mark carries; null for a mark that does not read. */
 export function readOpenChatMentionMark(mark: string): OpenChatMentionChipFacts | null {
+  let raw: unknown
   try {
-    const facts = JSON.parse(fromBase64(mark)) as OpenChatMentionChipFacts
-    return facts &&
-      typeof facts.mention?.label === 'string' &&
-      typeof facts.mention.address === 'string'
-      ? facts
-      : null
+    raw = JSON.parse(fromBase64(mark))
   } catch {
     return null
   }
+  const parsed = chipFacts.safeParse(raw)
+  return parsed.success ? parsed.data : null
 }
