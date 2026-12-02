@@ -1128,7 +1128,7 @@ draw differently in a native (structured) chat:
   (`OverhedgeDecisionBarColumn`: the same `@container/composer-field`, `native-chat-composer-gutter`
   and centered `--chat-content-max-width` wrappers as NativeChatComposerField), so it lines up with
   the transcript and the box under it at every pane width (build 47 drew it edge to edge in a wide
-  pane; the pane fixtures now include 1000px and 1400px). Under 360px the bar's "1 of 2 answered" reads
+  pane; the pane and header fixtures now include 1000px and 1240px, the screenshot frame's widest). Under 360px the bar's "1 of 2 answered" reads
   "1/2" and the card's pills drop their indent (container queries). It goes away once the person sends anything
   (or a new turn starts).
 

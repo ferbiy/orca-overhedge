@@ -90,7 +90,7 @@ function Pane({ scopeKey, height }: { scopeKey: string; height: number }): React
           <Bar content={TWO} scopeKey={scopeKey} />
         </OverhedgeDecisionBarColumn>
         {/* A copy of NativeChatComposerField's docked wrappers around a stand-in box. */}
-        <div className="@container/composer-field shrink-0 bg-chat-pane">
+        <div data-composer-field="" className="@container/composer-field shrink-0 bg-chat-pane">
           <div className="native-chat-composer-gutter pt-2 pb-4">
             <div className="relative mx-auto w-full max-w-(--chat-content-max-width)">
               <DraftBox scopeKey={scopeKey} />
@@ -122,7 +122,7 @@ export const wide = pane(720, 560, 'fixture-decisions-pane-wide')
 /** A realistic desktop pane: the column is narrower than the pane, so the transcript, the bar and
  *  the composer must share one centered edge; anything spanning the pane shows. */
 export const desktop1000 = pane(1000, 520, 'fixture-decisions-pane-1000')
-/** A full-width pane on a large display. */
-export const desktop1400 = pane(1400, 520, 'fixture-decisions-pane-1400')
+/** A full-width pane on a large display (the screenshot frame stops at 1280px). */
+export const desktop1240 = pane(1240, 520, 'fixture-decisions-pane-1240')
 /** A narrow pane: the header's smaller row, full-width pills and the short "1/2" bar. */
 export const narrow = pane(320, 780, 'fixture-decisions-pane-narrow')

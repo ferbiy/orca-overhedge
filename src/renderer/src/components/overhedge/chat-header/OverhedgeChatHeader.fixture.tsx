@@ -95,9 +95,9 @@ function header(width: number) {
 
 /** A wide pane: every control, the Remote Control dot on. */
 export const wide = header(720)
-/** A realistic desktop pane and a full-width one on a large display. */
+/** A realistic desktop pane and a full-width one on a large display (frames stop at 1280px). */
 export const desktop1000 = header(1000)
-export const desktop1400 = header(1400)
+export const desktop1240 = header(1240)
 /** A narrow pane: the row must still fit. */
 export const narrow = header(300)
 /** A very narrow pane (a three-way split on a laptop). */

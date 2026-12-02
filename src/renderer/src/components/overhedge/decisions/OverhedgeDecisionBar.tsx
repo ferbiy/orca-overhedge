@@ -160,7 +160,9 @@ export function OverhedgeDecisionBarColumn({
   children: React.ReactNode
 }): React.JSX.Element {
   return (
-    <div className="@container/composer-field shrink-0 bg-chat-pane">
+    // data-composer-field carries the gutter's width variable; only the composer's own toolbar
+    // reads the attribute, through closest(), so this column never answers for it.
+    <div data-composer-field="" className="@container/composer-field shrink-0 bg-chat-pane">
       <div className="native-chat-composer-gutter pt-2">
         <div className="relative mx-auto w-full max-w-(--chat-content-max-width)">{children}</div>
       </div>
