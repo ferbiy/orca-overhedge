@@ -44,7 +44,11 @@
       "loadingServers": "Reading chats on paired servers…",
       "thisComputer": "this computer",
       "thisMac": "this Mac",
-      "unreachable": "{{value0}} can't be reached now"
+      "unreachable": "{{value0}} can't be reached now",
+      "chipTerminal": "Open agent terminals from the sidebar",
+      "chipNotPaired": "{{value0}} isn't paired with this computer",
+      "chipNotOpen": "Not open on {{value0}} now",
+      "chipOpen": "Click to open this chat"
     },
     "remoteControl": {
       "account": "Sign in to the Claude app with the same account: {{value0}}",

@@ -1275,6 +1275,48 @@ block; `<UsageOverviewPane />` wrapped as our overview's `fallback`; 6 lines),
 Watch upstream PR #29680 (overview range selector): if it lands, keep our caption, custom dates,
 all computers and accounts, and drop our presets in favour of its state.
 
+## Open-chat mention chips (branch `overhedge/mention-chip`)
+
+Built 2026-12-03.
+
+**What it does.** When a person @mentions an open chat in a native chat, the message still ends
+with the routing note the agent needs (`[Orca chat "video" (Claude chat in workspace "FUTURE" on this
+machine): orca_session_id:... — message it with orca chat send --to ...]`), unchanged. Their own bubble
+no longer shows that note: each `@video` in it draws as a compact chip (chat icon and the name the
+user gave the chat; a terminal icon for an agent terminal). Hover or keyboard focus shows a tooltip
+with the name, `kind · workspace · host` ("Claude chat · FUTURE · this Mac") and either "Click to
+open this chat" or why it can't open: "Not open on <host> now", "<host> isn't paired with this
+computer", or "Open agent terminals from the sidebar". Clicking a chip whose chat has an open tab on
+this computer or on a paired server this window knows opens that workspace and focuses the tab;
+any other chip is not a link. A long name truncates (16rem).
+
+- **History.** Nothing new is sent: messages sent before this change are read by the same shape
+  (the trailing block of note lines after one empty line). A note line that does not parse, a
+  note-like line in the middle of a message, or a note whose `--to` names another chat stays text.
+  Upstream's crew notes (`[Orca agent ...]`) stay text. A mention the body no longer spells still
+  shows, as a chip after the text.
+- **Hosts.** "this machine" in a note is the host of the chat it was sent in (the bubble's
+  `runtimeContext.target`); a paired server is matched by its saved name, then by the `--on` selector.
+- **Composer.** Unchanged: the draft already shows upstream's agent pill for an open chat.
+- **CLI, mobile, older builds.** Untouched; they keep the plain text. Copy keeps the full text.
+
+**Files** (fork-owned, `src/renderer/src/components/native-chat/open-chat-mentions/`):
+`open-chat-mention-text.ts` (parse the notes, build the chip marks: private-use marks around base64
+JSON of the mention and sending host), `open-chat-mention-target.ts` (host and open-tab lookup),
+`open-chat-mention-markdown.tsx` (remark plugin + span renderer, wraps the previous span renderer),
+`OpenChatMentionChip.tsx` (chip, tooltip, click), tests `open-chat-mention-text.test.ts` and
+`OpenChatMentionChip.test.tsx`, fixture `OpenChatMentionChips.fixture.tsx` (five messages: one
+mention, two, next to a file mention, unreachable server, long name; 320/720/1240 px; tooltips
+open) — `pnpm fixtures:shot '*OpenChatMentionChips*' --theme both`.
+`src/renderer/src/components/overhedge/markdown/overhedge-markdown-extension.ts` composes our
+markdown additions (decisions, then mention chips). en.json: four `overhedge.chatMentions.chip*` keys.
+
+**Upstream files touched:**
+- `native-chat/messages/rows/NativeChatUserMessageBody.tsx`: +1 import line, 1 line changed
+  (`content={openChatMentionMarkdown(drawnMarkdown ?? markdown, runtimeContext?.target)}`).
+- `native-chat/markdown/NativeChatMarkdown.tsx`: 1 line changed (the decisions import now imports
+  `withOverhedgeMarkdown as withOverhedgeDecisions` from the fork file above).
+
 ## Build a commit
 
 Workflow: `.github/workflows/overhedge-server-deb.yml` (Actions tab: "Overhedge server deb").
