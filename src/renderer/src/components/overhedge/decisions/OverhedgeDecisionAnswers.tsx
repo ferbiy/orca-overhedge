@@ -45,7 +45,8 @@ export function OverhedgeDecisionAnswersView({
         className
       )}
     >
-      <div className="flex min-w-0 items-center gap-2">
+      {/* Wraps in a narrow panel: "Send answers" then takes its own line instead of overflowing. */}
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         <span className="rounded-full bg-status-warning px-1.5 text-[11px] font-semibold leading-4 text-background">
           {decisions.length}
         </span>
@@ -68,7 +69,7 @@ export function OverhedgeDecisionAnswersView({
           </span>
         </span>
         {onSend && done > 0 ? (
-          <Button type="button" variant="outline" size="xs" className="shrink-0" onClick={onSend}>
+          <Button type="button" variant="outline" size="xs" className="ml-auto shrink-0" onClick={onSend}>
             {t('overhedge.decisions.sendAnswers', 'Send answers')}
           </Button>
         ) : null}
