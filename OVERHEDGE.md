@@ -1317,6 +1317,57 @@ markdown additions (decisions, then mention chips). en.json: four `overhedge.cha
 - `native-chat/markdown/NativeChatMarkdown.tsx`: 1 line changed (the decisions import now imports
   `withOverhedgeMarkdown as withOverhedgeDecisions` from the fork file above).
 
+## Claude Code commands in the chat (branch `overhedge/slash-a`)
+
+Design: `decisions/slash-commands/research.md` (Option A). A Claude chat's `/` menu already comes
+from the session's own catalog (upstream). This adds what the CLI's terminal-only commands need:
+
+- Terminal-only built-ins (`/permissions`, `/hooks`, `/memory`, `/status`, `/help`, `/export`,
+  `/theme`, ...: 61 commands and 6 aliases; probed on Claude Code 2.1.333, which answers them in an SDK
+  session with "isn't available in this environment") never reach Claude. The server writes an
+  Orca row saying where the same thing lives in Orca (or "open a terminal and run claude there")
+  and "Nothing was sent to Claude", and accepts the send. Table:
+  `src/shared/chat-routing/claude-chat-commands.ts`. Drift guard: a name the session's own catalog
+  reports (live, else at rest) is passed through, so a command a newer Claude Code runs headless,
+  or a user's custom command of that name, works as before; an unknown catalog leaves the table
+  in charge.
+- The `/` menu lists the useful ones (15: help, status, permissions, hooks, memory, export, rewind,
+  tasks, add-dir, branch, diff, copy, plugin, skills, login) as "Not in chat: <where>", and leaves
+  out `__remote-workflow`, `workflow-launch-exec` and `heapdump`. Done in the catalog the server
+  serves (`withClaudeChatCommandRows`), so desktop and phone, old and new, show the same.
+- Settings guard: `/config key=value` and `/autocompact <value>` save to the account's global
+  `settings.json` (every chat and terminal on that account, not just this chat). The first send
+  gets a warning row and nothing is sent; the same command sent again within 2 minutes (a new
+  send, not a client retry) goes to Claude. Chosen over refusing outright (users can still do it
+  on purpose, from the phone too) and over a new confirm control (needs client changes, and old
+  clients would lose the command). The bare forms only print and pass.
+- `/rename <name>` renames the Orca chat (`setUserConversationName`); bare `/rename` has Orca name
+  it from the conversation (`regenerateConversationName`). `/fast [on|off]` sets the chat's
+  `fastMode` option through `host.setOption` (bare toggles). Both answer with a row.
+- Composer (shared, so desktop and newly built phones): `/clear <name>` runs `/clear` (the name only
+  labels the CLI's picker; Orca keeps the earlier conversation in the chat's history); `/effort
+  status` goes to Claude, which prints the effort it runs at (it used to try to set effort to
+  "status").
+- Desktop only: `/branch` forks like `/fork` (`/branch <name>` says the fork takes no name);
+  `/rewind`, `/checkpoint`, `/undo` press "Rewind to here" on the latest message that offers it
+  (its own confirmation follows; a disabled one shows its reason). Where that cannot run, the send
+  reaches the server, which answers with the pointer row (that is also what the phone gets).
+- Old servers: no rows and no interception, exactly as before; no new RPC, so nothing to hide on
+  `method_not_found`.
+- Fork files: `src/shared/chat-routing/claude-chat-commands.ts`,
+  `src/main/chat-routing/claude-chat-command-{guard,host,send,rows}.ts`,
+  `src/renderer/src/components/overhedge/slash-commands/use-overhedge-claude-chat-aliases.ts`,
+  `OverhedgeSlashCommands.fixture.tsx` (menu and rows, narrow and wide); the ledger in
+  `structured-agent-session-orca-notice.ts` gained `peek` (a retried warning send replays its
+  answer instead of counting as the confirmation). Tests: `claude-chat-commands.test.ts`,
+  `claude-chat-composer-dispatch.test.ts`, `claude-chat-command-guard.test.ts`,
+  `claude-chat-command-rows.test.ts`.
+- Upstream files touched: `structured-agent-session-composer.ts` (import + hook, 8 lines),
+  `NativeChatRewindAction.tsx` (`data-overhedge-rewind` attribute, 1 line), `en.json` (two keys in
+  our `overhedge` block); already-fork lines extended: `structured-agent-session-send-compatibility.ts`
+  (import + one more intercept, 2 lines), `structured-agent-session-command-reads.ts` (import +
+  rows, 4 lines), `use-native-chat-composer-command-picker.ts` (import + aliases, 12 lines).
+
 ## Build a commit
 
 Workflow: `.github/workflows/overhedge-server-deb.yml` (Actions tab: "Overhedge server deb").

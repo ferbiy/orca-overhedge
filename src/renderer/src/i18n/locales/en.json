@@ -1,5 +1,9 @@
 {
   "overhedge": {
+    "slashCommands": {
+      "branchTakesNoName": "Send /branch on its own: Orca's fork has no name. Rename the new chat afterwards.",
+      "rewindNothing": "There is no message to rewind to yet."
+    },
     "chatAccount": {
       "coordinatorAndWorkers": "Coordinator and workers ({{value0}})",
       "denied": "This client may not change Claude accounts (it lacks the accounts-admin permission).",
