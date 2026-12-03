@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { CLAUDE_ACCOUNT_LEDGER_FILE, ClaudeAccountLedger } from './claude-account-ledger'
+import { getClaudeObservedConfigDirs } from '../claude-accounts/profiles/routing/claude-profile-installed-router'
 
 let ledger: ClaudeAccountLedger | null = null
 
@@ -59,4 +60,14 @@ export function recordOverhedgeClaudeSession(providerSession: HookSession): void
   } catch (error) {
     console.warn('[overhedge-usage] Could not record the Claude session account:', error)
   }
+}
+
+/** Upstream's transcript-path observation, then our ledger record. One call in the hook server
+ *  keeps server-ingest-normalization.ts within its 300-line cap (since 1.4.287). */
+export function observeClaudeTranscript(
+  transcriptPath: string,
+  providerSession: HookSession
+): void {
+  getClaudeObservedConfigDirs()?.observeTranscriptPath(transcriptPath)
+  recordOverhedgeClaudeSession(providerSession)
 }
