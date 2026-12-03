@@ -45,7 +45,6 @@ export function OverhedgeDecisionAnswersView({
         className
       )}
     >
-      {/* Wraps in a narrow panel: "Send answers" then takes its own line instead of overflowing. */}
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         <span className="rounded-full bg-status-warning px-1.5 text-[11px] font-semibold leading-4 text-background">
           {decisions.length}
@@ -53,32 +52,29 @@ export function OverhedgeDecisionAnswersView({
         <span className="shrink-0 font-medium">
           {t('overhedge.decisions.barTitle', 'Needs your decision')}
         </span>
-        {/* A narrow panel says "1/2"; the full words return when there is room. */}
-        <span className="ml-auto shrink-0 text-muted-foreground tabular-nums">
-          <span className="@max-[22.5rem]:hidden">
-            {t('overhedge.decisions.barProgress', '{{value0}} of {{value1}} answered', {
-              value0: done,
-              value1: decisions.length
-            })}
+        {/* The count and "Send answers" stay together at the end; in a narrow panel they wrap
+            to their own line, still at the end, and the count reads "1/2". */}
+        <span className="ml-auto flex shrink-0 items-center gap-2">
+          <span className="text-muted-foreground tabular-nums">
+            <span className="@max-[22.5rem]:hidden">
+              {t('overhedge.decisions.barProgress', '{{value0}} of {{value1}} answered', {
+                value0: done,
+                value1: decisions.length
+              })}
+            </span>
+            <span className="hidden @max-[22.5rem]:inline">
+              {t('overhedge.decisions.barProgressShort', '{{value0}}/{{value1}}', {
+                value0: done,
+                value1: decisions.length
+              })}
+            </span>
           </span>
-          <span className="hidden @max-[22.5rem]:inline">
-            {t('overhedge.decisions.barProgressShort', '{{value0}}/{{value1}}', {
-              value0: done,
-              value1: decisions.length
-            })}
-          </span>
+          {onSend && done > 0 ? (
+            <Button type="button" variant="outline" size="xs" onClick={onSend}>
+              {t('overhedge.decisions.sendAnswers', 'Send answers')}
+            </Button>
+          ) : null}
         </span>
-        {onSend && done > 0 ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="xs"
-            className="ml-auto shrink-0"
-            onClick={onSend}
-          >
-            {t('overhedge.decisions.sendAnswers', 'Send answers')}
-          </Button>
-        ) : null}
       </div>
       <ul className="flex min-w-0 flex-col gap-1">
         {decisions.map((decision) => {
