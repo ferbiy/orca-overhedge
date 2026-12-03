@@ -5,7 +5,7 @@ import type { ParsedDecision } from '../../../../../shared/overhedge-decisions/d
 export type DecisionMessageScope = {
   messageId: string
   decisions: readonly ParsedDecision[]
-  /** The chat composer's draft the answers go into. */
+  /** The chat's composer draft scope: keys its answers and its open decisions. */
   draftScopeKey: string
 }
 
@@ -13,9 +13,4 @@ export const DecisionMessageScopeContext = createContext<DecisionMessageScope | 
 
 export function useDecisionMessageScope(): DecisionMessageScope | null {
   return useContext(DecisionMessageScopeContext)
-}
-
-/** The card's DOM id, which the bar's "Show" scrolls to. */
-export function decisionCardKey(messageId: string, number: number): string {
-  return `${messageId}:${number}`
 }

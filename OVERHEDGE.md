@@ -158,9 +158,9 @@ Remote Control test. Then the `overhedge/peers` code commits were cherry-picked 
   chat on another server it is not paired with through the desktop as hub, after the founder
   allows that server pair once. See "Chat send limits and hub relay" below.
 - Decisions in native chats: an agent marks what it needs the person to decide with
-  `> [!DECISION]` blocks; the chat draws each as a card with quick answers that write `1. <answer>`
-  into the composer, and a "Needs your decision" bar above the composer. See "Decision cards and
-  bar" below.
+  `> [!DECISION]` blocks; the chat numbers them across messages, draws each as a card with quick
+  answers, and collects the answers in a panel above the composer that sends them with the next
+  message. See "Decision cards and answers panel" below.
 - Server → Mac chat delivery: a chat on a paired server messages a chat on the desktop that pulls
   from it (`orca chat send --to "<name>@<Mac>"`, over a chat-capable `--on-client`), once a person
   on the Mac allowed that server; mail for an away Mac waits up to 24 h. See "Server → Mac chat
@@ -1108,29 +1108,42 @@ paired with each other.
     goes local, `--on` (paired server), `--on-client` (a desktop that pulls from this host) or through
     the hub, and the limits apply to all four.
 
-## Decision cards and bar (branch `overhedge/decisions`)
+## Decision cards and answers panel (branches `overhedge/decisions`, `overhedge/decisions-v2`)
 
-Built 2026-12-01 (variants B + D of the founder's decision-UI mockups).
+Built 2026-12-01 (variants B + D of the founder's decision-UI mockups); v2 2026-12-03 after the
+founder found that a later message's decision 1 overwrote an earlier message's answer 1. v2 was
+chosen over making Claude's AskUserQuestion non-blocking (comparison: AskUserQuestion stops Claude
+until answered and hides the composer, `claude-structured-inbound-control.ts:30`,
+`NativeChatStructuredSession.tsx:154`; Orca already keeps its answers in history as receipts; our
+blocks let the agent keep working).
 
 **What it does.** An agent reply stays one message, but the parts that need the person's decision
 draw differently in a native (structured) chat:
 
-- **B, in the message:** each decision block is a card: its number, the question (its own markdown,
-  e.g. inline code), the suggested answers as pills, and "Other…" ("Answer…" when there are no
-  suggestions). A pill writes `N. <answer>` into the chat's composer draft and never sends; picking
-  another answer for the same decision replaces that line, so several picks build one reply. The
-  picked pill fills with a check. "Other…" adds an empty `N. ` line (or keeps the existing one) and
-  focuses the composer. Works for history and reloaded messages: cards are drawn from the text.
-- **D, above the composer:** while the latest assistant message has decisions and the person has not
-  replied since (and the agent is not working on a turn), a compact bar shows the count, one line
-  per decision (question shortened), a check once the draft holds that decision's answer line, and
-  "Show ↑", which scrolls to the card and focuses it. The bar sits in the composer's own column
-  (`OverhedgeDecisionBarColumn`: the same `@container/composer-field`, `native-chat-composer-gutter`
-  and centered `--chat-content-max-width` wrappers as NativeChatComposerField), so it lines up with
-  the transcript and the box under it at every pane width (build 47 drew it edge to edge in a wide
-  pane; the pane and header fixtures now include 1000px and 1240px, the screenshot frame's widest). Under 360px the bar's "1 of 2 answered" reads
-  "1/2" and the card's pills drop their indent (container queries). It goes away once the person sends anything
-  (or a new turn starts).
+- **Open decisions, numbered across the chat:** every `[!DECISION]` block in the agent's messages
+  since the person's last delivered message, numbered 1, 2, 3... in order; the same number on the
+  card and in the panel. A decision quoted by a message of the person's still on its way (queued or
+  pending), or whose answers left in a queued card, is no longer open. Upstream's async-question
+  rules (reset on a delivered human turn, hide what a queued answer quotes) via its own helpers
+  (`isDeliveredNativeChatUserMessage`, `quotedByQueuedAnswer`); the upstream scanner is not touched.
+- **Stable ids:** each decision is `<messageId>#<index in its message>`; answers are keyed by it,
+  never by the shown number.
+- **Cards in the message:** number, the question (its own markdown), the suggested answers as pills,
+  and "Other…" ("Answer…" without suggestions). A pill records the answer (the picked one fills with
+  a check); "Other…" opens that decision's row in the panel and focuses it. Nothing is sent. A card
+  whose decision is no longer open stays, read-only and without a number.
+- **Answers panel above the composer** (replaces the v1 bar): the count, "N of M answered" ("N/M"
+  under 360px), "Send answers" once something is answered, and one row per open decision: its number
+  and question (click: scroll to the card), its answer in an editable field, and a remove button.
+  It sits in the composer's own column (`OverhedgeDecisionAnswersColumn`: the same
+  `data-composer-field`, `@container/composer-field`, `native-chat-composer-gutter` and centered
+  `--chat-content-max-width` wrappers as NativeChatComposerField), so it lines up with the transcript
+  and the composer at every pane width.
+- **On send:** the answers go in front of what the person typed, in upstream's async-answer form
+  (`> question`, blank line, answer; one per answered decision), through the composer's own send
+  (`OverhedgeDecisionComposer` wraps `structuredTransport.send`). They are dropped once the host
+  admits the message (sent or queued) and kept when it refuses it. A slash command goes as typed.
+  Answers not yet sent live per chat in memory and in localStorage (`overhedge.decisionAnswers.*`).
 
 **Marker grammar** (`src/shared/overhedge-decisions/decision-grammar.ts`):
 
@@ -1147,12 +1160,12 @@ draw differently in a native (structured) chat:
   line each.
 - Anything else (no question, a nested list, text after the list, the marker sharing its line, more
   than 8 options, inside a list or code block) is not a decision and stays the quote it is.
-- Decisions are numbered 1, 2, ... in message order; the person answers with lines `1. <answer>`.
 - Never guessed from text: no `?` heuristics. In the CLI, a terminal chat, a mobile client, an
   official or older Orca build, the block reads as an ordinary quote.
 
-**Teaching the agent.** Native Claude chats get a short "Decisions in this Orca chat" section
-appended to the instructions Orca already appends to Claude's system prompt
+**Teaching the agent.** Native Claude chats get a short "Decisions in this Orca chat" section (the
+grammar, how answers come back, and: AskUserQuestion only when it truly cannot continue, `[!DECISION]`
+for everything else) appended to the instructions Orca already appends to Claude's system prompt
 (`claudeBotSessionOptions`: despite its name it runs for every structured Claude session, normal
 chats, coordinators and workers alike, because `claudeStructuredLaunchPart` spreads it into the
 launch options unconditionally and that is the one launch part of the one structured Claude adapter;
@@ -1161,39 +1174,33 @@ a worker started as a terminal tab), Codex and other agents are not taught (harm
 write the block; if they do, it still renders).
 
 **How to use.** Nothing to switch on: ask Claude in a native chat for something with open choices;
-its decisions show as cards. Click answers (or "Other…" and type), then send the reply as usual.
+its decisions show as numbered cards. Click answers or type them in the panel, then send any message
+(or "Send answers"); the agent receives each question with its answer, then your text.
 
-**Where it draws.** Only an assistant row of a structured chat's transcript (where the chat's draft
-scope is known through the visual owner), never in a subagent's read-only sheet, a user message or
-agent mail; there the block stays a quote. Cards are numbered by source line, so a reply rendered
-block by block while it streams numbers the same as the finished one.
-
-**Files.** `src/shared/overhedge-decisions/decision-grammar.ts` (+ test: grammar, several blocks,
-no options, malformed → plain quote); `src/main/overhedge-decisions/claude-decision-instructions.ts`
-(+ test: the taught example parses), `claude-decision-launch.test.ts`; `src/renderer/src/components/overhedge/decisions/`:
-`remark-overhedge-decisions.ts` (marks blocks), `decision-markdown-extension.tsx` (card or upstream
-quote), `OverhedgeDecisionCard.tsx` (+ render test: numbering, block-by-block numbering, pill
-writes/replaces the draft line, quote fallbacks, non-decision text unchanged),
-`decision-message-context.ts`, `OverhedgeDecisionScope.tsx` (scope + the row's drop-in
-`OverhedgeDecisionPacedMarkdown`), `decision-draft.ts` (+ test: insert/replace/Other/answered),
-`use-decision-draft.ts` (reads/writes the composer's own draft store), `decision-bar-model.ts`
-(+ test: bar visibility), `OverhedgeDecisionBar.tsx`, `OverhedgeDecisionComposer.tsx` (composer
-drop-in with the bar), `OverhedgeDecisions.fixture.tsx` (screenshots
-`decisions/visual-and-routing/screenshots/decisions-*.png`, light + dark).
+**Files.** `src/shared/overhedge-decisions/decision-grammar.ts` (+ test),
+`decision-session.ts` (open decisions across messages, ids, the answers block; + test with the
+founder's case: A asks 1 and 2, B asks 1, three distinct answers);
+`src/main/overhedge-decisions/claude-decision-instructions.ts` (+ test), `claude-decision-launch.test.ts`;
+`src/renderer/src/components/overhedge/decisions/`: `remark-overhedge-decisions.ts`,
+`decision-markdown-extension.tsx`, `OverhedgeDecisionCard.tsx` (+ render test),
+`decision-message-context.ts`, `OverhedgeDecisionScope.tsx`, `decision-session-store.ts` (open
+decisions published by the composer, read by the cards), `decision-answers-store.ts`,
+`decision-answers-send.ts` (+ test), `decision-pane-dom.ts`, `OverhedgeDecisionAnswers.tsx`
+(+ test), `OverhedgeDecisionComposer.tsx`, fixtures `OverhedgeDecisions.fixture.tsx` (across
+messages, panel empty / partly / edited / long question at 320, 720 and 1240px) and
+`OverhedgeDecisionsPane.fixture.tsx` (with the header, 320 to 1240px).
 
 Upstream files touched: `NativeChatMarkdown.tsx` (import + `return withOverhedgeDecisions({…})`,
 3 lines), `NativeChatAssistantMessageRow.tsx` (import swapped, `OverhedgeDecisionPacedMarkdown` in
 place of `NativeChatPacedMarkdown`, one `decisions` prop; 3 lines),
-`pane/dock/NativeChatStructuredDockFooter.tsx` (upstream 1.4.285 moved the structured composer
-here: one import added, upstream's composer import made type-only, `OverhedgeDecisionComposer` in
-place of `NativeChatComposer`; 3 lines),
+`pane/dock/NativeChatStructuredDockFooter.tsx` (one import added, upstream's composer import made
+type-only, `OverhedgeDecisionComposer` in place of `NativeChatComposer`; 3 lines),
 `claude-bot-session-options.ts` (import + wrap of the instructions read, 4 lines), `en.json`
-(`overhedge.decisions` keys).
+(`overhedge.decisions` keys). v2 adds no upstream touch.
 
-Limits: a pill rewrites the draft as text, so a pill already in the draft (a file or agent
-reference) becomes its plain token text; "Show ↑" only reaches a card that is mounted (the latest
-reply normally is); mobile shows the quote. No RPC, so nothing to hide on `method_not_found`. Not
-verified live in a real chat (fixtures and unit tests only).
+Limits: "Show" only reaches a card that is mounted; mobile shows the quote; a queued card deleted
+after sending does not bring its decisions back until the next reload of the chat. No RPC, so
+nothing to hide on `method_not_found`. Not verified live in a real chat (fixtures and unit tests).
 
 ## Stats & Usage: period, all computers, accounts (branch `overhedge/stats-usage`)
 
