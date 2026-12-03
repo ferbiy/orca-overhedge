@@ -11,7 +11,7 @@ import { UpdaterBuildSelection } from '../releases/updater-build-selection'
 
 export abstract class UpdaterNudge extends UpdaterBuildSelection {
   protected async checkForUpdateNudge(): Promise<void> {
-    if (!app.isPackaged || !this.areBackgroundUpdateChecksEnabled()) {
+    if (!this.releaseUpdatesAllowed() || !this.areBackgroundUpdateChecksEnabled()) {
       return
     }
     if (this.nudgeCheckInFlight) {

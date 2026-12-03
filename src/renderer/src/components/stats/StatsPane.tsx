@@ -8,6 +8,11 @@ import { GrokUsagePane } from './GrokUsagePane'
 import { OpenCodeUsagePane } from './OpenCodeUsagePane'
 import { MuseUsagePane } from './MuseUsagePane'
 import { UsageOverviewPane } from './UsageOverviewPane'
+import { OverhedgeUsageOverview } from '../overhedge/stats/OverhedgeUsageOverview'
+import {
+  OverhedgeLifetimeCards,
+  OVERHEDGE_LIFETIME_CARDS
+} from '../overhedge/stats/OverhedgeLifetimeCards'
 import {
   StatsHostCaption,
   StatsHostScope,
@@ -167,7 +172,9 @@ function StatsPaneContent({
   return (
     <div className="space-y-5">
       {hostName ? <StatsHostCaption name={hostName} /> : null}
-      {summary ? (
+      {summary && OVERHEDGE_LIFETIME_CARDS ? (
+        <OverhedgeLifetimeCards summary={summary} hostName={hostName} />
+      ) : summary ? (
         <div className="space-y-3">
           {summary.totalAgentsSpawned === 0 && summary.totalPRsCreated === 0 ? (
             <div className="flex min-h-[8rem] items-center justify-center rounded-lg border border-dashed border-border/60 bg-card/30 text-sm text-muted-foreground">
@@ -258,7 +265,7 @@ function StatsPaneContent({
           ) : usageSupport === 'unsupported' && hostName ? (
             <StatsHostTooOldNotice name={hostName} />
           ) : activeUsageTab === 'overview' ? (
-            <UsageOverviewPane />
+            <OverhedgeUsageOverview fallback={<UsageOverviewPane />} />
           ) : activeUsageTab === 'claude' ? (
             <ClaudeUsagePane />
           ) : activeUsageTab === 'codex' ? (

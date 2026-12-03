@@ -23,6 +23,7 @@ import {
   PairedServerAskListParams,
   PairedServerDisallowParams
 } from '../../../../../shared/rpc-contract/paired-server-asks-params'
+import { hubRelayCardName } from '../../../../chat-routing/hub-relay'
 
 function requirePerson(ctx: RpcContext, what: string): void {
   if (!isPersonCaller(ctx)) {
@@ -114,7 +115,7 @@ export const PAIRED_SERVER_ASKS_METHODS = [
               environmentId: row.environment_id,
               serverName: names.get(row.environment_id) ?? null,
               botId: row.bot_id,
-              botName: botOf.get(row.bot_id)?.name ?? null,
+              botName: botOf.get(row.bot_id)?.name ?? hubRelayCardName(row) ?? null,
               botChatSessionId: botOf.get(row.bot_id)?.chatSessionId ?? null,
               rootSession: row.root_session,
               from: { label: ask.data.senderLabel, sender: ask.data.sender ?? null },

@@ -11,6 +11,7 @@ import type { BotRosterClient } from '../../../../../shared/bot-roster'
 import { toSafeDisplayLine } from '../../../../../shared/text/display-text-safety'
 import { systemPowerGeneration } from '../../../../power/system-power-lifecycle'
 import type { PeerMailClientAsksPull } from '../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
+import { noteClientChatRoster } from '../../../../chat-routing/client-chat-roster' // overhedge
 
 export type ClientAskListener = {
   deviceId: string
@@ -138,6 +139,7 @@ export function clientAskPullStarted(
     powerGeneration: generation,
     pullId: (lastPullId += 1)
   })
+  noteClientChatRoster(owner, caller, pull) // overhedge: its open chats, for server → Mac mail
   const ofDevice = [...listeners].filter(
     ([other, listener]) => other !== key && listener.deviceId === caller.deviceId
   )

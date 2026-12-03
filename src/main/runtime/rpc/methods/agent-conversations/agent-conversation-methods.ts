@@ -21,6 +21,9 @@ import { resolveAgentConversation } from '../../../agent-conversations/agent-con
 import { readAgentConversation } from '../../../agent-conversations/agent-conversation-read'
 import { sendToAgentConversation } from '../../../agent-conversations/agent-conversation-send'
 import { waitForAgentSend } from '../../../agent-conversations/agent-conversation-wait'
+import { OPEN_CHAT_METHODS } from './open-chat-list-method'
+import { SEND_TO_CHAT_METHODS } from './send-to-chat-method'
+import { CHAT_SEND_LIMIT_METHODS } from './chat-send-limit-method'
 
 // Listing reads every workspace's open agents, so no workspace page may hide one.
 const AGENT_LIST_WORKTREE_LIMIT = 10_000
@@ -69,5 +72,9 @@ export const AGENT_CONVERSATION_METHODS = [
     permission: 'workspace',
     params: AgentWaitParams,
     handler: async (params, ctx): Promise<AgentWaitResult> => waitForAgentSend(ctx, params)
-  })
+  }),
+  // Overhedge: the composer's "Open chats" mentions (OVERHEDGE.md).
+  ...OPEN_CHAT_METHODS,
+  ...SEND_TO_CHAT_METHODS,
+  ...CHAT_SEND_LIMIT_METHODS
 ]

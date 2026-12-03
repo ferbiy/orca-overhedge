@@ -1,4 +1,5 @@
 import type { RuntimeTerminalCreate } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-create-contract'
+import { pinNewClaudeWorker } from '../../../../../../../claude-accounts/chat-pins/claude-chat-account-launch'
 /** Use the shared executor for new workers; structured worktrees omit startup agent, then resolve host support before chat creation.
  * Keep worker lineage/effects and background presentation in factories; caller passes the pre-decided mode.
  * Structured create refusals fail start through the worker error contract instead of silently downgrading. */
@@ -68,6 +69,8 @@ type WorkerAgentPlacementArgs = {
   launch: {
     preferences: AgentLaunchPreferences | undefined
     receipt: OrchestrationWorkerLaunchReceipt
+    /** Overhedge: the managed Claude account the new worker is pinned to before it starts. */
+    claudeAccountId?: string | null
   }
   effects: WorkerEffect[]
   /** Attributes a throw to the step that was running, the way the caller's own stages do. */
@@ -137,6 +140,7 @@ async function launchWorkerAgent(
   existing: PlacedWorktree | undefined
 ): Promise<WorkerAgentPlacement> {
   const agent = requireAgent(args.agent)
+  const claudePin = pinNewClaudeWorker(args.launch.claudeAccountId)
   let created: Awaited<ReturnType<typeof createWorkerWorktree>> | undefined
   let structuredSession: WorkerStructuredSession | null = null
   let terminalCreation: RuntimeTerminalCreate | undefined
@@ -187,6 +191,7 @@ async function launchWorkerAgent(
             promisedAgentChat,
             onWorkspaceCreated,
             ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
+            ...(claudePin ? { startupPaneKey: claudePin.keys.paneKey } : {}),
             effects: args.effects
           })
           return {
@@ -204,7 +209,8 @@ async function launchWorkerAgent(
         },
         (session) => {
           structuredSession = session
-        }
+        },
+        claudePin?.keys
       )
     })
   } catch (error) {
@@ -217,6 +223,7 @@ async function launchWorkerAgent(
     })
     throw error
   }
+  claudePin?.settle(launched.outcome.kind)
   return {
     mode: launched.receipt,
     launch: launchedWorkerReceipt(args, structuredSession),
@@ -246,7 +253,8 @@ function workerSurfaceFactory(
   args: WorkerAgentPlacementArgs,
   agent: TuiAgent,
   onTerminalCreation: (terminal: RuntimeTerminalCreate) => void,
-  onStructuredSession: (session: WorkerStructuredSession) => void
+  onStructuredSession: (session: WorkerStructuredSession) => void,
+  claudePinKeys?: { paneKey: string; sessionId: string }
 ): AgentLaunchSurfaceFactory {
   const recordSurfaceStage = (worktreeId: string): void => {
     args.db.recordWorkerStage({
@@ -266,6 +274,7 @@ function workerSurfaceFactory(
         dispatchId: args.dispatchId,
         parentPermission: args.parentPermission,
         ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
+        ...(claudePinKeys ? { sessionId: claudePinKeys.sessionId } : {}),
         effects: args.effects
       })
       onStructuredSession(session)
@@ -283,6 +292,7 @@ function workerSurfaceFactory(
         agent,
         ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
         taskId: args.taskId,
+        ...(claudePinKeys ? { paneKey: claudePinKeys.paneKey } : {}),
         effects: args.effects
       })
       onTerminalCreation(terminal)

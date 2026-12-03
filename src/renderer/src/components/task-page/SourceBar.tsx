@@ -14,6 +14,7 @@ import {
   SelectItem
 } from '@/components/ui/select'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { PluginTaskSourceButtons } from './plugin-sources/PluginTaskSourceButtons'
 export function TaskPageSourceBar({
   model
 }: {
@@ -109,6 +110,7 @@ export function TaskPageSourceBar({
             </Tooltip>
           )
         })}
+        <PluginTaskSourceButtons activeKey={null} />
       </div>
       {taskSource === 'linear' && linearConnected ? (
         <div className="flex min-w-0 items-center gap-1.5" title={taskSourceContextSummary.title}>

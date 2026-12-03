@@ -19,7 +19,7 @@ export abstract class UpdaterMenuChecks extends UpdaterScheduling {
     ) {
       return
     }
-    if (!app.isPackaged) {
+    if (!this.releaseUpdatesAllowed()) {
       this.sendStatus({ state: 'not-available', userInitiated: true })
       return
     }

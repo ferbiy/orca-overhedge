@@ -9,6 +9,7 @@ import { SERVE_PAIRING_HANDLER_GROUPS } from '../server/serve-pairing-handler-gr
 import { PLUGIN_HANDLER_GROUPS } from '../plugins/plugin-handler-groups'
 import { HOST_HANDLER_GROUPS } from '../hosts/host-handler-groups'
 import { WORKTREE_HANDLER_GROUPS } from '../workspaces/worktree-handler-groups'
+import { OVERHEDGE_CHAT_HANDLER_GROUP } from '../chat/chat-specs'
 
 export type HandlerGroup = {
   name: string
@@ -40,7 +41,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   },
   {
     name: 'account',
-    keys: ['account add', 'account list', 'account select', 'account rm'],
+    keys: ['account add', 'account list', 'account select', 'account migrate', 'account rm'],
     load: async () => (await import('../accounts/account.js')).ACCOUNT_HANDLERS
   },
   AUTH_HANDLER_GROUP,
@@ -247,6 +248,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     keys: ['chat rename'],
     load: async () => (await import('../agents/chat.js')).CHAT_HANDLERS
   },
+  OVERHEDGE_CHAT_HANDLER_GROUP,
   ...BOT_HANDLER_GROUPS,
   {
     name: 'profile-state',
