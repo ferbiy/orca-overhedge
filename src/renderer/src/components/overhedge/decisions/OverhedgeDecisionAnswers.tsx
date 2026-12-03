@@ -69,7 +69,13 @@ export function OverhedgeDecisionAnswersView({
           </span>
         </span>
         {onSend && done > 0 ? (
-          <Button type="button" variant="outline" size="xs" className="ml-auto shrink-0" onClick={onSend}>
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            className="ml-auto shrink-0"
+            onClick={onSend}
+          >
             {t('overhedge.decisions.sendAnswers', 'Send answers')}
           </Button>
         ) : null}
