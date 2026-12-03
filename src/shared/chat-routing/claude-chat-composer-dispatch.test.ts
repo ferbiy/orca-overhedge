@@ -5,9 +5,7 @@ import {
   type StructuredAgentSessionComposerOptions
 } from '../agent-session/view/structured-agent-session-composer'
 
-function controller(
-  agent: 'claude' | 'codex'
-): StructuredAgentSessionComposerOptions & {
+function controller(agent: 'claude' | 'codex'): StructuredAgentSessionComposerOptions & {
   runConversationCommand: ReturnType<typeof vi.fn>
   setOption: ReturnType<typeof vi.fn>
 } {

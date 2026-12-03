@@ -95,7 +95,10 @@ describe('terminal-only commands', () => {
 
   it('gives a retried send its first answer', async () => {
     const { host, notices } = fakeHost()
-    const state = { ledger: new OrcaCommandReplyLedger(), confirmations: new SettingsConfirmations() }
+    const state = {
+      ledger: new OrcaCommandReplyLedger(),
+      confirmations: new SettingsConfirmations()
+    }
     await run(host, send('/status', 'op-retry'), state)
     expect(await run(host, send('/status', 'op-retry'), state)).toMatchObject({
       ok: true,
@@ -108,7 +111,10 @@ describe('terminal-only commands', () => {
 describe('settings guard', () => {
   it('asks first, then lets the same command through when it is sent again in time', async () => {
     const { host, notices } = fakeHost()
-    const state = { ledger: new OrcaCommandReplyLedger(), confirmations: new SettingsConfirmations() }
+    const state = {
+      ledger: new OrcaCommandReplyLedger(),
+      confirmations: new SettingsConfirmations()
+    }
     expect(await run(host, send('/config verbose=true'), state)).toMatchObject({ ok: true })
     expect(notices[0]).toMatchObject({
       tone: 'warning',
@@ -120,7 +126,10 @@ describe('settings guard', () => {
 
   it('asks again after the window, or for a different command', async () => {
     const { host, notices, advance } = fakeHost()
-    const state = { ledger: new OrcaCommandReplyLedger(), confirmations: new SettingsConfirmations() }
+    const state = {
+      ledger: new OrcaCommandReplyLedger(),
+      confirmations: new SettingsConfirmations()
+    }
     await run(host, send('/autocompact 500k'), state)
     advance(SETTINGS_CONFIRM_WINDOW_MS + 1)
     expect(await run(host, send('/autocompact 500k'), state)).toMatchObject({ ok: true })
@@ -130,7 +139,10 @@ describe('settings guard', () => {
 
   it('does not count a retry of the warned send as the confirmation', async () => {
     const { host, notices } = fakeHost()
-    const state = { ledger: new OrcaCommandReplyLedger(), confirmations: new SettingsConfirmations() }
+    const state = {
+      ledger: new OrcaCommandReplyLedger(),
+      confirmations: new SettingsConfirmations()
+    }
     await run(host, send('/config theme=dark', 'op-warned'), state)
     expect(await run(host, send('/config theme=dark', 'op-warned'), state)).toMatchObject({
       replayed: true
@@ -149,7 +161,7 @@ describe('settings guard', () => {
 })
 
 describe('/rename', () => {
-  it("renames the Orca chat with the name typed", async () => {
+  it('renames the Orca chat with the name typed', async () => {
     const { host, notices } = fakeHost()
     await run(host, send('/rename  Release prep '))
     expect(host.rename).toHaveBeenCalledWith(CHAT, 'Release prep')

@@ -13,7 +13,13 @@ import {
 const NOT_IN_CHAT_ROWS: readonly AgentSessionSlashCommand[] = CLAUDE_TUI_ONLY_COMMANDS.flatMap(
   (entry) =>
     entry.menu
-      ? [{ name: entry.name, kind: 'command' as const, description: NOT_IN_CHAT_PREFIX + entry.menu }]
+      ? [
+          {
+            name: entry.name,
+            kind: 'command' as const,
+            description: NOT_IN_CHAT_PREFIX + entry.menu
+          }
+        ]
       : []
 )
 

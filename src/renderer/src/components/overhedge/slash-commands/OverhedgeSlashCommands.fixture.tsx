@@ -23,9 +23,9 @@ const headless: { name: string; description: string; argumentHint?: string }[] =
 
 const notInChat: { name: string; description: string; argumentHint?: string }[] =
   CLAUDE_TUI_ONLY_COMMANDS.filter((entry) => entry.menu).map((entry) => ({
-  name: entry.name,
-  description: NOT_IN_CHAT_PREFIX + entry.menu
-}))
+    name: entry.name,
+    description: NOT_IN_CHAT_PREFIX + entry.menu
+  }))
 
 function CommandMenu(): React.JSX.Element {
   return (
@@ -45,17 +45,15 @@ function CommandMenu(): React.JSX.Element {
             commandsEnabled: true,
             skillsEnabled: true,
             skillStatus: 'ready',
-            items: [...headless, ...notInChat].map(
-              (command): NativeChatPickerItem => ({
-                kind: 'command',
-                id: command.name,
-                name: command.name,
-                token: `/${command.name}`,
-                description: command.description,
-                ...(command.argumentHint ? { argumentHint: command.argumentHint } : {}),
-                skillCollision: false
-              })
-            )
+            items: [...headless, ...notInChat].map((command): NativeChatPickerItem => ({
+              kind: 'command',
+              id: command.name,
+              name: command.name,
+              token: `/${command.name}`,
+              description: command.description,
+              ...(command.argumentHint ? { argumentHint: command.argumentHint } : {}),
+              skillCollision: false
+            }))
           }}
           activeIndex={3}
           listboxId="overhedge-slash-menu"
@@ -68,7 +66,10 @@ function CommandMenu(): React.JSX.Element {
 }
 
 const rows: { text: string; tone: string }[] = [
-  { text: claudeTuiOnlyNotice('permissions', findClaudeTuiOnlyCommand('permissions')!), tone: 'notice' },
+  {
+    text: claudeTuiOnlyNotice('permissions', findClaudeTuiOnlyCommand('permissions')!),
+    tone: 'notice'
+  },
   { text: claudeTuiOnlyNotice('vim', findClaudeTuiOnlyCommand('vim')!), tone: 'notice' },
   { text: claudeSettingsGuardNotice('/config verbose=true'), tone: 'warning' },
   { text: 'Renamed this chat to "Release prep".', tone: 'notice' },
@@ -85,7 +86,11 @@ function NoticeRows(): React.JSX.Element {
         <NativeChatNoticeRow
           key={row.text}
           agentName="Claude"
-          block={structuredAgentSessionStatusBlock({ kind: 'status', text: row.text, tone: row.tone })}
+          block={structuredAgentSessionStatusBlock({
+            kind: 'status',
+            text: row.text,
+            tone: row.tone
+          })}
         />
       ))}
     </div>

@@ -48,7 +48,10 @@ const HEADLESS_OR_ORCA_OWNED = [
 
 describe('the terminal-only table', () => {
   it('names each command and alias once', () => {
-    const names = CLAUDE_TUI_ONLY_COMMANDS.flatMap((entry) => [entry.name, ...(entry.aliases ?? [])])
+    const names = CLAUDE_TUI_ONLY_COMMANDS.flatMap((entry) => [
+      entry.name,
+      ...(entry.aliases ?? [])
+    ])
     expect(new Set(names).size).toBe(names.length)
     for (const name of names) {
       expect(name).toMatch(/^[a-z][a-z-]*$/)
@@ -194,8 +197,9 @@ describe('overhedgeClaudeComposerCommand', () => {
   }))
 
   it('runs /clear when a name follows it', async () => {
-    await expect(overhedgeClaudeComposerCommand('/clear old work', 'claude', redispatch)).resolves
-      .toMatchObject({ error: '/clear' })
+    await expect(
+      overhedgeClaudeComposerCommand('/clear old work', 'claude', redispatch)
+    ).resolves.toMatchObject({ error: '/clear' })
     expect(redispatch).toHaveBeenCalledWith('/clear')
   })
 

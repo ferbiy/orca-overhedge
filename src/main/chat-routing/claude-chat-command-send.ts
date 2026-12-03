@@ -11,5 +11,8 @@ export function interceptClaudeChatCommandSend(
   context: RpcContext,
   host: StructuredAgentSessionHost
 ) {
-  return interceptClaudeChatCommand(claudeChatCommandHost(host, structuredCallerFor(context)), params)
+  return interceptClaudeChatCommand(
+    claudeChatCommandHost(host, structuredCallerFor(context)),
+    params
+  )
 }

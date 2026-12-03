@@ -86,7 +86,10 @@ export function useOverhedgeClaudeChatAliases(args: {
       })
       if (!action) {
         setNotice(
-          translate('overhedge.slashCommands.rewindNothing', 'There is no message to rewind to yet.')
+          translate(
+            'overhedge.slashCommands.rewindNothing',
+            'There is no message to rewind to yet.'
+          )
         )
         return true
       }

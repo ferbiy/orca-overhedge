@@ -123,7 +123,8 @@ export function useNativeChatComposerCommandPicker(
   })
   const orcaCommands = useMemo(
     (): NativeChatResumeCommand => ({
-      matchesDraft: (draft) => sideMatches(draft) || resumeMatches(draft) || aliases.matchesDraft(draft),
+      matchesDraft: (draft) =>
+        sideMatches(draft) || resumeMatches(draft) || aliases.matchesDraft(draft),
       consume: (draft) => sideConsume(draft) || resumeConsume(draft) || aliases.consume(draft),
       // overhedge: Enter on a row whose command needs an argument completes it (`/orca-migrate `).
       interceptPick: <TItem extends NativeChatPickerItem>(pick: (item: TItem) => void) =>

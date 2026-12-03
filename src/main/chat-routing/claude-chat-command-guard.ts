@@ -105,7 +105,9 @@ export class SettingsConfirmations {
 
 const settingsConfirmations = new SettingsConfirmations()
 
-type Plan = { kind: 'pass' } | { kind: 'answer'; run: () => Promise<{ text: string; tone?: string }> }
+type Plan =
+  | { kind: 'pass' }
+  | { kind: 'answer'; run: () => Promise<{ text: string; tone?: string }> }
 
 function plan(
   host: ClaudeChatCommandHost,
