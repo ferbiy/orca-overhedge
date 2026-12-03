@@ -45,6 +45,7 @@ if [ "$where" = remote ]; then
     && ovh_rssh "mkdir -p '$RH/artifacts' && cd '$RH/artifacts' && ls -1t orca-ide_*.deb 2>/dev/null | tail -n +4 | xargs -r rm -f" \
     && ovh_rsync "$OVH_ARTIFACTS/$DEB" "$GATE_REMOTE:$RH/artifacts/"; } \
     || { echo "could not copy the scripts and $DEB to $GATE_REMOTE" >&2; exit 1; }
+  ovh_gate_wait_for_host
 fi
 # sub <script> <args...>: runs one of this tooling's scripts here or on the gate host.
 sub() {

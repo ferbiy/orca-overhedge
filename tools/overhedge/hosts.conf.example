@@ -9,4 +9,6 @@
 # without orca-serve.service or without ~/overhedge-build/scripts/deploy.sh is skipped with a
 # "not ready" log line. See docs/overhedge/UPDATE-RUNBOOK.md "Adding a host".
 orca-ide      local                local
-team-server   admin@159.195.209.86 scp   key=~/.ssh/team-server-admin
+# 2026-12-03: team-server is deployed by the workflow chat with a Slack announcement; per-user orca-runtime.service; do not deploy from here
+# (lib.sh OVH_NEVER_DEPLOY_HOSTS keeps it out even if this line is uncommented.)
+# team-server   admin@159.195.209.86 scp   key=~/.ssh/team-server-admin

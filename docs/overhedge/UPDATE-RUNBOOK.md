@@ -392,6 +392,13 @@ CPUs and 28 GB next to the Overhedge runners `ci-r1..r6`, which nothing here tou
 global `docker system prune` there. On ovh-ci-1 the smoke and live E2E containers (3 CPUs each)
 run side by side; on orca-ide they stay one after the other.
 
+The gate yields to the team's PR jobs there: before its Docker work (pre-merge container, post-CI
+smoke and live E2E) it reads, read-only, how many runner jobs run (`Runner.Worker` processes of
+`ci-r1..r6`) and the 1-minute load; with `GATE_REMOTE_MAX_JOBS` (4) or more jobs, or a load above
+`GATE_REMOTE_MAX_LOAD` (12), it waits with backoff (`GATE_REMOTE_WAITS`, about 30 minutes in all),
+then runs anyway and logs `gate host still busy ... running anyway`. It never touches the
+runners, their services or `/usr/local/lib/ovh-ci`.
+
 Measured (build 47's commit `0e37c74d6f`, 2026-12-02): see the table in 10a. The gate host's cores
 are slower than orca-ide's (the pre-merge gate takes about twice as long there even with 6 CPUs),
 so the point is taking the load off the live server, not speed. The post-CI gate is faster there
@@ -562,15 +569,25 @@ are lost on a downgrade.
 Build, port and verify happen once, on orca-ide. Each host in `~/overhedge-build/hosts.conf` gets its
 own pending marker and is deployed independently by `deploy-pending.sh` with the same policy; the
 idle check runs on that host; one host busy, unreachable or failing never blocks or rolls back
-another; `update-log.md` has one entry per host per attempt (`[orca-ide] ...`, `[team-server] ...`).
+another; `update-log.md` has one entry per host per attempt (`[orca-ide] ...`).
 
 ```
 # name        ssh target             transfer  [key=<identity file on orca-ide>]
 orca-ide      local                  local
-team-server   admin@159.195.209.86   scp       key=~/.ssh/team-server-admin
+# 2026-12-03: team-server is deployed by the workflow chat with a Slack announcement; per-user orca-runtime.service; do not deploy from here
+# team-server   admin@159.195.209.86   scp       key=~/.ssh/team-server-admin
 ```
 
-A remote host is skipped with a `[<name>] not ready: orca-serve.service missing` (or `deploy.sh
+**team-server is not ours to deploy.** The team's server is deployed by the workflow chat on
+orca-ide (which owns it and the ovh-ci runners), always after a Slack announcement to the
+developers. Orca runs there as one systemd *user* unit per developer (`orca-runtime.service`,
+loopback ports 26768 and 36768, drop-in `/etc/systemd/user/orca-runtime.service.d/`), not as
+`orca-serve.service`. Our automation never deploys there: `lib.sh` `OVH_NEVER_DEPLOY_HOSTS`
+(default `team-server`) keeps it out of `ovh_hosts` even when `hosts.conf` lists it, so
+`run-update.sh` writes no marker for it, and `deploy-pending.sh` moves any marker for it
+(`pending/team-server*`) to `pending/retired/` without acting on it.
+
+Another remote host is skipped with a `[<name>] not ready: orca-serve.service missing` (or `deploy.sh
 missing`, or `not reachable`) line in `logs/deploy-pending.log` until it is ready; its marker stays
 and is replaced by the next build. Only the build host's marker (`pending/orca-ide`) makes
 `latest-upstream.sh` report `deploy-pending`; a remote host that lags never holds up new ports.

@@ -112,9 +112,17 @@ ovh_port_versions() {
 # Hosts to deploy to: "<name> <ssh-target|local> <transfer>" per line from hosts.conf
 # (comments and blank lines skipped). Without the file: this host only.
 OVH_HOSTS_CONF=${OVH_HOSTS_CONF:-$OVH_HOME/hosts.conf}
+# Hosts this automation never deploys to, whatever hosts.conf says: their owners deploy them.
+# team-server: the workflow chat deploys it after a Slack announcement to the developers
+# (per-user orca-runtime.service units, not orca-serve). Space-separated names.
+OVH_NEVER_DEPLOY_HOSTS=${OVH_NEVER_DEPLOY_HOSTS:-team-server}
+ovh_never_deploy() { case " $OVH_NEVER_DEPLOY_HOSTS " in *" $1 "*) return 0 ;; esac; return 1; }
 ovh_hosts() {
+  local name rest
   if [ -f "$OVH_HOSTS_CONF" ]; then
-    sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$OVH_HOSTS_CONF"
+    sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$OVH_HOSTS_CONF" | while read -r name rest; do
+      ovh_never_deploy "$name" || printf '%s %s\n' "$name" "$rest"
+    done
   else
     echo "orca-ide local local"
   fi
@@ -262,6 +270,42 @@ GATE_REMOTE_MEMORY=${GATE_REMOTE_MEMORY:-20g}
 GATE_REMOTE_CPUSET=${GATE_REMOTE_CPUSET-12-17}
 GATE_REMOTE_CGROUP=${GATE_REMOTE_CGROUP:-ci-orca-overhedge.slice}
 GATE_REMOTE_FALLBACK=${GATE_REMOTE_FALLBACK:-local}
+
+# ---- yield to the gate host's own CI (ovh-ci-1 runs the team's PR jobs on runners ci-r1..r6) ----
+# Before Docker work there the gates wait while the host is busy: GATE_REMOTE_MAX_JOBS or more
+# runner jobs running (Runner.Worker processes), or a 1-minute load above GATE_REMOTE_MAX_LOAD.
+# Waits follow GATE_REMOTE_WAITS (seconds, ~30 min in all); then the gate runs anyway and logs it.
+# Read-only: it only counts processes and reads /proc/loadavg, never touches the runners.
+GATE_REMOTE_MAX_JOBS=${GATE_REMOTE_MAX_JOBS:-4}
+GATE_REMOTE_MAX_LOAD=${GATE_REMOTE_MAX_LOAD:-12}
+GATE_REMOTE_WAITS=${GATE_REMOTE_WAITS:-60 60 120 120 180 180 240 240 300 300}
+# ovh_gate_host_load: prints "<running runner jobs> <1-minute load>" of the gate host.
+ovh_gate_host_load() {
+  # [R]unner: the remote shell's own command line must not count as a job.
+  # shellcheck disable=SC2016  # expands on the gate host, not here
+  ovh_rssh 'echo "$(pgrep -c -f "[R]unner\.Worker" || true) $(cut -d" " -f1 /proc/loadavg)"'
+}
+# ovh_gate_host_busy <jobs> <load>: true when either is over its limit (unknown values: not busy).
+ovh_gate_host_busy() {
+  awk -v j="$1" -v l="$2" -v mj="$GATE_REMOTE_MAX_JOBS" -v ml="$GATE_REMOTE_MAX_LOAD" \
+    'BEGIN { exit !((j ~ /^[0-9]+$/ && j + 0 >= mj + 0) || (l ~ /^[0-9.]+$/ && l + 0 > ml + 0)) }'
+}
+# ovh_gate_wait_for_host: returns once the gate host is not busy, or after the last wait.
+ovh_gate_wait_for_host() {
+  local w jobs load waited=0
+  for w in $GATE_REMOTE_WAITS last; do
+    read -r jobs load < <(ovh_gate_host_load 2>/dev/null || echo "? ?") || true
+    if ! ovh_gate_host_busy "${jobs:-?}" "${load:-?}"; then
+      [ "$waited" = 0 ] || log "gate host free after ${waited}s (runner jobs ${jobs:-?}, load ${load:-?})"
+      return 0
+    fi
+    [ "$w" != last ] || break
+    log "gate host busy (runner jobs ${jobs:-?}, load ${load:-?}); waiting ${w}s so the team's PR jobs go first"
+    ${OVH_SLEEP:-sleep} "$w"
+    waited=$((waited + w))
+  done
+  log "gate host still busy after ${waited}s (runner jobs ${jobs:-?}, load ${load:-?}); running anyway"
+}
 
 ovh_rssh_opts() { printf '%s' "-i $GATE_REMOTE_KEY -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=6"; }
 # ovh_rssh <command string>: runs it on the gate host (login shell not needed; plain bash).

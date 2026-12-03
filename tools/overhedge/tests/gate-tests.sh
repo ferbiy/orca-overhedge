@@ -194,6 +194,37 @@ out=$(timeout 15 "$T/gate.sh" "$H2" 2>&1); rc=$?
   && ok "a new tree still needs the Docker lock (refused while held, nothing recorded)" || bad "new tree under a held lock" "rc=$rc $out"
 kill "$holder" 2>/dev/null; wait "$holder" 2>/dev/null
 
+# ---- hosts this automation never deploys to (team-server is deployed by the workflow chat)
+printf 'orca-ide local local\nteam-server admin@1.2.3.4 scp key=~/.ssh/x\nother user@5.6.7.8 scp\n' > "$W/hosts.conf"
+h=$(OVH_HOSTS_CONF=$W/hosts.conf ovh_hosts | awk '{print $1}' | tr '\n' ' ')
+[ "$h" = "orca-ide other " ] && ok "ovh_hosts leaves out team-server even when hosts.conf lists it" || bad "never-deploy hosts" "$h"
+mkdir -p "$OVH_STATE/pending"; for f in team-server team-server.bak-34 orca-ide.done-55; do echo DEB=x > "$OVH_STATE/pending/$f"; done
+OVH_HOSTS_CONF=$W/hosts.conf DEPLOY_POLICY=off "$T/deploy-pending.sh" >/dev/null 2>&1
+[ -f "$OVH_STATE/pending/retired/team-server" ] && [ -f "$OVH_STATE/pending/retired/team-server.bak-34" ] \
+  && [ ! -e "$OVH_STATE/pending/team-server" ] && [ -f "$OVH_STATE/pending/orca-ide.done-55" ] \
+  && ok "deploy-pending.sh retires team-server markers and leaves the others" || bad "retire team-server markers" "$(ls -R "$OVH_STATE/pending")"
+rm -rf "$OVH_STATE/pending"
+
+# ---- the gate yields to the gate host's CI runners (load is a stub)
+echo 0 > "$W/load-calls"
+ovh_gate_host_load() { n=$(( $(cat "$W/load-calls") + 1 )); echo $n > "$W/load-calls"; sed -n "${n}p" "$W/loads"; }
+printf '5 2.0\n4 1.0\n1 3.5\n' > "$W/loads"
+out=$(OVH_SLEEP=true GATE_REMOTE_WAITS="10 20 30" ovh_gate_wait_for_host 2>&1)
+[ "$(cat "$W/load-calls")" = 3 ] && grep -q "free after 30s" <<<"$out" && [ "$(grep -c "busy (runner jobs" <<<"$out")" = 2 ] \
+  && ok "gate waits while 4+ runner jobs run, then goes" || bad "wait for runners" "$out"
+echo 0 > "$W/load-calls"; printf '0 20.5\n0 13\n0 1\n' > "$W/loads"
+out=$(OVH_SLEEP=true GATE_REMOTE_WAITS="1 1 1" ovh_gate_wait_for_host 2>&1)
+[ "$(cat "$W/load-calls")" = 3 ] && grep -q "free after 2s" <<<"$out" && ok "gate waits while the load is above the limit" || bad "wait for load" "$out"
+echo 0 > "$W/load-calls"; printf '6 1\n6 1\n6 1\n' > "$W/loads"
+out=$(OVH_SLEEP=true GATE_REMOTE_WAITS="1 1" ovh_gate_wait_for_host 2>&1); rc=$?
+[ $rc = 0 ] && grep -q "still busy after 2s.*running anyway" <<<"$out" && ok "gate runs anyway after the last wait and logs it" || bad "run anyway" "$rc $out"
+echo 0 > "$W/load-calls"; printf '\n' > "$W/loads"
+out=$(OVH_SLEEP=true GATE_REMOTE_WAITS="1" ovh_gate_wait_for_host 2>&1)
+[ -z "$out" ] && ok "an unreadable load does not hold the gate" || bad "unknown load" "$out"
+unset -f ovh_gate_host_load
+# shellcheck source=lib.sh
+. "$T/lib.sh"
+
 # ---- which fixtures the gate shoots (select-fixtures.sh)
 printf '%s\t%s\n' \
   overhedge/cmd-j/OverhedgeCmdJ:moveChats src/renderer/src/components/overhedge/cmd-j/OverhedgeCmdJ.fixture.tsx \
@@ -227,7 +258,7 @@ fi
 
 # ---- shellcheck
 if command -v shellcheck >/dev/null; then
-  if (cd "$T" && shellcheck -x gate.sh gate-inside.sh select-fixtures.sh gate-post-ci.sh live-e2e.sh smoke.sh ci-build.sh fetch-and-verify.sh release.sh static-compare.sh lib.sh e2e/inside.sh e2e/claude-wrapper.sh tests/gate-tests.sh tests/run-gate-tests.sh) > "$W/sc.txt" 2>&1; then
+  if (cd "$T" && shellcheck -x gate.sh gate-inside.sh select-fixtures.sh gate-post-ci.sh deploy-pending.sh live-e2e.sh smoke.sh ci-build.sh fetch-and-verify.sh release.sh static-compare.sh lib.sh e2e/inside.sh e2e/claude-wrapper.sh tests/gate-tests.sh tests/run-gate-tests.sh) > "$W/sc.txt" 2>&1; then
     ok "shellcheck clean"
   else bad "shellcheck" "$(head -30 "$W/sc.txt")"; fi
 else

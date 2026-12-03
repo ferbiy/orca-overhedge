@@ -239,6 +239,7 @@ git -C "$S" checkout -q -f --detach "$sha" && git -C "$S" clean -q -ffdx -e node
 rm -rf "$R"; mkdir -p "$R"
 EOF
   ovh_rsync "$RUN/tests.txt" "$RUN/fmt.txt" "$RUN/fixture-files.txt" "$RUN/meta.env" "$GATE_REMOTE:$RR/" || rfail "copy the run inputs"
+  ovh_gate_wait_for_host
   ovh_rssh bash -s -- "$RH" "$sha" "$base" "$visual" "$tol" "$GATE_REMOTE_CPUS" "$GATE_REMOTE_MEMORY" "$GATE_REMOTE_CGROUP" "${GATE_REMOTE_CPUSET:-none}" <<'EOF'
 RH=$1 sha=$2 base=$3 visual=$4 tol=$5 cpus=$6 mem=$7 cg=$8 cpuset=$9
 pin=(); [ "$cpuset" = none ] || pin=(--cpuset-cpus "$cpuset")

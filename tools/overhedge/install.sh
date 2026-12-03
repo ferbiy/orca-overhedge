@@ -7,7 +7,7 @@
 # (when ~/overhedge-build/fork exists). With --with-units also installs the systemd units to
 # /etc/systemd/system and reloads systemd (sudo); enabling the timers is a separate, explicit step:
 #   sudo systemctl enable --now overhedge-update.timer overhedge-deploy.timer
-# On a deploy-only host (e.g. team-server) run it without --with-units: only deploy.sh, lib.sh and
+# On a deploy-only host (a second server we deploy to; not team-server, see the runbook, section 8) run it without --with-units: only deploy.sh, lib.sh and
 # the dirs are needed there.
 set -euo pipefail
 src=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)

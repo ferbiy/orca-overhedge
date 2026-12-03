@@ -28,6 +28,13 @@ while [ $# -gt 0 ]; do
   shift
 done
 PD=$OVH_STATE/pending
+# A marker for a host this automation never deploys to (lib.sh OVH_NEVER_DEPLOY_HOSTS) is retired,
+# never acted on.
+for m in "$PD"/*; do
+  if ! [ -f "$m" ] || ! ovh_never_deploy "$(basename "$m" | sed 's/\..*//')"; then continue; fi
+  if [ "$dry" = 1 ]; then log "would retire $m (host is deployed by its owner, not from here)"; continue; fi
+  mkdir -p "$PD/retired" && mv "$m" "$PD/retired/" && log "retired $m: host is deployed by its owner, not from here"
+done
 compgen -G "$PD/*" >/dev/null || exit 0
 mkdir -p "$OVH_LOGS"
 export OVH_LOG_FILE=$OVH_LOGS/deploy-pending.log
@@ -48,6 +55,7 @@ last_slot() { local n e; n=$(now_min); e=$(to_min "$DEPLOY_WINDOW_END"); [ $(( (
 SSH_BASE=(-o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30)
 SSH_OPTS=("${SSH_BASE[@]}")   # per host: + -i <key> from hosts.conf
 # remote <target> <command string>: runs on the host in a login-less bash.
+# shellcheck disable=SC2029  # the command is built here on purpose (quoted with %q)
 remote() { ssh "${SSH_OPTS[@]}" "$1" "bash -lc $(printf '%q' "$2")"; }
 
 # shellcheck disable=SC2088
@@ -161,5 +169,5 @@ while read -r name target _transfer key _rest; do
   deploy_host "$name" "$target" "$m" || log "[$name] deploy_host returned $?"
 done < <(ovh_hosts)
 # Approval is per build, used up once no host still waits for that deb.
-if [ "$any" = 1 ] && [ "$dry" = 0 ] && ! compgen -G "$PD/*" >/dev/null; then rm -f "$OVH_STATE/approved"; fi
+if [ "$any" = 1 ] && [ "$dry" = 0 ] && [ -z "$(find "$PD" -maxdepth 1 -type f -print -quit)" ]; then rm -f "$OVH_STATE/approved"; fi
 exit 0
