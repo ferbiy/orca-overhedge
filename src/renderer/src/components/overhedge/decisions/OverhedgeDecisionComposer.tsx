@@ -1,30 +1,83 @@
-// Overhedge: a structured chat's composer with the "Needs your decision" bar above it (the session's
-// one-word slot: it renders this in place of NativeChatComposer). The bar reads the chat's messages
-// from the composer's recall source and the turn state from its Stop controls.
-import { forwardRef } from 'react'
+// Overhedge: a structured chat's composer with the decision answers panel above it (the dock
+// footer's one-word slot: it renders this in place of NativeChatComposer). From the composer's
+// recall source it computes the chat's open decisions once, numbered across messages, and publishes
+// them for the cards; its send puts the answers in front of the typed text.
+import { forwardRef, useLayoutEffect, useMemo } from 'react'
 import { NativeChatComposer } from '../../native-chat/composer/NativeChatComposer'
 import type {
   NativeChatComposerHandle,
   NativeChatComposerProps
 } from '../../native-chat/composer/native-chat-composer-types'
-import { OverhedgeDecisionBar } from './OverhedgeDecisionBar'
+import { nativeChatAgentRowWords } from '../../native-chat/messages/rows/native-chat-message-row-words'
+import { nativeChatAnswerSendIntent } from '../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
+import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+import {
+  chatDecisionIds,
+  openSessionDecisions
+} from '../../../../../shared/overhedge-decisions/decision-session'
+import {
+  pruneSentDecisionIds,
+  removeDecisionAnswer,
+  setDecisionAnswer,
+  useDecisionAnswers,
+  useSentDecisionIds
+} from './decision-answers-store'
+import { publishOpenDecisions, readOpenDecisions } from './decision-session-store'
+import { withDecisionAnswersSend } from './decision-answers-send'
+import { OverhedgeDecisionAnswersColumn, OverhedgeDecisionAnswersView } from './OverhedgeDecisionAnswers'
 
-const NO_MESSAGES: never[] = []
+const NO_MESSAGES: readonly NativeChatMessage[] = []
+const wordsOf = (message: NativeChatMessage): string => nativeChatAgentRowWords(message)
 
 export const OverhedgeDecisionComposer = forwardRef<
   NativeChatComposerHandle,
   NativeChatComposerProps
 >(function OverhedgeDecisionComposer(props, ref) {
+  const scope = props.draftScopeKey ?? null
+  const messages = props.recallSource?.messages ?? NO_MESSAGES
+  const sent = useSentDecisionIds(scope)
+  const answers = useDecisionAnswers(scope)
+  const open = useMemo(() => openSessionDecisions(messages, wordsOf, sent), [messages, sent])
+  useLayoutEffect(() => {
+    if (scope) {
+      publishOpenDecisions(scope, open)
+      pruneSentDecisionIds(scope, chatDecisionIds(messages, wordsOf))
+    }
+  }, [messages, open, scope])
+  const transport = props.structuredTransport
+  const answeringTransport = useMemo(
+    () =>
+      transport && scope
+        ? {
+            ...transport,
+            send: withDecisionAnswersSend(transport.send, scope, () => readOpenDecisions(scope))
+          }
+        : transport,
+    [scope, transport]
+  )
   return (
     <>
-      {props.draftScopeKey ? (
-        <OverhedgeDecisionBar
-          draftScopeKey={props.draftScopeKey}
-          messages={props.recallSource?.messages ?? NO_MESSAGES}
-          working={props.isWorking === true}
-        />
+      {scope && open.length > 0 ? (
+        <OverhedgeDecisionAnswersColumn>
+          <OverhedgeDecisionAnswersView
+            decisions={open}
+            answers={answers}
+            onChange={(id, answer) => setDecisionAnswer(scope, id, answer)}
+            onRemove={(id) => removeDecisionAnswer(scope, id)}
+            onSend={
+              answeringTransport
+                ? () => {
+                    void answeringTransport.send('', [], {
+                      ...nativeChatAnswerSendIntent(answeringTransport.sendFollowUp),
+                      callerKeepsText: true
+                    })
+                  }
+                : undefined
+            }
+          />
+        </OverhedgeDecisionAnswersColumn>
       ) : null}
-      <NativeChatComposer ref={ref} {...props} />
+      <NativeChatComposer ref={ref} {...props} structuredTransport={answeringTransport} />
     </>
   )
 })

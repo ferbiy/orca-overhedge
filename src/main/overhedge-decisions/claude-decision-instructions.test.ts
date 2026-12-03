@@ -13,6 +13,10 @@ describe('withClaudeDecisionInstructions', () => {
     expect(withClaudeDecisionInstructions(null)).toBe(CLAUDE_DECISION_INSTRUCTIONS)
   })
 
+  it('keeps AskUserQuestion for what truly blocks, decision blocks for the rest', () => {
+    expect(CLAUDE_DECISION_INSTRUCTIONS).toContain('Use AskUserQuestion only when you truly cannot continue')
+  })
+
   it('teaches a block the chat reads as a decision', () => {
     expect(parseDecisions(CLAUDE_DECISION_INSTRUCTIONS)).toEqual([
       {

@@ -1,53 +1,72 @@
-// Overhedge: decision cards in an agent reply and the "Needs your decision" bar above a stand-in
-// composer, with synthetic text. Each fixture writes its own draft scope.
+// Overhedge: decision cards in agent replies and the answers panel above a stand-in composer, with
+// synthetic text, at a narrow (320), a mid (720) and a wide (1240) pane. Each fixture has its own
+// chat scope, so their answers never mix.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import { Chat, LONG, NO_OPTIONS, PLAIN, TWO, seed } from './decisions-fixture-parts.test-fixture'
+import {
+  Chat,
+  LATER,
+  LONG,
+  NO_OPTIONS,
+  PLAIN,
+  TWO,
+  seedChat,
+  type FixtureReply
+} from './decisions-fixture-parts.test-fixture'
 
-/** Two decisions, nothing answered yet: the bar lists both. */
-export const twoDecisions = defineFixture({
-  width: 560,
-  setup: seed('fixture-decisions-two', ''),
-  render: () => <Chat content={TWO} scopeKey="fixture-decisions-two" />
-})
+const A: FixtureReply = { id: 'msg-a', content: TWO }
+const B: FixtureReply = { id: 'msg-b', content: LATER }
 
-/** One chip picked: its line in the draft, the chip pressed, the bar's first row checked. */
-export const oneAnswered = defineFixture({
-  width: 560,
-  setup: seed('fixture-decisions-one', 'Thanks!\n1. Keep 30 days'),
-  render: () => <Chat content={TWO} scopeKey="fixture-decisions-one" />
-})
+function chat(
+  name: string,
+  width: number,
+  replies: readonly FixtureReply[],
+  answers: Readonly<Record<string, string>> = {}
+) {
+  const scopeKey = `fixture-decisions-${name}-${width}`
+  return defineFixture({
+    width,
+    setup: seedChat(scopeKey, replies, answers),
+    render: () => <Chat replies={replies} scopeKey={scopeKey} />
+  })
+}
 
-/** Both answered (the second with the person's own words through "Other…"). */
-export const twoAnswered = defineFixture({
-  width: 560,
-  setup: seed('fixture-decisions-both', '1. Drop now\n2. Tonight, but announce it at 6 pm'),
-  render: () => <Chat content={TWO} scopeKey="fixture-decisions-both" />
-})
+// The founder's case: message A asks 1 and 2, message B asks its own first question. Numbering runs
+// across messages (1, 2, 3) and all three answers stay distinct.
+const ACROSS = [A, B]
+const ACROSS_ANSWERS = { 'msg-a#0': 'Keep 30 days', 'msg-a#1': 'Monday', 'msg-b#0': 'Publish now' }
+export const acrossMessages320 = chat('across', 320, ACROSS, ACROSS_ANSWERS)
+export const acrossMessages720 = chat('across', 720, ACROSS, ACROSS_ANSWERS)
+export const acrossMessages1240 = chat('across', 1240, ACROSS, ACROSS_ANSWERS)
+
+/** Nothing answered yet: every row waits, "Send answers" is not offered. */
+export const panelEmpty320 = chat('empty', 320, ACROSS)
+export const panelEmpty720 = chat('empty', 720, ACROSS)
+export const panelEmpty1240 = chat('empty', 1240, ACROSS)
+
+/** One of three answered from a chip; the others wait. */
+const PARTLY = { 'msg-a#0': 'Drop now' }
+export const panelPartly320 = chat('partly', 320, ACROSS, PARTLY)
+export const panelPartly720 = chat('partly', 720, ACROSS, PARTLY)
+export const panelPartly1240 = chat('partly', 1240, ACROSS, PARTLY)
+
+/** An answer typed in the panel ("Other…"): no chip is picked on its card, "Other…" is. */
+const EDITED = {
+  'msg-a#0': 'Keep it, but archive it to cold storage first',
+  'msg-a#1': 'Tonight'
+}
+export const panelEdited320 = chat('edited', 320, ACROSS, EDITED)
+export const panelEdited720 = chat('edited', 720, ACROSS, EDITED)
+export const panelEdited1240 = chat('edited', 1240, ACROSS, EDITED)
+
+/** A long question and long answers: the card wraps, the panel row shortens the question. */
+const LONG_REPLY: FixtureReply = { id: 'msg-long', content: LONG }
+const LONG_ANSWER = { 'msg-long#0': 'Shift it two hours later' }
+export const longQuestion320 = chat('long', 320, [LONG_REPLY], LONG_ANSWER)
+export const longQuestion720 = chat('long', 720, [LONG_REPLY], LONG_ANSWER)
+export const longQuestion1240 = chat('long', 1240, [LONG_REPLY], LONG_ANSWER)
 
 /** A decision with no suggested answers: only "Answer…". */
-export const noOptions = defineFixture({
-  width: 560,
-  setup: seed('fixture-decisions-none', ''),
-  render: () => <Chat content={NO_OPTIONS} scopeKey="fixture-decisions-none" />
-})
+export const noOptions = chat('none', 720, [{ id: 'msg-none', content: NO_OPTIONS }])
 
-/** A long question and long answers wrap inside the card. */
-export const longQuestion = defineFixture({
-  width: 560,
-  setup: seed('fixture-decisions-long', ''),
-  render: () => <Chat content={LONG} scopeKey="fixture-decisions-long" />
-})
-
-/** A narrow pane: chips wrap, the bar's questions shorten to one line. */
-export const narrowPane = defineFixture({
-  width: 320,
-  setup: seed('fixture-decisions-narrow', '1. Drop now'),
-  render: () => <Chat content={TWO} scopeKey="fixture-decisions-narrow" />
-})
-
-/** A reply without decisions draws as before (list, quote, question), and no bar. */
-export const plainMessage = defineFixture({
-  width: 560,
-  setup: seed('fixture-decisions-plain', ''),
-  render: () => <Chat content={PLAIN} scopeKey="fixture-decisions-plain" bar={false} />
-})
+/** A reply without decisions draws as before, and no panel shows. */
+export const plainMessage = chat('plain', 720, [{ id: 'msg-plain', content: PLAIN }])
