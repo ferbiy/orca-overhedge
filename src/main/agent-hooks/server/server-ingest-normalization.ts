@@ -25,8 +25,8 @@ import {
 } from '../../../shared/agent-hook-listener/opencode-session-registry'
 import type { EnrichedAgentHookEventPayload, NormalizedLocalHook } from './server-types'
 import { AgentHookServerTmuxStatus } from './server-tmux-status'
-import { getClaudeObservedConfigDirs } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
-import { recordOverhedgeClaudeSession } from '../../overhedge-usage/claude-account-ledger-recorder'
+// Overhedge: also records the session's account folder (overhedge-usage/).
+import { observeClaudeTranscript } from '../../overhedge-usage/claude-account-ledger-recorder'
 
 import {
   type PrefetchedRolloutReads,
@@ -185,8 +185,7 @@ export abstract class AgentHookServerIngestNormalization extends AgentHookServer
     const transcriptPath = event?.providerSession?.transcriptPath
     if (transcriptPath) {
       // A wrapper's CLAUDE_CONFIG_DIR is only visible here; History scans it too (#23505).
-      getClaudeObservedConfigDirs()?.observeTranscriptPath(transcriptPath)
-      recordOverhedgeClaudeSession(event?.providerSession)
+      observeClaudeTranscript(transcriptPath, event?.providerSession)
     }
     const nextRunningTask = this.state.claudeRunningNonAgentTasksByPaneKey.get(paneKey)
     const nextActiveCron = this.state.claudeActiveSessionCronPaneKeys.has(paneKey)
@@ -217,7 +216,9 @@ export abstract class AgentHookServerIngestNormalization extends AgentHookServer
           isReplay: normalized.event.isReplay,
           hasExplicitPrompt: normalized.event.hasExplicitPrompt,
           opensTurn: normalized.event.opensTurn,
-          launchToken: normalized.event.launchToken
+          launchToken: normalized.event.launchToken,
+          localProcess: normalized.event.agentPresence?.process,
+          rootEvidenceUnavailable: this.readHookRootEvidence === undefined
         })
       : 'suppress'
     let toolCallOwner: NormalizedLocalHook['event'] = null

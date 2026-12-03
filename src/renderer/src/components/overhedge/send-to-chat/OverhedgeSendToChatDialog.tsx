@@ -20,7 +20,7 @@ import StatusIndicator from '@/components/sidebar/workspace-card/surface/StatusI
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { crewPartyStatus } from '../../orchestration-crew/crew-party-status'
+import { openChatStatus } from '../../native-chat/open-chat-mentions/open-chat-agent-mentions'
 import { useOpenChatSnapshotFor } from '../../native-chat/open-chat-mentions/use-open-chat-mentions'
 import type { SendToChatKind } from '../../../../../shared/chat-mentions/send-to-chat-contract'
 import {
@@ -62,10 +62,7 @@ function RecipientRow({ row }: { row: SendToChatRow }): React.JSX.Element {
           {row.disabledReason ?? row.secondary}
         </div>
       </div>
-      <StatusIndicator
-        status={crewPartyStatus({ dot: undefined, status: row.state, taskFailed: false })}
-        showTooltip={false}
-      />
+      <StatusIndicator status={openChatStatus(row.state)} showTooltip={false} />
     </div>
   )
 }

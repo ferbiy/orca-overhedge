@@ -9,11 +9,11 @@ import {
   isOrcaSessionId
 } from '../../../../../shared/agent-session/identity/orca-session-address'
 import type { NativeChatRoomMention } from '../composer/native-chat-composer-types'
-import { crewPartyStatus } from '../../orchestration-crew/crew-party-status'
 import {
-  rankNativeChatCrewMentions,
-  type CrewAgentMentions
-} from '../../orchestration-crew/native-chat-crew-mentions'
+  openChatStatus,
+  rankAgentMentions,
+  type AgentMentions as CrewAgentMentions
+} from './open-chat-agent-mentions'
 import { encodeOpenChatHostKey } from './open-chat-reference'
 import { openChatKindLabel } from '../../../../../shared/chat-routing/chat-directory-contracts'
 
@@ -183,12 +183,7 @@ export function openChatMentions(
       icon: (
         <AgentTypeIcon agentType={candidate.agent} size={14} className="mt-0.5 size-3.5 shrink-0" />
       ),
-      noteIcon: (
-        <StatusIndicator
-          status={crewPartyStatus({ dot: undefined, status: candidate.state, taskFailed: false })}
-          showTooltip={false}
-        />
-      ),
+      noteIcon: <StatusIndicator status={openChatStatus(candidate.state)} showTooltip={false} />,
       ...(note ? { note } : {}),
       // A chat the user never named shows its Orca title, de-emphasised; it can still be picked.
       ...(candidate.named ? {} : { dimmed: true as const })
@@ -235,7 +230,7 @@ export function rankAgentAndOpenChatMentions(
 ): string[] {
   const isOpen = (mention: NativeChatRoomMention) => isOpenChatMentionValue(mention.key ?? '')
   return [
-    ...rankNativeChatCrewMentions(
+    ...rankAgentMentions(
       mentions.filter((mention) => !isOpen(mention)),
       query
     ),

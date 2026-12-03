@@ -35,14 +35,6 @@ import {
 } from './composer/pickers/use-native-chat-mention-files'
 import { useNativeChatMentionChatDrill } from './composer/pickers/use-native-chat-mention-chat-drill'
 import { nativeChatMentionChatOptions } from './composer/pickers/NativeChatMentionChatList'
-import {
-  NativeChatCrewContext,
-  useNativeChatCrewState
-} from '../orchestration-crew/use-native-chat-crew'
-import {
-  crewAgentMentions,
-  NO_CREW_AGENT_MENTIONS
-} from '../orchestration-crew/native-chat-crew-mentions'
 import type { NativeChatMentionToken } from './composer/editor/native-chat-composer-input'
 // Overhedge: the "Open chats" group of `@` (OVERHEDGE.md).
 import {
@@ -50,6 +42,7 @@ import {
   type OpenChatComposerSelf
 } from './open-chat-mentions/use-open-chat-mentions'
 import { rankAgentAndOpenChatMentions } from './open-chat-mentions/open-chat-mention-rows'
+import { NO_AGENT_MENTIONS } from './open-chat-mentions/open-chat-agent-mentions'
 
 const memberOf = (room: NativeChatComposerRoom | undefined, value: string) =>
   room?.mentions.find((mention) => nativeChatMentionValue(mention) === value)
@@ -131,29 +124,13 @@ export function useNativeChatComposerMentions(
     ...files,
     query: room && !room.withFiles ? null : fileQuery
   })
-  // The strip's own crew subscription: rows only while `@` is open, never a read per keystroke.
-  const crew = useContext(NativeChatCrewContext)
+  // Overhedge: the app's open chats as the `@` menu's agent rows, read only while `@` is open
+  // (upstream's crew rows that used to lead them went with the Crew UI in 1.4.287).
   const menuOpen = query !== null
-  const crewRows = useNativeChatCrewState(menuOpen ? crew : null).rows
-  const wantCrewRows = menuOpen ? crew?.wantRows : undefined
-  useEffect(() => wantCrewRows?.(), [wantCrewRows])
-  const crewHost = crew
-    ? crew.target.kind === 'local'
-      ? 'local'
-      : crew.target.environmentId
-    : null
-  const crewAgents = useWithOpenChatMentions(
-    useMemo(
-      () =>
-        crewRows && crewHost ? crewAgentMentions(crewRows, crewHost, t) : NO_CREW_AGENT_MENTIONS,
-      [crewRows, crewHost, t]
-    ),
-    menuOpen,
-    openChatSelf
-  )
+  const openChats = useWithOpenChatMentions(NO_AGENT_MENTIONS, menuOpen, openChatSelf)
   const agents = useMemo(
-    () => (query !== null ? rankAgentAndOpenChatMentions(crewAgents.mentions, query) : NO_VALUES),
-    [crewAgents, query]
+    () => (query !== null ? rankAgentAndOpenChatMentions(openChats.mentions, query) : NO_VALUES),
+    [openChats, query]
   )
   const ranked = useMemo(
     () => (room && query !== null ? rankNativeChatRoomMembers(room.mentions, query, recent) : null),
@@ -164,7 +141,7 @@ export function useNativeChatComposerMentions(
     [ranked]
   )
   const mentionFiles = useMemo<NativeChatMentionFiles>(() => {
-    // The room's bots lead the list, above this chat's crew agents.
+    // The room's bots lead the list, above the open chats.
     if (!room) {
       return agents.length > 0
         ? { ...workspaceFiles, files: [...agents, ...workspaceFiles.files] }
@@ -182,7 +159,7 @@ export function useNativeChatComposerMentions(
   const botIdOf = useCallback((value: string) => memberOf(room, value)?.id ?? null, [room])
   const chooseMention = useCallback(
     (value: string) => {
-      const agent = crewAgents.references.get(value)
+      const agent = openChats.references.get(value)
       if (agent) {
         completeMention(value, agent, drill.parent?.from)
         return
@@ -207,7 +184,7 @@ export function useNativeChatComposerMentions(
         completeMention(value, picked)
       }
     },
-    [botIdOf, drillPicker, drill, completeMention, room, ownRoom, botChatRoom, crewAgents]
+    [botIdOf, drillPicker, drill, completeMention, room, ownRoom, botChatRoom, openChats]
   )
 
   const chosen = useBotChatPillChecks(draft, chatPicker)
@@ -224,19 +201,19 @@ export function useNativeChatComposerMentions(
             matches: ranked?.matches,
             recentCount: ranked?.recentCount ?? 0,
             query: query ?? '',
-            agents: crewAgents.mentions,
+            agents: openChats.mentions,
             ...(drillPicker ? { chats: { picker: drillPicker, drill } } : {})
           }
-        : crewAgents.mentions.length > 0
+        : openChats.mentions.length > 0
           ? {
               replies: null,
               mentions: NO_MEMBERS,
               withFiles: true,
               unavailable: NO_VALUES,
-              agents: crewAgents.mentions
+              agents: openChats.mentions
             }
           : null,
-    [room, draft, ranked, query, drillPicker, drill, crewAgents]
+    [room, draft, ranked, query, drillPicker, drill, openChats]
   )
 
   const handleKey = useCallback(

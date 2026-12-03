@@ -16,7 +16,7 @@ import {
   type OpenChatPairedServers
 } from '../../../../../shared/chat-mentions/open-chat-paired-servers'
 import { isListedRemoteServer } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { CrewAgentMentions } from '../../orchestration-crew/native-chat-crew-mentions'
+import type { AgentMentions as CrewAgentMentions } from './open-chat-agent-mentions'
 import {
   openChatMentions,
   withOpenChatMentions,
