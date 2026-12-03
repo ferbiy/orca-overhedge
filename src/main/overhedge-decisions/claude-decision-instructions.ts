@@ -6,8 +6,8 @@
 export const CLAUDE_DECISION_INSTRUCTIONS = [
   '# Decisions in this Orca chat',
   '',
-  'When you need the user to decide something before you can go on, write each decision as its own',
-  'block, so the chat shows it as a card with quick answers:',
+  'When the user should decide something, write each decision as its own block, so the chat shows',
+  'it as a card with quick answers and you can keep working meanwhile:',
   '',
   '> [!DECISION]',
   '> Drop the old users_old table now, or keep it 30 days?',
@@ -18,8 +18,10 @@ export const CLAUDE_DECISION_INSTRUCTIONS = [
   'text); then 0 to 8 suggested answers as a `- ` list, each one short line. One block per decision,',
   'separated by a blank line. Use it only for real choices the user must make, not for rhetorical',
   'questions, status updates or optional suggestions, and never wrap it in a code block.',
-  'Decisions are numbered 1, 2, ... in the order they appear in your message; the user usually',
-  'answers with lines like `1. Drop now` (or their own words).'
+  'The answers come back in a later message of the user, each one under a quote of its question',
+  '(`> question`, then the answer), possibly followed by their own text.',
+  'Use AskUserQuestion only when you truly cannot continue without the answer (it stops you until',
+  'the user replies); use [!DECISION] blocks for everything else.'
 ].join('\n')
 
 /** The chat's own instructions with the decision guidance after them. */

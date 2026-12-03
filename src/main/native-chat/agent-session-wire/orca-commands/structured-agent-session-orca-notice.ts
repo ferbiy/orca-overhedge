@@ -64,15 +64,21 @@ export class OrcaCommandReplyLedger {
 
   constructor(private readonly capacity = 512) {}
 
+  /** The answer this send already got, replayed; undefined when Orca has not answered it. */
+  peek(sessionId: string, clientOperationId: string): Promise<OrcaCommandReply> | undefined {
+    const earlier = this.replies.get(`${sessionId}\u0000${clientOperationId}`)
+    return earlier?.then((reply) => (reply.ok ? { ...reply, replayed: true } : reply))
+  }
+
   once(
     sessionId: string,
     clientOperationId: string,
     run: () => Promise<OrcaCommandReply>
   ): Promise<OrcaCommandReply> {
     const key = `${sessionId}\u0000${clientOperationId}`
-    const earlier = this.replies.get(key)
+    const earlier = this.peek(sessionId, clientOperationId)
     if (earlier) {
-      return earlier.then((reply) => (reply.ok ? { ...reply, replayed: true } : reply))
+      return earlier
     }
     const reply = run()
     this.replies.set(key, reply)

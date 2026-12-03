@@ -1,12 +1,24 @@
-// Overhedge: shared pieces of the decision fixtures (synthetic replies, a stand-in composer).
+// Overhedge: shared pieces of the decision fixtures: synthetic agent replies, the chat's open
+// decisions published as the composer publishes them, seeded answers, the real answers panel in the
+// composer's column, and a stand-in composer box inside a copy of the composer's own wrappers.
 import { useMemo } from 'react'
-import { writeNativeChatDraftCache } from '../../native-chat/drafts/native-chat-draft-views'
 import { NativeChatMarkdown } from '../../native-chat/markdown/NativeChatMarkdown'
+import { NATIVE_CHAT_TRANSCRIPT_COLUMN_CLASS } from '../../native-chat/appearance/native-chat-appearance-style'
+import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import { parseDecisions } from '../../../../../shared/overhedge-decisions/decision-grammar'
+import { openSessionDecisions } from '../../../../../shared/overhedge-decisions/decision-session'
 import { DecisionMessageScopeContext, type DecisionMessageScope } from './decision-message-context'
-import { OverhedgeDecisionBarView } from './OverhedgeDecisionBar'
-import { answeredDecisionNumbers } from './decision-draft'
-import { useDecisionDraft } from './use-decision-draft'
+import { publishOpenDecisions, useOpenDecisions } from './decision-session-store'
+import {
+  clearDecisionAnswers,
+  removeDecisionAnswer,
+  setDecisionAnswer,
+  useDecisionAnswers
+} from './decision-answers-store'
+import {
+  OverhedgeDecisionAnswersColumn,
+  OverhedgeDecisionAnswersView
+} from './OverhedgeDecisionAnswers'
 
 export const TWO = [
   'I finished the migration script. Tests pass on staging, and the `users` table copied in 4 min.',
@@ -23,6 +35,16 @@ export const TWO = [
   '> - Only for staff first',
   '',
   "Meanwhile I'll update the docs."
+].join('\n')
+
+/** A later message asking its own first question: the case that used to overwrite answer 1. */
+export const LATER = [
+  'The export job finished too.',
+  '',
+  '> [!DECISION]',
+  '> Publish the new report to the team channel now?',
+  '> - Publish now',
+  '> - Wait for review'
 ].join('\n')
 
 export const NO_OPTIONS = [
@@ -55,23 +77,57 @@ export const PLAIN = [
   'Should I open the pull request now?'
 ].join('\n')
 
+export type FixtureReply = { id: string; content: string }
+
+function agentMessage(reply: FixtureReply): NativeChatMessage {
+  return {
+    id: reply.id,
+    role: 'assistant',
+    blocks: [{ type: 'text', text: reply.content }],
+    timestamp: null,
+    source: 'transcript'
+  }
+}
+
+const words = (message: NativeChatMessage): string =>
+  message.blocks.map((block) => (block.type === 'text' ? block.text : '')).join('\n')
+
+/** Fixture setup: publishes the chat's open decisions and seeds answers by decision id. */
+export function seedChat(
+  scopeKey: string,
+  replies: readonly FixtureReply[],
+  answers: Readonly<Record<string, string>> = {}
+): () => void {
+  return () => {
+    publishOpenDecisions(scopeKey, openSessionDecisions(replies.map(agentMessage), words))
+    clearDecisionAnswers(scopeKey)
+    for (const [id, answer] of Object.entries(answers)) {
+      setDecisionAnswer(scopeKey, id, answer)
+    }
+  }
+}
+
 export function Reply({
-  content,
+  reply,
   scopeKey
 }: {
-  content: string
+  reply: FixtureReply
   scopeKey: string
 }): React.JSX.Element {
   const scope = useMemo<DecisionMessageScope>(
-    () => ({ messageId: scopeKey, decisions: parseDecisions(content), draftScopeKey: scopeKey }),
-    [content, scopeKey]
+    () => ({
+      messageId: reply.id,
+      decisions: parseDecisions(reply.content),
+      draftScopeKey: scopeKey
+    }),
+    [reply, scopeKey]
   )
   return (
     <DecisionMessageScopeContext.Provider value={scope}>
       <div className="max-w-full text-sm leading-relaxed text-chat-foreground">
         <NativeChatMarkdown
-          rowKey={scopeKey}
-          content={content}
+          rowKey={reply.id}
+          content={reply.content}
           variant="document"
           className="text-sm"
         />
@@ -80,62 +136,62 @@ export function Reply({
   )
 }
 
-/** A stand-in for the composer: shows the draft the chips wrote. */
-export function DraftBox({ scopeKey }: { scopeKey: string }): React.JSX.Element {
-  const draft = useDecisionDraft(scopeKey)
+/** The real panel, wired to the stores as the composer wires it (sending is a no-op here). */
+export function Panel({ scopeKey }: { scopeKey: string }): React.JSX.Element | null {
+  const open = useOpenDecisions(scopeKey)
+  const answers = useDecisionAnswers(scopeKey)
+  if (open.length === 0) {
+    return null
+  }
   return (
-    <div className="min-h-14 whitespace-pre-wrap rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground">
-      {draft || <span className="text-muted-foreground">Message Claude…</span>}
-    </div>
+    <OverhedgeDecisionAnswersColumn>
+      <OverhedgeDecisionAnswersView
+        decisions={open}
+        answers={answers}
+        onChange={(id, answer) => setDecisionAnswer(scopeKey, id, answer)}
+        onRemove={(id) => removeDecisionAnswer(scopeKey, id)}
+        onSend={() => {}}
+      />
+    </OverhedgeDecisionAnswersColumn>
   )
 }
 
-export function Bar({
-  content,
-  scopeKey
-}: {
-  content: string
-  scopeKey: string
-}): React.JSX.Element {
-  const draft = useDecisionDraft(scopeKey)
-  const decisions = useMemo(() => parseDecisions(content), [content])
+/** A stand-in composer box inside a copy of NativeChatComposerField's docked wrappers. */
+export function ComposerStandIn(): React.JSX.Element {
   return (
-    <OverhedgeDecisionBarView
-      decisions={decisions}
-      answered={answeredDecisionNumbers(draft)}
-      onShow={() => {}}
-    />
-  )
-}
-
-export function Chat({
-  content,
-  scopeKey,
-  bar = true,
-  canvas = false
-}: {
-  content: string
-  scopeKey: string
-  bar?: boolean
-  /** Inside a pane, the transcript sits on the chat canvas, as the header's backings expect. */
-  canvas?: boolean
-}): React.JSX.Element {
-  return (
-    <div
-      className={
-        canvas
-          ? 'native-chat-appearance flex flex-col gap-4 p-4'
-          : 'native-chat-appearance flex flex-col gap-4 bg-background p-4'
-      }
-    >
-      <Reply content={content} scopeKey={scopeKey} />
-      <div className="flex flex-col gap-1.5">
-        {bar ? <Bar content={content} scopeKey={scopeKey} /> : null}
-        <DraftBox scopeKey={scopeKey} />
+    <div data-composer-field="" className="@container/composer-field shrink-0 bg-chat-pane">
+      <div className="native-chat-composer-gutter pt-2 pb-4">
+        <div className="relative mx-auto w-full max-w-(--chat-content-max-width)">
+          <div className="min-h-14 rounded-xl border border-input bg-background px-3 py-2 text-sm text-muted-foreground">
+            Message Claude…
+          </div>
+        </div>
       </div>
     </div>
   )
 }
 
-export const seed = (scopeKey: string, draft: string) => () =>
-  writeNativeChatDraftCache(scopeKey, draft)
+/** A chat pane's lower part: the replies in the transcript column, the panel, the composer. */
+export function Chat({
+  replies,
+  scopeKey,
+  className
+}: {
+  replies: readonly FixtureReply[]
+  scopeKey: string
+  className?: string
+}): React.JSX.Element {
+  return (
+    <div className={className ?? 'native-chat-appearance flex flex-col bg-chat-pane'}>
+      <div className="px-3 pt-4 pb-2 sm:px-4">
+        <div className={NATIVE_CHAT_TRANSCRIPT_COLUMN_CLASS}>
+          {replies.map((reply) => (
+            <Reply key={reply.id} reply={reply} scopeKey={scopeKey} />
+          ))}
+        </div>
+      </div>
+      <Panel scopeKey={scopeKey} />
+      <ComposerStandIn />
+    </div>
+  )
+}

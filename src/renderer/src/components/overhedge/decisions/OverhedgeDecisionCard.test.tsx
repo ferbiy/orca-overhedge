@@ -1,35 +1,21 @@
 // @vitest-environment happy-dom
 import { useMemo } from 'react'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-const drafts = vi.hoisted(() => {
-  const texts = new Map<string, string>()
-  const listeners = new Set<() => void>()
-  return { texts, listeners }
-})
-
-vi.mock('../../native-chat/drafts/native-chat-draft-views', () => ({
-  readNativeChatDraftCache: (scope: string) => drafts.texts.get(scope) ?? '',
-  writeNativeChatDraftCache: (scope: string, text: string) => {
-    drafts.texts.set(scope, text)
-    drafts.listeners.forEach((listener) => listener())
-  }
-}))
-vi.mock('../../native-chat/drafts/native-chat-composer-draft-store', () => ({
-  subscribeToNativeChatComposerDraft: (_scope: string, listener: () => void) => {
-    drafts.listeners.add(listener)
-    return () => drafts.listeners.delete(listener)
-  }
-}))
-
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
-import { withOverhedgeDecisions } from './decision-markdown-extension'
+import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import { parseDecisions } from '../../../../../shared/overhedge-decisions/decision-grammar'
+import {
+  decisionAnswersBlock,
+  openSessionDecisions
+} from '../../../../../shared/overhedge-decisions/decision-session'
+import { withOverhedgeDecisions } from './decision-markdown-extension'
 import { DecisionMessageScopeContext, type DecisionMessageScope } from './decision-message-context'
+import { publishOpenDecisions, resetOpenDecisionsForTests } from './decision-session-store'
+import { readDecisionAnswers, resetDecisionAnswersForTests } from './decision-answers-store'
 
-const SCOPE_KEY = 'test-draft-scope'
-const CONTENT = [
+const SCOPE_KEY = 'test-chat-scope'
+const A = [
   'Migration is ready.',
   '',
   '> [!DECISION]',
@@ -42,6 +28,7 @@ const CONTENT = [
   '> [!DECISION]',
   '> What should the new service be called?'
 ].join('\n')
+const B = '> [!DECISION]\n> Publish the report now?\n> - Publish now\n> - Wait'
 
 const extension = withOverhedgeDecisions({
   remarkPlugins: [],
@@ -49,21 +36,40 @@ const extension = withOverhedgeDecisions({
   components: {}
 })
 
+function agent(id: string, text: string): NativeChatMessage {
+  return {
+    id,
+    role: 'assistant',
+    blocks: [{ type: 'text', text }],
+    timestamp: null,
+    source: 'transcript'
+  }
+}
+const words = (message: NativeChatMessage): string =>
+  message.blocks.map((block) => (block.type === 'text' ? block.text : '')).join('\n')
+
+/** Publishes the chat's open decisions as the composer does. */
+function publish(messages: readonly NativeChatMessage[]): void {
+  act(() => publishOpenDecisions(SCOPE_KEY, openSessionDecisions(messages, words)))
+}
+
 function Message({
+  id,
   content,
-  scoped,
-  growing
+  scoped = true,
+  growing = false
 }: {
+  id: string
   content: string
-  scoped: boolean
-  growing: boolean
+  scoped?: boolean
+  growing?: boolean
 }): React.JSX.Element {
   const scope = useMemo<DecisionMessageScope | null>(
     () =>
       scoped
-        ? { messageId: 'm1', decisions: parseDecisions(content), draftScopeKey: SCOPE_KEY }
+        ? { messageId: id, decisions: parseDecisions(content), draftScopeKey: SCOPE_KEY }
         : null,
-    [content, scoped]
+    [content, id, scoped]
   )
   return (
     <DecisionMessageScopeContext.Provider value={scope}>
@@ -77,79 +83,108 @@ function Message({
   )
 }
 
-function renderMessage(content: string, scoped = true, growing = false) {
-  return render(<Message content={content} scoped={scoped} growing={growing} />)
+const cards = (root: HTMLElement): string[] =>
+  Array.from(root.querySelectorAll('[data-overhedge-decision]'), (card) => {
+    const badge = card.querySelector('[aria-hidden]')?.textContent ?? ''
+    return `${card.getAttribute('data-overhedge-decision')}=${badge}`
+  })
+
+function button(root: HTMLElement, card: string, name: string): HTMLElement {
+  const found = Array.from(
+    root.querySelectorAll<HTMLElement>(`[data-overhedge-decision="${card}"] button`)
+  ).find((item) => item.textContent === name)
+  if (!found) {
+    throw new Error(`no button ${name} on ${card}`)
+  }
+  return found
 }
 
-const chipNames = (root: HTMLElement): string[] =>
-  Array.from(root.querySelectorAll('[data-overhedge-decision] button'), (button) =>
-    String(button.textContent)
-  )
-
 beforeEach(() => {
-  drafts.texts.clear()
+  resetOpenDecisionsForTests()
+  resetDecisionAnswersForTests()
 })
 afterEach(cleanup)
 
 describe('decision cards', () => {
-  it('draws each block as a numbered card with its answers and Other', () => {
-    const view = renderMessage(CONTENT)
-    const cards = view.container.querySelectorAll('[data-overhedge-decision]')
-    expect(Array.from(cards, (card) => card.getAttribute('data-overhedge-decision'))).toEqual([
-      'm1:1',
-      'm1:2'
-    ])
-    expect(chipNames(view.container)).toEqual(['Drop now', 'Keep 30 days', 'Other…', 'Answer…'])
-    // The question keeps its markdown; the options list is not drawn twice.
-    expect(cards[0]?.querySelector('code')?.textContent).toBe('users_old')
-    expect(cards[0]?.querySelector('ul')).toBeNull()
-    expect(view.container.textContent).not.toContain('[!DECISION]')
+  it('numbers cards across messages and keys each by its stable id', () => {
+    publish([agent('a', A), agent('b', B)])
+    const view = render(
+      <>
+        <Message id="a" content={A} />
+        <Message id="b" content={B} />
+      </>
+    )
+    expect(cards(view.container)).toEqual(['a#0=1', 'a#1=2', 'b#0=3'])
   })
 
-  it('numbers the cards the same when the text renders block by block', () => {
-    const view = renderMessage(CONTENT, true, true)
-    const cards = view.container.querySelectorAll('[data-overhedge-decision]')
-    expect(Array.from(cards, (card) => card.getAttribute('data-overhedge-decision'))).toEqual([
-      'm1:1',
-      'm1:2'
+  it('keeps three distinct answers when A asks 1 and 2 and B asks its own first question', () => {
+    const messages = [agent('a', A), agent('b', B)]
+    publish(messages)
+    const view = render(
+      <>
+        <Message id="a" content={A} />
+        <Message id="b" content={B} />
+      </>
+    )
+    act(() => fireEvent.click(button(view.container, 'a#0', 'Keep 30 days')))
+    act(() => fireEvent.click(button(view.container, 'b#0', 'Publish now')))
+    // "Answer…" on a#1 opens its row; the typed answer is set the way the panel sets it.
+    act(() => fireEvent.click(button(view.container, 'a#1', 'Answer…')))
+    const answers = readDecisionAnswers(SCOPE_KEY)
+    expect([...answers.entries()]).toEqual([
+      ['a#0', 'Keep 30 days'],
+      ['b#0', 'Publish now'],
+      ['a#1', '']
     ])
+    expect(button(view.container, 'a#0', 'Keep 30 days').getAttribute('aria-pressed')).toBe('true')
+    expect(button(view.container, 'b#0', 'Publish now').getAttribute('aria-pressed')).toBe('true')
+    const block = decisionAnswersBlock(
+      openSessionDecisions(messages, words),
+      new Map([...answers, ['a#1', 'billing-api']])
+    )
+    expect(block.split('\n\n> ')).toHaveLength(3)
+    expect(block).toContain('Keep 30 days')
+    expect(block).toContain('billing-api')
+    expect(block).toContain('Publish now')
   })
 
-  it('writes the answer line into the draft, replacing it on a second pick, without sending', () => {
-    const view = renderMessage(CONTENT)
-    const chip = (name: string): HTMLElement => {
-      const found = Array.from(view.container.querySelectorAll<HTMLElement>('button')).find(
-        (button) => button.textContent === name
-      )
-      if (!found) {
-        throw new Error(`no chip ${name}`)
-      }
-      return found
-    }
-    drafts.texts.set(SCOPE_KEY, 'Thanks!')
-    act(() => fireEvent.click(chip('Drop now')))
-    expect(drafts.texts.get(SCOPE_KEY)).toBe('Thanks!\n1. Drop now')
-    expect(chip('Drop now').getAttribute('aria-pressed')).toBe('true')
-    act(() => fireEvent.click(chip('Keep 30 days')))
-    expect(drafts.texts.get(SCOPE_KEY)).toBe('Thanks!\n1. Keep 30 days')
-    expect(chip('Drop now').getAttribute('aria-pressed')).toBe('false')
+  it('replaces an answer on a second pick for the same decision', () => {
+    publish([agent('a', A)])
+    const view = render(<Message id="a" content={A} />)
+    act(() => fireEvent.click(button(view.container, 'a#0', 'Drop now')))
+    act(() => fireEvent.click(button(view.container, 'a#0', 'Keep 30 days')))
+    expect(readDecisionAnswers(SCOPE_KEY).get('a#0')).toBe('Keep 30 days')
+    expect(button(view.container, 'a#0', 'Drop now').getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('numbers the same when the text renders block by block', () => {
+    publish([agent('a', A)])
+    const view = render(<Message id="a" content={A} growing />)
+    expect(cards(view.container)).toEqual(['a#0=1', 'a#1=2'])
+  })
+
+  it('draws a decision that is no longer open read-only, without a number', () => {
+    publish([])
+    const view = render(<Message id="a" content={A} />)
+    expect(cards(view.container)).toEqual(['a#0=', 'a#1='])
+    expect(button(view.container, 'a#0', 'Drop now').hasAttribute('disabled')).toBe(true)
+    expect(view.container.textContent).not.toContain('Other…')
   })
 
   it('leaves blocks as plain quotes outside an assistant message scope', () => {
-    const view = renderMessage(CONTENT, false)
+    const view = render(<Message id="a" content={A} scoped={false} />)
     expect(view.container.querySelector('[data-overhedge-decision]')).toBeNull()
     expect(view.container.querySelectorAll('blockquote')).toHaveLength(2)
-    expect(view.container.textContent).toContain('Keep 30 days')
   })
 
   it('leaves a malformed block as the quote it was written as', () => {
-    const view = renderMessage('> [!DECISION]\n> - Yes\n> - No')
+    const view = render(<Message id="a" content={'> [!DECISION]\n> - Yes\n> - No'} />)
     expect(view.container.querySelector('[data-overhedge-decision]')).toBeNull()
     expect(view.container.querySelector('blockquote')?.textContent).toContain('[!DECISION]')
   })
 
   it('leaves a message without decisions unchanged', () => {
-    const plain = renderMessage('Hello\n\n> a quote').container.innerHTML
+    const plain = render(<Message id="a" content={'Hello\n\n> a quote'} />).container.innerHTML
     cleanup()
     const upstream = render(<CommentMarkdown content={'Hello\n\n> a quote'} variant="document" />)
     expect(plain).toBe(upstream.container.innerHTML)

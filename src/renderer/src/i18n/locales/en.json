@@ -1,5 +1,9 @@
 {
   "overhedge": {
+    "slashCommands": {
+      "branchTakesNoName": "Send /branch on its own: Orca's fork has no name. Rename the new chat afterwards.",
+      "rewindNothing": "There is no message to rewind to yet."
+    },
     "chatAccount": {
       "coordinatorAndWorkers": "Coordinator and workers ({{value0}})",
       "denied": "This client may not change Claude accounts (it lacks the accounts-admin permission).",
@@ -220,18 +224,19 @@
     },
     "decisions": {
       "answer": "Answer…",
-      "answered": "Answered:",
-      "answersLabel": "Answers to decision {{value0}}",
+      "answerFor": "Answer to \"{{value0}}\"",
+      "answerPlaceholder": "Pick above or type",
+      "answersLabel": "Answers to \"{{value0}}\"",
       "barLabel": "Decisions waiting for your answer",
       "barProgress": "{{value0}} of {{value1}} answered",
       "barProgressShort": "{{value0}}/{{value1}}",
       "barTitle": "Needs your decision",
       "cardLabel": "Decision {{value0}}:",
-      "chipTitle": "Put \"{{value0}}. {{value1}}\" in your reply",
-      "notAnswered": "Not answered yet:",
+      "cardLabelClosed": "Earlier decision:",
       "other": "Other…",
       "otherLabel": "Other answer to \"{{value0}}\"",
-      "show": "Show",
+      "removeAnswer": "Remove the answer to \"{{value0}}\"",
+      "sendAnswers": "Send answers",
       "showLabel": "Show decision {{value0}}"
     },
     "stats": {

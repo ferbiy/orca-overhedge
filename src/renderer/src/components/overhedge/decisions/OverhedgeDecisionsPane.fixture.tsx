@@ -1,5 +1,5 @@
 // Overhedge: a whole native chat pane with the fork's header row (account pill, Remote Control,
-// Send to chat) above a reply with decision cards, the "Needs your decision" bar and a stand-in
+// Send to chat) above a reply with decision cards, the decision answers panel and a stand-in
 // composer, to judge both together. Synthetic workspace, chat, account and text only.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
@@ -17,8 +17,16 @@ import { resetRemoteControlClientForTests } from '../remote-control/remote-contr
 import { resetSendToChatStoreForTests } from '../send-to-chat/send-to-chat-store'
 import { stubOverhedgeRuntime, waitForElement } from '../fixture-support/overhedge-fixture-runtime'
 import { NATIVE_CHAT_TRANSCRIPT_COLUMN_CLASS } from '../../native-chat/appearance/native-chat-appearance-style'
-import { Bar, DraftBox, Reply, TWO, seed } from './decisions-fixture-parts.test-fixture'
-import { OverhedgeDecisionBarColumn } from './OverhedgeDecisionBar'
+import {
+  ComposerStandIn,
+  Panel,
+  Reply,
+  TWO,
+  seedChat,
+  type FixtureReply
+} from './decisions-fixture-parts.test-fixture'
+
+const REPLY: FixtureReply = { id: 'msg-pane', content: TWO }
 
 const WT = 'wt-decisions-pane'
 const SESSION = '22222222-3333-4444-8555-666666666666'
@@ -57,7 +65,7 @@ function setup(scopeKey: string): () => void {
       }),
       'agentSession.remoteControl': () => ({ state: 'on', name: 'maestro-api' })
     })
-    seed(scopeKey, '1. Keep 30 days')()
+    seedChat(scopeKey, [REPLY], { 'msg-pane#0': 'Keep 30 days' })()
   }
 }
 
@@ -79,24 +87,15 @@ function Pane({ scopeKey, height }: { scopeKey: string; height: number }): React
         handOff={{ open: () => {}, disabled: false }}
       />
       {/* As NativeChatStructuredSession lays it out: the transcript in its centered column, then the
-          dock with the bar and the composer, each in the composer's own column. */}
+          dock with the answers panel and the composer, each in the composer's own column. */}
       <div className="native-chat-appearance flex h-full flex-col pt-(--orca-pane-title-height)">
         <div className="min-h-0 flex-1 overflow-hidden px-3 pt-4 sm:px-4">
           <div className={NATIVE_CHAT_TRANSCRIPT_COLUMN_CLASS}>
-            <Reply content={TWO} scopeKey={scopeKey} />
+            <Reply reply={REPLY} scopeKey={scopeKey} />
           </div>
         </div>
-        <OverhedgeDecisionBarColumn>
-          <Bar content={TWO} scopeKey={scopeKey} />
-        </OverhedgeDecisionBarColumn>
-        {/* A copy of NativeChatComposerField's docked wrappers around a stand-in box. */}
-        <div data-composer-field="" className="@container/composer-field shrink-0 bg-chat-pane">
-          <div className="native-chat-composer-gutter pt-2 pb-4">
-            <div className="relative mx-auto w-full max-w-(--chat-content-max-width)">
-              <DraftBox scopeKey={scopeKey} />
-            </div>
-          </div>
-        </div>
+        <Panel scopeKey={scopeKey} />
+        <ComposerStandIn />
       </div>
     </div>
   )
@@ -117,12 +116,12 @@ function pane(width: number, height: number, scopeKey: string) {
   })
 }
 
-/** A wide pane: header, two decision cards (one answered), the bar and the draft. */
+/** A wide pane: header, two decision cards (one answered), the answers panel and the composer. */
 export const wide = pane(720, 560, 'fixture-decisions-pane-wide')
-/** A realistic desktop pane: the column is narrower than the pane, so the transcript, the bar and
+/** A realistic desktop pane: the column is narrower than the pane, so the transcript, the panel and
  *  the composer must share one centered edge; anything spanning the pane shows. */
 export const desktop1000 = pane(1000, 520, 'fixture-decisions-pane-1000')
 /** A full-width pane on a large display (the screenshot frame stops at 1280px). */
 export const desktop1240 = pane(1240, 520, 'fixture-decisions-pane-1240')
-/** A narrow pane: the header's smaller row, full-width pills and the short "1/2" bar. */
+/** A narrow pane: the header's smaller row, full-width pills and the short "1/2" count. */
 export const narrow = pane(320, 780, 'fixture-decisions-pane-narrow')
