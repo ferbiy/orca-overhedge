@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
-"""Posts Overhedge releases to the team's Slack channel, and deploy outcomes as thread replies.
+"""Posts Overhedge releases to the team's Slack channel.
 
   slack-notify.py release <tag> [--summary FILE] [--dry-run] [--update]
-      One card per release: what's new (3-5 user-facing bullets), when servers update, Mac
-      download + install guide, link to the full release. Bullets come from --summary (lines
-      starting with "- "), else from the release notes' own bullets. Remembers the message so
-      deploy outcomes can reply under it. Called at the end of release.sh. --update re-renders an
-      already posted card in place (chat.update) instead of posting a new one.
-  slack-notify.py notify <subject>      (body on stdin)
+      One card per release: what's new (3-5 user-facing bullets), Mac download + install guide,
+      link to the full release. No server news: orca-ide is the founder's own server, not the
+      team's. Bullets come from --summary (lines starting with "- "), else from the release
+      notes' own bullets. Called at the end of release.sh. --update re-renders an already posted
+      card in place (chat.update) instead of posting a new one.
+  slack-notify.py notify <subject> [--dry-run]      (body on stdin)
       The update.conf NOTIFY_CMD hook. Deploy outcomes ("deployed", "deferred", "FAILED",
-      "refused") of a release posted here become a reply in that release's thread; anything
-      else is ignored.
+      "refused") go to Slack only when SLACK_DEPLOY_CHANNEL is set (a separate channel, never the
+      team's release channel; off by default); otherwise nothing is posted (they stay in
+      update-log.md and the logs). Anything else is ignored. --dry-run prints what would be posted.
 
 Credentials: the one shared release bot for all products, ~/.config/release-bot/slack.env (mode 600)
-with SLACK_BOT_TOKEN=xoxb-... and SLACK_CHANNEL=<channel id> (override the path with
-RELEASE_BOT_ENV). Missing file -> does nothing (exit 0). The token is never printed.
+with SLACK_BOT_TOKEN=xoxb-... and SLACK_CHANNEL=<channel id>, optionally SLACK_DEPLOY_CHANNEL=
+<channel id> (also read from the environment). Override the path with RELEASE_BOT_ENV. Missing
+file -> does nothing (exit 0). The token is never printed.
 """
 import json, os, re, subprocess, sys, urllib.request
 
@@ -38,8 +40,8 @@ def creds():
     return vals
 
 
-def post(c, payload, method="chat.postMessage"):
-    payload = dict(payload, channel=c["SLACK_CHANNEL"], unfurl_links=False, unfurl_media=False)
+def post(c, payload, method="chat.postMessage", channel=None):
+    payload = dict(payload, channel=channel or c["SLACK_CHANNEL"], unfurl_links=False, unfurl_media=False)
     req = urllib.request.Request(
         f"https://slack.com/api/{method}",
         data=json.dumps(payload).encode(),
@@ -89,7 +91,6 @@ def release(tag, summary, dry, update=False):
         "*What's new*",
         *[f"• {md_to_slack(b)}" for b in items],
         "",
-        "*Servers:* update automatically tonight (02:00–06:00), when no chat is busy. Updates follow in this thread.",
         mac_line,
         "",
         f"<{info['url']}|Full release notes>",
@@ -117,30 +118,48 @@ def release(tag, summary, dry, update=False):
     print(f"slack: posted {tag}")
 
 
-def notify(subject, body):
+def deploy_channel(c):
+    """The opt-in channel for deploy outcomes (never the team's release channel), or None."""
+    ch = os.environ.get("SLACK_DEPLOY_CHANNEL") or (c or {}).get("SLACK_DEPLOY_CHANNEL") or ""
+    ch = ch.strip()
+    if not ch or (c and ch == c.get("SLACK_CHANNEL")):
+        return None
+    return ch
+
+
+def deploy_message(subject, body):
+    """The Slack text for a deploy outcome, or None for anything else."""
     if "deploy" not in subject.lower():
-        return
+        return None
     m = VERSION_RE.search(subject) or VERSION_RE.search(body)
     if not m:
-        return
-    thread = os.path.join(THREADS, f"build-{m.group(2)}.json")
-    c = creds()
-    if not c or not os.path.exists(thread):
-        return
-    t = json.load(open(thread))
+        return None
     host = (re.search(r"\[([^\]]+)\]", subject) or [None, "server"])[1]
     s = subject.split(": ", 1)[-1]
+    build = m.group(2)
     if s.startswith("deployed"):
-        msg = f":white_check_mark: *{host}* is now on build {m.group(2)}: the new features are live there."
-    elif "deferred" in s:
-        msg = f":hourglass_flowing_sand: *{host}*: update postponed (a chat was busy). Retrying next night."
-    elif "FAILED" in s:
-        msg = f":warning: *{host}*: update failed and was rolled back to the previous build. Nothing to do on your side; we're on it."
-    elif "refused" in s:
-        msg = f":pause_button: *{host}*: update on hold, needs a manual check."
-    else:
+        return f":white_check_mark: *{host}* is now on build {build}."
+    if "deferred" in s:
+        return f":hourglass_flowing_sand: *{host}*: build {build} postponed (a chat was busy). Retrying next night."
+    if "FAILED" in s:
+        return f":warning: *{host}*: build {build} failed and was rolled back to the previous build."
+    if "refused" in s:
+        return f":pause_button: *{host}*: build {build} on hold, needs a manual check."
+    return None
+
+
+def notify(subject, body, dry=False):
+    msg = deploy_message(subject, body)
+    if not msg:
         return
-    post(c, {"text": msg, "thread_ts": t["ts"]})
+    c = creds()
+    ch = deploy_channel(c)
+    if dry:
+        print(f"would post to {ch}: {msg}" if ch else f"not posted (no SLACK_DEPLOY_CHANNEL, or it is the team channel): {msg}")
+        return
+    if not c or not ch:
+        return
+    post(c, {"text": msg}, channel=ch)
 
 
 def main():
@@ -149,7 +168,8 @@ def main():
         summary = a[a.index("--summary") + 1] if "--summary" in a else None
         release(a[1], summary, "--dry-run" in a, update="--update" in a)
     elif a[:1] == ["notify"]:
-        notify(a[1] if len(a) > 1 else "", sys.stdin.read())
+        args = [x for x in a[1:] if x != "--dry-run"]
+        notify(args[0] if args else "", sys.stdin.read(), dry="--dry-run" in a)
     else:
         sys.exit(__doc__)
 

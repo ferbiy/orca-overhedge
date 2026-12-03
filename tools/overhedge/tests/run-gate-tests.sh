@@ -9,5 +9,5 @@ rc=0
 docker run --rm -v "$T":/t:ro -w /t node:24 node --test visual/visual.test.mjs 2>&1 | grep -E '^(not ok|ok|# (pass|fail))|^ℹ (pass|fail)|✖' || true
 docker run --rm -v "$T":/t:ro -w /t node:24 node --test visual/visual.test.mjs >/dev/null 2>&1 || rc=1
 docker run --rm -v "$T":/t:ro ubuntu:24.04 bash -c \
-  'export DEBIAN_FRONTEND=noninteractive; apt-get update -qq >/dev/null && apt-get install -y -qq git shellcheck nodejs util-linux jq >/dev/null 2>&1; bash /t/tests/gate-tests.sh' || rc=1
+  'export DEBIAN_FRONTEND=noninteractive; apt-get update -qq >/dev/null && apt-get install -y -qq git shellcheck nodejs util-linux jq python3 >/dev/null 2>&1; bash /t/tests/gate-tests.sh' || rc=1
 exit $rc

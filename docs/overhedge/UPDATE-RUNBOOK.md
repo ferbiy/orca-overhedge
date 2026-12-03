@@ -424,6 +424,14 @@ release gate (4.6.1) passed for the deb's commit (`gate.sh --status <sha>` says 
   not in `overhedge/main`, a commit without a passing release gate (4.6.1), and any updater metadata. Put the printed `RELEASE_URL` in the result
   file and the report. A failed release (GitHub outage) does not block the deploy: report it; the
   command is idempotent and can be re-run by hand.
+  At its end `release.sh` posts one short English card to the team's Slack channel
+  (`scripts/slack-notify.py release`; what's new from `logs/slack-summary-<build>.md`, the Mac
+  download and the full notes). It says nothing about servers: orca-ide is the founder's own
+  server, not the team's. Deploy outcomes (`NOTIFY_CMD` -> `slack-notify.py notify`) are not
+  posted to the team channel; they stay in `update-log.md` and the logs. Setting
+  `SLACK_DEPLOY_CHANNEL=<channel id>` (in `~/.config/release-bot/slack.env` or the environment)
+  sends them to that separate channel instead; it is unset, and a value equal to the team channel
+  is ignored. Test with `--dry-run` only.
 - rehearsal: no promote, no release; run `release.sh ... --dry-run` only.
 - run `~/overhedge-build/scripts/deploy.sh --dry-run <deb>` once and put its last lines in the
   report (it shows whether the host could deploy right now and which rollback deb it would use).

@@ -209,6 +209,22 @@ sel=$(bash "$T/select-fixtures.sh" "$W/fixtures-all.txt" "$W/no-such-file.txt" |
 [ "$sel" = "overhedge/cmd-j/OverhedgeCmdJ:moveChats plugins/PluginThing:x " ] \
   && ok "without a fixture-files list it shoots overhedge/** only (older runs)" || bad "fixture selection without list" "$sel"
 
+# ---- slack-notify.py: no deploy news in the team channel (dry runs with fake credentials only)
+if command -v python3 >/dev/null; then
+  printf 'SLACK_BOT_TOKEN=xoxb-fake\nSLACK_CHANNEL=CTEAM\n' > "$W/s1.env"
+  printf 'SLACK_BOT_TOKEN=xoxb-fake\nSLACK_CHANNEL=CTEAM\nSLACK_DEPLOY_CHANNEL=CDEPLOY\n' > "$W/s2.env"
+  printf 'SLACK_BOT_TOKEN=xoxb-fake\nSLACK_CHANNEL=CTEAM\nSLACK_DEPLOY_CHANNEL=CTEAM\n' > "$W/s3.env"
+  subj='Overhedge Orca [orca-ide]: deployed 1.4.285+overhedge.55.g0123456789'
+  sn() { echo body | env -u SLACK_DEPLOY_CHANNEL RELEASE_BOT_ENV="$1" python3 "$T/slack-notify.py" notify "$2" --dry-run; }
+  [[ "$(sn "$W/s1.env" "$subj")" == "not posted"* ]] && ok "deploy outcome not posted without SLACK_DEPLOY_CHANNEL" || bad "deploy default off"
+  [[ "$(sn "$W/s2.env" "$subj")" == "would post to CDEPLOY:"*"build 55"* ]] && ok "deploy outcome goes to SLACK_DEPLOY_CHANNEL only" || bad "deploy channel"
+  [[ "$(sn "$W/s3.env" "$subj")" == "not posted"* ]] && ok "SLACK_DEPLOY_CHANNEL equal to the team channel is refused" || bad "deploy channel = team"
+  [ -z "$(sn "$W/s2.env" "Overhedge Orca: port ready")" ] && ok "non-deploy notifications are ignored" || bad "non-deploy ignored"
+  ! grep -q "Servers:" "$T/slack-notify.py" && ok "release card has no server line" || bad "server line still in the card"
+else
+  bad "python3 not installed"
+fi
+
 # ---- shellcheck
 if command -v shellcheck >/dev/null; then
   if (cd "$T" && shellcheck -x gate.sh gate-inside.sh select-fixtures.sh gate-post-ci.sh live-e2e.sh smoke.sh ci-build.sh fetch-and-verify.sh release.sh static-compare.sh lib.sh e2e/inside.sh e2e/claude-wrapper.sh tests/gate-tests.sh tests/run-gate-tests.sh) > "$W/sc.txt" 2>&1; then
