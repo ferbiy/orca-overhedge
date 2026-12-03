@@ -183,12 +183,7 @@ export function openChatMentions(
       icon: (
         <AgentTypeIcon agentType={candidate.agent} size={14} className="mt-0.5 size-3.5 shrink-0" />
       ),
-      noteIcon: (
-        <StatusIndicator
-          status={openChatStatus(candidate.state)}
-          showTooltip={false}
-        />
-      ),
+      noteIcon: <StatusIndicator status={openChatStatus(candidate.state)} showTooltip={false} />,
       ...(note ? { note } : {}),
       // A chat the user never named shows its Orca title, de-emphasised; it can still be picked.
       ...(candidate.named ? {} : { dimmed: true as const })

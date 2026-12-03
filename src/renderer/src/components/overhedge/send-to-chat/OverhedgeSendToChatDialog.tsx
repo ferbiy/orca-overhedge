@@ -62,10 +62,7 @@ function RecipientRow({ row }: { row: SendToChatRow }): React.JSX.Element {
           {row.disabledReason ?? row.secondary}
         </div>
       </div>
-      <StatusIndicator
-        status={openChatStatus(row.state)}
-        showTooltip={false}
-      />
+      <StatusIndicator status={openChatStatus(row.state)} showTooltip={false} />
     </div>
   )
 }

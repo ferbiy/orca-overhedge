@@ -3,11 +3,7 @@ import { Send } from 'lucide-react'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
-import {
-  openSendToChat,
-  sendToChatSenderFor,
-  useSendToChatAvailable
-} from './send-to-chat-store'
+import { openSendToChat, sendToChatSenderFor, useSendToChatAvailable } from './send-to-chat-store'
 
 /** The chat `⋯` menu's item: sends from that chat. */
 export function SendToChatPaneMenuItem({

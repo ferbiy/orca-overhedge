@@ -46,6 +46,15 @@ import {
   DesktopBrowserBridgeResultChunkParams,
   DesktopBrowserBridgeResultParams
 } from '../browser/client-hosting/desktop-browser-bridge-protocol'
+import { SendToChatParams } from '../chat-mentions/send-to-chat-contract'
+import {
+  ChatSendLimitParams,
+  HubRelayComputersParams
+} from '../chat-routing/chat-send-limit-contract'
+import {
+  ServerChatMailListParams,
+  ServerChatMailSetParams
+} from '../chat-routing/server-chat-mail-contract'
 import { MobileWebBundleChunkParamsSchema } from '../mobile-web-bundle/bundle-rpc-contract'
 import { MobileWebBundleLocaleCatalogParamsSchema } from '../mobile-web-bundle/locale-catalog-contract'
 import { OrcadMigrationBlobChunkRequestSchema } from '../orcad-migration/orcad-migration-blob-transfer'
@@ -360,6 +369,8 @@ import {
   ScreencastUnsubscribe
 } from './browser/browser-screencast-params'
 import { BrowserOpenUrlParams, BrowserTabCreateParams } from './browser/browser-tab-create-params'
+import { ChatDirectoryParams } from './chat-directory-params'
+import { ClaudeChatAccountsParams } from './claude-chat-accounts-params'
 import {
   ClientEventsSubscribeParams,
   ClientEventsUnsubscribeParams
@@ -709,6 +720,7 @@ import {
   NotificationUnsubscribeParams,
   NotificationsSubscribeParams
 } from './notifications/notifications-params'
+import { OpenChatListParams } from './open-chat-list-params'
 import {
   OrcaAccountSelectOrgParams,
   OrcaAccountSignInCompleteParams,
@@ -781,6 +793,8 @@ import {
 } from './orchestration/orchestration-worker-release-schemas-params'
 import { WorkerStartParams } from './orchestration/orchestration-worker-start-params'
 import { WorkerDispatchParams as WorkerDispatchParamsOfOrchestrationWorkerStopParams } from './orchestration/orchestration-worker-stop-params'
+import { OverhedgeRemoteControlParams } from './overhedge-remote-control-params'
+import { OverhedgeUsageRangeParams } from './overhedge-usage-range-params'
 import {
   PairedServerAllowParams,
   PairedServerAllowancesParams,
@@ -1193,6 +1207,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.antigravitySelect': AntigravityAccountSelectParams,
   'accounts.beginClaudeSignIn': BeginClaudeSignInParams,
   'accounts.cancelClaudeSignIn': FinishClaudeSignInParams,
+  'accounts.claudeChatAccounts': ClaudeChatAccountsParams,
   'accounts.consumeCodexResetCredit': ConsumeCodexResetCreditParams,
   'accounts.finishClaudeSignIn': FinishClaudeSignInParams,
   'accounts.hostSignInCancel': HostAccountSignInFlowParams,
@@ -1221,11 +1236,18 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.zcodePlanClearApiKey': null,
   'accounts.zcodePlanCredentialsStatus': null,
   'accounts.zcodePlanSaveApiKey': UsageCredentialApiKeyParams,
+  'agent.chatDirectory': ChatDirectoryParams,
+  'agent.chatSendLimit': ChatSendLimitParams,
+  'agent.hubRelayComputers': HubRelayComputersParams,
   'agent.launch': AgentLaunch,
   'agent.launchReplay': AgentLaunchReplay,
   'agent.list': AgentListParams,
+  'agent.listOpenChats': OpenChatListParams,
   'agent.read': AgentReadParams,
   'agent.send': AgentSendParams,
+  'agent.sendToChat': SendToChatParams,
+  'agent.serverChatMail': ServerChatMailListParams,
+  'agent.setServerChatMail': ServerChatMailSetParams,
   'agent.show': AgentShowParams,
   'agent.wait': AgentWaitParams,
   'agentActivity.clear': AgentActivityClearParams,
@@ -1271,6 +1293,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.readVisual': ReadVisualParams,
   'agentSession.regenerateName': OptionsParams,
   'agentSession.release': HoldParams,
+  'agentSession.remoteControl': OverhedgeRemoteControlParams,
   'agentSession.rename': RenameParams,
   'agentSession.respondToApproval': RespondParams,
   'agentSession.respondToQuestion': RespondToQuestionParams,
@@ -2109,6 +2132,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerStop': WorkerDispatchParamsOfOrchestrationWorkerStopParams,
   'orchestration.workerTerminalUserInput': OrchestrationWorkerSubjectParams,
   'orchestration.workerTranscript': WorkerTranscriptParams,
+  'overhedge.usage.range': OverhedgeUsageRangeParams,
   'pairedServerAsks.allow': PairedServerAllowParams,
   'pairedServerAsks.allowances': PairedServerAllowancesParams,
   'pairedServerAsks.decide': PairedServerAskDecideParams,
@@ -2407,6 +2431,7 @@ export const RPC_PARAMS_BY_METHOD = {
 // Why: these methods bind a schema the shared contract cannot hold because its value
 // graph reaches into src/main. Listing them keeps the gap visible instead of absent.
 export const RPC_METHODS_WITHOUT_SHARED_PARAMS: readonly string[] = [
+  'accounts.migrateClaudeChats',
   'emulator.install',
   'orchestration.send',
   'orchestration.taskUpdate'

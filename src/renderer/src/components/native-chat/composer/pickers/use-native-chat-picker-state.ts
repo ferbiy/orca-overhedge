@@ -159,22 +159,20 @@ export function useNativeChatPickerState(args: {
         mentionNameMatches
       )
     )
-  },
-    [
-      caret,
-      commandAvailable,
-      disabled,
-      discovery,
-      dismissalContext,
-      dismissed,
-      draft,
-      mentionNameMatches,
-      pickerCommands,
-      profile,
-      recalledFromHistory,
-      sessionSkills
-    ]
-  )
+  }, [
+    caret,
+    commandAvailable,
+    disabled,
+    discovery,
+    dismissalContext,
+    dismissed,
+    draft,
+    mentionNameMatches,
+    pickerCommands,
+    profile,
+    recalledFromHistory,
+    sessionSkills
+  ])
   const autocomplete = useMemo(
     () =>
       skillsChecking && derivedAutocomplete.mode === 'slash'
