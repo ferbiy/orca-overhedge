@@ -15,7 +15,10 @@ import {
   setDecisionAnswer,
   useDecisionAnswers
 } from './decision-answers-store'
-import { OverhedgeDecisionAnswersColumn, OverhedgeDecisionAnswersView } from './OverhedgeDecisionAnswers'
+import {
+  OverhedgeDecisionAnswersColumn,
+  OverhedgeDecisionAnswersView
+} from './OverhedgeDecisionAnswers'
 
 export const TWO = [
   'I finished the migration script. Tests pass on staging, and the `users` table copied in 4 min.',

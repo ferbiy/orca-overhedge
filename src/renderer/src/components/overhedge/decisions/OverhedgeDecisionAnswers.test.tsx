@@ -15,7 +15,11 @@ afterEach(cleanup)
 function view(answers: Record<string, string>) {
   const handlers = { onChange: vi.fn(), onRemove: vi.fn(), onSend: vi.fn() }
   const rendered = render(
-    <OverhedgeDecisionAnswersView decisions={OPEN} answers={new Map(Object.entries(answers))} {...handlers} />
+    <OverhedgeDecisionAnswersView
+      decisions={OPEN}
+      answers={new Map(Object.entries(answers))}
+      {...handlers}
+    />
   )
   return { ...handlers, root: rendered.container }
 }
@@ -45,7 +49,9 @@ describe('decision answers panel', () => {
     const { root, onChange, onRemove } = view({ 'a#0': 'Yes' })
     fireEvent.change(input(root, 'a#1'), { target: { value: 'billing-api' } })
     expect(onChange).toHaveBeenCalledWith('a#1', 'billing-api')
-    const remove = root.querySelector<HTMLElement>('[data-overhedge-answer-row="a#0"] button[aria-label^="Remove"]')
+    const remove = root.querySelector<HTMLElement>(
+      '[data-overhedge-answer-row="a#0"] button[aria-label^="Remove"]'
+    )
     remove?.click()
     expect(onRemove).toHaveBeenCalledWith('a#0')
   })
@@ -54,7 +60,9 @@ describe('decision answers panel', () => {
     expect(view({}).root.textContent).not.toContain('Send answers')
     cleanup()
     const { root, onSend } = view({ 'b#0': 'Now' })
-    Array.from(root.querySelectorAll('button')).find((b) => b.textContent === 'Send answers')?.click()
+    Array.from(root.querySelectorAll('button'))
+      .find((b) => b.textContent === 'Send answers')
+      ?.click()
     expect(onSend).toHaveBeenCalledTimes(1)
   })
 })

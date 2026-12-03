@@ -22,9 +22,19 @@ const A = [
 const B = '> [!DECISION]\n> Publish the report now?\n> - Publish now\n> - Wait'
 
 function agent(id: string, text: string): NativeChatMessage {
-  return { id, role: 'assistant', blocks: [{ type: 'text', text }], timestamp: null, source: 'transcript' }
+  return {
+    id,
+    role: 'assistant',
+    blocks: [{ type: 'text', text }],
+    timestamp: null,
+    source: 'transcript'
+  }
 }
-function person(id: string, text: string, extra: Partial<NativeChatMessage> = {}): NativeChatMessage {
+function person(
+  id: string,
+  text: string,
+  extra: Partial<NativeChatMessage> = {}
+): NativeChatMessage {
   return {
     id,
     role: 'user',

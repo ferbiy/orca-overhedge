@@ -24,7 +24,10 @@ import {
 } from './decision-answers-store'
 import { publishOpenDecisions, readOpenDecisions } from './decision-session-store'
 import { withDecisionAnswersSend } from './decision-answers-send'
-import { OverhedgeDecisionAnswersColumn, OverhedgeDecisionAnswersView } from './OverhedgeDecisionAnswers'
+import {
+  OverhedgeDecisionAnswersColumn,
+  OverhedgeDecisionAnswersView
+} from './OverhedgeDecisionAnswers'
 
 const NO_MESSAGES: readonly NativeChatMessage[] = []
 const wordsOf = (message: NativeChatMessage): string => nativeChatAgentRowWords(message)

@@ -37,7 +37,13 @@ const extension = withOverhedgeDecisions({
 })
 
 function agent(id: string, text: string): NativeChatMessage {
-  return { id, role: 'assistant', blocks: [{ type: 'text', text }], timestamp: null, source: 'transcript' }
+  return {
+    id,
+    role: 'assistant',
+    blocks: [{ type: 'text', text }],
+    timestamp: null,
+    source: 'transcript'
+  }
 }
 const words = (message: NativeChatMessage): string =>
   message.blocks.map((block) => (block.type === 'text' ? block.text : '')).join('\n')
@@ -67,7 +73,12 @@ function Message({
   )
   return (
     <DecisionMessageScopeContext.Provider value={scope}>
-      <CommentMarkdown content={content} variant="document" extension={extension} growing={growing} />
+      <CommentMarkdown
+        content={content}
+        variant="document"
+        extension={extension}
+        growing={growing}
+      />
     </DecisionMessageScopeContext.Provider>
   )
 }

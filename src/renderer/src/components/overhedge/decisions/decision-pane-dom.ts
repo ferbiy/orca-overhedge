@@ -33,10 +33,7 @@ export function showDecisionCard(from: Element | null, decisionId: string): void
 /** Focuses the decision's answer field in the panel once it has drawn. */
 export function focusDecisionAnswer(from: Element | null, decisionId: string): void {
   requestAnimationFrame(() => {
-    const input = findNear(
-      from,
-      `[data-overhedge-answer-input="${attributeValue(decisionId)}"]`
-    )
+    const input = findNear(from, `[data-overhedge-answer-input="${attributeValue(decisionId)}"]`)
     if (input instanceof HTMLInputElement) {
       input.focus()
       input.setSelectionRange(input.value.length, input.value.length)

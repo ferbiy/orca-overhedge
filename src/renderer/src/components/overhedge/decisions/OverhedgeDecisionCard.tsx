@@ -115,9 +115,7 @@ export function OverhedgeDecisionCard({
               focusDecisionAnswer(event.currentTarget, decisionId)
             }}
           >
-            {otherChosen ? (
-              <Check aria-hidden className="text-status-warning-text" />
-            ) : null}
+            {otherChosen ? <Check aria-hidden className="text-status-warning-text" /> : null}
             {options.length > 0
               ? t('overhedge.decisions.other', 'Other…')
               : t('overhedge.decisions.answer', 'Answer…')}
