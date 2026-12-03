@@ -18,6 +18,7 @@ import {
   orcaCommandHost
 } from '../../../../../native-chat/agent-session-wire/orca-commands/structured-agent-session-remote-control'
 import { interceptClaudeAccountSlashCommand } from '../../accounts/claude-chat-account-rpc'
+import { interceptClaudeChatCommandSend } from '../../../../../chat-routing/claude-chat-command-send'
 
 /** Older clients wait past acceptance until handoff/rejection because they cannot show later failure.
  * Command-queued replies avoid request timeout; clients predating pending replies still wait for provider response. */
@@ -32,7 +33,8 @@ export async function sendStructuredAgentSessionForClient(
   // overhedge: chat commands answered by Orca (disjoint names); null means a normal send.
   const intercepted =
     (await interceptRemoteControlSend(orcaCommandHost(host), params)) ??
-    (await interceptClaudeAccountSlashCommand(params, context, host))
+    (await interceptClaudeAccountSlashCommand(params, context, host)) ??
+    (await interceptClaudeChatCommandSend(params, context, host))
   if (intercepted) {
     return intercepted
   }
