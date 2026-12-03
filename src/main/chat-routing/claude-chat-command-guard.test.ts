@@ -17,7 +17,7 @@ function fakeHost(overrides: Partial<ClaudeChatCommandHost> = {}) {
     catalog: () => [{ name: 'compact' }, { name: 'context' }],
     appendOrcaNotice: vi.fn(async (_sessionId, id, text, tone) => {
       notices.push({ id, text, ...(tone ? { tone } : {}) })
-      return { fence: 3, cursor: { seq: notices.length } as never }
+      return { fence: 3, cursor: { epoch: 'e1', sequence: notices.length } }
     }),
     rename: vi.fn(async () => true),
     regenerateName: vi.fn(() => true),
@@ -45,7 +45,7 @@ function send(text: string, clientOperationId = `op-${++operation}`) {
 
 function run(
   host: ClaudeChatCommandHost,
-  params: ReturnType<typeof send>,
+  params: Parameters<typeof interceptClaudeChatCommand>[1],
   state = { ledger: new OrcaCommandReplyLedger(), confirmations: new SettingsConfirmations() }
 ) {
   return interceptClaudeChatCommand(host, params, state.ledger, state.confirmations)

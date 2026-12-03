@@ -306,5 +306,5 @@ export function latestRewindAction(root: {
   querySelectorAll: (selector: string) => ArrayLike<RewindButton>
 }): RewindButton | null {
   const buttons = root.querySelectorAll(`[${OVERHEDGE_REWIND_ACTION_ATTRIBUTE}]`)
-  return buttons.length > 0 ? buttons[buttons.length - 1] : null
+  return Array.from(buttons).at(-1) ?? null
 }

@@ -5,6 +5,7 @@ import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { NativeChatPickerMenu } from '@/components/native-chat/composer/pickers/NativeChatAutocompleteMenus'
 import { NativeChatNoticeRow } from '@/components/native-chat/messages/notices/NativeChatNoticeRow'
 import { nativeChatAppearanceStyle } from '@/components/native-chat/appearance/native-chat-appearance-style'
+import type { NativeChatPickerItem } from '../../../../../shared/native-chat/input/composer/native-chat-picker-items'
 import { structuredAgentSessionStatusBlock } from '../../../../../shared/agent-session/view/structured-agent-session-status-block'
 import {
   CLAUDE_TUI_ONLY_COMMANDS,
@@ -14,13 +15,14 @@ import {
   findClaudeTuiOnlyCommand
 } from '../../../../../shared/chat-routing/claude-chat-commands'
 
-const headless = [
+const headless: { name: string; description: string; argumentHint?: string }[] = [
   { name: 'compact', description: 'Free up context by summarizing the conversation so far' },
   { name: 'context', description: 'Show current context usage' },
   { name: 'rename', description: 'Rename the current conversation', argumentHint: '[name]' }
 ]
 
-const notInChat = CLAUDE_TUI_ONLY_COMMANDS.filter((entry) => entry.menu).map((entry) => ({
+const notInChat: { name: string; description: string; argumentHint?: string }[] =
+  CLAUDE_TUI_ONLY_COMMANDS.filter((entry) => entry.menu).map((entry) => ({
   name: entry.name,
   description: NOT_IN_CHAT_PREFIX + entry.menu
 }))
@@ -43,15 +45,17 @@ function CommandMenu(): React.JSX.Element {
             commandsEnabled: true,
             skillsEnabled: true,
             skillStatus: 'ready',
-            items: [...headless, ...notInChat].map((command) => ({
-              kind: 'command' as const,
-              id: command.name,
-              name: command.name,
-              token: `/${command.name}`,
-              description: command.description,
-              ...('argumentHint' in command ? { argumentHint: command.argumentHint } : {}),
-              skillCollision: false
-            }))
+            items: [...headless, ...notInChat].map(
+              (command): NativeChatPickerItem => ({
+                kind: 'command',
+                id: command.name,
+                name: command.name,
+                token: `/${command.name}`,
+                description: command.description,
+                ...(command.argumentHint ? { argumentHint: command.argumentHint } : {}),
+                skillCollision: false
+              })
+            )
           }}
           activeIndex={3}
           listboxId="overhedge-slash-menu"
