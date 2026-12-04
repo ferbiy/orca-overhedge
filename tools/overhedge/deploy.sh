@@ -7,12 +7,15 @@
 #   --check-only          read-only preflight; exit 0 safe / 3 a UI chat is busy / 4 not safe
 #   --dry-run             run the read-only preflight, then print every mutating command
 #                         (stop, backup, apt-get, start, rollback) instead of running it
-#   --force               deploy even when a UI chat is busy (that chat's turn is cut)
+#   --force               deploy even when a UI chat is busy (that chat's turn is cut) or a
+#                         lead chat is alive; the lead chats still get the notice and the grace
+#   --grace MIN           minutes between the lead-chat notice and the stop (default
+#                         DEPLOY_NOTICE_GRACE_MIN, 10)
 #   --health-timeout S    seconds to wait for the service to become healthy (default 240)
 #   --stable S            seconds the service must then stay up without a restart (default 60)
 #   --sample S            seconds over which chat CPU is sampled (default 10)
 #
-# Exit codes: 0 done (or safe) | 2 usage | 3 UI chat busy | 4 not safe / refused, nothing changed
+# Exit codes: 0 done (or safe) | 2 usage | 3 UI chat busy or lead chat alive | 4 not safe / refused, nothing changed
 #             5 new build unhealthy, rolled back, service healthy again
 #             6 rollback failed too: service state needs a human NOW
 #
@@ -20,6 +23,11 @@
 # or waiting, OR a Claude chat process (`claude --output-format stream-json`, a descendant of the
 # service) or its children used more than OVH_BUSY_TICKS CPU ticks during the sample.
 # Terminals are not checked: their PTY daemon outlives the restart (KillMode=process).
+# Lead chats (deploy-leads.sh, lead-chats.py): the restart is also deferred while a chat named
+# in DEPLOY_NOTIFY_CHATS has a live provider process, or any Claude chat has a live session cron or
+# a pending /loop wake-up (under `orca serve` chat processes end with the service). Before the stop
+# the lead chats get a notice (what, when, build) and DEPLOY_NOTICE_GRACE_MIN minutes; the busy
+# check runs again after it. After the restart they are told to re-arm their timers and loops.
 #
 # Never prints tokens or emails (output passes through a redactor); never reads
 # ~/.config/orca/orca-runtime.json. Logs: ~/overhedge-build/logs/deploy-<ts>.log.
@@ -29,6 +37,8 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=lib.sh
 . "$here/lib.sh"
 ovh_load_conf
+# shellcheck source=deploy-leads.sh
+. "$here/deploy-leads.sh"
 
 ORCA_CLI=${OVH_ORCA_CLI:-orca-ide}
 ORCA_CONFIG=${OVH_ORCA_CONFIG:-$HOME/.config/orca}
@@ -36,7 +46,7 @@ BUSY_TICKS=${OVH_BUSY_TICKS:-30}
 MIN_DEPLOY_FREE_GB=${OVH_MIN_DEPLOY_FREE_GB:-10}
 
 mode=deploy; dry=0; force=0; deb=""
-health_timeout=240; stable=60; sample=10
+health_timeout=240; stable=60; sample=10; grace=$DEPLOY_NOTICE_GRACE_MIN
 while [ $# -gt 0 ]; do
   case "$1" in
     --check-only) mode=check ;;
@@ -45,6 +55,7 @@ while [ $# -gt 0 ]; do
     --health-timeout) health_timeout=$2; shift ;;
     --stable) stable=$2; shift ;;
     --sample) sample=$2; shift ;;
+    --grace) grace=$2; shift ;;
     -h|--help) sed -n '2,27p' "$0"; exit 0 ;;
     -*) echo "unknown option $1" >&2; exit 2 ;;
     *) [ -z "$deb" ] || { echo "only one deb" >&2; exit 2; }; deb=$1 ;;
@@ -272,6 +283,15 @@ fi
 
 busy=0; chats_unknown=0
 if check_chats; then :; else rc=$?; if [ "$rc" = 2 ]; then chats_unknown=1; not_safe+=("cannot list chats (agent list failed)"); else busy=1; fi; fi
+leads_alive=0
+if [ "$DEPLOY_DEFER_ON_LEADS" = 1 ]; then
+  if lead_check; then :; else
+    leads_alive=1
+    [ "${#lead_reasons[@]}" -gt 0 ] || lead_reasons=("lead chat check failed")
+    for r in "${lead_reasons[@]}"; do log "LEAD: $r"; done
+    if [ "$force" = 0 ] || [ "$mode" = check ]; then busy=1; busy_reasons+=("${lead_reasons[@]}"); fi
+  fi
+fi
 
 if [ "${#not_safe[@]}" -gt 0 ]; then
   for r in "${not_safe[@]}"; do log "NOT SAFE: $r"; done
@@ -288,8 +308,9 @@ if [ "$busy" = 1 ]; then
   fi
   log "--force: deploying although a UI chat is busy (its turn will be cut)"
 fi
+[ "$leads_alive" = 0 ] || [ "$force" = 0 ] || log "--force: deploying although lead chats are alive (they get the notice and ${grace} min first)"
 if [ "$mode" = check ]; then
-  [ "$chats_unknown" = 0 ] && echo "SAFE: service healthy, no UI chat busy"
+  [ "$chats_unknown" = 0 ] && echo "SAFE: service healthy, no UI chat busy, no lead chat alive"
   exit 0
 fi
 
@@ -327,8 +348,24 @@ else
   log "DRY-RUN: would snapshot version/status/terminals/agent processes/sessions links into $BK"
   log "snapshot preview: terminals=$(terminals_json | jq length) agent-procs=$(agent_procs | wc -l) sessions-links=$(sessions_links | wc -l)"
 fi
-before_terms=$( [ "$dry" = 0 ] && jq length "$BK/before-terminals.json" || terminals_json | jq length )
+if [ "$dry" = 0 ]; then before_terms=$(jq length "$BK/before-terminals.json"); else before_terms=$(terminals_json | jq length); fi
 log "before: version=$installed terminals=$before_terms"
+
+# ---------------------------------------------------------------- lead chats: notice, grace, re-check
+lead_notice "$newv" "$grace"
+if [ "$dry" = 1 ]; then
+  log "DRY-RUN: would wait ${grace} min, then run the busy check again before stopping"
+elif [ "$grace" != 0 ]; then
+  log "notice sent to lead chats ($DEPLOY_NOTIFY_CHATS); waiting ${grace} min before the stop"
+  sleep $((grace * 60))
+  if ! check_chats && [ "$force" = 0 ]; then
+    for r in "${busy_reasons[@]}"; do log "BUSY after the notice: $r"; done
+    lead_postponed "$newv"
+    echo "BUSY: ${busy_reasons[*]:-agent list failed} (after the notice)" | ovh_redact
+    printf 'RESULT=refused-busy\nDEB=%s\n' "$deb" | write_state
+    exit 3
+  fi
+fi
 
 # ---------------------------------------------------------------- stop, backup, install
 start_epoch=$(date +%s)
@@ -355,6 +392,7 @@ rollback() {
   if run_quiet sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades "$prev_deb" \
      && run sudo -n systemctl start "$OVH_SERVICE" && { [ "$dry" = 1 ] || healthy; }; then
     log "rollback OK: $(ovh_installed_version) healthy"
+    lead_nudge "$(ovh_installed_version)" "after a failed update to $newv was rolled back"
     printf 'RESULT=rolled-back\nDEB=%s\nPREV_DEB=%s\nBACKUP=%s\n' "$deb" "$prev_deb" "$BK" | write_state
     exit 5
   fi
@@ -395,6 +433,7 @@ if [ "$n_conn" -lt "$before_terms" ]; then result=degraded; notes+=("terminals c
 log "after: version=$(ovh_installed_version) terminals=$n_after connected=$n_conn (before $before_terms) NRestarts=$(svc_prop NRestarts)"
 log "agent processes ended across the restart: ${gone:-none}"
 log "RESULT=$result ${notes[*]:-}"
+lead_nudge "$newv"
 printf 'RESULT=%s\nDEB=%s\nVERSION=%s\nPREV_DEB=%s\nBACKUP=%s\nTERMINALS_BEFORE=%s\nTERMINALS_CONNECTED=%s\nENDED_PROCS=%s\nNOTES=%s\n' \
   "$result" "$deb" "$newv" "$prev_deb" "$BK" "$before_terms" "$n_conn" "${gone:-none}" "${notes[*]:-}" | write_state
 exit 0

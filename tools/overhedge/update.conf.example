@@ -2,14 +2,21 @@
 
 # Deploy policy (the one switch):
 #   confirm     build + verify automatically; deploy only after approve.sh
-#   night-idle  deploy automatically inside the window when no UI chat is busy (recommended)
+#   night-idle  deploy automatically inside the window when no UI chat is busy and no lead chat is alive
 #   always      deploy at the next 15-minute slot even if a UI chat is mid-turn
 #   off         never deploy (build + verify only)
-DEPLOY_POLICY=night-idle
+DEPLOY_POLICY=confirm      # since 2026-12-04 (night restart of build 58 ended the lead chats)
 DEPLOY_WINDOW_START=02:00
 DEPLOY_WINDOW_END=06:00
 DEPLOY_TZ=Europe/Berlin
 DEPLOY_RETRY_MINUTES=15
+
+# Lead chats (UPDATE-RUNBOOK 5, "Lead chats"): names (comma-separated) told before and after every
+# restart of orca-serve; the restart is deferred while one of them (or a Claude timer/loop) is alive
+# unless deploy.sh --force. Empty = no notices, no lead check.
+DEPLOY_NOTIFY_CHATS=maestro,workflow
+DEPLOY_NOTICE_GRACE_MIN=10
+DEPLOY_DEFER_ON_LEADS=1
 
 # Housekeeping
 KEEP_BUILDS=3

@@ -21,7 +21,7 @@ OVH_CI_BRANCH=${OVH_CI_BRANCH:-overhedge/ci}         # workflows + this tooling
 OVH_PORT_TAG_PREFIX=overhedge-port/v                  # overhedge-port/v1.4.278 = the port's head
 
 # Defaults; update.conf overrides them.
-DEPLOY_POLICY=${DEPLOY_POLICY:-night-idle}   # confirm | night-idle | always | off
+DEPLOY_POLICY=${DEPLOY_POLICY:-confirm}      # confirm | night-idle | always | off
 DEPLOY_WINDOW_START=${DEPLOY_WINDOW_START:-02:00}
 DEPLOY_WINDOW_END=${DEPLOY_WINDOW_END:-06:00}
 DEPLOY_TZ=${DEPLOY_TZ:-Europe/Berlin}

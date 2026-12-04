@@ -256,9 +256,82 @@ else
   bad "python3 not installed"
 fi
 
+# ---- lead chats: what a restart would end (lead-chats.py on a fake /proc and fake transcripts)
+if command -v python3 >/dev/null; then
+  P=$W/proc; mkdir -p "$P"; echo "btime 1000" > "$P/stat"
+  mkproc() { # <pid> <comm> <orca session id> <claude config dir|-> <starttime ticks> <args...>
+    local d=$P/$1 i; mkdir -p "$d"; echo "$2" > "$d/comm"
+    { printf 'ORCA_AGENT_SESSION_ID=%s\0' "$3"; [ "$4" = - ] || printf 'CLAUDE_CONFIG_DIR=%s\0' "$4"; printf 'SECRET=x\0'; } > "$d/environ"
+    : > "$d/cmdline"; for i in "${@:6}"; do printf '%s\0' "$i" >> "$d/cmdline"; done
+    echo "$1 ($2) S 1 1 1 0 -1 0 0 0 0 0 0 0 0 0 20 0 1 0 $5 0 0" > "$d/stat"
+  }
+  CC=$W/cc; mkdir -p "$CC/projects/-home-x"
+  mkproc 101 claude claude_w "$CC" 100 claude --resume=u-w   # workflow: lead, alive, started at 1001
+  mkproc 102 claude claude_o "$CC" 100 claude --resume u-o   # other: not a lead, has timers
+  mkproc 103 codex  codex_m - 100 codex                       # MAESTRO: lead, alive (codex)
+  tu() { printf '{"type":"assistant","timestamp":"%s","message":{"content":[{"type":"tool_use","name":"%s","input":%s}]}}\n' "$1" "$2" "$3"; }
+  { tu 1970-01-01T00:20:00Z CronCreate '{}'; tu 1970-01-01T00:20:01Z CronCreate '{}'; tu 1970-01-01T00:21:00Z CronDelete '{}'
+    tu 1970-01-01T00:22:00Z ScheduleWakeup '{"delaySeconds":1200}'; } > "$CC/projects/-home-x/u-o.jsonl"
+  tu 1970-01-01T00:00:05Z CronCreate '{}' > "$CC/projects/-home-x/u-w.jsonl"   # before its process started: gone
+  cat > "$W/agents.json" <<'J'
+{"ok":true,"result":{"agents":[
+ {"kind":"chat","agent":"claude","state":"done","title":"workflow","orcaSessionId":"claude_w"},
+ {"kind":"chat","agent":"codex","state":"done","title":"MAESTRO","orcaSessionId":"codex_m"},
+ {"kind":"chat","agent":"claude","state":"done","title":"other","orcaSessionId":"claude_o"},
+ {"kind":"chat","agent":"claude","state":"done","title":"planner","orcaSessionId":"claude_gone"},
+ {"kind":"terminal","agent":"claude","title":"workflow","orcaSessionId":"t1"}]}}
+J
+  lc() { python3 "$T/lead-chats.py" --agent-list "$W/agents.json" --proc "$P" --any-uid "$@"; }
+  out=$(lc --names maestro,workflow --now 1500); rc=$?
+  [ $rc = 1 ] && grep -q "lead chat 'workflow' alive: claude pid 101" <<<"$out" && grep -q "lead chat 'MAESTRO' alive: codex pid 103" <<<"$out" \
+    && ok "lead chats with a live provider process are alive (names in any case)" || bad "lead alive" "$rc $out"
+  grep -q "'other' has 1 live session cron" <<<"$out" && grep -q "'other' has a loop wake-up pending at 00:42 UTC" <<<"$out" \
+    && ok "a Claude chat's live session crons and pending loop wake-up are found" || bad "timers" "$out"
+  ! grep -q "'workflow' has" <<<"$out" && ok "tool calls from before the process started do not count" || bad "old timers" "$out"
+  ! grep -q -i "planner\|SECRET\|=x" <<<"$out" && ok "a chat without a provider process is not alive; no environment values printed" || bad "planner/secret" "$out"
+  out=$(lc --names maestro,workflow --now 5000); grep -q "loop wake-up" <<<"$out" && bad "past wake-up still pending" "$out" || ok "a passed loop wake-up no longer counts"
+  rm -rf "$P/101" "$P/102" "$P/103"; out=$(lc --names maestro,workflow --now 1500); rc=$?
+  [ $rc = 0 ] && [ -z "$out" ] && ok "nothing alive -> exit 0, no output" || bad "nothing alive" "$rc $out"
+  echo '{"ok":false}' > "$W/agents-bad.json"; out=$(python3 "$T/lead-chats.py" --agent-list "$W/agents-bad.json" --proc "$P" --names x); rc=$?
+  [ $rc = 2 ] && ok "agent list unavailable -> exit 2 (cannot tell)" || bad "agent list failure" "$rc $out"
+else
+  bad "python3 not installed"
+fi
+
+# ---- lead chats: notice, postponed, nudge, defer (deploy-leads.sh with a stub orca-ide)
+cat > "$W/bin/orca-stub" <<'EOF'
+#!/bin/bash
+printf '%s\n' "$*" >> "$STUB_LOG"
+case " $* " in *" --to ghost "*) exit 1 ;; esac
+exit 0
+EOF
+chmod +x "$W/bin/orca-stub"
+{
+  here=$T; ORCA_CLI=$W/bin/orca-stub; export STUB_LOG=$W/stub.log; dry=0
+  DEPLOY_NOTIFY_CHATS="maestro, workflow ,ghost"
+  # shellcheck source=deploy-leads.sh
+  . "$T/deploy-leads.sh"
+  OVH_LOG_FILE=$W/leads.log
+  lead_notice 1.4.287+overhedge.58.ga92cf728df 10 2>/dev/null
+  [ "$(grep -c -- 'chat send --to' "$STUB_LOG")" = 3 ] && grep -q -- "--to maestro --type status --subject Orca restart at .* UTC (build 58) --body .*install build 58 (1.4.287+overhedge.58.ga92cf728df).*re-arm" "$STUB_LOG" \
+    && ok "notice goes to every lead name (trimmed) with when, what and the build" || bad "notice" "$(cat "$STUB_LOG")"
+  grep -q "message to chat 'ghost'.*not sent, exit 1" "$W/leads.log" && ok "a lead name that cannot be reached is logged, not fatal" || bad "ghost" "$(cat "$W/leads.log")"
+  : > "$STUB_LOG"; lead_nudge 1.4.287+overhedge.58.ga92cf728df 2>/dev/null
+  grep -q -- "--to workflow .*--body Orca restarted for build 58 (1.4.287+overhedge.58.ga92cf728df); your timers/loops are gone, re-arm them." "$STUB_LOG" \
+    && ok "after the restart each lead is told to re-arm its timers/loops" || bad "nudge" "$(cat "$STUB_LOG")"
+  : > "$STUB_LOG"; lead_postponed 1.4.287+overhedge.58.ga92cf728df 2>/dev/null
+  grep -q "postponed" "$STUB_LOG" && ok "a postponed restart is announced too" || bad "postponed" "$(cat "$STUB_LOG")"
+  : > "$STUB_LOG"; dry=1; lead_notice 1.4.287+overhedge.58.ga92cf728df 10 2>/dev/null
+  [ ! -s "$STUB_LOG" ] && grep -q "DRY-RUN: would send to chat 'maestro'" "$W/leads.log" && ok "--dry-run sends nothing" || bad "dry-run notice" "$(cat "$STUB_LOG")"
+  printf '#!/bin/sh\necho "lead chat x alive"\nexit 1\n' > "$W/bin/leads-alive"; chmod +x "$W/bin/leads-alive"
+  LEAD_CHATS_CMD=$W/bin/leads-alive
+  if lead_check; then bad "lead_check alive"; else rc=$?; [ $rc = 1 ] && [ "${lead_reasons[0]}" = "lead chat x alive" ] && ok "lead_check reports an alive lead (defer)" || bad "lead_check" "$rc ${lead_reasons[*]}"; fi
+  DEPLOY_NOTIFY_CHATS=""; lead_check && ok "no lead names configured -> nothing to check" || bad "empty names"
+}
+
 # ---- shellcheck
 if command -v shellcheck >/dev/null; then
-  if (cd "$T" && shellcheck -x gate.sh gate-inside.sh select-fixtures.sh gate-post-ci.sh deploy-pending.sh live-e2e.sh smoke.sh ci-build.sh fetch-and-verify.sh release.sh static-compare.sh lib.sh e2e/inside.sh e2e/claude-wrapper.sh tests/gate-tests.sh tests/run-gate-tests.sh) > "$W/sc.txt" 2>&1; then
+  if (cd "$T" && shellcheck -x gate.sh gate-inside.sh select-fixtures.sh gate-post-ci.sh deploy-pending.sh deploy.sh deploy-leads.sh live-e2e.sh smoke.sh ci-build.sh fetch-and-verify.sh release.sh static-compare.sh lib.sh e2e/inside.sh e2e/claude-wrapper.sh tests/gate-tests.sh tests/run-gate-tests.sh) > "$W/sc.txt" 2>&1; then
     ok "shellcheck clean"
   else bad "shellcheck" "$(head -30 "$W/sc.txt")"; fi
 else

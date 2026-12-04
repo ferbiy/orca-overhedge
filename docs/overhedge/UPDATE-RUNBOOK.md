@@ -495,28 +495,62 @@ unless `sync-ci.sh` shows a real difference (then stop and report it instead).
 
 ## 5. Deploy policy (one switch)
 
-A restart of `orca-serve` cuts any UI chat that is mid-turn (Claude chat processes are children of
-orcad and stop; they resume on the next message, but the running turn is lost). Terminals and the
-agents in them survive (`KillMode=process`; the PTY daemon outlives orcad).
+A restart of `orca-serve` ends every chat's provider process (Claude, Codex), idle or not: under
+`orca serve` chat providers run directly under the service and are stopped on quit (Orca keeps
+them alive across a restart only on the desktop, through the terminal daemon). A chat with work in
+flight is continued automatically after the restart; an idle chat is not, and every timer or loop
+inside it (session crons, `/loop` wake-ups) is gone. The conversation stays and resumes on the next
+message. Terminals and the agents in them survive (`KillMode=process`; the PTY daemon outlives
+orcad). Linger (`loginctl enable-linger ubuntu`) would only move the terminal daemon into its own
+user scope; it does not keep chats alive. It is off; nobody enables it without the founder.
 
 `DEPLOY_POLICY` in `~/overhedge-build/update.conf`:
 
 | Value | Behavior | Trade-off |
 |---|---|---|
-| `confirm` | build + verify automatically; deploy only after `~/overhedge-build/scripts/approve.sh`, then at the next 15-minute slot when no UI chat is busy | safest; needs the founder every time, so the server lags until he acts |
-| `night-idle` (**recommended, active**) | deploy automatically between `DEPLOY_WINDOW_START` and `DEPLOY_WINDOW_END` (02:00-06:00 Europe/Berlin), retrying every 15 min, only when `deploy.sh --check-only` reports no busy UI chat; if the window closes without a safe moment, report once and retry the next night | an overnight agent turn can postpone a deploy; never cuts a running turn |
+| `confirm` (**active since 2026-12-04**) | build + verify automatically; deploy only after `~/overhedge-build/scripts/approve.sh`, then at the next 15-minute slot when no UI chat is busy and no lead chat is alive | safest; needs the founder every time, so the server lags until he acts |
+| `night-idle` | deploy automatically between `DEPLOY_WINDOW_START` and `DEPLOY_WINDOW_END` (02:00-06:00 Europe/Berlin), retrying every 15 min, only when `deploy.sh --check-only` reports no busy UI chat; if the window closes without a safe moment, report once and retry the next night | an overnight agent turn can postpone a deploy; never cuts a running turn |
 | `always` | deploy at the next slot even if a UI chat is mid-turn (`--force`) | cuts turns; only for urgent fixes |
 | `off` | never deploy | builds pile up as pending |
 
-Why `night-idle`: every deploy is already gated by the stop conditions, the acceptance criteria and
-automatic rollback; the only remaining user-visible cost of a restart is a cut turn, which the idle
-check plus the night window avoid. `confirm` would leave the server several releases behind
-whenever the founder is busy.
+Why `confirm` now: on 2026-12-04 at 03:00 UTC a `night-idle` deploy of build 58 found no chat
+mid-turn and restarted orca-serve, which ended the lead chats (maestro, workflow) and their timers
+with no warning; they stayed down for 8 hours. The idle check could not see that: an idle lead
+waiting on its own timers is neither mid-turn nor using CPU.
 
 Busy = `orca-ide agent list` shows a chat in `working`, `blocked` or `waiting` (a pending question or
 permission prompt counts as busy), or a Claude chat process under the service used >= 30 CPU ticks
 (0.3 s) in a 10 s sample. Exit codes of `deploy.sh --check-only`: `0` safe, `3` busy, `4` not safe
 (service not healthy, `agent list` failing, sudo/pigz missing, apt running, < 10 GB free).
+
+### Lead chats (deploy.sh, `deploy-leads.sh`, `lead-chats.py`)
+
+- **Defer while leads live.** Busy also means: a chat named in `DEPLOY_NOTIFY_CHATS` (default
+  `maestro,workflow`, any case, its user-given name or title as `agent list` shows it) is *alive*:
+  some process of this user has `ORCA_AGENT_SESSION_ID=<that chat's orcaSessionId>` (its provider,
+  which the restart would end). Also busy: any Claude chat with a live timer or loop, read from its
+  own transcript (`<CLAUDE_CONFIG_DIR>/projects/*/<--resume id>.jsonl`), counting only tool calls
+  since its process started: more `CronCreate` than `CronDelete`, or a last `ScheduleWakeup`
+  (without `stop`) whose wake-up time has not passed. `deploy.sh --check-only` then exits 3 and
+  logs `LEAD: ...` lines; `night-idle` and `confirm` retry at the next slot. A lead check that
+  cannot run (agent list failing) also defers. `DEPLOY_DEFER_ON_LEADS=0` turns the deferral off
+  (notices stay). Leads are usually open, so in practice a deploy on orca-ide happens when a person
+  runs it with `--force` (or `DEPLOY_POLICY=always`, which passes `--force`).
+- **Pre-stop notice.** Before every restart, `--force` included, each lead chat gets
+  `orca-ide chat send --to <name> --type status`: what restarts, at what time (UTC), which build,
+  that its process and timers/loops end and the conversation and terminals stay. Then
+  `DEPLOY_NOTICE_GRACE_MIN` (default 10; `deploy.sh --grace <min>` for one run) passes, and the
+  busy check (chats mid-turn) runs again: busy and not `--force` -> the restart is postponed, the
+  leads are told, `RESULT=refused-busy`, exit 3. The notice may wake an idle lead; that is fine,
+  it has been told.
+- **Post-restart nudge.** After a successful restart (and after a rollback that restarted the old
+  build) each lead gets: "Orca restarted for build N (...); your timers/loops are gone, re-arm
+  them."
+- A name that is not open is refused by `chat send` and logged (`not sent, exit N`); it never stops
+  a deploy. Empty `DEPLOY_NOTIFY_CHATS` = no notices and no lead check. `--dry-run` sends nothing.
+- Manual deploy (the founder approved it): `~/overhedge-build/scripts/deploy.sh --force <deb>`
+  (in a terminal, not from a chat on orca-ide), or `approve.sh` with `DEPLOY_POLICY=confirm` when
+  the leads are closed.
 
 ## 6. Stop conditions (no deploy, `RESULT=stopped`, report the decision needed)
 
@@ -609,7 +643,8 @@ Prerequisites (set up by a human, once):
 3. Our package installed by hand the first time (OVERHEDGE-ORCA-INSTALL.md), and its deb kept in
    the host's `~/overhedge-build/artifacts/` (or official, which `deploy.sh` can re-download), so a
    rollback target exists.
-4. The tooling on the host: `~/overhedge-build/scripts/deploy.sh` and `lib.sh` (copy them from
+4. The tooling on the host: `~/overhedge-build/scripts/deploy.sh`, `deploy-leads.sh`,
+   `lead-chats.py` and `lib.sh` (copy them from
    orca-ide with scp; timers run on orca-ide only). After every change of `deploy.sh`, copy it to the
    hosts again.
    Then `~/overhedge-build/scripts/deploy.sh --check-only` on the host must print `SAFE` or `BUSY`.
