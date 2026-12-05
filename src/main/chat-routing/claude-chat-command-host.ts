@@ -6,6 +6,8 @@ import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wi
 import { orcaNotices } from '../native-chat/agent-session-wire/orca-commands/structured-agent-session-orca-notice'
 import type { StructuredAgentSessionCaller } from '../native-chat/agent-session-wire/host/structured-agent-session-host-types'
 import type { ClaudeChatCommandHost } from './claude-chat-command-guard'
+import { claudeChatStatusLine } from './claude-chat-status'
+import { readClaudeChatStatus } from './claude-chat-status-rpc'
 
 const FAST_MODE_OPTION = 'fastMode'
 
@@ -28,6 +30,10 @@ export function claudeChatCommandHost(
     rename: async (sessionId, name) =>
       (await host.setUserConversationName(sessionId, name, 'rename')) !== null,
     regenerateName: (sessionId) => host.regenerateConversationName(sessionId),
+    panelText: async (sessionId, name) =>
+      name === 'status'
+        ? claudeChatStatusLine(await readClaudeChatStatus(host, sessionId))
+        : undefined,
     fastMode: (sessionId) => record(sessionId)?.options?.[FAST_MODE_OPTION] === 'true',
     setFastMode: async (sessionId, clientOperationId, on) => {
       const fence = record(sessionId)?.lease.runtimeFence

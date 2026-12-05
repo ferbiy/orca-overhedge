@@ -46,6 +46,9 @@ export type ClaudeChatCommandHost = {
   ) => Promise<Notice | null>
   rename: (sessionId: string, name: string) => Promise<boolean>
   regenerateName: (sessionId: string) => boolean
+  /** The text row for a command Orca has a desktop panel for (`/status`), where no panel opens:
+   *  the phone, or an older desktop. Undefined keeps the pointer row. */
+  panelText?: (sessionId: string, name: string) => Promise<string | undefined>
   fastMode: (sessionId: string) => boolean
   setFastMode: (
     sessionId: string,
@@ -142,7 +145,15 @@ function plan(
   }
   const entry = claudeTuiOnlyCommandToIntercept(command.name, host.catalog(sessionId))
   return entry
-    ? { kind: 'answer', run: async () => ({ text: claudeTuiOnlyNotice(command.name, entry) }) }
+    ? {
+        kind: 'answer',
+        run: async () => ({
+          text:
+            (entry.panel
+              ? await host.panelText?.(sessionId, entry.name).catch(() => undefined)
+              : undefined) ?? claudeTuiOnlyNotice(command.name, entry)
+        })
+      }
     : null
 }
 

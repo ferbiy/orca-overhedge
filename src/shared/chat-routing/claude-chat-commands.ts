@@ -14,6 +14,9 @@ export type ClaudeTuiOnlyCommand = {
   destination: string | null
   /** Listed in the `/` menu with this short pointer, as "Not in chat: <menu>". */
   menu?: string
+  /** Orca has its own panel for it (Option B): the desktop opens the panel, and the `/` menu shows
+   *  this description instead of "Not in chat". */
+  panel?: string
 }
 
 const NO_ORCA_EQUIVALENT = null
@@ -29,7 +32,8 @@ export const CLAUDE_TUI_ONLY_COMMANDS: readonly ClaudeTuiOnlyCommand[] = [
     name: 'status',
     destination:
       "The chat header shows this chat's model, account and Remote Control, and Settings > Accounts shows the Claude accounts.",
-    menu: 'see the chat header and Settings > Accounts'
+    menu: 'see the chat header and Settings > Accounts',
+    panel: "Show this chat's Claude version, model, account, folder and MCP servers"
   },
   {
     name: 'permissions',
@@ -195,8 +199,21 @@ export function parseChatSlashCommand(text: string): { name: string; argument: s
 }
 
 /** The menu row Orca adds for a listed TUI-only command. */
+const PANEL_DESCRIPTIONS: ReadonlySet<string> = new Set(
+  CLAUDE_TUI_ONLY_COMMANDS.flatMap((entry) => (entry.panel ? [entry.panel] : []))
+)
+
+/** A menu row Orca adds for a listed TUI-only command ("Not in chat", or its panel's row). */
 export function isNotInChatRow(row: { description?: string }): boolean {
-  return row.description?.startsWith(NOT_IN_CHAT_PREFIX) === true
+  return (
+    row.description?.startsWith(NOT_IN_CHAT_PREFIX) === true ||
+    (row.description !== undefined && PANEL_DESCRIPTIONS.has(row.description))
+  )
+}
+
+/** The `/` menu description Orca gives a listed TUI-only command. */
+export function claudeTuiOnlyMenuDescription(entry: ClaudeTuiOnlyCommand): string | undefined {
+  return entry.panel ?? (entry.menu ? NOT_IN_CHAT_PREFIX + entry.menu : undefined)
 }
 
 /** Drift guard: intercept only a known TUI-only command the session's own catalog lacks. An
@@ -282,9 +299,11 @@ export type OverhedgeClaudeChatAlias =
   | { kind: 'fork' }
   | { kind: 'fork-with-text' }
   | { kind: 'rewind' }
+  | { kind: 'panel'; panel: string }
 
 /** `/branch` is Orca's fork (which takes no name); `/rewind`, `/checkpoint` and `/undo` open the
- *  latest message's rewind. Null for every other draft. */
+ *  latest message's rewind; a command Orca has a panel for (`/status`) opens it. Null for every
+ *  other draft. */
 export function overhedgeClaudeChatAlias(draft: string): OverhedgeClaudeChatAlias | null {
   const command = parseChatSlashCommand(draft)
   if (!command) {
@@ -293,7 +312,11 @@ export function overhedgeClaudeChatAlias(draft: string): OverhedgeClaudeChatAlia
   if (command.name === 'branch') {
     return command.argument === '' ? { kind: 'fork' } : { kind: 'fork-with-text' }
   }
-  return findClaudeTuiOnlyCommand(command.name)?.name === 'rewind' ? { kind: 'rewind' } : null
+  const entry = findClaudeTuiOnlyCommand(command.name)
+  if (entry?.name === 'rewind') {
+    return { kind: 'rewind' }
+  }
+  return entry?.panel ? { kind: 'panel', panel: entry.name } : null
 }
 
 type RewindButton = {

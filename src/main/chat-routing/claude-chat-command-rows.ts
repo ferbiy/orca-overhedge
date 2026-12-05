@@ -7,20 +7,14 @@ import type { AgentSessionSlashCommand } from '../../shared/agent-session/agent-
 import {
   CLAUDE_HIDDEN_CATALOG_COMMANDS,
   CLAUDE_TUI_ONLY_COMMANDS,
-  NOT_IN_CHAT_PREFIX
+  claudeTuiOnlyMenuDescription
 } from '../../shared/chat-routing/claude-chat-commands'
 
 const NOT_IN_CHAT_ROWS: readonly AgentSessionSlashCommand[] = CLAUDE_TUI_ONLY_COMMANDS.flatMap(
-  (entry) =>
-    entry.menu
-      ? [
-          {
-            name: entry.name,
-            kind: 'command' as const,
-            description: NOT_IN_CHAT_PREFIX + entry.menu
-          }
-        ]
-      : []
+  (entry) => {
+    const description = claudeTuiOnlyMenuDescription(entry)
+    return description ? [{ name: entry.name, kind: 'command' as const, description }] : []
+  }
 )
 
 // Same catalog in, same array out, so readers that compare by identity see no change.

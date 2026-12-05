@@ -210,3 +210,23 @@ describe('/fast', () => {
     ])
   })
 })
+
+describe('commands Orca has a panel for', () => {
+  it("answers /status from a phone or older desktop with the chat's status line", async () => {
+    const panelText = vi.fn(async () => 'Claude Code 2.1.333 \u00b7 model opus.')
+    const { host, notices } = fakeHost({ panelText })
+    await run(host, send('/status'))
+    expect(panelText).toHaveBeenCalledWith(CHAT, 'status')
+    expect(notices[0]?.text).toBe('Claude Code 2.1.333 \u00b7 model opus.')
+  })
+
+  it('falls back to the pointer row when the status cannot be read', async () => {
+    const { host, notices } = fakeHost({
+      panelText: async () => {
+        throw new Error('no record')
+      }
+    })
+    await run(host, send('/status'))
+    expect(notices[0]?.text).toMatch(/^\/status only works in Claude Code's terminal screen/)
+  })
+})
