@@ -1516,6 +1516,28 @@ command is sent and the chat's host answers it as text. All panels open in one d
   `OverhedgeClaudeHooksView.tsx`, `OverhedgeClaudeHooks.fixture.tsx`; the panels host gained
   `usePanelRead` (shared by `/memory` and `/hooks`); `rpc-params-catalog.generated.ts` regenerated.
 
+### /add-dir (branch `overhedge/slash-b-add-dir`, stacked on `overhedge/slash-b-hooks`)
+
+- The folders Claude may read and edit in the chat besides its own: the ones added for this chat
+  (with Remove), the ones Orca sets at launch (attachments, visuals; listed, not removable), and a
+  field to add a folder by its full path on the chat's computer (`/add-dir <path>` fills it). Phone
+  and older desktops: `/add-dir <path>` adds the folder on the server and answers with what
+  happened; bare `/add-dir` lists them.
+- How: Orca hands the chat's list to its running Claude with `apply_flag_settings`
+  `{ permissions: { additionalDirectories: [...] } }`. Probed on Claude Code 2.1.333: it takes
+  effect at once (the next `system/init` reports it), deep-merges with the launch `--settings`
+  (other flag settings stay; a later fast-mode change keeps the folders), a new list replaces the
+  old one (so Remove works), and no settings file is written (`~/.claude/settings.json` was
+  checked unchanged). The list is kept in Orca's own `<userData>/overhedge-chat-folders.json`,
+  keyed by the chat's /clear root like the account pins, and handed to every new Claude process
+  of the chat when Orca publishes it (`claude-chat-status-sessions.ts`). Paths must be absolute and
+  existing folders on the chat's host; the chat's own folder and repeats are refused.
+- `agentSession.claudeFolders` (new RPC: `list`, `add`, `remove`) answers on the chat's host.
+- Files: `claude-chat-folders{,-rpc}.ts` (+ test), `claude-chat-folder-store.ts`,
+  `overhedge-claude-folders-params.ts`, `OverhedgeClaudeFoldersView.tsx`,
+  `OverhedgeClaudeFolders.fixture.tsx`; the panel alias carries the typed argument; the guard's
+  `panelText` gets the argument; `rpc-params-catalog.generated.ts` regenerated.
+
 ## Build a commit
 
 Workflow: `.github/workflows/overhedge-server-deb.yml` (Actions tab: "Overhedge server deb").
