@@ -8,7 +8,11 @@ import {
   claudeStatusPanelSupported,
   resetClaudeStatusClientForTests
 } from './claude-status-client'
-import { claudePanelTarget, closeOverhedgeClaudePanel } from './claude-panels-open'
+import {
+  claudePanelTarget,
+  closeOverhedgeClaudePanel,
+  subscribeForTests
+} from './claude-panels-open'
 import { overhedgeClaudePanelOpener } from './claude-panel-opener'
 
 const server = { kind: 'environment', environmentId: 'env-1' } as const
