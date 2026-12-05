@@ -86,7 +86,8 @@ export function claudeExportName(raw: string): string | null {
   if (
     !name ||
     name.length > OVERHEDGE_CLAUDE_EXPORT_NAME_MAX ||
-    /[/\\:\u0000]/.test(name) ||
+    /[/\\:]/.test(name) ||
+    name.includes(String.fromCharCode(0)) ||
     name.startsWith('.')
   ) {
     return null
