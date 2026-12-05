@@ -84,7 +84,7 @@ function SourceRow({
       ? t('overhedge.claudePanels.hooks.sourceError', "Couldn't read it: {{value0}}", {
           value0: source.error
         })
-      : t('overhedge.claudePanels.hooks.sourceCount', '{{value0}} hooks', { value0: source.count })
+      : t('overhedge.claudePanels.hooks.sourceCount', 'Hooks: {{value0}}', { value0: source.count })
   return (
     <li className="flex min-w-0 flex-col items-start gap-2 py-2 @md:flex-row @md:justify-between">
       <div className="min-w-0 flex-1">

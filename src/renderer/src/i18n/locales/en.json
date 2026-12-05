@@ -15,7 +15,7 @@
         "scopePlugin": "Plugin {{value0}}",
         "scopeProject": "Project settings (shared)",
         "scopeUser": "Your account settings",
-        "sourceCount": "{{value0}} hooks",
+        "sourceCount": "Hooks: {{value0}}",
         "sourceError": "Couldn't read it: {{value0}}",
         "sourceMissing": "Not created yet",
         "sources": "Where hooks are set",
