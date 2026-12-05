@@ -249,7 +249,8 @@ describe('panels (Option B)', () => {
     expect(overhedgeClaudeChatAlias('/status')).toEqual({ kind: 'panel', panel: 'status' })
     expect(overhedgeClaudeChatAlias('/help')).toEqual({ kind: 'panel', panel: 'help' })
     expect(overhedgeClaudeChatAlias('/memory')).toEqual({ kind: 'panel', panel: 'memory' })
-    expect(overhedgeClaudeChatAlias('/hooks')).toBeNull()
+    expect(overhedgeClaudeChatAlias('/hooks')).toEqual({ kind: 'panel', panel: 'hooks' })
+    expect(overhedgeClaudeChatAlias('/permissions')).toBeNull()
   })
 
   it("lists /status with its panel's description instead of Not in chat", () => {
@@ -257,7 +258,7 @@ describe('panels (Option B)', () => {
     const description = claudeTuiOnlyMenuDescription(status)
     expect(description).not.toMatch(/^Not in chat/)
     expect(isNotInChatRow({ description })).toBe(true)
-    expect(claudeTuiOnlyMenuDescription(findClaudeTuiOnlyCommand('hooks')!)).toMatch(
+    expect(claudeTuiOnlyMenuDescription(findClaudeTuiOnlyCommand('permissions')!)).toMatch(
       /^Not in chat: /
     )
     expect(claudeTuiOnlyMenuDescription(findClaudeTuiOnlyCommand('vim')!)).toBeUndefined()

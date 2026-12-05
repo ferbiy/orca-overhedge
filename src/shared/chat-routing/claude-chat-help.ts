@@ -53,6 +53,7 @@ export const ORCA_CHAT_COMMANDS: readonly {
   { name: 'status', description: "Show this chat's Claude version, model, account and folder" },
   { name: 'help', description: 'Show every command this chat can run' },
   { name: 'memory', description: 'Show the CLAUDE.md files and auto memory Claude reads here' },
+  { name: 'hooks', description: 'Show the hooks Claude runs here, by event' },
   { name: 'resume', description: 'Open Session History', argumentHint: '[search]' },
   { name: 'fork', description: 'Fork this chat from its latest response' },
   { name: 'branch', description: 'Fork this chat (Claude Code spelling of /fork)' },

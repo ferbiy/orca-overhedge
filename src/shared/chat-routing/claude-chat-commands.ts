@@ -45,8 +45,9 @@ export const CLAUDE_TUI_ONLY_COMMANDS: readonly ClaudeTuiOnlyCommand[] = [
   {
     name: 'hooks',
     destination:
-      'Hooks live in the hooks section of your Claude Code settings.json files (~/.claude/settings.json, .claude/settings.json); Orca has no hooks view yet.',
-    menu: 'edit the hooks in settings.json'
+      'Hooks live in the hooks section of your Claude Code settings.json files (~/.claude/settings.json, .claude/settings.json); on the desktop /hooks lists them.',
+    menu: 'edit the hooks in settings.json',
+    panel: 'Show the hooks Claude runs here, by event'
   },
   {
     name: 'memory',
