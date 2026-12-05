@@ -1478,6 +1478,28 @@ command is sent and the chat's host answers it as text. All panels open in one d
   guard's host answers `panelText('help')`. No new upstream file touched (the `/status` slots
   carry it).
 
+### /memory (branch `overhedge/slash-b-memory`, stacked on `overhedge/slash-b-help`)
+
+- Read-only, like Claude Code's `/memory` list: the CLAUDE.md files Claude reads for the chat, in
+  its reading order (managed, the account's own in its config folder, every CLAUDE.md in the
+  folders above the chat's folder, the project's CLAUDE.md and .claude/CLAUDE.md, CLAUDE.local.md),
+  each with scope, size, last change and a collapsible preview of its first 4 KB, then Claude's auto
+  memory notes (MEMORY.md first, up to 50, the folder as the running Claude reports it in
+  `system/init` `memory_paths.auto`). Files that would go in the project but don't exist yet are
+  listed as "Not created yet"; managed, folder-above and .claude/CLAUDE.md only when present.
+- "Open in editor" opens the file in Orca's editor on the chat's host, through the chat file-link
+  opener (`openDetectedFilePath`, explicit editor destination); a file that can't open says so in a
+  toast. Nothing is written by Orca: editing happens in the editor, by the user.
+- `agentSession.claudeMemory` (new RPC, `workspace` permission, read-only: stat and the first 4 KB)
+  answers on the chat's host; registered with `agentSession.claudeStatus` (no new upstream slot).
+  Hosts answering `method_not_found` are remembered per method (`claude-panel-read.ts`, now also
+  behind `/status`). Phone and older desktops get a line listing the files in use.
+- Drift guard for all panels: a session's own command named like a panel (a user's /memory, or a
+  newer Claude Code running it) runs as itself on desktop, and `/help` lists it as the session's.
+- Files: `claude-chat-memory{,-rpc}.ts` (+ test), `overhedge-claude-memory-params.ts`,
+  `OverhedgeClaudeMemoryView.tsx`, `claude-memory-open.ts`, `claude-panel-read.ts`,
+  `OverhedgeClaudeMemory.fixture.tsx`; `rpc-params-catalog.generated.ts` regenerated.
+
 ## Build a commit
 
 Workflow: `.github/workflows/overhedge-server-deb.yml` (Actions tab: "Overhedge server deb").
