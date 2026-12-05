@@ -54,6 +54,11 @@ export const ORCA_CHAT_COMMANDS: readonly {
   { name: 'help', description: 'Show every command this chat can run' },
   { name: 'memory', description: 'Show the CLAUDE.md files and auto memory Claude reads here' },
   { name: 'hooks', description: 'Show the hooks Claude runs here, by event' },
+  {
+    name: 'add-dir',
+    description: 'Let Claude read and edit another folder in this chat',
+    argumentHint: '[full path]'
+  },
   { name: 'resume', description: 'Open Session History', argumentHint: '[search]' },
   { name: 'fork', description: 'Fork this chat from its latest response' },
   { name: 'branch', description: 'Fork this chat (Claude Code spelling of /fork)' },

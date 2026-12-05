@@ -249,6 +249,11 @@ describe('panels (Option B)', () => {
     expect(overhedgeClaudeChatAlias('/status')).toEqual({ kind: 'panel', panel: 'status' })
     expect(overhedgeClaudeChatAlias('/help')).toEqual({ kind: 'panel', panel: 'help' })
     expect(overhedgeClaudeChatAlias('/memory')).toEqual({ kind: 'panel', panel: 'memory' })
+    expect(overhedgeClaudeChatAlias('/add-dir  /w/docs ')).toEqual({
+      kind: 'panel',
+      panel: 'add-dir',
+      argument: '/w/docs'
+    })
     expect(overhedgeClaudeChatAlias('/hooks')).toEqual({ kind: 'panel', panel: 'hooks' })
     expect(overhedgeClaudeChatAlias('/permissions')).toBeNull()
   })

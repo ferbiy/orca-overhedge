@@ -242,3 +242,14 @@ describe('/help where no panel opens', () => {
     expect(notices[0]?.text).toBe('Orca: /model, /effort.')
   })
 })
+
+describe('/add-dir where no panel opens', () => {
+  it('hands the typed path to the host and answers with what happened', async () => {
+    const panelText = vi.fn(async () => 'Claude can now read and edit /w/docs in this chat.')
+    const { host, notices } = fakeHost({ panelText })
+    await run(host, send('/add-dir /w/docs'))
+    expect(panelText).toHaveBeenCalledWith(CHAT, 'add-dir', '/w/docs')
+    expect(notices[0]?.text).toBe('Claude can now read and edit /w/docs in this chat.')
+  })
+})
+

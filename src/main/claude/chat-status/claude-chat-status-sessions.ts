@@ -1,10 +1,18 @@
 // Overhedge: the live Claude process of each Claude chat, as `/status` reads it. Published next to
 // Remote Control's observer (claude-structured-start-ending.ts) and dropped when that process exits.
-// Only the facts below are read; nothing here talks to Claude.
+// Only the facts below are read; the one thing said to Claude is the chat's /add-dir folders.
+import { canonicalClaudeChatId } from '../../claude-accounts/chat-pins/claude-chat-account-pins'
+import { claudeChatFolderStore } from './claude-chat-folder-store'
 
 export type ClaudeChatStatusSession = {
   providerSessionId: string
-  connection: { exited?: Promise<unknown> }
+  connection: {
+    exited?: Promise<unknown>
+    applyFlagSettings?: (
+      settings: { permissions: { additionalDirectories: string[] } },
+      options?: { timeoutMs?: number }
+    ) => Promise<void>
+  }
   initialization: {
     /** Resolves to the `initialize` reply (`initialization`) and the first `system/init` (`init`). */
     facts?: Promise<{ init: { message: Record<string, unknown> } | null; initialization: unknown }>
@@ -14,6 +22,7 @@ export type ClaudeChatStatusSession = {
 }
 
 const sessions = new Map<string, ClaudeChatStatusSession>()
+const REAPPLY_TIMEOUT_MS = 10_000
 
 export function observeClaudeChatStatusSession(
   sessionId: string,
@@ -26,6 +35,25 @@ export function observeClaudeChatStatusSession(
     }
   }
   void session.connection.exited?.then(forget, forget)
+  reapplyChatFolders(sessionId, session)
+}
+
+/** A (re)started Claude gets the folders `/add-dir` gave its chat. Best effort: on failure the
+ *  chat's /add-dir panel still lists them and adding one again applies the whole list. */
+function reapplyChatFolders(sessionId: string, session: ClaudeChatStatusSession): void {
+  try {
+    const folders = claudeChatFolderStore().get(canonicalClaudeChatId(sessionId))
+    if (folders.length > 0 && session.connection.applyFlagSettings) {
+      void session.connection
+        .applyFlagSettings(
+          { permissions: { additionalDirectories: folders } },
+          { timeoutMs: REAPPLY_TIMEOUT_MS }
+        )
+        .catch(() => undefined)
+    }
+  } catch {
+    // No readable folder record (or none yet): nothing to hand over.
+  }
 }
 
 export function liveClaudeChatStatusSession(

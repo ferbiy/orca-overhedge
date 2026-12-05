@@ -14,6 +14,7 @@ import {
 import { claudeChatStatusFrom, liveClaudeChatStatusFacts } from './claude-chat-status'
 import { CLAUDE_CHAT_MEMORY_METHODS } from './claude-chat-memory-rpc'
 import { CLAUDE_CHAT_HOOKS_METHODS } from './claude-chat-hooks-rpc'
+import { CLAUDE_CHAT_FOLDERS_METHODS } from './claude-chat-folders-rpc'
 
 export const CLAUDE_CHAT_STATUS_ONLY_CLAUDE = '/status is available in Claude chats only.'
 
@@ -55,5 +56,6 @@ export const CLAUDE_CHAT_STATUS_METHODS = [
   }),
   // The other Claude Code panels' reads ride on the same registration.
   ...CLAUDE_CHAT_MEMORY_METHODS,
-  ...CLAUDE_CHAT_HOOKS_METHODS
+  ...CLAUDE_CHAT_HOOKS_METHODS,
+  ...CLAUDE_CHAT_FOLDERS_METHODS
 ]

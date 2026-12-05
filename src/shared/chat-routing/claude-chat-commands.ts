@@ -78,8 +78,9 @@ export const CLAUDE_TUI_ONLY_COMMANDS: readonly ClaudeTuiOnlyCommand[] = [
   {
     name: 'add-dir',
     destination:
-      'An Orca chat works in its workspace folder. Open the other folder as its own workspace, or run claude --add-dir <path> in a terminal.',
-    menu: 'open the folder as a workspace'
+      'Send /add-dir <full path> to let Claude read and edit that folder in this chat; on the desktop /add-dir opens the list.',
+    menu: 'open the folder as a workspace',
+    panel: 'Let Claude read and edit another folder in this chat'
   },
   {
     name: 'branch',
@@ -302,7 +303,7 @@ export type OverhedgeClaudeChatAlias =
   | { kind: 'fork' }
   | { kind: 'fork-with-text' }
   | { kind: 'rewind' }
-  | { kind: 'panel'; panel: string }
+  | { kind: 'panel'; panel: string; argument?: string }
 
 /** `/branch` is Orca's fork (which takes no name); `/rewind`, `/checkpoint` and `/undo` open the
  *  latest message's rewind; a command Orca has a panel for (`/status`) opens it. Null for every
@@ -319,7 +320,12 @@ export function overhedgeClaudeChatAlias(draft: string): OverhedgeClaudeChatAlia
   if (entry?.name === 'rewind') {
     return { kind: 'rewind' }
   }
-  return entry?.panel ? { kind: 'panel', panel: entry.name } : null
+  if (!entry?.panel) {
+    return null
+  }
+  return command.argument
+    ? { kind: 'panel', panel: entry.name, argument: command.argument }
+    : { kind: 'panel', panel: entry.name }
 }
 
 type RewindButton = {

@@ -12,6 +12,8 @@ import { readClaudeChatMemory } from './claude-chat-memory-rpc'
 import { claudeMemoryLine } from './claude-chat-memory'
 import { readClaudeChatHooks } from './claude-chat-hooks-rpc'
 import { claudeHooksLine } from './claude-chat-hooks'
+import { claudeChatFolders } from './claude-chat-folders-rpc'
+import { claudeFoldersLine } from './claude-chat-folders'
 import { claudeHelpEntries, claudeHelpLine } from '../../shared/chat-routing/claude-chat-help'
 
 const FAST_MODE_OPTION = 'fastMode'
@@ -36,7 +38,15 @@ export function claudeChatCommandHost(
     rename: async (sessionId, name) =>
       (await host.setUserConversationName(sessionId, name, 'rename')) !== null,
     regenerateName: (sessionId) => host.regenerateConversationName(sessionId),
-    panelText: async (sessionId, name) => {
+    panelText: async (sessionId, name, argument) => {
+      if (name === 'add-dir') {
+        const folders = await claudeChatFolders(host, {
+          sessionId,
+          action: argument ? 'add' : 'list',
+          ...(argument ? { path: argument } : {})
+        })
+        return folders.message ?? claudeFoldersLine(folders)
+      }
       if (name === 'status') {
         return claudeChatStatusLine(await readClaudeChatStatus(host, sessionId))
       }
