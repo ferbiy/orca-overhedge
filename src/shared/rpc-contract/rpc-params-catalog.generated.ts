@@ -793,6 +793,7 @@ import {
 } from './orchestration/orchestration-worker-release-schemas-params'
 import { WorkerStartParams } from './orchestration/orchestration-worker-start-params'
 import { WorkerDispatchParams as WorkerDispatchParamsOfOrchestrationWorkerStopParams } from './orchestration/orchestration-worker-stop-params'
+import { OverhedgeClaudeStatusParams } from './overhedge-claude-status-params'
 import { OverhedgeRemoteControlParams } from './overhedge-remote-control-params'
 import { OverhedgeUsageRangeParams } from './overhedge-usage-range-params'
 import {
@@ -1264,6 +1265,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.backgroundCommand': BackgroundCommandParams,
   'agentSession.cancel': CancelParams,
   'agentSession.cancelUsageLimitContinue': CancelUsageLimitContinueParams,
+  'agentSession.claudeStatus': OverhedgeClaudeStatusParams,
   'agentSession.close': OptionsParams,
   'agentSession.commands': OptionsParams,
   'agentSession.continuationContext': ContinuationContextParams,
