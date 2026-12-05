@@ -1,5 +1,32 @@
 {
   "overhedge": {
+    "claudePanels": {
+      "status": {
+        "account": "Account",
+        "chosen": "chosen: {{value0}}",
+        "claudeSession": "Claude session",
+        "configDir": "Config folder",
+        "cwd": "Folder",
+        "description": "What Claude Code's /status shows for this chat.",
+        "effort": "effort {{value0}}",
+        "extraFolders": "Extra folders",
+        "fast": "Fast mode",
+        "loading": "Reading this chat's status...",
+        "manageMcp": "Manage MCP servers",
+        "mcp": "MCP servers",
+        "model": "Model",
+        "noMcp": "No MCP servers reported.",
+        "notRunning": "Claude isn't running in this chat. It starts with your next message; until then this shows what Orca has chosen for it.",
+        "orcaAccount": "Orca account: {{value0}}",
+        "orcaChat": "Orca chat",
+        "outputStyle": "Output style",
+        "permissionMode": "Permission mode",
+        "title": "Status",
+        "unreachable": "Couldn't read the status: {{value0}}",
+        "unsupported": "The computer this chat runs on has an Orca without this panel. Send /status again to send it there instead.",
+        "version": "Claude Code"
+      }
+    },
     "slashCommands": {
       "branchTakesNoName": "Send /branch on its own: Orca's fork has no name. Rename the new chat afterwards.",
       "rewindNothing": "There is no message to rewind to yet."
