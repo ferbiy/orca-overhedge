@@ -37,7 +37,9 @@ function Row({
 }
 
 function joined(parts: readonly (string | undefined | false)[]): string {
-  return parts.filter((part): part is string => typeof part === 'string' && part.length > 0).join(' \u00b7 ')
+  return parts
+    .filter((part): part is string => typeof part === 'string' && part.length > 0)
+    .join(' \u00b7 ')
 }
 
 function McpServers({
@@ -208,7 +210,7 @@ export function OverhedgeClaudeStatusView({
       : view.kind === 'unsupported'
         ? t(
             'overhedge.claudePanels.status.unsupported',
-            "The computer this chat runs on has an Orca without this panel. Send /status again to send it there instead."
+            'The computer this chat runs on has an Orca without this panel. Send /status again to send it there instead.'
           )
         : t('overhedge.claudePanels.status.unreachable', "Couldn't read the status: {{value0}}", {
             value0: view.error

@@ -44,7 +44,9 @@ describe('withClaudeChatCommandRows', () => {
   })
 
   it("gives a command Orca has a panel for its panel's description", () => {
-    const status = withClaudeChatCommandRows('claude', catalog)!.find((row) => row.name === 'status')
+    const status = withClaudeChatCommandRows('claude', catalog)!.find(
+      (row) => row.name === 'status'
+    )
     expect(status?.description).toBe(
       "Show this chat's Claude version, model, account, folder and MCP servers"
     )

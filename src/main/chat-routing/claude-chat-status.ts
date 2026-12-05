@@ -144,7 +144,9 @@ export function claudeChatStatusLine(status: OverhedgeClaudeStatus): string {
     status.running
       ? `Claude Code ${status.version ?? '(version unknown)'}`
       : "Claude isn't running in this chat (it starts with the next message)",
-    status.model ?? status.chosenModel ? `model ${status.model ?? status.chosenModel}` : undefined,
+    (status.model ?? status.chosenModel)
+      ? `model ${status.model ?? status.chosenModel}`
+      : undefined,
     status.effort ? `effort ${status.effort}` : undefined,
     status.fastMode ? 'Fast mode on' : undefined,
     status.permissionMode ? `mode ${status.permissionMode}` : undefined,

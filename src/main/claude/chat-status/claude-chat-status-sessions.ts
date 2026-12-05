@@ -28,7 +28,9 @@ export function observeClaudeChatStatusSession(
   void session.connection.exited?.then(forget, forget)
 }
 
-export function liveClaudeChatStatusSession(sessionId: string): ClaudeChatStatusSession | undefined {
+export function liveClaudeChatStatusSession(
+  sessionId: string
+): ClaudeChatStatusSession | undefined {
   return sessions.get(sessionId)
 }
 

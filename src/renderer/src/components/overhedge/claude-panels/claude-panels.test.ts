@@ -8,10 +8,7 @@ import {
   claudeStatusPanelSupported,
   resetClaudeStatusClientForTests
 } from './claude-status-client'
-import {
-  claudePanelTarget,
-  closeOverhedgeClaudePanel
-} from './claude-panels-open'
+import { claudePanelTarget, closeOverhedgeClaudePanel } from './claude-panels-open'
 import { overhedgeClaudePanelOpener } from './claude-panel-opener'
 
 const server = { kind: 'environment', environmentId: 'env-1' } as const
@@ -36,7 +33,7 @@ describe('claude status client', () => {
     )
   })
 
-  it("remembers a host whose Orca predates the panel, and only that host", async () => {
+  it('remembers a host whose Orca predates the panel, and only that host', async () => {
     rpc.call.mockRejectedValue(Object.assign(new Error('nope'), { code: 'method_not_found' }))
     await expect(callClaudeStatus(server, 's')).resolves.toEqual({ kind: 'unsupported' })
     expect(claudeStatusPanelSupported(server)).toBe(false)
@@ -89,5 +86,4 @@ describe('overhedgeClaudePanelOpener', () => {
     await callClaudeStatus(server, 'chat-1')
     expect(overhedgeClaudePanelOpener({ ...transport })!('status')).toBe(false)
   })
-
 })

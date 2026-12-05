@@ -46,6 +46,9 @@ export const CLAUDE_CHAT_STATUS_METHODS = [
     permission: 'workspace',
     params: OverhedgeClaudeStatusParams,
     handler: async (params, ctx): Promise<OverhedgeClaudeStatus> =>
-      readClaudeChatStatus(requireStructuredSessionHost(ctx, params.sessionId, true), params.sessionId)
+      readClaudeChatStatus(
+        requireStructuredSessionHost(ctx, params.sessionId, true),
+        params.sessionId
+      )
   })
 ]
