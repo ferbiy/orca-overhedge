@@ -53,6 +53,7 @@ describe('claudeHelpEntries', () => {
     expect(group('vim')).toBe('terminal')
     expect(group('status')).toBe('orca')
     expect(group('help')).toBe('orca')
+    expect(group('hooks')).toBe('terminal')
     expect(group('heapdump')).toBeUndefined()
   })
 

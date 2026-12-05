@@ -8,6 +8,8 @@ import type { StructuredAgentSessionCaller } from '../native-chat/agent-session-
 import type { ClaudeChatCommandHost } from './claude-chat-command-guard'
 import { claudeChatStatusLine } from './claude-chat-status'
 import { readClaudeChatStatus } from './claude-chat-status-rpc'
+import { readClaudeChatMemory } from './claude-chat-memory-rpc'
+import { claudeMemoryLine } from './claude-chat-memory'
 import { claudeHelpEntries, claudeHelpLine } from '../../shared/chat-routing/claude-chat-help'
 
 const FAST_MODE_OPTION = 'fastMode'
@@ -35,6 +37,9 @@ export function claudeChatCommandHost(
     panelText: async (sessionId, name) => {
       if (name === 'status') {
         return claudeChatStatusLine(await readClaudeChatStatus(host, sessionId))
+      }
+      if (name === 'memory') {
+        return claudeMemoryLine(await readClaudeChatMemory(host, sessionId))
       }
       return name === 'help' ? claudeHelpLine(claudeHelpEntries(catalog(sessionId))) : undefined
     },

@@ -6,6 +6,7 @@ import type { AgentSessionSlashCommand } from '../agent-session/agent-session-wi
 import {
   CLAUDE_HIDDEN_CATALOG_COMMANDS,
   CLAUDE_TUI_ONLY_COMMANDS,
+  findClaudeTuiOnlyCommand,
   isNotInChatRow
 } from './claude-chat-commands'
 
@@ -51,6 +52,7 @@ export const ORCA_CHAT_COMMANDS: readonly {
   { name: 'mcp', description: "Manage this chat's MCP servers" },
   { name: 'status', description: "Show this chat's Claude version, model, account and folder" },
   { name: 'help', description: 'Show every command this chat can run' },
+  { name: 'memory', description: 'Show the CLAUDE.md files and auto memory Claude reads here' },
   { name: 'resume', description: 'Open Session History', argumentHint: '[search]' },
   { name: 'fork', description: 'Fork this chat from its latest response' },
   { name: 'branch', description: 'Fork this chat (Claude Code spelling of /fork)' },
@@ -75,7 +77,6 @@ export const ORCA_CHAT_COMMANDS: readonly {
   }
 ]
 
-const ORCA_NAMES = new Set(ORCA_CHAT_COMMANDS.map((command) => command.name))
 /** Catalog names that are Orca's under another spelling. */
 const ORCA_ALIASES = new Set(['remote-control', 'side'])
 
@@ -88,11 +89,16 @@ function byName(left: ClaudeHelpEntry, right: ClaudeHelpEntry): number {
 export function claudeHelpEntries(
   catalog: readonly ClaudeHelpCatalogRow[] | undefined
 ): ClaudeHelpEntry[] {
-  const entries: ClaudeHelpEntry[] = ORCA_CHAT_COMMANDS.map((command) => ({
-    ...command,
-    group: 'orca'
-  }))
-  const seen = new Set(ORCA_NAMES)
+  // Drift guard: a panel command the session itself reports (the user's own /memory, or a newer
+  // Claude Code running it) is the session's, so it is listed from the catalog below.
+  const sessionOwned = new Set(
+    (catalog ?? []).filter((row) => !isNotInChatRow(row)).map((row) => row.name)
+  )
+  const orca = ORCA_CHAT_COMMANDS.filter(
+    (command) => !(sessionOwned.has(command.name) && findClaudeTuiOnlyCommand(command.name)?.panel)
+  )
+  const entries: ClaudeHelpEntry[] = orca.map((command) => ({ ...command, group: 'orca' }))
+  const seen = new Set(orca.map((command) => command.name))
   for (const row of catalog ?? []) {
     const name = row.name
     if (seen.has(name) || ORCA_ALIASES.has(name) || CLAUDE_HIDDEN_CATALOG_COMMANDS.has(name)) {

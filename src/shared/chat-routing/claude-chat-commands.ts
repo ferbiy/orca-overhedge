@@ -52,7 +52,8 @@ export const CLAUDE_TUI_ONLY_COMMANDS: readonly ClaudeTuiOnlyCommand[] = [
     name: 'memory',
     destination:
       "Open CLAUDE.md (in this workspace, or ~/.claude/CLAUDE.md) in Orca's editor, or ask Claude to update it.",
-    menu: "edit CLAUDE.md in Orca's editor"
+    menu: "edit CLAUDE.md in Orca's editor",
+    panel: "Show the CLAUDE.md files and auto memory Claude reads here"
   },
   {
     name: 'export',
