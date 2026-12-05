@@ -1418,6 +1418,48 @@ from the session's own catalog (upstream). This adds what the CLI's terminal-onl
   (import + one more intercept, 2 lines), `structured-agent-session-command-reads.ts` (import +
   rows, 4 lines), `use-native-chat-composer-command-picker.ts` (import + aliases, 12 lines).
 
+## Claude Code panels (Option B)
+
+Orca's own panels for Claude Code's terminal-only commands (design:
+`decisions/slash-commands/research.md`, Option B), one branch each. They build on "Claude Code
+commands in the chat" (Option A): a command with a panel keeps its table entry, gets
+`panel: <menu description>` instead of "Not in chat", and the desktop composer opens the panel.
+Where no panel can open (the phone, an older desktop, or a host without the panel's RPC), the
+command is sent and the chat's host answers it as text. All panels open in one dialog host,
+`OverhedgeClaudePanelsHost` (mounted once in `App.tsx`), through `openOverhedgeClaudePanel`.
+
+### /status (branch `overhedge/slash-b-status`)
+
+- What Claude Code's `/status` shows, read-only: Claude Code version, model (the running one;
+  the chosen one, effort and Fast mode from Orca), permission mode, account (email, plan,
+  organization, provider as Claude signed in; the Orca-managed account below), folder and extra
+  folders, output style, Claude's session id, the Orca chat id, the config folder, and MCP
+  servers with their state as Claude reported them at start ("Manage MCP servers" opens Orca's
+  MCP panel, which is live). A chat at rest shows what Orca chose for it and says Claude starts
+  with the next message.
+- `agentSession.claudeStatus` (new RPC, `workspace` permission, read-only) answers on the chat's
+  own host (this computer or a paired server). It reads the live Claude process's `initialize`
+  reply and first `system/init` frame, kept in `src/main/claude/chat-status/` (published next to
+  Remote Control's observer, dropped when the process exits), and the chat's record.
+- Desktop: `/status` opens the panel. A host that answers `method_not_found` is remembered, and
+  `/status` is sent there instead. Phone and older desktops: the server answers `/status` with one
+  status line in the transcript; it leaves out the account email and the Orca account (rows stay
+  in the transcript and may be mirrored). The `/` menu row reads "Show this chat's Claude version,
+  model, account, folder and MCP servers".
+- Fork files: `src/shared/rpc-contract/overhedge-claude-status-params.ts`,
+  `src/main/claude/chat-status/claude-chat-status-sessions.ts`,
+  `src/main/chat-routing/claude-chat-status{,-rpc}.ts`,
+  `src/renderer/src/components/overhedge/claude-panels/` (open store, opener, client, view, host,
+  fixture); the Option A files gained the `panel` field, the panel alias and `panelText`. Tests:
+  `claude-chat-status.test.ts`, `claude-panels.test.ts`, new cases in
+  `claude-chat-commands.test.ts`, `claude-chat-command-guard.test.ts`,
+  `claude-chat-command-rows.test.ts`.
+- Upstream files touched: `App.tsx` (import + host, 2 lines), `structured-agent-session.ts`
+  (import + methods, 2 lines), `claude-structured-start-ending.ts` (import + observer, 2 lines),
+  `rpc-params-catalog.generated.ts` (regenerate with `pnpm generate:rpc-params-catalog`),
+  `en.json` (keys in our `overhedge` block); already-fork lines extended:
+  `use-native-chat-composer-command-picker.ts` (import + `openPanel`, 2 lines).
+
 ## Build a commit
 
 Workflow: `.github/workflows/overhedge-server-deb.yml` (Actions tab: "Overhedge server deb").
