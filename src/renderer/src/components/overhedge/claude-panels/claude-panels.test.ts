@@ -86,4 +86,17 @@ describe('overhedgeClaudePanelOpener', () => {
     await callClaudeStatus(server, 'chat-1')
     expect(overhedgeClaudePanelOpener({ ...transport })!('status')).toBe(false)
   })
+
+  it('opens /help with the chat catalog and composer insert, even where /status is unsupported', async () => {
+    rpc.call.mockRejectedValue(Object.assign(new Error('nope'), { code: 'method_not_found' }))
+    await callClaudeStatus(server, 'chat-1')
+    const commands = [{ name: 'deploy', kind: 'command' as const }]
+    const insert = vi.fn()
+    const seen: unknown[] = []
+    const stop = subscribeForTests((request) => seen.push(request))
+    expect(overhedgeClaudePanelOpener({ ...transport, sessionCommands: commands })!('help', { insert })).toBe(true)
+    stop()
+    expect(seen.at(-1)).toMatchObject({ panel: 'help', sessionId: 'chat-1', commands, insert })
+  })
 })
+

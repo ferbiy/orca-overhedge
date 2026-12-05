@@ -34,8 +34,9 @@ export function useOverhedgeClaudeChatAliases(args: {
     setActiveSuggestion: Dispatch<SetStateAction<number>>
   }
   setNotice: (notice: string | null) => void
-  /** Opens Orca's panel for a command (`/status`); false where it cannot, so the draft is sent. */
-  openPanel?: (panel: string) => boolean
+  /** Opens Orca's panel for a command (`/status`, `/help`); false where it cannot, so the draft
+   *  is sent. `insert` lets a panel put a command in this composer. */
+  openPanel?: (panel: string, extras?: { insert?: (text: string) => void }) => boolean
 }): { matchesDraft: (draft: string) => boolean; consume: (draft: string) => boolean } {
   const { agent, structured, runFork, forkAvailable, setNotice, openPanel } = args
   const { textareaRef, setDraft, setCaret, setActiveSuggestion } = args.editor
@@ -80,7 +81,16 @@ export function useOverhedgeClaudeChatAliases(args: {
         return true
       }
       if (alias?.kind === 'panel') {
-        if (!openPanel?.(alias.panel)) {
+        const insert = (text: string): void => {
+          setDraft(text)
+          setCaret(text.length)
+          setActiveSuggestion(0)
+          const input = textareaRef.current
+          if (input) {
+            writeNativeChatComposerText(input, text, text.length)
+          }
+        }
+        if (!openPanel?.(alias.panel, { insert })) {
           return false
         }
         clearDraft()
@@ -115,7 +125,17 @@ export function useOverhedgeClaudeChatAliases(args: {
       action.click()
       return true
     },
-    [aliasOf, clearDraft, openPanel, runFork, setNotice]
+    [
+      aliasOf,
+      clearDraft,
+      openPanel,
+      runFork,
+      setActiveSuggestion,
+      setCaret,
+      setDraft,
+      setNotice,
+      textareaRef
+    ]
   )
 
   const matchesDraft = useCallback((draft: string) => aliasOf(draft) !== null, [aliasOf])

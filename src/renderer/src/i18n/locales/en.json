@@ -1,6 +1,18 @@
 {
   "overhedge": {
     "claudePanels": {
+      "help": {
+        "description": "Everything this chat can run after /, and where the terminal-only ones live in Orca.",
+        "filter": "Filter commands",
+        "groupClaude": "Claude Code",
+        "groupCustom": "Your and plugin commands",
+        "groupOrca": "Run by Orca",
+        "groupSkill": "Skills",
+        "groupTerminal": "Terminal only (not in chat)",
+        "noCatalog": "Claude's own commands show here once this chat has listed them (open the / menu once).",
+        "none": "No command matches.",
+        "title": "Commands"
+      },
       "status": {
         "account": "Account",
         "chosen": "chosen: {{value0}}",

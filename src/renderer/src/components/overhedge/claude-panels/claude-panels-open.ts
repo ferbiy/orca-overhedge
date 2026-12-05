@@ -3,8 +3,9 @@
 // `OverhedgeClaudePanelsHost` (mounted once in App.tsx) shows it.
 import { useSyncExternalStore } from 'react'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { AgentSessionSlashCommand } from '../../../../../shared/agent-session/agent-session-wire'
 
-export type OverhedgeClaudePanel = 'status'
+export type OverhedgeClaudePanel = 'status' | 'help'
 
 export type OverhedgeClaudePanelRequest = {
   panel: OverhedgeClaudePanel
@@ -13,6 +14,10 @@ export type OverhedgeClaudePanelRequest = {
   target: RuntimeClientTarget
   /** Opens the chat's MCP panel, where the chat has one. */
   openMcp?: () => void
+  /** `/help`: the chat's `/` catalog as its host serves it. */
+  commands?: readonly AgentSessionSlashCommand[]
+  /** `/help`: puts `/<name> ` in the chat's composer. */
+  insert?: (text: string) => void
 }
 
 let current: { request: OverhedgeClaudePanelRequest; nonce: number } | null = null
@@ -39,6 +44,13 @@ export function closeOverhedgeClaudePanel(): void {
 function subscribe(listener: () => void): () => void {
   listeners.add(listener)
   return () => listeners.delete(listener)
+}
+
+/** Tests: the request each open publishes. */
+export function subscribeForTests(
+  listener: (request: OverhedgeClaudePanelRequest | null) => void
+): () => void {
+  return subscribe(() => listener(current?.request ?? null))
 }
 
 /** The open request (a new object per open, so reopening reloads the panel), or null. */

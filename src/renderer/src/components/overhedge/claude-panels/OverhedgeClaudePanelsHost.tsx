@@ -16,6 +16,7 @@ import {
 } from './claude-panels-open'
 import { callClaudeStatus, type ClaudeStatusView } from './claude-status-client'
 import { OverhedgeClaudeStatusView } from './OverhedgeClaudeStatusView'
+import { OverhedgeClaudeHelpView } from './OverhedgeClaudeHelpView'
 
 function StatusPanel({ request }: { request: OverhedgeClaudePanelRequest }): React.JSX.Element {
   const t = useTranslate()
@@ -60,6 +61,37 @@ function StatusPanel({ request }: { request: OverhedgeClaudePanelRequest }): Rea
   )
 }
 
+function HelpPanel({ request }: { request: OverhedgeClaudePanelRequest }): React.JSX.Element {
+  const t = useTranslate()
+  const insert = request.insert
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>{t('overhedge.claudePanels.help.title', 'Commands')}</DialogTitle>
+        <DialogDescription>
+          {t(
+            'overhedge.claudePanels.help.description',
+            'Everything this chat can run after /, and where the terminal-only ones live in Orca.'
+          )}
+        </DialogDescription>
+      </DialogHeader>
+      <div className="scrollbar-sleek max-h-[70vh] min-w-0 overflow-y-auto">
+        <OverhedgeClaudeHelpView
+          commands={request.commands}
+          {...(insert
+            ? {
+                onPick: (text: string) => {
+                  closeOverhedgeClaudePanel()
+                  insert(text)
+                }
+              }
+            : {})}
+        />
+      </div>
+    </>
+  )
+}
+
 export function OverhedgeClaudePanelsHost(): React.JSX.Element | null {
   const open = useOverhedgeClaudePanelRequest()
   if (!open) {
@@ -75,7 +107,11 @@ export function OverhedgeClaudePanelsHost(): React.JSX.Element | null {
       }}
     >
       <DialogContent className="sm:max-w-xl">
-        <StatusPanel key={open.nonce} request={open.request} />
+        {open.request.panel === 'help' ? (
+          <HelpPanel key={open.nonce} request={open.request} />
+        ) : (
+          <StatusPanel key={open.nonce} request={open.request} />
+        )}
       </DialogContent>
     </Dialog>
   )
