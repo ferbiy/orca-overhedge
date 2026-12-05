@@ -33,7 +33,11 @@ export const CLAUDE_HELP_GROUP_ORDER: readonly ClaudeHelpGroup[] = [
 ]
 
 /** Commands Orca runs itself in a Claude chat (some only where the chat offers them). */
-export const ORCA_CHAT_COMMANDS: readonly { name: string; description: string; argumentHint?: string }[] = [
+export const ORCA_CHAT_COMMANDS: readonly {
+  name: string
+  description: string
+  argumentHint?: string
+}[] = [
   { name: 'model', description: 'Choose the model', argumentHint: '[model]' },
   { name: 'effort', description: 'Choose reasoning effort', argumentHint: '[level|status]' },
   { name: 'fast', description: 'Turn Fast mode on or off', argumentHint: '[on|off]' },
@@ -53,9 +57,17 @@ export const ORCA_CHAT_COMMANDS: readonly { name: string; description: string; a
   { name: 'rewind', description: 'Rewind to your latest message that offers it' },
   { name: 'btw', description: 'Ask a side question in a side chat', argumentHint: '[question]' },
   { name: 'usage', description: "Show this chat account's usage" },
-  { name: 'rename', description: 'Rename this chat; without a name, Orca names it', argumentHint: '[name]' },
+  {
+    name: 'rename',
+    description: 'Rename this chat; without a name, Orca names it',
+    argumentHint: '[name]'
+  },
   { name: 'rc', description: 'Remote Control for this chat', argumentHint: '[on|off|status]' },
-  { name: 'orca-account', description: "Show or pin this chat's Claude account", argumentHint: '[account|auto]' },
+  {
+    name: 'orca-account',
+    description: "Show or pin this chat's Claude account",
+    argumentHint: '[account|auto]'
+  },
   {
     name: 'orca-migrate',
     description: 'Move this chat, and its workers, to another account',

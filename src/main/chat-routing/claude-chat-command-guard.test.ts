@@ -242,4 +242,3 @@ describe('/help where no panel opens', () => {
     expect(notices[0]?.text).toBe('Orca: /model, /effort.')
   })
 })
-

@@ -13,8 +13,16 @@ const catalog: AgentSessionSlashCommand[] = [
   { name: 'memory', kind: 'command', description: "The user's own /memory" },
   { name: 'remote-control', kind: 'command' },
   { name: 'rc', kind: 'command' },
-  { name: 'permissions', kind: 'command', description: 'Not in chat: mode picker and approval cards' },
-  { name: 'status', kind: 'command', description: "Show this chat's Claude version, model, account, folder and MCP servers" }
+  {
+    name: 'permissions',
+    kind: 'command',
+    description: 'Not in chat: mode picker and approval cards'
+  },
+  {
+    name: 'status',
+    kind: 'command',
+    description: "Show this chat's Claude version, model, account, folder and MCP servers"
+  }
 ]
 
 describe('claudeHelpEntries', () => {

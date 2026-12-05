@@ -94,9 +94,10 @@ describe('overhedgeClaudePanelOpener', () => {
     const insert = vi.fn()
     const seen: unknown[] = []
     const stop = subscribeForTests((request) => seen.push(request))
-    expect(overhedgeClaudePanelOpener({ ...transport, sessionCommands: commands })!('help', { insert })).toBe(true)
+    expect(
+      overhedgeClaudePanelOpener({ ...transport, sessionCommands: commands })!('help', { insert })
+    ).toBe(true)
     stop()
     expect(seen.at(-1)).toMatchObject({ panel: 'help', sessionId: 'chat-1', commands, insert })
   })
 })
-
