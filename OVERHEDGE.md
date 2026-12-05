@@ -1460,6 +1460,24 @@ command is sent and the chat's host answers it as text. All panels open in one d
   `en.json` (keys in our `overhedge` block); already-fork lines extended:
   `use-native-chat-composer-command-picker.ts` (import + `openPanel`, 2 lines).
 
+### /help (branch `overhedge/slash-b-help`, stacked on `overhedge/slash-b-status`)
+
+- Every command the chat can run, grouped: run by Orca (`/model`, `/effort`, `/fast`, `/plan`,
+  `/clear`, `/compact`, `/mcp`, `/status`, `/help`, `/resume`, `/fork`, `/branch`, `/rewind`,
+  `/btw`, `/usage`, `/rename`, `/rc`, `/orca-account`, `/orca-migrate`), Claude Code's own
+  commands this chat runs, the user's and plugins' commands, skills, and Claude Code's
+  terminal-only commands with where each lives in Orca. A filter on name and description; picking
+  a runnable command puts `/<name> ` in the chat's composer. A name the session reports itself
+  stays the session's (drift guard). Grouping: `src/shared/chat-routing/claude-chat-help.ts`.
+- No host call: the panel reads the `/` catalog the composer already has, so it opens on any
+  host. Where no panel opens (phone, older desktop) the server answers `/help` with one line naming
+  the commands by group (lists capped at 40 names, skills counted). The `/` menu row reads "Show
+  every command this chat can run".
+- Files: `claude-chat-help.ts` (+ test), `OverhedgeClaudeHelpView.tsx`,
+  `OverhedgeClaudeHelp.fixture.tsx`; the panels host, opener and open store learned `help`; the
+  guard's host answers `panelText('help')`. No new upstream file touched (the `/status` slots
+  carry it).
+
 ## Build a commit
 
 Workflow: `.github/workflows/overhedge-server-deb.yml` (Actions tab: "Overhedge server deb").
