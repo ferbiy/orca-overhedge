@@ -59,16 +59,24 @@ function MemoryFileRow({
     : t('overhedge.claudePanels.memory.missing', 'Not created yet')
   return (
     <li className="space-y-1.5 py-2.5">
-      <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+      <div className="flex min-w-0 flex-col items-start gap-2 @md:flex-row @md:justify-between">
         <div className="min-w-0 flex-1">
           {file.scope === 'auto' ? null : (
             <div className="text-xs text-muted-foreground">{scopeLabel(t, file.scope)}</div>
           )}
-          <div className="font-mono text-xs break-all select-text">{file.path}</div>
+          {/* An auto memory note's folder is shown above it, so the note shows its name. */}
+          <div className="font-mono text-xs break-all select-text" title={file.path}>
+            {file.scope === 'auto' ? (file.path.split(/[\\/]/u).at(-1) ?? file.path) : file.path}
+          </div>
           <div className="text-xs text-muted-foreground">{facts}</div>
         </div>
         {file.exists && onOpen ? (
-          <Button variant="outline" size="sm" onClick={() => onOpen(file.path)}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="shrink-0"
+            onClick={() => onOpen(file.path)}
+          >
             <FileText />
             {t('overhedge.claudePanels.memory.open', 'Open in editor')}
           </Button>
@@ -99,7 +107,7 @@ export function OverhedgeClaudeMemoryBody({
   const t = useTranslate()
   const open = onOpen ? { onOpen } : {}
   return (
-    <div className="space-y-4">
+    <div className="@container space-y-4">
       <section className="space-y-1">
         <h3 className="text-xs font-medium text-muted-foreground">
           {t(
