@@ -75,7 +75,7 @@ function HelpPanel({ request }: { request: OverhedgeClaudePanelRequest }): React
           )}
         </DialogDescription>
       </DialogHeader>
-      <div className="scrollbar-sleek max-h-[70vh] min-w-0 overflow-y-auto">
+      <div className="scrollbar-sleek max-h-[70vh] min-w-0 overflow-y-auto p-0.5">
         <OverhedgeClaudeHelpView
           commands={request.commands}
           {...(insert

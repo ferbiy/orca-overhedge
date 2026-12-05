@@ -34,11 +34,11 @@ const CATALOG: AgentSessionSlashCommand[] = [
   { name: 'dataviz', kind: 'skill', description: 'Design guidance for charts and dashboards' }
 ]
 
-function Inline(): React.JSX.Element {
+function Inline({ query = '' }: { query?: string }): React.JSX.Element {
   return (
     <div className="bg-background p-4">
       <div className="rounded-lg border border-border bg-background p-4">
-        <OverhedgeClaudeHelpView commands={CATALOG} onPick={() => {}} />
+        <OverhedgeClaudeHelpView commands={CATALOG} onPick={() => {}} initialQuery={query} />
       </div>
     </div>
   )
@@ -47,6 +47,15 @@ function Inline(): React.JSX.Element {
 export const narrow = defineFixture({ width: 320, render: () => <Inline /> })
 export const medium = defineFixture({ width: 720, render: () => <Inline /> })
 export const wide = defineFixture({ width: 1240, render: () => <Inline /> })
+
+// Filtered, so every group shows on one screen: Orca's, Claude Code's, yours, terminal only.
+export const filteredNarrow = defineFixture({ width: 320, render: () => <Inline query="co" /> })
+export const filteredMedium = defineFixture({ width: 720, render: () => <Inline query="co" /> })
+export const filteredWide = defineFixture({ width: 1240, render: () => <Inline query="co" /> })
+
+/** A filter that matches nothing, and a terminal-only command with its pointer. */
+export const terminalOnly = defineFixture({ width: 720, render: () => <Inline query="permis" /> })
+export const noMatch = defineFixture({ width: 320, render: () => <Inline query="zzz" /> })
 
 /** The real dialog, opened the way `/help` opens it. */
 export const dialog = defineFixture({
