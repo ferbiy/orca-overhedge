@@ -94,8 +94,14 @@ function Inline({ memory }: { memory: OverhedgeClaudeMemory }): React.JSX.Elemen
   )
 }
 
-export const runningNarrow = defineFixture({ width: 320, render: () => <Inline memory={RUNNING} /> })
-export const runningMedium = defineFixture({ width: 720, render: () => <Inline memory={RUNNING} /> })
+export const runningNarrow = defineFixture({
+  width: 320,
+  render: () => <Inline memory={RUNNING} />
+})
+export const runningMedium = defineFixture({
+  width: 720,
+  render: () => <Inline memory={RUNNING} />
+})
 export const runningWide = defineFixture({ width: 1240, render: () => <Inline memory={RUNNING} /> })
 export const resting = defineFixture({ width: 720, render: () => <Inline memory={RESTING} /> })
 

@@ -125,7 +125,7 @@ function MemoryPanel({ request }: { request: OverhedgeClaudePanelRequest }): Rea
         <DialogDescription>
           {t(
             'overhedge.claudePanels.memory.description',
-            "The instructions Claude Code loads for this chat, as its /memory lists them."
+            'The instructions Claude Code loads for this chat, as its /memory lists them.'
           )}
         </DialogDescription>
       </DialogHeader>

@@ -127,7 +127,7 @@ describe('overhedgeClaudePanelOpener', () => {
     expect(overhedgeClaudePanelOpener({ ...withWorkspace })!('memory')).toBe(false)
   })
 
-  it("leaves a command the session itself reports to Claude (drift guard)", () => {
+  it('leaves a command the session itself reports to Claude (drift guard)', () => {
     const own = [{ name: 'memory', kind: 'command' as const, description: 'My own memory command' }]
     expect(
       overhedgeClaudePanelOpener({ ...transport, worktreeId: 'wt-1', sessionCommands: own })!(
@@ -148,4 +148,3 @@ describe('overhedgeClaudePanelOpener', () => {
     ).toBe(true)
   })
 })
-

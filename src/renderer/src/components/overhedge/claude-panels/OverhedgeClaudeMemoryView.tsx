@@ -101,7 +101,10 @@ export function OverhedgeClaudeMemoryBody({
     <div className="space-y-4">
       <section className="space-y-1">
         <h3 className="text-xs font-medium text-muted-foreground">
-          {t('overhedge.claudePanels.memory.files', 'CLAUDE.md files, in the order Claude reads them')}
+          {t(
+            'overhedge.claudePanels.memory.files',
+            'CLAUDE.md files, in the order Claude reads them'
+          )}
         </h3>
         <ul className="divide-y divide-border">
           {memory.files.map((file) => (
@@ -126,7 +129,10 @@ export function OverhedgeClaudeMemoryBody({
               </ul>
             ) : (
               <p className="text-xs text-muted-foreground">
-                {t('overhedge.claudePanels.memory.autoEmpty', 'Claude has saved no notes here yet.')}
+                {t(
+                  'overhedge.claudePanels.memory.autoEmpty',
+                  'Claude has saved no notes here yet.'
+                )}
               </p>
             )}
             {memory.autoMemory.more ? (
@@ -149,7 +155,7 @@ export function OverhedgeClaudeMemoryBody({
       <p className="text-xs text-muted-foreground">
         {t(
           'overhedge.claudePanels.memory.howToEdit',
-          "Edit a file in the editor, or ask Claude to update it. Claude reads the changes in its next session or after /clear."
+          'Edit a file in the editor, or ask Claude to update it. Claude reads the changes in its next session or after /clear.'
         )}
       </p>
     </div>
@@ -175,8 +181,12 @@ export function OverhedgeClaudeMemoryView({
             'overhedge.claudePanels.memory.unsupported',
             'The computer this chat runs on has an Orca without this panel. Send /memory again to send it there instead.'
           )
-        : t('overhedge.claudePanels.memory.unreachable', "Couldn't read the memory files: {{value0}}", {
-            value0: view.error
-          })
+        : t(
+            'overhedge.claudePanels.memory.unreachable',
+            "Couldn't read the memory files: {{value0}}",
+            {
+              value0: view.error
+            }
+          )
   return <p className="py-6 text-center text-sm text-muted-foreground">{text}</p>
 }
