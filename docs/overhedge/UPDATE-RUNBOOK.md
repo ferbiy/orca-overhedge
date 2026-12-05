@@ -447,7 +447,9 @@ release gate (4.6.1) passed for the deb's commit (`gate.sh --status <sha>` says 
 
 ### 4.8 Result file and report
 
-`state/result-<id>.env` (path given in the prompt), plain `KEY=value`, no quotes needed:
+`state/result-<id>.env` (path given in the prompt), one `KEY=value` per line; quoting is optional
+(`REASON="..."` and `REASON=...` both work). `run-update.sh` parses it (`lib.sh ovh_read_env`) and
+never sources it, so spaces, quotes or `$(...)` in a value are plain text:
 
 ```
 RESULT=ready|stopped|failed

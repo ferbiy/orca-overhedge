@@ -108,8 +108,9 @@ log "claude exited $crc"
 denied=$(jq -r 'select(.type=="result") | .permission_denials // [] | length' "$J" 2>/dev/null | tail -1)
 
 RESULT=""; REASON=""; DEB=""; APPIMAGE=""; MAC_ZIP=""; PORT_TAG=""; PORT_SHA=""; MAIN_SHA=""; RELEASE_URL=""
-# shellcheck disable=SC1090
-[ -f "$RESULT_FILE" ] && . "$RESULT_FILE"
+# Parsed, never sourced: the agent writes it, and REASON is free text (run 291 stopped with an
+# unquoted REASON, sourcing ran "4" as a command and the service ended as failed, not stopped).
+ovh_read_env "$RESULT_FILE" RESULT REASON DEB APPIMAGE MAC_ZIP PORT_TAG PORT_SHA MAIN_SHA RELEASE_URL
 report=$( [ -f "$REPORT_FILE" ] && cat "$REPORT_FILE" || echo "(the agent wrote no report; transcript: $J)")
 [ -z "$APPIMAGE" ] || report+=$'\n\n'"Linux desktop AppImage (not installed anywhere): \`$APPIMAGE\` on orca-ide; the deb above is the Linux desktop app too."
 [ -z "$MAC_ZIP" ] || report+=$'\n\n'"Mac app (not installed automatically): \`$MAC_ZIP\` on orca-ide."

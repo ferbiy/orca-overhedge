@@ -42,6 +42,31 @@ ovh_load_conf() {
 }
 
 ovh_ts() { date +%Y%m%d-%H%M%S; }
+
+# ovh_read_env <file> <KEY>...: sets each listed KEY from "KEY=value" lines of <file> without
+# sourcing it (the file is written by an agent: a value with spaces, quotes or $(...) must neither
+# break the caller nor run). A value may be bare, "double-" or 'single-quoted'; a bare value loses
+# a trailing " # comment" (except REASON, which is free text). Unlisted keys, blank lines and
+# "#" lines are ignored; a key that appears twice keeps its last value. Missing file: no change.
+ovh_read_env() {
+  local file=$1 line key val want
+  shift
+  [ -f "$file" ] || return 0
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=${line%$'\r'}
+    [[ "$line" =~ ^[[:space:]]*([A-Z_][A-Z0-9_]*)=(.*)$ ]] || continue
+    key=${BASH_REMATCH[1]}; val=${BASH_REMATCH[2]}
+    for want in "$@"; do
+      [ "$want" = "$key" ] || continue
+      if [[ "$val" =~ ^\"(.*)\"[[:space:]]*$ ]] || [[ "$val" =~ ^\'(.*)\'[[:space:]]*$ ]]; then
+        val=${BASH_REMATCH[1]}
+      elif [ "$key" != REASON ]; then
+        val=$(sed -E 's/[[:space:]]+#.*$//; s/[[:space:]]+$//' <<<"$val")
+      fi
+      printf -v "$key" '%s' "$val"
+    done
+  done < "$file"
+}
 ovh_now() { date '+%Y-%m-%d %H:%M:%S %Z'; }
 
 # Strip anything that looks like an email, a bearer/API token or a pairing code.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2015,SC2181,SC2030,SC2031  # "cond && ok || bad": ok/bad always return 0; stubs change PATH in subshells on purpose
+# shellcheck disable=SC2015,SC2181,SC2030,SC2031,SC2016  # literal $(...) test data stays unexpanded; "cond && ok || bad": ok/bad always return 0; stubs change PATH in subshells on purpose
 # shellcheck source-path=SCRIPTDIR/..
 # Tests of the release gate's shell logic, in a disposable container (never on a host with a real
 # ~/overhedge-build): run-gate-tests.sh starts ubuntu:24.04 with git, dpkg, nodejs and shellcheck
@@ -328,6 +328,22 @@ chmod +x "$W/bin/orca-stub"
   if lead_check; then bad "lead_check alive"; else rc=$?; [ $rc = 1 ] && [ "${lead_reasons[0]}" = "lead chat x alive" ] && ok "lead_check reports an alive lead (defer)" || bad "lead_check" "$rc ${lead_reasons[*]}"; fi
   DEPLOY_NOTIFY_CHATS=""; lead_check && ok "no lead names configured -> nothing to check" || bad "empty names"
 }
+
+# ---- the agent's result file is parsed, never sourced (run 291: unquoted REASON broke run-update.sh)
+printf '%s\n' 'RESULT=stopped' \
+  'REASON=stop 4 + 1/3: upstream 1.4.291 replaced the store; $(touch '"$W"'/pwned) "quoted" # not a comment' \
+  'DEB=' "APPIMAGE='/a b/c.AppImage'" 'MAC_ZIP="/m/x.zip"' 'PORT_TAG=overhedge-port/v1.4.291   # the port tag' \
+  '# a comment line' 'EVIL=$(touch '"$W"'/pwned2)' 'PORT_SHA=abc' 'PORT_SHA=def' > "$W/result.env"
+RESULT=x; REASON=x; DEB=x; APPIMAGE=x; MAC_ZIP=x; PORT_TAG=x; PORT_SHA=x; MAIN_SHA=keep
+ovh_read_env "$W/result.env" RESULT REASON DEB APPIMAGE MAC_ZIP PORT_TAG PORT_SHA MAIN_SHA; rc=$?
+[ $rc = 0 ] && [ "$RESULT" = stopped ] && [ "$REASON" = 'stop 4 + 1/3: upstream 1.4.291 replaced the store; $(touch '"$W"'/pwned) "quoted" # not a comment' ] \
+  && ok "an unquoted REASON with spaces, quotes and \$(...) is read as plain text" || bad "REASON" "$rc [$REASON]"
+[ ! -e "$W/pwned" ] && [ ! -e "$W/pwned2" ] && [ -z "${EVIL:-}" ] && ok "nothing in the result file is executed; unlisted keys are ignored" || bad "result file executed something"
+[ -z "$DEB" ] && [ "$APPIMAGE" = "/a b/c.AppImage" ] && [ "$MAC_ZIP" = /m/x.zip ] && [ "$PORT_TAG" = overhedge-port/v1.4.291 ] \
+  && [ "$PORT_SHA" = def ] && [ "$MAIN_SHA" = keep ] && ok "quoted, bare, commented, repeated and missing keys" || bad "result keys" "[$DEB][$APPIMAGE][$MAC_ZIP][$PORT_TAG][$PORT_SHA][$MAIN_SHA]"
+ovh_read_env "$W/no-such.env" RESULT && [ "$RESULT" = stopped ] && ok "a missing result file changes nothing" || bad "missing result file"
+grep -q '^ovh_read_env "\$RESULT_FILE"' "$T/run-update.sh" && ! grep -qE '^\s*\.\s+"\$RESULT_FILE"' "$T/run-update.sh" \
+  && ok "run-update.sh parses the result file instead of sourcing it" || bad "run-update.sh still sources the result file"
 
 # ---- shellcheck
 if command -v shellcheck >/dev/null; then
