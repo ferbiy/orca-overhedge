@@ -83,7 +83,11 @@ describe('runClaudeFolders', () => {
       running: false,
       message: 'Saved: Claude gets /w/docs when it starts in this chat.'
     })
-    const { deps: failing } = deps({ apply: async () => Promise.reject(new Error('timeout')) })
+    const { deps: failing } = deps({
+      apply: async () => {
+        throw new Error('timeout')
+      }
+    })
     await expect(runClaudeFolders('c', 'add', '/w/docs', failing)).resolves.toMatchObject({
       message: expect.stringMatching(/^Saved, but the running Claude did not take the change/)
     })

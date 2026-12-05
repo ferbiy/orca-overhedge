@@ -216,7 +216,7 @@ describe('commands Orca has a panel for', () => {
     const panelText = vi.fn(async () => 'Claude Code 2.1.333 \u00b7 model opus.')
     const { host, notices } = fakeHost({ panelText })
     await run(host, send('/status'))
-    expect(panelText).toHaveBeenCalledWith(CHAT, 'status')
+    expect(panelText).toHaveBeenCalledWith(CHAT, 'status', '')
     expect(notices[0]?.text).toBe('Claude Code 2.1.333 \u00b7 model opus.')
   })
 
@@ -238,7 +238,7 @@ describe('/help where no panel opens', () => {
     )
     const { host, notices } = fakeHost({ panelText })
     await run(host, send('/help'))
-    expect(panelText).toHaveBeenCalledWith(CHAT, 'help')
+    expect(panelText).toHaveBeenCalledWith(CHAT, 'help', '')
     expect(notices[0]?.text).toBe('Orca: /model, /effort.')
   })
 })

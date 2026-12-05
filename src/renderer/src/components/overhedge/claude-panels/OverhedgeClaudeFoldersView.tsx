@@ -97,7 +97,7 @@ export function OverhedgeClaudeFoldersBody({
             onChange={(event) => setPath(event.target.value)}
             placeholder={t('overhedge.claudePanels.folders.placeholder', '/full/path/to/folder')}
             aria-label={t('overhedge.claudePanels.folders.fieldLabel', 'Folder to add')}
-            className="font-mono"
+            variant="code"
           />
           <Button type="submit" disabled={busy || path.trim() === ''} className="shrink-0">
             <FolderPlus />
