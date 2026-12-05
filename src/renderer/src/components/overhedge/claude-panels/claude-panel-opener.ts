@@ -8,6 +8,7 @@ import { claudePanelReadSupported } from './claude-panel-read'
 import { isNotInChatRow } from '../../../../../shared/chat-routing/claude-chat-commands'
 import { openClaudeMemoryFile } from './claude-memory-open'
 import { OVERHEDGE_CLAUDE_MEMORY_METHOD } from '../../../../../shared/rpc-contract/overhedge-claude-memory-params'
+import { OVERHEDGE_CLAUDE_HOOKS_METHOD } from '../../../../../shared/rpc-contract/overhedge-claude-hooks-params'
 import type { AgentSessionSlashCommand } from '../../../../../shared/agent-session/agent-session-wire'
 
 type PanelTransport = {
@@ -57,8 +58,10 @@ export function overhedgeClaudePanelOpener(
       })
       return true
     }
-    if (panel === 'memory') {
-      if (!claudePanelReadSupported(OVERHEDGE_CLAUDE_MEMORY_METHOD, target)) {
+    if (panel === 'memory' || panel === 'hooks') {
+      const method =
+        panel === 'memory' ? OVERHEDGE_CLAUDE_MEMORY_METHOD : OVERHEDGE_CLAUDE_HOOKS_METHOD
+      if (!claudePanelReadSupported(method, target)) {
         return false
       }
       const openFile = memoryFileOpener(transport)

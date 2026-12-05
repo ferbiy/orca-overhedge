@@ -85,7 +85,7 @@ describe('overhedgeClaudePanelOpener', () => {
     const open = overhedgeClaudePanelOpener(transport)!
     expect(overhedgeClaudePanelOpener(transport)).toBe(open)
     expect(open('status')).toBe(true)
-    expect(open('hooks')).toBe(false)
+    expect(open('permissions')).toBe(false)
     expect(overhedgeClaudePanelOpener(undefined)).toBeUndefined()
   })
 
@@ -148,4 +148,14 @@ describe('overhedgeClaudePanelOpener', () => {
       )
     ).toBe(true)
   })
+
+  it('opens /hooks like /memory, and declines where the host lacks its read', async () => {
+    const withWorkspace = { ...transport, worktreeId: 'wt-1' }
+    expect(overhedgeClaudePanelOpener(withWorkspace)!('hooks')).toBe(true)
+    rpc.call.mockRejectedValue(Object.assign(new Error('nope'), { code: 'method_not_found' }))
+    await readClaudePanel('agentSession.claudeHooks', server, 'chat-1')
+    expect(overhedgeClaudePanelOpener({ ...withWorkspace })!('hooks')).toBe(false)
+    expect(overhedgeClaudePanelOpener({ ...withWorkspace })!('memory')).toBe(true)
+  })
 })
+

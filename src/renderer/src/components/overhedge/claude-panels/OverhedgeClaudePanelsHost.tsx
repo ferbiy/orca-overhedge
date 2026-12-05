@@ -18,6 +18,11 @@ import { callClaudeStatus, type ClaudeStatusView } from './claude-status-client'
 import { OverhedgeClaudeStatusView } from './OverhedgeClaudeStatusView'
 import { OverhedgeClaudeHelpView } from './OverhedgeClaudeHelpView'
 import { OverhedgeClaudeMemoryView } from './OverhedgeClaudeMemoryView'
+import { OverhedgeClaudeHooksView } from './OverhedgeClaudeHooksView'
+import {
+  OVERHEDGE_CLAUDE_HOOKS_METHOD,
+  type OverhedgeClaudeHooks
+} from '../../../../../shared/rpc-contract/overhedge-claude-hooks-params'
 import { readClaudePanel, type ClaudePanelRead } from './claude-panel-read'
 import {
   OVERHEDGE_CLAUDE_MEMORY_METHOD,
@@ -98,16 +103,12 @@ function HelpPanel({ request }: { request: OverhedgeClaudePanelRequest }): React
   )
 }
 
-function MemoryPanel({ request }: { request: OverhedgeClaudePanelRequest }): React.JSX.Element {
-  const t = useTranslate()
-  const [view, setView] = useState<ClaudePanelRead<OverhedgeClaudeMemory>>({ kind: 'loading' })
+/** One read of a panel's RPC for this open request. */
+function usePanelRead<T>(method: string, request: OverhedgeClaudePanelRequest): ClaudePanelRead<T> {
+  const [view, setView] = useState<ClaudePanelRead<T>>({ kind: 'loading' })
   useEffect(() => {
     let current = true
-    void readClaudePanel<OverhedgeClaudeMemory>(
-      OVERHEDGE_CLAUDE_MEMORY_METHOD,
-      request.target,
-      request.sessionId
-    ).then((next) => {
+    void readClaudePanel<T>(method, request.target, request.sessionId).then((next) => {
       if (current) {
         setView(next)
       }
@@ -115,8 +116,29 @@ function MemoryPanel({ request }: { request: OverhedgeClaudePanelRequest }): Rea
     return () => {
       current = false
     }
-  }, [request])
+  }, [method, request])
+  return view
+}
+
+/** Opening a file closes the panel first, so the editor gets the focus. */
+function fileOpener(
+  request: OverhedgeClaudePanelRequest,
+  cwd: string | undefined
+): { onOpen: (path: string) => void } | Record<string, never> {
   const openFile = request.openFile
+  return openFile
+    ? {
+        onOpen: (path: string) => {
+          closeOverhedgeClaudePanel()
+          openFile(path, cwd)
+        }
+      }
+    : {}
+}
+
+function MemoryPanel({ request }: { request: OverhedgeClaudePanelRequest }): React.JSX.Element {
+  const t = useTranslate()
+  const view = usePanelRead<OverhedgeClaudeMemory>(OVERHEDGE_CLAUDE_MEMORY_METHOD, request)
   const cwd = view.kind === 'answer' ? view.value.cwd : undefined
   return (
     <>
@@ -130,17 +152,28 @@ function MemoryPanel({ request }: { request: OverhedgeClaudePanelRequest }): Rea
         </DialogDescription>
       </DialogHeader>
       <div className="scrollbar-sleek max-h-[70vh] min-w-0 overflow-y-auto">
-        <OverhedgeClaudeMemoryView
-          view={view}
-          {...(openFile
-            ? {
-                onOpen: (path: string) => {
-                  closeOverhedgeClaudePanel()
-                  openFile(path, cwd)
-                }
-              }
-            : {})}
-        />
+        <OverhedgeClaudeMemoryView view={view} {...fileOpener(request, cwd)} />
+      </div>
+    </>
+  )
+}
+
+function HooksPanel({ request }: { request: OverhedgeClaudePanelRequest }): React.JSX.Element {
+  const t = useTranslate()
+  const view = usePanelRead<OverhedgeClaudeHooks>(OVERHEDGE_CLAUDE_HOOKS_METHOD, request)
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>{t('overhedge.claudePanels.hooks.title', 'Hooks')}</DialogTitle>
+        <DialogDescription>
+          {t(
+            'overhedge.claudePanels.hooks.description',
+            'The hooks Claude Code runs for this chat, as its /hooks lists them.'
+          )}
+        </DialogDescription>
+      </DialogHeader>
+      <div className="scrollbar-sleek max-h-[70vh] min-w-0 overflow-y-auto">
+        <OverhedgeClaudeHooksView view={view} {...fileOpener(request, undefined)} />
       </div>
     </>
   )
@@ -165,6 +198,8 @@ export function OverhedgeClaudePanelsHost(): React.JSX.Element | null {
           <HelpPanel key={open.nonce} request={open.request} />
         ) : open.request.panel === 'memory' ? (
           <MemoryPanel key={open.nonce} request={open.request} />
+        ) : open.request.panel === 'hooks' ? (
+          <HooksPanel key={open.nonce} request={open.request} />
         ) : (
           <StatusPanel key={open.nonce} request={open.request} />
         )}

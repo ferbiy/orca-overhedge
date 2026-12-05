@@ -1,6 +1,29 @@
 {
   "overhedge": {
     "claudePanels": {
+      "hooks": {
+        "allDisabled": "A settings file sets disableAllHooks, so Claude runs none of these.",
+        "description": "The hooks Claude Code runs for this chat, as its /hooks lists them.",
+        "disablesAll": "turns all hooks off",
+        "everyMatch": "every match",
+        "loading": "Reading the hooks...",
+        "more": "and {{value0}} more",
+        "none": "Claude runs no hooks in this chat.",
+        "open": "Open in editor",
+        "scopeLocal": "Project settings, only you",
+        "scopeManaged": "Managed settings",
+        "scopePlugin": "Plugin {{value0}}",
+        "scopeProject": "Project settings (shared)",
+        "scopeUser": "Your account settings",
+        "sourceCount": "{{value0}} hooks",
+        "sourceError": "Couldn't read it: {{value0}}",
+        "sourceMissing": "Not created yet",
+        "sources": "Where hooks are set",
+        "timeout": "timeout {{value0}} s",
+        "title": "Hooks",
+        "unreachable": "Couldn't read the hooks: {{value0}}",
+        "unsupported": "The computer this chat runs on has an Orca without this panel. Send /hooks again to send it there instead."
+      },
       "memory": {
         "auto": "Auto memory",
         "autoEmpty": "Claude has saved no notes here yet.",

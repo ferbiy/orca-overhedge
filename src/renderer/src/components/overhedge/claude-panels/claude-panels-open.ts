@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { AgentSessionSlashCommand } from '../../../../../shared/agent-session/agent-session-wire'
 
-export type OverhedgeClaudePanel = 'status' | 'help' | 'memory'
+export type OverhedgeClaudePanel = 'status' | 'help' | 'memory' | 'hooks'
 
 export type OverhedgeClaudePanelRequest = {
   panel: OverhedgeClaudePanel
@@ -18,7 +18,7 @@ export type OverhedgeClaudePanelRequest = {
   commands?: readonly AgentSessionSlashCommand[]
   /** `/help`: puts `/<name> ` in the chat's composer. */
   insert?: (text: string) => void
-  /** `/memory`: opens a file on the chat's host in Orca's editor (`cwd`: the chat's folder). */
+  /** `/memory`, `/hooks`: opens a file on the chat's host in Orca's editor (`cwd`: the chat's folder). */
   openFile?: (path: string, cwd: string | undefined) => void
 }
 
