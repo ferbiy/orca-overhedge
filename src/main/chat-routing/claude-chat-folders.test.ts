@@ -46,7 +46,10 @@ describe('runClaudeFolders', () => {
     const result = await runClaudeFolders('c', 'add', ' /w/docs/ ', d)
     expect(stored()).toEqual(['/w/shared', '/w/docs/'])
     expect(apply).toHaveBeenCalledWith(['/w/shared', '/w/docs/'])
-    expect(result).toMatchObject({ running: true, message: 'Claude can now read and edit /w/docs/ in this chat.' })
+    expect(result).toMatchObject({
+      running: true,
+      message: 'Claude can now read and edit /w/docs/ in this chat.'
+    })
     expect(result.refused).toBeUndefined()
   })
 
@@ -62,7 +65,9 @@ describe('runClaudeFolders', () => {
 
   it('removes a folder it added, and only those', async () => {
     const { deps: d, stored } = deps({ apply: async () => {} })
-    await expect(runClaudeFolders('c', 'remove', '/tmp/orca-attachments', d)).resolves.toMatchObject({
+    await expect(
+      runClaudeFolders('c', 'remove', '/tmp/orca-attachments', d)
+    ).resolves.toMatchObject({
       refused: true
     })
     await expect(runClaudeFolders('c', 'remove', '/w/shared', d)).resolves.toMatchObject({

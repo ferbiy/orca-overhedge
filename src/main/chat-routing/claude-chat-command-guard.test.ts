@@ -252,4 +252,3 @@ describe('/add-dir where no panel opens', () => {
     expect(notices[0]?.text).toBe('Claude can now read and edit /w/docs in this chat.')
   })
 })
-

@@ -100,6 +100,8 @@ export async function runClaudeFolders(
 /** The row a bare `/add-dir` gets where no panel opens (the phone, an older desktop). */
 export function claudeFoldersLine(folders: OverhedgeClaudeFolders): string {
   const added = folders.added.length ? folders.added.join(', ') : 'none'
-  const launch = folders.fromLaunch.length ? ` Set at launch: ${folders.fromLaunch.join(', ')}.` : ''
+  const launch = folders.fromLaunch.length
+    ? ` Set at launch: ${folders.fromLaunch.join(', ')}.`
+    : ''
   return `Folders added to this chat: ${added}.${launch} Send /add-dir <full path> to add one; on the desktop, /add-dir opens the list with Remove.`
 }

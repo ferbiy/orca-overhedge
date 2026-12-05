@@ -169,4 +169,3 @@ describe('overhedgeClaudePanelOpener', () => {
     expect(overhedgeClaudePanelOpener({ ...transport })!('add-dir')).toBe(false)
   })
 })
-

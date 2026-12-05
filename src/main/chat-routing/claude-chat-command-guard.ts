@@ -151,7 +151,9 @@ function plan(
         run: async () => ({
           text:
             (entry.panel
-              ? await host.panelText?.(sessionId, entry.name, command.argument).catch(() => undefined)
+              ? await host
+                  .panelText?.(sessionId, entry.name, command.argument)
+                  .catch(() => undefined)
               : undefined) ?? claudeTuiOnlyNotice(command.name, entry)
         })
       }
