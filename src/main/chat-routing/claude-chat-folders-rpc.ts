@@ -43,17 +43,18 @@ export async function claudeChatFolders(
   const initCwd = typeof live?.init?.cwd === 'string' ? live.init.cwd : undefined
   const cwd = initCwd ?? live?.cwd ?? record.launchDirectory
   const key = canonicalClaudeChatId(sessionId)
-  const apply = session?.connection.applyFlagSettings
+  const connection = session?.connection
   return runClaudeFolders(sessionId, request.action, request.path, {
     get: () => store.get(key),
     set: (folders) => store.set(key, folders),
-    ...(apply
+    ...(connection?.applyFlagSettings
       ? {
-          apply: (folders: readonly string[]) =>
-            apply(
+          apply: async (folders: readonly string[]) => {
+            await connection.applyFlagSettings?.(
               { permissions: { additionalDirectories: [...folders] } },
               { timeoutMs: CLAUDE_FOLDERS_APPLY_TIMEOUT_MS }
             )
+          }
         }
       : {}),
     isDirectory,
