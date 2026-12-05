@@ -11,8 +11,8 @@ export const CLAUDE_FOLDERS_APPLY_TIMEOUT_MS = 10_000
 
 export type ClaudeFoldersDeps = {
   /** The chat's stored folders, and a write of the whole list. */
-  get: () => string[]
-  set: (folders: readonly string[]) => void
+  get: () => Promise<string[]>
+  set: (folders: readonly string[]) => Promise<void>
   /** Hands the list to the running Claude; absent when none runs. */
   apply?: (folders: readonly string[]) => Promise<void>
   isDirectory: (path: string) => Promise<boolean>
@@ -48,7 +48,7 @@ export async function runClaudeFolders(
   rawPath: string | undefined,
   deps: ClaudeFoldersDeps
 ): Promise<OverhedgeClaudeFolders> {
-  const current = deps.get()
+  const current = await deps.get()
   if (action === 'list') {
     return view(sessionId, deps, current)
   }
@@ -80,7 +80,7 @@ export async function runClaudeFolders(
     }
   }
   const next = action === 'add' ? [...current, path] : current.filter((folder) => folder !== path)
-  deps.set(next)
+  await deps.set(next)
   let applied = true
   if (deps.apply) {
     applied = await deps.apply(next).then(

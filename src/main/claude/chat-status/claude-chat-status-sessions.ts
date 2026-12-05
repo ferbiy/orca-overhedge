@@ -41,19 +41,22 @@ export function observeClaudeChatStatusSession(
 /** A (re)started Claude gets the folders `/add-dir` gave its chat. Best effort: on failure the
  *  chat's /add-dir panel still lists them and adding one again applies the whole list. */
 function reapplyChatFolders(sessionId: string, session: ClaudeChatStatusSession): void {
-  try {
-    const folders = claudeChatFolderStore().get(canonicalClaudeChatId(sessionId))
-    if (folders.length > 0 && session.connection.applyFlagSettings) {
-      void session.connection
-        .applyFlagSettings(
-          { permissions: { additionalDirectories: folders } },
-          { timeoutMs: REAPPLY_TIMEOUT_MS }
-        )
-        .catch(() => undefined)
-    }
-  } catch {
-    // No readable folder record (or none yet): nothing to hand over.
+  const { connection } = session
+  if (!connection.applyFlagSettings) {
+    return
   }
+  void claudeChatFolderStore()
+    .get(canonicalClaudeChatId(sessionId))
+    .then((folders) =>
+      folders.length > 0
+        ? connection.applyFlagSettings?.(
+            { permissions: { additionalDirectories: folders } },
+            { timeoutMs: REAPPLY_TIMEOUT_MS }
+          )
+        : undefined
+    )
+    // No readable folder record (or none yet), or Claude refused: nothing more to do here.
+    .catch(() => undefined)
 }
 
 export function liveClaudeChatStatusSession(

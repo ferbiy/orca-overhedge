@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -16,8 +16,8 @@ import {
 function deps(overrides: Partial<ClaudeFoldersDeps> = {}) {
   let stored: string[] = ['/w/shared']
   const base: ClaudeFoldersDeps = {
-    get: () => stored,
-    set: (folders) => {
+    get: async () => stored,
+    set: async (folders) => {
       stored = [...folders]
     },
     isDirectory: async (path) => path !== '/w/a-file.txt',
@@ -113,12 +113,12 @@ describe('the folder store and a restarted Claude', () => {
     }
   })
 
-  it("keeps a chat's folders in Orca's own file and hands them to its next Claude", () => {
+  it("keeps a chat's folders in Orca's own file and hands them to its next Claude", async () => {
     dir = mkdtempSync(join(tmpdir(), 'oh-folders-'))
     const store = new ClaudeChatFolderStore(join(dir, 'folders.json'))
     useClaudeChatFolderStoreForTests(store)
-    store.set('chat-1', ['/w/shared', '/w/shared', '/w/docs'])
-    expect(store.get('chat-1')).toEqual(['/w/shared', '/w/docs'])
+    await store.set('chat-1', ['/w/shared', '/w/shared', '/w/docs'])
+    await expect(store.get('chat-1')).resolves.toEqual(['/w/shared', '/w/docs'])
     expect(JSON.parse(readFileSync(join(dir, 'folders.json'), 'utf8'))).toEqual({
       chats: { 'chat-1': ['/w/shared', '/w/docs'] }
     })
@@ -128,12 +128,16 @@ describe('the folder store and a restarted Claude', () => {
       connection: { applyFlagSettings },
       initialization: { claudeConfigDir: '/d', cwd: '/w/app' }
     })
-    expect(applyFlagSettings).toHaveBeenCalledWith(
-      { permissions: { additionalDirectories: ['/w/shared', '/w/docs'] } },
-      expect.objectContaining({ timeoutMs: expect.any(Number) })
+    await vi.waitFor(() =>
+      expect(applyFlagSettings).toHaveBeenCalledWith(
+        { permissions: { additionalDirectories: ['/w/shared', '/w/docs'] } },
+        expect.objectContaining({ timeoutMs: expect.any(Number) })
+      )
     )
-    store.set('chat-1', [])
-    expect(store.get('chat-1')).toEqual([])
+    await Promise.all([store.set('chat-1', []), store.set('chat-2', ['/w/x'])])
+    await expect(store.get('chat-1')).resolves.toEqual([])
+    await expect(store.get('chat-2')).resolves.toEqual(['/w/x'])
+    expect(readdirSync(dir)).toEqual(['folders.json'])
   })
 })
 
@@ -161,7 +165,7 @@ describe('claudeChatFolders', () => {
         async () => true
       )
       expect(result).toMatchObject({ running: false, added: ['/w/docs'], cwd: '/w/app' })
-      expect(store.get('rest-1')).toEqual(['/w/docs'])
+      await expect(store.get('rest-1')).resolves.toEqual(['/w/docs'])
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
