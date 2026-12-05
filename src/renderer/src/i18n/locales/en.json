@@ -1,6 +1,23 @@
 {
   "overhedge": {
     "claudePanels": {
+      "folders": {
+        "add": "Add folder",
+        "added": "Added to this chat",
+        "cwd": "This chat's folder",
+        "description": "The folders Claude may read and edit in this chat, as Claude Code's /add-dir adds them.",
+        "fieldLabel": "Folder to add",
+        "fromLaunch": "Set when Claude started (by Orca)",
+        "howResting": "Claude gets these folders when it next starts in this chat. Orca keeps the list; no Claude settings file is changed.",
+        "howRunning": "Claude gets a change at once, without restarting. Orca keeps the list for this chat; no Claude settings file is changed.",
+        "loading": "Reading this chat's folders...",
+        "none": "No folders yet.",
+        "placeholder": "/full/path/to/folder",
+        "remove": "Remove",
+        "title": "Folders",
+        "unreachable": "Couldn't read the folders: {{value0}}",
+        "unsupported": "The computer this chat runs on has an Orca without this panel. Send /add-dir again to send it there instead."
+      },
       "hooks": {
         "allDisabled": "A settings file sets disableAllHooks, so Claude runs none of these.",
         "description": "The hooks Claude Code runs for this chat, as its /hooks lists them.",

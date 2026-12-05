@@ -23,7 +23,12 @@ import {
   OVERHEDGE_CLAUDE_HOOKS_METHOD,
   type OverhedgeClaudeHooks
 } from '../../../../../shared/rpc-contract/overhedge-claude-hooks-params'
-import { readClaudePanel, type ClaudePanelRead } from './claude-panel-read'
+import { callClaudePanel, readClaudePanel, type ClaudePanelRead } from './claude-panel-read'
+import { OverhedgeClaudeFoldersView } from './OverhedgeClaudeFoldersView'
+import {
+  OVERHEDGE_CLAUDE_FOLDERS_METHOD,
+  type OverhedgeClaudeFolders
+} from '../../../../../shared/rpc-contract/overhedge-claude-folders-params'
 import {
   OVERHEDGE_CLAUDE_MEMORY_METHOD,
   type OverhedgeClaudeMemory
@@ -179,6 +184,50 @@ function HooksPanel({ request }: { request: OverhedgeClaudePanelRequest }): Reac
   )
 }
 
+function FoldersPanel({ request }: { request: OverhedgeClaudePanelRequest }): React.JSX.Element {
+  const t = useTranslate()
+  const first = usePanelRead<OverhedgeClaudeFolders>(OVERHEDGE_CLAUDE_FOLDERS_METHOD, request)
+  const [changed, setChanged] = useState<ClaudePanelRead<OverhedgeClaudeFolders> | null>(null)
+  const [busy, setBusy] = useState(false)
+  const view = changed ?? first
+  const change = (action: 'add' | 'remove', path: string): void => {
+    setBusy(true)
+    void callClaudePanel<OverhedgeClaudeFolders>(OVERHEDGE_CLAUDE_FOLDERS_METHOD, request.target, {
+      sessionId: request.sessionId,
+      action,
+      path
+    }).then((next) => {
+      setChanged(next)
+      setBusy(false)
+    })
+  }
+  // A successful change empties the field (its key changes with the list); a refusal keeps it.
+  const listKey = view.kind === 'answer' ? view.value.added.join('\n') : ''
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>{t('overhedge.claudePanels.folders.title', 'Folders')}</DialogTitle>
+        <DialogDescription>
+          {t(
+            'overhedge.claudePanels.folders.description',
+            "The folders Claude may read and edit in this chat, as Claude Code's /add-dir adds them."
+          )}
+        </DialogDescription>
+      </DialogHeader>
+      <div className="scrollbar-sleek max-h-[70vh] min-w-0 overflow-y-auto p-0.5">
+        <OverhedgeClaudeFoldersView
+          key={listKey}
+          view={view}
+          busy={busy}
+          initialPath={changed === null ? (request.argument ?? '') : ''}
+          onAdd={(path) => change('add', path)}
+          onRemove={(path) => change('remove', path)}
+        />
+      </div>
+    </>
+  )
+}
+
 export function OverhedgeClaudePanelsHost(): React.JSX.Element | null {
   const open = useOverhedgeClaudePanelRequest()
   if (!open) {
@@ -200,6 +249,8 @@ export function OverhedgeClaudePanelsHost(): React.JSX.Element | null {
           <MemoryPanel key={open.nonce} request={open.request} />
         ) : open.request.panel === 'hooks' ? (
           <HooksPanel key={open.nonce} request={open.request} />
+        ) : open.request.panel === 'add-dir' ? (
+          <FoldersPanel key={open.nonce} request={open.request} />
         ) : (
           <StatusPanel key={open.nonce} request={open.request} />
         )}

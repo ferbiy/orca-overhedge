@@ -157,4 +157,16 @@ describe('overhedgeClaudePanelOpener', () => {
     expect(overhedgeClaudePanelOpener({ ...withWorkspace })!('hooks')).toBe(false)
     expect(overhedgeClaudePanelOpener({ ...withWorkspace })!('memory')).toBe(true)
   })
+
+  it('opens /add-dir with the typed path, and declines where the host lacks it', async () => {
+    const seen: (OverhedgeClaudePanelRequest | null)[] = []
+    const stop = subscribeForTests((request) => seen.push(request))
+    expect(overhedgeClaudePanelOpener(transport)!('add-dir', { argument: '/w/docs' })).toBe(true)
+    stop()
+    expect(seen.at(-1)).toMatchObject({ panel: 'add-dir', argument: '/w/docs' })
+    rpc.call.mockRejectedValue(Object.assign(new Error('nope'), { code: 'method_not_found' }))
+    await readClaudePanel('agentSession.claudeFolders', server, 'chat-1')
+    expect(overhedgeClaudePanelOpener({ ...transport })!('add-dir')).toBe(false)
+  })
 })
+

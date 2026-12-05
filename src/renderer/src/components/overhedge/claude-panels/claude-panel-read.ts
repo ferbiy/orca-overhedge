@@ -30,18 +30,24 @@ export function resetClaudePanelReadsForTests(): void {
 }
 
 /** One read; never throws. */
-export async function readClaudePanel<T>(
+export function readClaudePanel<T>(
   method: string,
   target: RuntimeClientTarget,
   sessionId: string
 ): Promise<ClaudePanelRead<T>> {
+  return callClaudePanel<T>(method, target, { sessionId })
+}
+
+/** One call with the panel's own params (e.g. `/add-dir`'s add); never throws. */
+export async function callClaudePanel<T>(
+  method: string,
+  target: RuntimeClientTarget,
+  params: { sessionId: string } & Record<string, unknown>
+): Promise<ClaudePanelRead<T>> {
   try {
-    const value = await callRuntimeRpc<T>(
-      target,
-      method,
-      { sessionId },
-      { timeoutMs: PANEL_READ_TIMEOUT_MS }
-    )
+    const value = await callRuntimeRpc<T>(target, method, params, {
+      timeoutMs: PANEL_READ_TIMEOUT_MS
+    })
     return { kind: 'answer', value }
   } catch (error) {
     if (isMethodNotFound(error)) {

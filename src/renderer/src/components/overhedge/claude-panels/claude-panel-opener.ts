@@ -9,6 +9,7 @@ import { isNotInChatRow } from '../../../../../shared/chat-routing/claude-chat-c
 import { openClaudeMemoryFile } from './claude-memory-open'
 import { OVERHEDGE_CLAUDE_MEMORY_METHOD } from '../../../../../shared/rpc-contract/overhedge-claude-memory-params'
 import { OVERHEDGE_CLAUDE_HOOKS_METHOD } from '../../../../../shared/rpc-contract/overhedge-claude-hooks-params'
+import { OVERHEDGE_CLAUDE_FOLDERS_METHOD } from '../../../../../shared/rpc-contract/overhedge-claude-folders-params'
 import type { AgentSessionSlashCommand } from '../../../../../shared/agent-session/agent-session-wire'
 
 type PanelTransport = {
@@ -22,7 +23,7 @@ type PanelTransport = {
 
 export type OverhedgeClaudePanelOpen = (
   panel: string,
-  extras?: { insert?: (text: string) => void }
+  extras?: { insert?: (text: string) => void; argument?: string }
 ) => boolean
 
 // One opener per transport object (memoized upstream), so the composer's callbacks stay stable.
@@ -70,6 +71,18 @@ export function overhedgeClaudePanelOpener(
         sessionId: transport.sessionId,
         target,
         ...(openFile ? { openFile } : {})
+      })
+      return true
+    }
+    if (panel === 'add-dir') {
+      if (!claudePanelReadSupported(OVERHEDGE_CLAUDE_FOLDERS_METHOD, target)) {
+        return false
+      }
+      openOverhedgeClaudePanel({
+        panel,
+        sessionId: transport.sessionId,
+        target,
+        ...(extras.argument ? { argument: extras.argument } : {})
       })
       return true
     }
