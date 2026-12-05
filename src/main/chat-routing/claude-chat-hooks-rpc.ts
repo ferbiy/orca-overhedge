@@ -64,6 +64,9 @@ export const CLAUDE_CHAT_HOOKS_METHODS = [
     permission: 'workspace',
     params: OverhedgeClaudeHooksParams,
     handler: async (params, ctx): Promise<OverhedgeClaudeHooks> =>
-      readClaudeChatHooks(requireStructuredSessionHost(ctx, params.sessionId, true), params.sessionId)
+      readClaudeChatHooks(
+        requireStructuredSessionHost(ctx, params.sessionId, true),
+        params.sessionId
+      )
   })
 ]

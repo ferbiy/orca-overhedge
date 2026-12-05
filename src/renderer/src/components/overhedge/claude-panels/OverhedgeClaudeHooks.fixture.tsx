@@ -49,7 +49,8 @@ const HOOKS: OverhedgeClaudeHooks = {
     {
       event: 'Stop',
       type: 'prompt',
-      detail: 'Before stopping, check that every task in the todo list is done; if not, keep working.',
+      detail:
+        'Before stopping, check that every task in the todo list is done; if not, keep working.',
       scope: 'user',
       path: USER
     }
@@ -57,7 +58,13 @@ const HOOKS: OverhedgeClaudeHooks = {
   sources: [
     { scope: 'user', path: USER, exists: true, count: 2 },
     { scope: 'project', path: PROJECT, exists: true, count: 1 },
-    { scope: 'local', path: LOCAL, exists: true, count: 0, error: 'Unexpected token n in JSON at position 2' },
+    {
+      scope: 'local',
+      path: LOCAL,
+      exists: true,
+      count: 0,
+      error: 'Unexpected token n in JSON at position 2'
+    },
     { scope: 'plugin', path: PLUGIN, exists: true, count: 1, plugin: 'orca-native-chat' }
   ]
 }

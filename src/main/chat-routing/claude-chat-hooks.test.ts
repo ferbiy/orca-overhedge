@@ -101,11 +101,9 @@ describe('readClaudeHooksFiles', () => {
         })
       })
     )
-    expect(result.hooks.map((hook) => `${hook.event}:${hook.detail}:${hook.plugin ?? '-'}`)).toEqual([
-      'PreToolUse:guard.sh:-',
-      'Stop:notify.sh:-',
-      'SessionStart:hello:with-hooks'
-    ])
+    expect(
+      result.hooks.map((hook) => `${hook.event}:${hook.detail}:${hook.plugin ?? '-'}`)
+    ).toEqual(['PreToolUse:guard.sh:-', 'Stop:notify.sh:-', 'SessionStart:hello:with-hooks'])
     expect(result.allDisabled).toBe(true)
     expect(result.sources.map((source) => [source.scope, source.exists, source.count])).toEqual([
       ['managed', false, 0],
@@ -128,7 +126,9 @@ describe('readClaudeHooksFiles', () => {
           { event: 'Stop', type: 'command', scope: 'user', path: '/h/s.json' }
         ]
       })
-    ).toBe('Hooks Claude runs here: 2 (Stop 2), from /h/s.json. On the desktop, /hooks lists each one.')
+    ).toBe(
+      'Hooks Claude runs here: 2 (Stop 2), from /h/s.json. On the desktop, /hooks lists each one.'
+    )
     expect(claudeHooksLine({ sessionId: 'c', sources: [], hooks: [] })).toMatch(
       /^Claude runs no hooks/
     )

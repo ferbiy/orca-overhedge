@@ -64,7 +64,9 @@ describe('claudeHelpEntries', () => {
   it('works with no catalog yet', () => {
     const bare = claudeHelpEntries(undefined)
     expect(bare.some((entry) => entry.group === 'claude')).toBe(false)
-    expect(bare.some((entry) => entry.name === 'permissions' && entry.group === 'terminal')).toBe(true)
+    expect(bare.some((entry) => entry.name === 'permissions' && entry.group === 'terminal')).toBe(
+      true
+    )
   })
 })
 

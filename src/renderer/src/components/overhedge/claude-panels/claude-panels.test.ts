@@ -158,4 +158,3 @@ describe('overhedgeClaudePanelOpener', () => {
     expect(overhedgeClaudePanelOpener({ ...withWorkspace })!('memory')).toBe(true)
   })
 })
-

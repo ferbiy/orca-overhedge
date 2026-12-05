@@ -92,7 +92,9 @@ function SourceRow({
           {scopeLabel(t, source.scope, source.plugin)}
         </div>
         <div className="font-mono text-xs break-all select-text">{source.path}</div>
-        <div className={source.error ? 'text-xs text-destructive' : 'text-xs text-muted-foreground'}>
+        <div
+          className={source.error ? 'text-xs text-destructive' : 'text-xs text-muted-foreground'}
+        >
           {facts}
           {source.disablesAll
             ? ` \u00b7 ${t('overhedge.claudePanels.hooks.disablesAll', 'turns all hooks off')}`
@@ -100,7 +102,12 @@ function SourceRow({
         </div>
       </div>
       {source.exists && onOpen ? (
-        <Button variant="outline" size="sm" className="shrink-0" onClick={() => onOpen(source.path)}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="shrink-0"
+          onClick={() => onOpen(source.path)}
+        >
           <FileText />
           {t('overhedge.claudePanels.hooks.open', 'Open in editor')}
         </Button>

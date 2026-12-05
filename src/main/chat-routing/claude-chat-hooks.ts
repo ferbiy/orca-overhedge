@@ -23,7 +23,11 @@ export const nodeClaudeHooksRead: ClaudeHooksRead = async (path) => {
     const text = await readFile(path, 'utf8')
     return text.length > MAX_FILE_BYTES ? text.slice(0, MAX_FILE_BYTES) : text
   } catch (error) {
-    if (error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'ENOTDIR')) {
+    if (
+      error instanceof Error &&
+      'code' in error &&
+      (error.code === 'ENOENT' || error.code === 'ENOTDIR')
+    ) {
       return null
     }
     throw error
@@ -78,10 +82,7 @@ function text(value: unknown): string | undefined {
 }
 
 /** The hooks a parsed settings or hooks.json file defines, in file order. */
-export function claudeHooksIn(
-  parsed: unknown,
-  source: SourceSpec
-): OverhedgeClaudeHook[] {
+export function claudeHooksIn(parsed: unknown, source: SourceSpec): OverhedgeClaudeHook[] {
   const table = isRecord(parsed) && isRecord(parsed.hooks) ? parsed.hooks : undefined
   if (!table) {
     return []
