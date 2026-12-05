@@ -13,7 +13,8 @@ import {
 import {
   claudePanelTarget,
   closeOverhedgeClaudePanel,
-  subscribeForTests
+  subscribeForTests,
+  type OverhedgeClaudePanelRequest
 } from './claude-panels-open'
 import { overhedgeClaudePanelOpener } from './claude-panel-opener'
 import { readClaudePanel } from './claude-panel-read'
@@ -84,7 +85,7 @@ describe('overhedgeClaudePanelOpener', () => {
     const open = overhedgeClaudePanelOpener(transport)!
     expect(overhedgeClaudePanelOpener(transport)).toBe(open)
     expect(open('status')).toBe(true)
-    expect(open('memory')).toBe(false)
+    expect(open('hooks')).toBe(false)
     expect(overhedgeClaudePanelOpener(undefined)).toBeUndefined()
   })
 
@@ -109,14 +110,14 @@ describe('overhedgeClaudePanelOpener', () => {
   })
 
   it('opens /memory with a file opener on the chat host, and declines where the host lacks it', async () => {
-    const seen: unknown[] = []
+    const seen: (OverhedgeClaudePanelRequest | null)[] = []
     const stop = subscribeForTests((request) => seen.push(request))
     const withWorkspace = { ...transport, worktreeId: 'wt-1' }
     expect(overhedgeClaudePanelOpener(withWorkspace)!('memory')).toBe(true)
     stop()
-    const request = seen.at(-1) as { panel: string; openFile?: (p: string, c?: string) => void }
-    expect(request.panel).toBe('memory')
-    request.openFile?.('/w/CLAUDE.md', '/w')
+    const request = seen.at(-1)
+    expect(request?.panel).toBe('memory')
+    request?.openFile?.('/w/CLAUDE.md', '/w')
     expect(memoryOpen.open).toHaveBeenCalledWith('/w/CLAUDE.md', {
       worktreeId: 'wt-1',
       worktreePath: '/w',

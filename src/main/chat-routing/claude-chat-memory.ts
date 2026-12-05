@@ -73,7 +73,7 @@ export function claudeMemoryCandidates(input: {
       dir = dirname(dir)
     }
     // Outermost first, as Claude reads them.
-    candidates.push(...parents.reverse())
+    candidates.push(...parents.toReversed())
     candidates.push(
       { scope: 'project', path: join(cwd, 'CLAUDE.md') },
       { scope: 'project-dir', path: join(cwd, '.claude', 'CLAUDE.md'), onlyIfPresent: true },

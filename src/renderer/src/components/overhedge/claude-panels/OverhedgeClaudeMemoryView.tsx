@@ -4,6 +4,7 @@
 import { FileText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { getIntlLocale } from '@/i18n/i18n'
 import type {
   OverhedgeClaudeMemory,
   OverhedgeClaudeMemoryFile,
@@ -25,7 +26,7 @@ function scopeLabel(t: Translate, scope: OverhedgeClaudeMemoryScope): string {
       return t('overhedge.claudePanels.memory.scopeProjectDir', 'This project (.claude folder)')
     case 'local':
       return t('overhedge.claudePanels.memory.scopeLocal', 'This project, only you')
-    default:
+    case 'auto':
       return t('overhedge.claudePanels.memory.scopeAuto', 'Auto memory note')
   }
 }
@@ -47,7 +48,7 @@ function MemoryFileRow({
         file.bytes === undefined ? undefined : formatMemoryBytes(file.bytes),
         file.modifiedAt === undefined
           ? undefined
-          : new Date(file.modifiedAt).toLocaleDateString(undefined, {
+          : new Date(file.modifiedAt).toLocaleDateString(getIntlLocale(), {
               year: 'numeric',
               month: 'short',
               day: 'numeric'
