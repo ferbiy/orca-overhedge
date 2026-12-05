@@ -43,7 +43,7 @@ function StatusPanel({ request }: { request: OverhedgeClaudePanelRequest }): Rea
           )}
         </DialogDescription>
       </DialogHeader>
-      <div className="max-h-[70vh] min-w-0 overflow-y-auto">
+      <div className="scrollbar-sleek max-h-[70vh] min-w-0 overflow-y-auto">
         <OverhedgeClaudeStatusView
           view={view}
           {...(openMcp
