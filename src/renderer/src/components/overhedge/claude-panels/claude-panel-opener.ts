@@ -4,10 +4,15 @@
 // call: it lists the catalog the composer already has.
 import { claudePanelTarget, openOverhedgeClaudePanel } from './claude-panels-open'
 import { claudeStatusPanelSupported } from './claude-status-client'
+import { claudePanelReadSupported } from './claude-panel-read'
+import { isNotInChatRow } from '../../../../../shared/chat-routing/claude-chat-commands'
+import { openClaudeMemoryFile } from './claude-memory-open'
+import { OVERHEDGE_CLAUDE_MEMORY_METHOD } from '../../../../../shared/rpc-contract/overhedge-claude-memory-params'
 import type { AgentSessionSlashCommand } from '../../../../../shared/agent-session/agent-session-wire'
 
 type PanelTransport = {
   sessionId: string
+  worktreeId?: string
   runtime: 'local' | 'remote'
   runtimeEnvironmentId: string | null
   mcpPanel?: { open: () => void }
@@ -34,7 +39,11 @@ export function overhedgeClaudePanelOpener(
   }
   const opener: OverhedgeClaudePanelOpen = (panel, extras = {}) => {
     const target = claudePanelTarget(transport)
-    if (!target) {
+    // Drift guard: the session's own command of this name (not Orca's row) runs as itself.
+    const owned = transport.sessionCommands?.some(
+      (row) => row.name === panel && !isNotInChatRow(row)
+    )
+    if (!target || owned) {
       return false
     }
     if (panel === 'help') {
@@ -45,6 +54,19 @@ export function overhedgeClaudePanelOpener(
         target,
         ...(transport.sessionCommands ? { commands: transport.sessionCommands } : {}),
         ...(extras.insert ? { insert: extras.insert } : {})
+      })
+      return true
+    }
+    if (panel === 'memory') {
+      if (!claudePanelReadSupported(OVERHEDGE_CLAUDE_MEMORY_METHOD, target)) {
+        return false
+      }
+      const openFile = memoryFileOpener(transport)
+      openOverhedgeClaudePanel({
+        panel,
+        sessionId: transport.sessionId,
+        target,
+        ...(openFile ? { openFile } : {})
       })
       return true
     }
@@ -61,4 +83,20 @@ export function overhedgeClaudePanelOpener(
   }
   openers.set(transport, opener)
   return opener
+}
+
+/** Opens a memory file in Orca's editor, on the chat's host; absent where the chat has no workspace. */
+function memoryFileOpener(
+  transport: PanelTransport
+): ((path: string, cwd: string | undefined) => void) | undefined {
+  const { worktreeId } = transport
+  if (!worktreeId) {
+    return undefined
+  }
+  return (path, cwd) =>
+    openClaudeMemoryFile(path, {
+      worktreeId,
+      worktreePath: cwd ?? '',
+      runtimeEnvironmentId: transport.runtime === 'remote' ? transport.runtimeEnvironmentId : null
+    })
 }

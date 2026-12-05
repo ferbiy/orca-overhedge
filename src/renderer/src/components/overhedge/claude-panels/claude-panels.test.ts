@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const rpc = vi.hoisted(() => ({ call: vi.fn() }))
 vi.mock('@/runtime/rpc/calls/runtime-rpc-call', () => ({ callRuntimeRpc: rpc.call }))
+const memoryOpen = vi.hoisted(() => ({ open: vi.fn() }))
+vi.mock('./claude-memory-open', () => ({ openClaudeMemoryFile: memoryOpen.open }))
 
 import {
   callClaudeStatus,
@@ -14,6 +16,7 @@ import {
   subscribeForTests
 } from './claude-panels-open'
 import { overhedgeClaudePanelOpener } from './claude-panel-opener'
+import { readClaudePanel } from './claude-panel-read'
 
 const server = { kind: 'environment', environmentId: 'env-1' } as const
 
@@ -104,4 +107,45 @@ describe('overhedgeClaudePanelOpener', () => {
     stop()
     expect(seen.at(-1)).toMatchObject({ panel: 'help', sessionId: 'chat-1', commands, insert })
   })
+
+  it('opens /memory with a file opener on the chat host, and declines where the host lacks it', async () => {
+    const seen: unknown[] = []
+    const stop = subscribeForTests((request) => seen.push(request))
+    const withWorkspace = { ...transport, worktreeId: 'wt-1' }
+    expect(overhedgeClaudePanelOpener(withWorkspace)!('memory')).toBe(true)
+    stop()
+    const request = seen.at(-1) as { panel: string; openFile?: (p: string, c?: string) => void }
+    expect(request.panel).toBe('memory')
+    request.openFile?.('/w/CLAUDE.md', '/w')
+    expect(memoryOpen.open).toHaveBeenCalledWith('/w/CLAUDE.md', {
+      worktreeId: 'wt-1',
+      worktreePath: '/w',
+      runtimeEnvironmentId: 'env-1'
+    })
+    rpc.call.mockRejectedValue(Object.assign(new Error('nope'), { code: 'method_not_found' }))
+    await readClaudePanel('agentSession.claudeMemory', server, 'chat-1')
+    expect(overhedgeClaudePanelOpener({ ...withWorkspace })!('memory')).toBe(false)
+  })
+
+  it("leaves a command the session itself reports to Claude (drift guard)", () => {
+    const own = [{ name: 'memory', kind: 'command' as const, description: 'My own memory command' }]
+    expect(
+      overhedgeClaudePanelOpener({ ...transport, worktreeId: 'wt-1', sessionCommands: own })!(
+        'memory'
+      )
+    ).toBe(false)
+    const orcaRow = [
+      {
+        name: 'memory',
+        kind: 'command' as const,
+        description: 'Show the CLAUDE.md files and auto memory Claude reads here'
+      }
+    ]
+    expect(
+      overhedgeClaudePanelOpener({ ...transport, worktreeId: 'wt-1', sessionCommands: orcaRow })!(
+        'memory'
+      )
+    ).toBe(true)
+  })
 })
+

@@ -1,6 +1,31 @@
 {
   "overhedge": {
     "claudePanels": {
+      "memory": {
+        "auto": "Auto memory",
+        "autoEmpty": "Claude has saved no notes here yet.",
+        "autoMore": "and {{value0}} more",
+        "autoUnknown": "Shown once Claude is running in this chat (it reports where its notes are).",
+        "description": "The instructions Claude Code loads for this chat, as its /memory lists them.",
+        "files": "CLAUDE.md files, in the order Claude reads them",
+        "howToEdit": "Edit a file in the editor, or ask Claude to update it. Claude reads the changes in its next session or after /clear.",
+        "loading": "Reading the memory files...",
+        "missing": "Not created yet",
+        "open": "Open in editor",
+        "openFailed": "Orca can't open {{value0}} from here.",
+        "openMissing": "That file is no longer there.",
+        "preview": "Preview",
+        "scopeAuto": "Auto memory note",
+        "scopeLocal": "This project, only you",
+        "scopeManaged": "Managed (whole organization)",
+        "scopeParent": "Folder above this project",
+        "scopeProject": "This project (shared)",
+        "scopeProjectDir": "This project (.claude folder)",
+        "scopeUser": "Your account (every project)",
+        "title": "Memory",
+        "unreachable": "Couldn't read the memory files: {{value0}}",
+        "unsupported": "The computer this chat runs on has an Orca without this panel. Send /memory again to send it there instead."
+      },
       "help": {
         "description": "Everything this chat can run after /, and where the terminal-only ones live in Orca.",
         "filter": "Filter commands",
