@@ -247,6 +247,7 @@ describe('latestRewindAction', () => {
 describe('panels (Option B)', () => {
   it('opens /status as a panel and leaves the rest as before', () => {
     expect(overhedgeClaudeChatAlias('/status')).toEqual({ kind: 'panel', panel: 'status' })
+    expect(overhedgeClaudeChatAlias('/help')).toEqual({ kind: 'panel', panel: 'help' })
     expect(overhedgeClaudeChatAlias('/hooks')).toBeNull()
   })
 

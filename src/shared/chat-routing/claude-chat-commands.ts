@@ -26,7 +26,8 @@ export const CLAUDE_TUI_ONLY_COMMANDS: readonly ClaudeTuiOnlyCommand[] = [
     name: 'help',
     destination:
       'Type / to browse every command this chat can run; the ones that only work in a terminal are marked "Not in chat".',
-    menu: 'type / to browse commands'
+    menu: 'type / to browse commands',
+    panel: 'Show every command this chat can run'
   },
   {
     name: 'status',

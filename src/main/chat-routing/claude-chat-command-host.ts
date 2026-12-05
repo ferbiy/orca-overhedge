@@ -8,6 +8,7 @@ import type { StructuredAgentSessionCaller } from '../native-chat/agent-session-
 import type { ClaudeChatCommandHost } from './claude-chat-command-guard'
 import { claudeChatStatusLine } from './claude-chat-status'
 import { readClaudeChatStatus } from './claude-chat-status-rpc'
+import { claudeHelpEntries, claudeHelpLine } from '../../shared/chat-routing/claude-chat-help'
 
 const FAST_MODE_OPTION = 'fastMode'
 
@@ -16,24 +17,27 @@ export function claudeChatCommandHost(
   caller: StructuredAgentSessionCaller
 ): ClaudeChatCommandHost {
   const record = (sessionId: string) => host.deps.store.getRecord(sessionId)
+  const catalog: ClaudeChatCommandHost['catalog'] = (sessionId) => {
+    const live = host.deps.adapter.readCommands?.(sessionId)
+    if (live !== undefined) {
+      return live
+    }
+    const atRest = record(sessionId)
+    return atRest ? host.deps.adapter.atRestCommands?.snapshot?.(atRest).commands : undefined
+  }
   return {
     provider: (sessionId) => record(sessionId)?.provider,
-    catalog: (sessionId) => {
-      const live = host.deps.adapter.readCommands?.(sessionId)
-      if (live !== undefined) {
-        return live
-      }
-      const atRest = record(sessionId)
-      return atRest ? host.deps.adapter.atRestCommands?.snapshot?.(atRest).commands : undefined
-    },
+    catalog,
     appendOrcaNotice: orcaNotices(host),
     rename: async (sessionId, name) =>
       (await host.setUserConversationName(sessionId, name, 'rename')) !== null,
     regenerateName: (sessionId) => host.regenerateConversationName(sessionId),
-    panelText: async (sessionId, name) =>
-      name === 'status'
-        ? claudeChatStatusLine(await readClaudeChatStatus(host, sessionId))
-        : undefined,
+    panelText: async (sessionId, name) => {
+      if (name === 'status') {
+        return claudeChatStatusLine(await readClaudeChatStatus(host, sessionId))
+      }
+      return name === 'help' ? claudeHelpLine(claudeHelpEntries(catalog(sessionId))) : undefined
+    },
     fastMode: (sessionId) => record(sessionId)?.options?.[FAST_MODE_OPTION] === 'true',
     setFastMode: async (sessionId, clientOperationId, on) => {
       const fence = record(sessionId)?.lease.runtimeFence

@@ -230,3 +230,16 @@ describe('commands Orca has a panel for', () => {
     expect(notices[0]?.text).toMatch(/^\/status only works in Claude Code's terminal screen/)
   })
 })
+
+describe('/help where no panel opens', () => {
+  it('answers with the grouped command line', async () => {
+    const panelText = vi.fn(async (_sessionId: string, name: string) =>
+      name === 'help' ? 'Orca: /model, /effort.' : undefined
+    )
+    const { host, notices } = fakeHost({ panelText })
+    await run(host, send('/help'))
+    expect(panelText).toHaveBeenCalledWith(CHAT, 'help')
+    expect(notices[0]?.text).toBe('Orca: /model, /effort.')
+  })
+})
+
