@@ -1500,6 +1500,22 @@ command is sent and the chat's host answers it as text. All panels open in one d
   `OverhedgeClaudeMemoryView.tsx`, `claude-memory-open.ts`, `claude-panel-read.ts`,
   `OverhedgeClaudeMemory.fixture.tsx`; `rpc-params-catalog.generated.ts` regenerated.
 
+### /hooks (branch `overhedge/slash-b-hooks`, stacked on `overhedge/slash-b-memory`)
+
+- Read-only, like Claude Code's `/hooks` list: every hook Claude runs for the chat, grouped by
+  event, with matcher ("every match" when none), type, timeout, what it runs, and where it is set;
+  then the files hooks come from (managed `managed-settings.json`, the account's `settings.json`,
+  the project's `.claude/settings.json` and `.claude/settings.local.json`, and each loaded plugin's
+  `hooks/hooks.json` from `system/init` `plugins`), each with its count and "Open in editor". A
+  file that sets `disableAllHooks` is called out; a file that isn't valid JSON shows the parse error.
+- Orca never writes a settings file here, and never `~/.claude/settings.json`: editing is the
+  user's, in Orca's editor.
+- `agentSession.claudeHooks` (new RPC, read-only) answers on the chat's host; phone and older
+  desktops get a line with the hooks by event and the files they come from.
+- Files: `claude-chat-hooks{,-rpc}.ts` (+ test), `overhedge-claude-hooks-params.ts`,
+  `OverhedgeClaudeHooksView.tsx`, `OverhedgeClaudeHooks.fixture.tsx`; the panels host gained
+  `usePanelRead` (shared by `/memory` and `/hooks`); `rpc-params-catalog.generated.ts` regenerated.
+
 ## Build a commit
 
 Workflow: `.github/workflows/overhedge-server-deb.yml` (Actions tab: "Overhedge server deb").
