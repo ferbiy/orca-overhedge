@@ -14,6 +14,8 @@ import { readClaudeChatHooks } from './claude-chat-hooks-rpc'
 import { claudeHooksLine } from './claude-chat-hooks'
 import { claudeChatFolders } from './claude-chat-folders-rpc'
 import { claudeFoldersLine } from './claude-chat-folders'
+import { claudeChatExport } from './claude-chat-export-rpc'
+import { claudeExportLine } from './claude-chat-export'
 import { claudeHelpEntries, claudeHelpLine } from '../../shared/chat-routing/claude-chat-help'
 
 const FAST_MODE_OPTION = 'fastMode'
@@ -46,6 +48,16 @@ export function claudeChatCommandHost(
           ...(argument ? { path: argument } : {})
         })
         return folders.message ?? claudeFoldersLine(folders)
+      }
+      if (name === 'export') {
+        // `/export <file>` saves in the chat's folder, as Claude Code's does; bare, it says how.
+        return claudeExportLine(
+          await claudeChatExport(host, {
+            sessionId,
+            action: argument ? 'save' : 'preview',
+            ...(argument ? { fileName: argument } : {})
+          })
+        )
       }
       if (name === 'status') {
         return claudeChatStatusLine(await readClaudeChatStatus(host, sessionId))

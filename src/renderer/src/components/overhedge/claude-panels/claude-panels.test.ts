@@ -168,4 +168,20 @@ describe('overhedgeClaudePanelOpener', () => {
     await readClaudePanel('agentSession.claudeFolders', server, 'chat-1')
     expect(overhedgeClaudePanelOpener({ ...transport })!('add-dir')).toBe(false)
   })
+
+  it('opens /export with the typed name and a file opener, and declines where the host lacks it', async () => {
+    const seen: (OverhedgeClaudePanelRequest | null)[] = []
+    const stop = subscribeForTests((request) => seen.push(request))
+    expect(
+      overhedgeClaudePanelOpener({ ...transport, worktreeId: 'wt-1' })!('export', {
+        argument: 'notes.txt'
+      })
+    ).toBe(true)
+    stop()
+    expect(seen.at(-1)).toMatchObject({ panel: 'export', argument: 'notes.txt' })
+    expect(seen.at(-1)?.openFile).toBeTypeOf('function')
+    rpc.call.mockRejectedValue(Object.assign(new Error('nope'), { code: 'method_not_found' }))
+    await readClaudePanel('agentSession.claudeExport', server, 'chat-1')
+    expect(overhedgeClaudePanelOpener({ ...transport })!('export')).toBe(false)
+  })
 })

@@ -255,6 +255,11 @@ describe('panels (Option B)', () => {
       argument: '/w/docs'
     })
     expect(overhedgeClaudeChatAlias('/hooks')).toEqual({ kind: 'panel', panel: 'hooks' })
+    expect(overhedgeClaudeChatAlias('/export chat.txt')).toEqual({
+      kind: 'panel',
+      panel: 'export',
+      argument: 'chat.txt'
+    })
     expect(overhedgeClaudeChatAlias('/permissions')).toBeNull()
   })
 

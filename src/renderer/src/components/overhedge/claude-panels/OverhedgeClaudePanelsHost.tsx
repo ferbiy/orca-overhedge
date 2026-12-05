@@ -29,6 +29,11 @@ import {
   OVERHEDGE_CLAUDE_FOLDERS_METHOD,
   type OverhedgeClaudeFolders
 } from '../../../../../shared/rpc-contract/overhedge-claude-folders-params'
+import { OverhedgeClaudeExportView } from './OverhedgeClaudeExportView'
+import {
+  OVERHEDGE_CLAUDE_EXPORT_METHOD,
+  type OverhedgeClaudeExport
+} from '../../../../../shared/rpc-contract/overhedge-claude-export-params'
 import {
   OVERHEDGE_CLAUDE_MEMORY_METHOD,
   type OverhedgeClaudeMemory
@@ -228,6 +233,57 @@ function FoldersPanel({ request }: { request: OverhedgeClaudePanelRequest }): Re
   )
 }
 
+function ExportPanel({ request }: { request: OverhedgeClaudePanelRequest }): React.JSX.Element {
+  const t = useTranslate()
+  const first = usePanelRead<OverhedgeClaudeExport>(OVERHEDGE_CLAUDE_EXPORT_METHOD, request)
+  const [saved, setSaved] = useState<ClaudePanelRead<OverhedgeClaudeExport> | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const view = saved ?? first
+  const save = (fileName: string): void => {
+    setBusy(true)
+    void callClaudePanel<OverhedgeClaudeExport>(OVERHEDGE_CLAUDE_EXPORT_METHOD, request.target, {
+      sessionId: request.sessionId,
+      action: 'save',
+      fileName
+    }).then((next) => {
+      setSaved(next)
+      setBusy(false)
+    })
+  }
+  const copy = (text: string): void => {
+    void window.api.ui.writeClipboardText(text).then(
+      () => setCopied(true),
+      () => setCopied(false)
+    )
+  }
+  const cwd = view.kind === 'answer' ? view.value.cwd : undefined
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>{t('overhedge.claudePanels.export.title', 'Export')}</DialogTitle>
+        <DialogDescription>
+          {t(
+            'overhedge.claudePanels.export.description',
+            "This conversation as plain text, as Claude Code's /export writes it."
+          )}
+        </DialogDescription>
+      </DialogHeader>
+      <div className="scrollbar-sleek max-h-[70vh] min-w-0 overflow-y-auto p-0.5">
+        <OverhedgeClaudeExportView
+          view={view}
+          busy={busy}
+          copied={copied}
+          {...(request.argument ? { initialName: request.argument } : {})}
+          onCopy={copy}
+          onSave={save}
+          {...fileOpener(request, cwd)}
+        />
+      </div>
+    </>
+  )
+}
+
 export function OverhedgeClaudePanelsHost(): React.JSX.Element | null {
   const open = useOverhedgeClaudePanelRequest()
   if (!open) {
@@ -251,6 +307,8 @@ export function OverhedgeClaudePanelsHost(): React.JSX.Element | null {
           <HooksPanel key={open.nonce} request={open.request} />
         ) : open.request.panel === 'add-dir' ? (
           <FoldersPanel key={open.nonce} request={open.request} />
+        ) : open.request.panel === 'export' ? (
+          <ExportPanel key={open.nonce} request={open.request} />
         ) : (
           <StatusPanel key={open.nonce} request={open.request} />
         )}

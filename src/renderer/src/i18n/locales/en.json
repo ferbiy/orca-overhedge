@@ -1,6 +1,25 @@
 {
   "overhedge": {
     "claudePanels": {
+      "export": {
+        "copied": "Copied",
+        "copy": "Copy",
+        "description": "This conversation as plain text, as Claude Code's /export writes it.",
+        "empty": "This chat has no messages to export yet.",
+        "fieldLabel": "File name",
+        "folder": "Saves in this chat's folder",
+        "how": "Plain text: your messages, Claude's replies and tool calls. Save never replaces an existing file.",
+        "loading": "Reading this conversation...",
+        "open": "Open",
+        "save": "Save",
+        "shortened": "Long tool outputs ({{value0}}) are kept as their start and end.",
+        "summary": "{{value0}} messages, {{value1}} of text",
+        "title": "Export",
+        "tooLarge": "This export is too large to copy; save it as a file instead. Save never replaces an existing file.",
+        "truncated": "The oldest part of this long chat is left out.",
+        "unreachable": "Couldn't read the conversation: {{value0}}",
+        "unsupported": "The computer this chat runs on has an Orca without this panel. Send /export again to send it there instead."
+      },
       "folders": {
         "add": "Add folder",
         "added": "Added to this chat",

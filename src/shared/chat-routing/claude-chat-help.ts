@@ -59,6 +59,11 @@ export const ORCA_CHAT_COMMANDS: readonly {
     description: 'Let Claude read and edit another folder in this chat',
     argumentHint: '[full path]'
   },
+  {
+    name: 'export',
+    description: 'Copy or save this conversation as a text file',
+    argumentHint: '[file name]'
+  },
   { name: 'resume', description: 'Open Session History', argumentHint: '[search]' },
   { name: 'fork', description: 'Fork this chat from its latest response' },
   { name: 'branch', description: 'Fork this chat (Claude Code spelling of /fork)' },

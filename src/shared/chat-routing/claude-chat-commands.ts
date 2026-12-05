@@ -59,8 +59,9 @@ export const CLAUDE_TUI_ONLY_COMMANDS: readonly ClaudeTuiOnlyCommand[] = [
   {
     name: 'export',
     destination:
-      'Copy replies with their Copy button, or find this conversation in Session History (/resume).',
-    menu: 'Copy on a reply, or /resume'
+      "Send /export <file name> to save this conversation as a text file in the chat's folder; on the desktop /export opens Copy and Save.",
+    menu: 'Copy on a reply, or /resume',
+    panel: 'Copy or save this conversation as a text file'
   },
   {
     name: 'rewind',

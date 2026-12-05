@@ -10,6 +10,7 @@ import { openClaudeMemoryFile } from './claude-memory-open'
 import { OVERHEDGE_CLAUDE_MEMORY_METHOD } from '../../../../../shared/rpc-contract/overhedge-claude-memory-params'
 import { OVERHEDGE_CLAUDE_HOOKS_METHOD } from '../../../../../shared/rpc-contract/overhedge-claude-hooks-params'
 import { OVERHEDGE_CLAUDE_FOLDERS_METHOD } from '../../../../../shared/rpc-contract/overhedge-claude-folders-params'
+import { OVERHEDGE_CLAUDE_EXPORT_METHOD } from '../../../../../shared/rpc-contract/overhedge-claude-export-params'
 import type { AgentSessionSlashCommand } from '../../../../../shared/agent-session/agent-session-wire'
 
 type PanelTransport = {
@@ -74,15 +75,20 @@ export function overhedgeClaudePanelOpener(
       })
       return true
     }
-    if (panel === 'add-dir') {
-      if (!claudePanelReadSupported(OVERHEDGE_CLAUDE_FOLDERS_METHOD, target)) {
+    if (panel === 'add-dir' || panel === 'export') {
+      const method =
+        panel === 'add-dir' ? OVERHEDGE_CLAUDE_FOLDERS_METHOD : OVERHEDGE_CLAUDE_EXPORT_METHOD
+      if (!claudePanelReadSupported(method, target)) {
         return false
       }
+      // `/export`: the saved file opens in Orca's editor.
+      const openFile = panel === 'export' ? memoryFileOpener(transport) : undefined
       openOverhedgeClaudePanel({
         panel,
         sessionId: transport.sessionId,
         target,
-        ...(extras.argument ? { argument: extras.argument } : {})
+        ...(extras.argument ? { argument: extras.argument } : {}),
+        ...(openFile ? { openFile } : {})
       })
       return true
     }

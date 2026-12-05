@@ -1538,6 +1538,25 @@ command is sent and the chat's host answers it as text. All panels open in one d
   `OverhedgeClaudeFolders.fixture.tsx`; the panel alias carries the typed argument; the guard's
   `panelText` gets the argument; `rpc-params-catalog.generated.ts` regenerated.
 
+### /export (branch `overhedge/slash-b-export`, stacked on `overhedge/slash-b-add-dir`)
+
+- Upstream checked first: no chat `/export` there (only the hand-off context export, #44203).
+- The conversation as plain text: a header (date, folder, what was shortened), then each message
+  as `[user] ...`, `[assistant] ...`, tool calls as `[tool Name] {...}`, the same per-message
+  format a hand-off to another agent uses (`formatWorkerTranscriptMessage`). Orca reads the chat's
+  journal (`continuationContext()`, the hand-off read), so it works whether or not Claude runs;
+  tool outputs over 32 KiB come as their start and end, and the panel says how many.
+- The panel shows the message count and size, Copy (exports up to 2 MiB) and Save under a file
+  name in the chat's folder (suggested as `<date>-<first message>.txt`, like Claude Code's;
+  `/export <name>` fills it). Save writes a new file only (`wx`): an existing file is never
+  replaced, and names with folders or a leading dot are refused. After a save, Open shows the
+  file in Orca's editor. Phone and older desktops: `/export <name>` saves on the chat's host and
+  answers with the path; bare `/export` says how.
+- `agentSession.claudeExport` (new RPC: `preview`, `save`) answers on the chat's host.
+- Files: `claude-chat-export{,-rpc}.ts` (+ test), `overhedge-claude-export-params.ts`,
+  `OverhedgeClaudeExportView.tsx`, `OverhedgeClaudeExport.fixture.tsx`; `rpc-params-catalog.generated.ts`
+  regenerated.
+
 ## Build a commit
 
 Workflow: `.github/workflows/overhedge-server-deb.yml` (Actions tab: "Overhedge server deb").
