@@ -27,7 +27,7 @@ function Row({
   mono?: boolean
 }): React.JSX.Element {
   return (
-    <div className="grid grid-cols-1 gap-0.5 py-1.5 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-3">
+    <div className="grid grid-cols-1 gap-0.5 py-1.5 @md:grid-cols-[9.5rem_minmax(0,1fr)] @md:gap-3">
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className={cn('min-w-0 text-sm break-words select-text', mono && 'font-mono text-xs')}>
         {children}
@@ -93,7 +93,7 @@ export function OverhedgeClaudeStatusBody({
   const t = useTranslate()
   const model = status.model ?? status.chosenModel
   return (
-    <div className="space-y-3">
+    <div className="@container space-y-3">
       {status.running ? null : (
         <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
           {t(

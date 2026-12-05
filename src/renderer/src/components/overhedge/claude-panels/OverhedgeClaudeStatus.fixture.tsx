@@ -5,6 +5,7 @@ import type { OverhedgeClaudeStatus } from '../../../../../shared/rpc-contract/o
 import { OverhedgeClaudePanelsHost } from './OverhedgeClaudePanelsHost'
 import { closeOverhedgeClaudePanel, openOverhedgeClaudePanel } from './claude-panels-open'
 import { resetClaudeStatusClientForTests } from './claude-status-client'
+import { OverhedgeClaudeStatusView } from './OverhedgeClaudeStatusView'
 import {
   nextFrames,
   stubOverhedgeRuntime,
@@ -58,23 +59,39 @@ function setupWith(status: OverhedgeClaudeStatus): () => void {
   }
 }
 
-async function loaded(frame: HTMLElement): Promise<void> {
-  await waitForElement(frame.ownerDocument, 'dl')
-  await nextFrames()
+/** The panel's body at a given width: the dialog itself is fixed to the window, so the narrow and
+ *  medium layouts are shown inline in a frame as wide as the dialog would be. */
+function Inline({ status }: { status: OverhedgeClaudeStatus }): React.JSX.Element {
+  return (
+    <div className="bg-background p-4">
+      <div className="rounded-lg border border-border bg-background p-4">
+        <OverhedgeClaudeStatusView
+          view={{ kind: 'answer', status }}
+          {...(status.running ? { openMcp: () => {} } : {})}
+        />
+      </div>
+    </div>
+  )
 }
 
-function fixture(status: OverhedgeClaudeStatus, width: number) {
-  return defineFixture({
-    width,
-    setup: setupWith(status),
-    render: () => <OverhedgeClaudePanelsHost />,
-    interact: loaded
-  })
+function inline(status: OverhedgeClaudeStatus, width: number) {
+  return defineFixture({ width, render: () => <Inline status={status} /> })
 }
 
-export const runningNarrow = fixture(RUNNING, 320)
-export const runningMedium = fixture(RUNNING, 720)
-export const runningWide = fixture(RUNNING, 1240)
-export const restingNarrow = fixture(RESTING, 320)
-export const restingMedium = fixture(RESTING, 720)
-export const restingWide = fixture(RESTING, 1240)
+export const runningNarrow = inline(RUNNING, 320)
+export const runningMedium = inline(RUNNING, 720)
+export const runningWide = inline(RUNNING, 1240)
+export const restingNarrow = inline(RESTING, 320)
+export const restingMedium = inline(RESTING, 720)
+export const restingWide = inline(RESTING, 1240)
+
+/** The real dialog, opened the way `/status` opens it, against a stand-in answer. */
+export const dialog = defineFixture({
+  width: 1240,
+  setup: setupWith(RUNNING),
+  render: () => <OverhedgeClaudePanelsHost />,
+  interact: async (frame) => {
+    await waitForElement(frame.ownerDocument, 'dl')
+    await nextFrames()
+  }
+})
