@@ -45,6 +45,7 @@ export const SEND_TO_CHAT_METHODS = [
   defineMethod({
     name: SEND_TO_CHAT_METHOD,
     permission: 'workspace',
+    share: 'not-shared',
     params: SendToChatParams,
     handler: async (params, ctx): Promise<SendToChatResult> => {
       refuseUnlessOwnerDesktop(ctx)

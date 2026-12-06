@@ -62,6 +62,7 @@ export const OPEN_CHAT_METHODS = [
   defineMethod({
     name: OPEN_CHAT_LIST_METHOD,
     permission: 'workspace',
+    share: 'not-shared',
     params: OpenChatListParams,
     handler: async (_params, { runtime }): Promise<OpenChatListResult> => ({
       hosts: [{ hostId: 'local', chats: await readLocalOpenChats(runtime) }]
@@ -70,6 +71,7 @@ export const OPEN_CHAT_METHODS = [
   defineMethod({
     name: CHAT_DIRECTORY_METHOD,
     permission: 'workspace',
+    share: 'not-shared',
     params: ChatDirectoryParams,
     handler: async (params, { runtime }): Promise<ChatDirectory> =>
       buildChatDirectory(

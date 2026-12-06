@@ -35,6 +35,7 @@ export const OVERHEDGE_USAGE_METHODS = [
   defineMethod({
     name: OVERHEDGE_USAGE_RANGE_METHOD,
     permission: 'workspace',
+    share: 'not-shared',
     params: OverhedgeUsageRangeParams,
     handler: async (params, { runtime }): Promise<OverhedgeUsageRangeResult> => {
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The usage service registers this operation with answerOverhedgeUsageRange.

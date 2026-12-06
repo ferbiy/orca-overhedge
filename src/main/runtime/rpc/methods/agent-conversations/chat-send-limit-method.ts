@@ -38,6 +38,7 @@ function hubRelayComputersMethod() {
   return defineMethod({
     name: HUB_RELAY_COMPUTERS_METHOD,
     permission: 'workspace',
+    share: 'not-shared',
     params: HubRelayComputersParams,
     handler: (_params, ctx): HubRelayComputersResult => ({
       computers: connectedClientRosters(ctx.runtime).map((client) => ({
@@ -52,6 +53,7 @@ export const CHAT_SEND_LIMIT_METHODS = [
   defineMethod({
     name: CHAT_SEND_LIMIT_METHOD,
     permission: 'workspace',
+    share: 'not-shared',
     params: ChatSendLimitParams,
     handler: async (params, ctx): Promise<ChatSendLimitResult> => {
       const queue = await hubRelayQueue()

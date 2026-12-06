@@ -102,7 +102,8 @@ function moveDenial(ctx: RpcContext): string | null {
   return denyRpcMethodForCaller(
     ctx.callerScope ?? OWNER_RPC_CALLER_SCOPE,
     MIGRATE_METHOD,
-    'accounts-admin'
+    'accounts-admin',
+    'not-shared'
   )
     ? 'This client may not change Claude accounts (it lacks the accounts-admin permission). Nothing changed.'
     : null
@@ -217,6 +218,7 @@ export const CLAUDE_CHAT_ACCOUNT_METHODS = [
   defineMethod({
     name: 'accounts.claudeChatAccounts',
     permission: 'workspace',
+    share: 'not-shared',
     params: ClaudeChatAccountsParams,
     handler: async (params, ctx): Promise<ClaudeChatAccountsResult & { canChange: boolean }> => {
       const host = getStructuredAgentSessionHost()
@@ -228,6 +230,7 @@ export const CLAUDE_CHAT_ACCOUNT_METHODS = [
   defineMethod({
     name: 'accounts.migrateClaudeChats',
     permission: 'accounts-admin',
+    share: 'not-shared',
     params: MigrateParams,
     handler: async (params, ctx) => {
       const host = getStructuredAgentSessionHost()

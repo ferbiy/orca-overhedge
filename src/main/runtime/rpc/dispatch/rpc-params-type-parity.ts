@@ -14,6 +14,10 @@ type UncataloguedMethod =
   | 'orchestration.taskUpdate'
   // Overhedge fork-only method (claude-chat-account-rpc.ts).
   | 'accounts.migrateClaudeChats'
+  // Overhedge, hidden since 1.4.291 (overhedge-hidden-features.ts): typed, not registered.
+  | 'agent.serverChatMail'
+  | 'agent.setServerChatMail'
+  | 'agent.hubRelayComputers'
 
 type IsAny<T> = 0 extends 1 & T ? true : false
 
