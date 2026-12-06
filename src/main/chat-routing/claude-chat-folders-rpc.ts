@@ -67,6 +67,7 @@ export const CLAUDE_CHAT_FOLDERS_METHODS = [
   defineMethod({
     name: OVERHEDGE_CLAUDE_FOLDERS_METHOD,
     permission: 'workspace',
+    share: 'not-shared',
     params: OverhedgeClaudeFoldersParams,
     handler: async (params, ctx): Promise<OverhedgeClaudeFolders> =>
       claudeChatFolders(

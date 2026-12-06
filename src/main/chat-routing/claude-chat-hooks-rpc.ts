@@ -62,6 +62,7 @@ export const CLAUDE_CHAT_HOOKS_METHODS = [
   defineMethod({
     name: OVERHEDGE_CLAUDE_HOOKS_METHOD,
     permission: 'workspace',
+    share: 'not-shared',
     params: OverhedgeClaudeHooksParams,
     handler: async (params, ctx): Promise<OverhedgeClaudeHooks> =>
       readClaudeChatHooks(

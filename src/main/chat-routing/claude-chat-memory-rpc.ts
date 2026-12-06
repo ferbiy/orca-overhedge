@@ -56,6 +56,7 @@ export const CLAUDE_CHAT_MEMORY_METHODS = [
   defineMethod({
     name: OVERHEDGE_CLAUDE_MEMORY_METHOD,
     permission: 'workspace',
+    share: 'not-shared',
     params: OverhedgeClaudeMemoryParams,
     handler: async (params, ctx): Promise<OverhedgeClaudeMemory> =>
       readClaudeChatMemory(

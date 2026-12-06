@@ -48,6 +48,7 @@ export const CLAUDE_CHAT_STATUS_METHODS = [
   defineMethod({
     name: OVERHEDGE_CLAUDE_STATUS_METHOD,
     permission: 'workspace',
+    share: 'not-shared',
     params: OverhedgeClaudeStatusParams,
     handler: async (params, ctx): Promise<OverhedgeClaudeStatus> =>
       readClaudeChatStatus(
