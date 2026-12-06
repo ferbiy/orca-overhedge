@@ -147,9 +147,9 @@ describe('desktop hub relay', () => {
 
   it('while hidden (since 1.4.291), declines every relay to its asker and holds nothing', async () => {
     setOverhedgeGrantStoreForTests(null)
-    expect(
-      await importHubRelayAsk(runtime, db, asks, ask('hub-relay:build-b/term_1'), deps)
-    ).toBe(true)
+    expect(await importHubRelayAsk(runtime, db, asks, ask('hub-relay:build-b/term_1'), deps)).toBe(
+      true
+    )
     expect(getPairedServerAsk(db, ASK_ID)).toBeUndefined()
     expect(deps.audit).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'relay_hidden' }))
     expect(call).not.toHaveBeenCalled()
