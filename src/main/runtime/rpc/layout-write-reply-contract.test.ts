@@ -458,6 +458,7 @@ const NOT_LAYOUT_WRITES = new Set([
   'agentSession.queuedMessagesSendAll',
   'agentSession.readVisual',
   'agentSession.release',
+  'agentSession.remoteControl', // overhedge: Remote Control button
   'agentSession.respondToApproval',
   'agentSession.respondToQuestion',
   'agentSession.restartLaunchSettled',

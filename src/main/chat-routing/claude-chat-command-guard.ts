@@ -215,7 +215,8 @@ export async function interceptClaudeChatCommand(
 ): Promise<Reply | null> {
   const text = soleText(params)
   const { sessionId, clientOperationId } = params.envelope
-  if (text === null || host.provider(sessionId) !== 'claude') {
+  // Only a slash command is ours to look at: anything else never reads the chat's record.
+  if (text === null || !parseChatSlashCommand(text) || host.provider(sessionId) !== 'claude') {
     return null
   }
   // A retried send replays its first answer before anything else is decided again.

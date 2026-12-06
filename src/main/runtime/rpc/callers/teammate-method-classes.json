@@ -545,7 +545,8 @@
     "worktree.set",
     "worktree.show",
     "worktree.sleep",
-    "worktree.teardownMissingTerminals"
+    "worktree.teardownMissingTerminals",
+    "agentSession.remoteControl"
   ],
   "filtered": [
     "agent.list",
@@ -1262,7 +1263,14 @@
     "workspacePorts.probePage",
     "worktree.persistSortOrder",
     "worktree.releaseBotHome",
-    "worktree.resolveCallerParent"
+    "worktree.resolveCallerParent",
+    "accounts.claudeChatAccounts",
+    "accounts.migrateClaudeChats",
+    "agent.chatDirectory",
+    "agent.chatSendLimit",
+    "agent.listOpenChats",
+    "agent.sendToChat",
+    "overhedge.usage.range"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
@@ -1896,7 +1904,8 @@
       "worktree.set",
       "worktree.show",
       "worktree.sleep",
-      "worktree.teardownMissingTerminals"
+      "worktree.teardownMissingTerminals",
+      "agentSession.remoteControl"
     ]
   },
   "homeTabs": {
