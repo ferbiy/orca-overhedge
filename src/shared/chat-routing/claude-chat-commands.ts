@@ -14,6 +14,9 @@ export type ClaudeTuiOnlyCommand = {
   destination: string | null
   /** Listed in the `/` menu with this short pointer, as "Not in chat: <menu>". */
   menu?: string
+  /** Orca has its own panel for it (Option B): the desktop opens the panel, and the `/` menu shows
+   *  this description instead of "Not in chat". */
+  panel?: string
 }
 
 const NO_ORCA_EQUIVALENT = null
@@ -23,13 +26,15 @@ export const CLAUDE_TUI_ONLY_COMMANDS: readonly ClaudeTuiOnlyCommand[] = [
     name: 'help',
     destination:
       'Type / to browse every command this chat can run; the ones that only work in a terminal are marked "Not in chat".',
-    menu: 'type / to browse commands'
+    menu: 'type / to browse commands',
+    panel: 'Show every command this chat can run'
   },
   {
     name: 'status',
     destination:
       "The chat header shows this chat's model, account and Remote Control, and Settings > Accounts shows the Claude accounts.",
-    menu: 'see the chat header and Settings > Accounts'
+    menu: 'see the chat header and Settings > Accounts',
+    panel: "Show this chat's Claude version, model, account, folder and MCP servers"
   },
   {
     name: 'permissions',
@@ -40,20 +45,23 @@ export const CLAUDE_TUI_ONLY_COMMANDS: readonly ClaudeTuiOnlyCommand[] = [
   {
     name: 'hooks',
     destination:
-      'Hooks live in the hooks section of your Claude Code settings.json files (~/.claude/settings.json, .claude/settings.json); Orca has no hooks view yet.',
-    menu: 'edit the hooks in settings.json'
+      'Hooks live in the hooks section of your Claude Code settings.json files (~/.claude/settings.json, .claude/settings.json); on the desktop /hooks lists them.',
+    menu: 'edit the hooks in settings.json',
+    panel: 'Show the hooks Claude runs here, by event'
   },
   {
     name: 'memory',
     destination:
       "Open CLAUDE.md (in this workspace, or ~/.claude/CLAUDE.md) in Orca's editor, or ask Claude to update it.",
-    menu: "edit CLAUDE.md in Orca's editor"
+    menu: "edit CLAUDE.md in Orca's editor",
+    panel: 'Show the CLAUDE.md files and auto memory Claude reads here'
   },
   {
     name: 'export',
     destination:
-      'Copy replies with their Copy button, or find this conversation in Session History (/resume).',
-    menu: 'Copy on a reply, or /resume'
+      "Send /export <file name> to save this conversation as a text file in the chat's folder; on the desktop /export opens Copy and Save.",
+    menu: 'Copy on a reply, or /resume',
+    panel: 'Copy or save this conversation as a text file'
   },
   {
     name: 'rewind',
@@ -71,8 +79,9 @@ export const CLAUDE_TUI_ONLY_COMMANDS: readonly ClaudeTuiOnlyCommand[] = [
   {
     name: 'add-dir',
     destination:
-      'An Orca chat works in its workspace folder. Open the other folder as its own workspace, or run claude --add-dir <path> in a terminal.',
-    menu: 'open the folder as a workspace'
+      'Send /add-dir <full path> to let Claude read and edit that folder in this chat; on the desktop /add-dir opens the list.',
+    menu: 'open the folder as a workspace',
+    panel: 'Let Claude read and edit another folder in this chat'
   },
   {
     name: 'branch',
@@ -195,8 +204,21 @@ export function parseChatSlashCommand(text: string): { name: string; argument: s
 }
 
 /** The menu row Orca adds for a listed TUI-only command. */
+const PANEL_DESCRIPTIONS: ReadonlySet<string> = new Set(
+  CLAUDE_TUI_ONLY_COMMANDS.flatMap((entry) => (entry.panel ? [entry.panel] : []))
+)
+
+/** A menu row Orca adds for a listed TUI-only command ("Not in chat", or its panel's row). */
 export function isNotInChatRow(row: { description?: string }): boolean {
-  return row.description?.startsWith(NOT_IN_CHAT_PREFIX) === true
+  return (
+    row.description?.startsWith(NOT_IN_CHAT_PREFIX) === true ||
+    (row.description !== undefined && PANEL_DESCRIPTIONS.has(row.description))
+  )
+}
+
+/** The `/` menu description Orca gives a listed TUI-only command. */
+export function claudeTuiOnlyMenuDescription(entry: ClaudeTuiOnlyCommand): string | undefined {
+  return entry.panel ?? (entry.menu ? NOT_IN_CHAT_PREFIX + entry.menu : undefined)
 }
 
 /** Drift guard: intercept only a known TUI-only command the session's own catalog lacks. An
@@ -282,9 +304,11 @@ export type OverhedgeClaudeChatAlias =
   | { kind: 'fork' }
   | { kind: 'fork-with-text' }
   | { kind: 'rewind' }
+  | { kind: 'panel'; panel: string; argument?: string }
 
 /** `/branch` is Orca's fork (which takes no name); `/rewind`, `/checkpoint` and `/undo` open the
- *  latest message's rewind. Null for every other draft. */
+ *  latest message's rewind; a command Orca has a panel for (`/status`) opens it. Null for every
+ *  other draft. */
 export function overhedgeClaudeChatAlias(draft: string): OverhedgeClaudeChatAlias | null {
   const command = parseChatSlashCommand(draft)
   if (!command) {
@@ -293,7 +317,16 @@ export function overhedgeClaudeChatAlias(draft: string): OverhedgeClaudeChatAlia
   if (command.name === 'branch') {
     return command.argument === '' ? { kind: 'fork' } : { kind: 'fork-with-text' }
   }
-  return findClaudeTuiOnlyCommand(command.name)?.name === 'rewind' ? { kind: 'rewind' } : null
+  const entry = findClaudeTuiOnlyCommand(command.name)
+  if (entry?.name === 'rewind') {
+    return { kind: 'rewind' }
+  }
+  if (!entry?.panel) {
+    return null
+  }
+  return command.argument
+    ? { kind: 'panel', panel: entry.name, argument: command.argument }
+    : { kind: 'panel', panel: entry.name }
 }
 
 type RewindButton = {

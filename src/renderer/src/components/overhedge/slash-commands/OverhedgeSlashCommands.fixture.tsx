@@ -9,7 +9,7 @@ import type { NativeChatPickerItem } from '../../../../../shared/native-chat/inp
 import { structuredAgentSessionStatusBlock } from '../../../../../shared/agent-session/view/structured-agent-session-status-block'
 import {
   CLAUDE_TUI_ONLY_COMMANDS,
-  NOT_IN_CHAT_PREFIX,
+  claudeTuiOnlyMenuDescription,
   claudeSettingsGuardNotice,
   claudeTuiOnlyNotice,
   findClaudeTuiOnlyCommand
@@ -22,10 +22,10 @@ const headless: { name: string; description: string; argumentHint?: string }[] =
 ]
 
 const notInChat: { name: string; description: string; argumentHint?: string }[] =
-  CLAUDE_TUI_ONLY_COMMANDS.filter((entry) => entry.menu).map((entry) => ({
-    name: entry.name,
-    description: NOT_IN_CHAT_PREFIX + entry.menu
-  }))
+  CLAUDE_TUI_ONLY_COMMANDS.flatMap((entry) => {
+    const description = claudeTuiOnlyMenuDescription(entry)
+    return description ? [{ name: entry.name, description }] : []
+  })
 
 function CommandMenu(): React.JSX.Element {
   return (

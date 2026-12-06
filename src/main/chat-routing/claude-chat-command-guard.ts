@@ -7,6 +7,7 @@
 //   settings.json, need the same command sent again within 2 minutes;
 // - `/rename [name]` renames the Orca chat (bare: Orca names it from the conversation);
 // - `/fast [on|off]` sets the chat's fast-mode option.
+import type { ClaudeHelpCatalogRow } from '../../shared/chat-routing/claude-chat-help'
 import { refuseUnclassified } from '../../shared/agent-session/failures/agent-session-wire-refusals'
 import type {
   AgentSessionMutationResult,
@@ -37,7 +38,7 @@ type Reply = AgentSessionMutationResult<AgentSessionSendResult>
 export type ClaudeChatCommandHost = {
   provider: (sessionId: string) => string | undefined
   /** The session's own command catalog (live, else at rest); undefined when unknown. */
-  catalog: (sessionId: string) => readonly { name: string; description?: string }[] | undefined
+  catalog: (sessionId: string) => readonly ClaudeHelpCatalogRow[] | undefined
   appendOrcaNotice: (
     sessionId: string,
     noticeId: string,
@@ -46,6 +47,9 @@ export type ClaudeChatCommandHost = {
   ) => Promise<Notice | null>
   rename: (sessionId: string, name: string) => Promise<boolean>
   regenerateName: (sessionId: string) => boolean
+  /** The text row for a command Orca has a desktop panel for (`/status`), where no panel opens:
+   *  the phone, or an older desktop. Undefined keeps the pointer row. */
+  panelText?: (sessionId: string, name: string, argument: string) => Promise<string | undefined>
   fastMode: (sessionId: string) => boolean
   setFastMode: (
     sessionId: string,
@@ -142,7 +146,17 @@ function plan(
   }
   const entry = claudeTuiOnlyCommandToIntercept(command.name, host.catalog(sessionId))
   return entry
-    ? { kind: 'answer', run: async () => ({ text: claudeTuiOnlyNotice(command.name, entry) }) }
+    ? {
+        kind: 'answer',
+        run: async () => ({
+          text:
+            (entry.panel
+              ? await host
+                  .panelText?.(sessionId, entry.name, command.argument)
+                  .catch(() => undefined)
+              : undefined) ?? claudeTuiOnlyNotice(command.name, entry)
+        })
+      }
     : null
 }
 

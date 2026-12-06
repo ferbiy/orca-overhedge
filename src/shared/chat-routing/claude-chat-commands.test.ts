@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
+  claudeTuiOnlyMenuDescription,
+  isNotInChatRow,
   CLAUDE_HIDDEN_CATALOG_COMMANDS,
   CLAUDE_TUI_ONLY_COMMANDS,
   NOT_IN_CHAT_PREFIX,
@@ -239,5 +241,40 @@ describe('latestRewindAction', () => {
     expect(latestRewindAction(root)).toBe(buttons[1])
     expect(root.querySelectorAll).toHaveBeenCalledWith('[data-overhedge-rewind]')
     expect(latestRewindAction({ querySelectorAll: () => [] })).toBeNull()
+  })
+})
+
+describe('panels (Option B)', () => {
+  it('opens /status as a panel and leaves the rest as before', () => {
+    expect(overhedgeClaudeChatAlias('/status')).toEqual({ kind: 'panel', panel: 'status' })
+    expect(overhedgeClaudeChatAlias('/help')).toEqual({ kind: 'panel', panel: 'help' })
+    expect(overhedgeClaudeChatAlias('/memory')).toEqual({ kind: 'panel', panel: 'memory' })
+    expect(overhedgeClaudeChatAlias('/add-dir  /w/docs ')).toEqual({
+      kind: 'panel',
+      panel: 'add-dir',
+      argument: '/w/docs'
+    })
+    expect(overhedgeClaudeChatAlias('/hooks')).toEqual({ kind: 'panel', panel: 'hooks' })
+    expect(overhedgeClaudeChatAlias('/export chat.txt')).toEqual({
+      kind: 'panel',
+      panel: 'export',
+      argument: 'chat.txt'
+    })
+    expect(overhedgeClaudeChatAlias('/permissions')).toBeNull()
+  })
+
+  it("lists /status with its panel's description instead of Not in chat", () => {
+    const status = findClaudeTuiOnlyCommand('status')!
+    const description = claudeTuiOnlyMenuDescription(status)
+    expect(description).not.toMatch(/^Not in chat/)
+    expect(isNotInChatRow({ description })).toBe(true)
+    expect(claudeTuiOnlyMenuDescription(findClaudeTuiOnlyCommand('permissions')!)).toMatch(
+      /^Not in chat: /
+    )
+    expect(claudeTuiOnlyMenuDescription(findClaudeTuiOnlyCommand('vim')!)).toBeUndefined()
+  })
+
+  it('keeps the drift guard: a session row with the panel name passes through', () => {
+    expect(claudeTuiOnlyCommandToIntercept('status', [{ name: 'status' }])).toBeUndefined()
   })
 })

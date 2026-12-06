@@ -34,8 +34,14 @@ export function useOverhedgeClaudeChatAliases(args: {
     setActiveSuggestion: Dispatch<SetStateAction<number>>
   }
   setNotice: (notice: string | null) => void
+  /** Opens Orca's panel for a command (`/status`, `/help`); false where it cannot, so the draft
+   *  is sent. `insert` lets a panel put a command in this composer. */
+  openPanel?: (
+    panel: string,
+    extras?: { insert?: (text: string) => void; argument?: string }
+  ) => boolean
 }): { matchesDraft: (draft: string) => boolean; consume: (draft: string) => boolean } {
-  const { agent, structured, runFork, forkAvailable, setNotice } = args
+  const { agent, structured, runFork, forkAvailable, setNotice, openPanel } = args
   const { textareaRef, setDraft, setCaret, setActiveSuggestion } = args.editor
 
   const clearDraft = useCallback(() => {
@@ -54,9 +60,12 @@ export function useOverhedgeClaudeChatAliases(args: {
         return null
       }
       const alias = overhedgeClaudeChatAlias(draft)
+      if (alias?.kind === 'panel') {
+        return openPanel ? alias : null
+      }
       return alias && alias.kind !== 'rewind' && !forkAvailable ? null : alias
     },
-    [agent, forkAvailable, structured]
+    [agent, forkAvailable, openPanel, structured]
   )
 
   const consume = useCallback(
@@ -72,6 +81,28 @@ export function useOverhedgeClaudeChatAliases(args: {
             "Send /branch on its own: Orca's fork has no name. Rename the new chat afterwards."
           )
         )
+        return true
+      }
+      if (alias?.kind === 'panel') {
+        const insert = (text: string): void => {
+          setDraft(text)
+          setCaret(text.length)
+          setActiveSuggestion(0)
+          const input = textareaRef.current
+          if (input) {
+            writeNativeChatComposerText(input, text, text.length)
+          }
+        }
+        if (
+          !openPanel?.(alias.panel, {
+            insert,
+            ...(alias.argument ? { argument: alias.argument } : {})
+          })
+        ) {
+          return false
+        }
+        clearDraft()
+        setNotice(null)
         return true
       }
       if (alias?.kind !== 'rewind') {
@@ -102,7 +133,17 @@ export function useOverhedgeClaudeChatAliases(args: {
       action.click()
       return true
     },
-    [aliasOf, clearDraft, runFork, setNotice]
+    [
+      aliasOf,
+      clearDraft,
+      openPanel,
+      runFork,
+      setActiveSuggestion,
+      setCaret,
+      setDraft,
+      setNotice,
+      textareaRef
+    ]
   )
 
   const matchesDraft = useCallback((draft: string) => aliasOf(draft) !== null, [aliasOf])

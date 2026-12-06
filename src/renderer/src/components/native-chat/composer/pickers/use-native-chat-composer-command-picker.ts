@@ -17,6 +17,7 @@ import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/
 import { isNativeChatSideChatCommand } from '../../../../../../shared/native-chat/input/commands/native-chat-side-chat-command'
 import { orcaSlashCommandNeedsArgument } from '../../../../../../shared/native-chat/input/composer/orca-command-arguments'
 import { useOverhedgeClaudeChatAliases } from '@/components/overhedge/slash-commands/use-overhedge-claude-chat-aliases'
+import { overhedgeClaudePanelOpener } from '@/components/overhedge/claude-panels/claude-panel-opener'
 
 type PickerArgs = Parameters<typeof useNativeChatPickerState>[0]
 type ResumeArgs = Parameters<typeof useNativeChatResumeCommand>[0]
@@ -119,7 +120,8 @@ export function useNativeChatComposerCommandPicker(
     runFork: resumeConsume,
     forkAvailable: structuredTransport?.fork !== undefined,
     editor,
-    setNotice
+    setNotice,
+    openPanel: overhedgeClaudePanelOpener(structuredTransport)
   })
   const orcaCommands = useMemo(
     (): NativeChatResumeCommand => ({
