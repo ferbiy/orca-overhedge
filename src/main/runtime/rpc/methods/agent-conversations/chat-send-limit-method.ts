@@ -16,6 +16,7 @@ import {
 } from '../../../../../shared/chat-routing/chat-send-limit-contract'
 import { HUB_RELAY_QUEUE_TTL_MS } from '../../../../../shared/chat-routing/hub-relay-address'
 import { auditChatSend, chatSendLimits } from '../../../../chat-routing/chat-send-limits'
+import { HUB_RELAY_HIDDEN } from '../../../../../shared/chat-routing/overhedge-hidden-features'
 
 // Loaded on first use, so the agent methods never pull the orchestration mail code in at startup.
 const hubRelayQueue = () => import('../../../../chat-routing/hub-relay-queue')
@@ -33,10 +34,26 @@ function replyRecipient(runtime: OrcaRuntimeService, messageId: string): string 
   }
 }
 
+function hubRelayComputersMethod() {
+  return defineMethod({
+    name: HUB_RELAY_COMPUTERS_METHOD,
+    permission: 'workspace',
+    share: 'not-shared',
+    params: HubRelayComputersParams,
+    handler: (_params, ctx): HubRelayComputersResult => ({
+      computers: connectedClientRosters(ctx.runtime).map((client) => ({
+        name: client.name,
+        onClient: client.onClient
+      }))
+    })
+  })
+}
+
 export const CHAT_SEND_LIMIT_METHODS = [
   defineMethod({
     name: CHAT_SEND_LIMIT_METHOD,
     permission: 'workspace',
+    share: 'not-shared',
     params: ChatSendLimitParams,
     handler: async (params, ctx): Promise<ChatSendLimitResult> => {
       const queue = await hubRelayQueue()
@@ -67,15 +84,7 @@ export const CHAT_SEND_LIMIT_METHODS = [
       return { ok: true }
     }
   }),
-  defineMethod({
-    name: HUB_RELAY_COMPUTERS_METHOD,
-    permission: 'workspace',
-    params: HubRelayComputersParams,
-    handler: (_params, ctx): HubRelayComputersResult => ({
-      computers: connectedClientRosters(ctx.runtime).map((client) => ({
-        name: client.name,
-        onClient: client.onClient
-      }))
-    })
-  })
+  // Hidden since 1.4.291: not registered, so `orca chat send` sees method_not_found and refuses
+  // the hub route as on an old build (overhedge-hidden-features.ts).
+  ...(HUB_RELAY_HIDDEN ? [] : [hubRelayComputersMethod()])
 ]

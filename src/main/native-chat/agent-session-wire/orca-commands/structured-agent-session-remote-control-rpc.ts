@@ -120,6 +120,7 @@ export const STRUCTURED_AGENT_SESSION_REMOTE_CONTROL_METHODS = [
   defineMethod({
     name: OVERHEDGE_REMOTE_CONTROL_METHOD,
     permission: 'workspace',
+    share: 'not-shared',
     params: OverhedgeRemoteControlParams,
     handler: async (params, ctx): Promise<OverhedgeRemoteControlAnswer> => {
       const host = requireStructuredSessionHost(ctx, params.sessionId, params.action === 'status')

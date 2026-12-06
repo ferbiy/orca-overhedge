@@ -11,6 +11,7 @@ import { clientChatRowsOf } from '../../shared/chat-routing/client-chat-roster-c
 import { importClientChatAsk } from './client-chat-import'
 import { clientChatRosterParams } from './client-chat-roster'
 import { listClientChatGrants, setClientChatServerAllowed } from './client-chat-grant'
+import { memoryOverhedgeGrantStore, setOverhedgeGrantStoreForTests } from './overhedge-grants'
 
 const SERVER = { serverKey: 'fingerprint_s', environmentId: 'env_s' }
 const ITEM = { conversationId: 'peerconv_1', messageId: 'msg_1' }
@@ -37,9 +38,12 @@ describe('the desktop side of server → Mac chat mail', () => {
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'orca-client-chat-import-'))
     db = new OrchestrationDb(join(dir, 'computer.db'))
+    // The grant store as it will be once the feature returns (hidden since 1.4.291).
+    setOverhedgeGrantStoreForTests(memoryOverhedgeGrantStore())
   })
 
   afterEach(() => {
+    setOverhedgeGrantStoreForTests(null)
     db.close()
     rmSync(dir, { recursive: true, force: true })
   })
@@ -133,5 +137,36 @@ describe('the desktop side of server → Mac chat mail', () => {
     const wire = { session: 's', installationId: 'i', name: 'Mac', chats }
     expect(PeerMailClientAsksPull.parse(wire).chats?.rows).toHaveLength(2)
     expect(PeerMailClientAsksPull.parse({ ...wire, chats: { rows: 1 } }).chats).toBeUndefined()
+  })
+})
+
+describe('server -> Mac chat mail while hidden (since 1.4.291)', () => {
+  let dir: string
+  let db: OrchestrationDb
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'orca-client-chat-hidden-'))
+    db = new OrchestrationDb(join(dir, 'computer.db'))
+  })
+
+  afterEach(() => {
+    db.close()
+    rmSync(dir, { recursive: true, force: true })
+  })
+
+  it('allows no server, keeps no grant, and declines chat mail without storing it', async () => {
+    expect(() => setClientChatServerAllowed(db, SERVER, true)).toThrow(/cannot do this yet/)
+    expect(listClientChatGrants(db)).toEqual([])
+    expect(clientChatRosterParams({ bots: {} }, db, SERVER)).toEqual({
+      chats: { allowed: false, rows: [] }
+    })
+    const decline = vi.fn()
+    const store = vi.fn()
+    expect(await importClientChatAsk(db, SERVER, ITEM, ASK, { decline, store })).toBe(true)
+    expect(decline).toHaveBeenCalledTimes(1)
+    expect(store).not.toHaveBeenCalled()
+    expect(db.db.prepare('SELECT COUNT(*) AS n FROM paired_server_allowances').get()).toEqual({
+      n: 0
+    })
   })
 })

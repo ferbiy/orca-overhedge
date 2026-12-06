@@ -27,7 +27,8 @@ export function claudeAccountPinDenial(context: Pick<RpcContext, 'callerScope'>)
   return denyRpcMethodForCaller(
     context.callerScope ?? OWNER_RPC_CALLER_SCOPE,
     'accounts.migrateClaudeChats',
-    'accounts-admin'
+    'accounts-admin',
+    'not-shared'
   )
     ? 'This client may not choose a Claude account (it lacks the accounts-admin permission). Nothing was started.'
     : null

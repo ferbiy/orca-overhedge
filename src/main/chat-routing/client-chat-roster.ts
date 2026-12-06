@@ -2,7 +2,7 @@
 // roster, and the server remembers the last list it heard. See OVERHEDGE.md, "Server -> Mac chat
 // delivery".
 //
-// Desktop side: `clientChatRosterParams` (called from `pairedServerPullParams`) reports whether a
+// Desktop side: `clientChatRosterParams` (called from peer-mail-relay-hooks.ts) reports whether a
 // person here lets this server's chats message the chats here and, only then, the open chats. The
 // pull params are built synchronously, so the list is read in the background and each pull sends
 // the latest one read (at most ROSTER_FRESH_MS old).

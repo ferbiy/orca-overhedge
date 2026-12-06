@@ -2,6 +2,7 @@
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
 import type { OpenChatMention } from './open-chat-mention-text'
+import { ownWorkspaceValues } from '@/lib/workspace/ownership/own-workspace-entries'
 
 /** The host a mention names, as this window reaches it: null `target` when it can't. */
 export type OpenChatMentionHost = { label: string; target: RuntimeClientTarget | null }
@@ -59,7 +60,8 @@ export function findOpenChatMentionTab<T extends TabLike>(
   sessionId: string,
   ownerMatches: (tab: T) => boolean
 ): T | null {
-  for (const tabs of Object.values(tabsByWorktree)) {
+  // This person's own workspaces only: a viewed teammate workspace's tabs are not ours to open.
+  for (const tabs of ownWorkspaceValues(tabsByWorktree)) {
     for (const tab of tabs) {
       if (tab.contentType === 'agent-session' && tab.entityId === sessionId && ownerMatches(tab)) {
         return tab

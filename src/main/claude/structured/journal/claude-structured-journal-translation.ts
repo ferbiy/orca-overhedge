@@ -284,6 +284,7 @@ export function createClaudeJournalTranslator(
       corrections.abandon()
       subagents.dispose()
       backgroundTasks.dispose()
+      taskInvocations.clear()
       toolOrigins.clear()
     }
   }

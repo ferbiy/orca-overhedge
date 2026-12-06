@@ -138,6 +138,8 @@ export async function createWorkerWorktree(args: {
   promisedAgentChat?: boolean
   onWorkspaceCreated?: (worktreeId: string) => void
   launchPreferences?: AgentLaunchPreferences
+  startupPrompt?: string
+  onStartupPromptCarry?: (carried: boolean) => void
   /** Overhedge: a reserved `tabId:leafId` for the startup agent's pane. */
   startupPaneKey?: string
   effects: WorkerEffect[]
@@ -177,6 +179,8 @@ export async function createWorkerWorktree(args: {
           startupAgent: args.agent,
           startupLaunchSource: 'orchestration',
           startupSuppressUpdatePrompt: true,
+          ...(args.startupPrompt ? { startupPrompt: args.startupPrompt } : {}),
+          ...(args.onStartupPromptCarry ? { onStartupPromptCarry: args.onStartupPromptCarry } : {}),
           ...(args.launchPreferences ? { startupLaunchPreferences: args.launchPreferences } : {}),
           // Overhedge: a reserved pane, pinned to a Claude account before the startup agent spawns.
           ...(args.startupPaneKey ? { startupPaneKey: args.startupPaneKey } : {})

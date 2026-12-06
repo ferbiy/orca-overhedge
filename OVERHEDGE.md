@@ -2,7 +2,7 @@
 
 The server (`orca-ide`, Ubuntu 24.04, headless `orca serve` from the `orca-ide` .deb) runs patched
 code; from 1.4.273 on the fork also builds an ad-hoc-signed macOS app from the same branch (see
-"macOS app" below). Base: upstream tag `v1.4.287`; the patched code is `overhedge/main`, the
+"macOS app" below). Base: upstream tag `v1.4.291`; the patched code is `overhedge/main`, the
 fork's default branch.
 
 Branches, tags and releases (since 2026-11-26):
@@ -21,6 +21,48 @@ Branches, tags and releases (since 2026-11-26):
   `peers`, `accounts-migration`, `remote-control`, `task-sources`, `status-colors`,
   `task-board`, `chat-send`), so `git log archive/overhedge/patch-273` still works. Branch names
   in the port notes below are the names those branches had at the time.
+
+Port 287 -> 291 (2026-12-06, supervised; upstream 288, 290, 291): the squashed
+`v1.4.287..overhedge/main` diff was re-applied onto v1.4.291 with a 3-way apply; 23 conflicts
+(two generated). The nightly run stopped on 2026-12-05 because upstream #57091 replaced the
+per-bot paired-server allowance store (`allowServer`, `isServerAllowed`, `removeServerAllowance`
+are gone) with one per-server switch ("Let agents on <server> message bots here", Settings ->
+Messages from other computers), and its one-time migration turns every `always = 1` row into that
+switch. Two fork features kept their grants there; the founder chose option (b) on 2026-12-06
+(`decisions/port-291/analysis.md`): **Server -> Mac chat delivery and the hub relay are hidden
+since 1.4.291, returning on a fork-owned grant table** (no grants existed on the Mac or orca-ide,
+so nobody loses one). Their grants go through `src/main/chat-routing/overhedge-grants.ts`, whose
+default store allows nothing and writes nothing; their RPCs are not registered and the Cmd+J entry
+is gone (`src/shared/chat-routing/overhedge-hidden-features.ts`); the logic and its tests stay (on
+an in-memory store) for the return. A defensive filter keeps `overhedge:chats` and `hub-relay:%`
+rows out of upstream's migration, so even a leftover row never widens (see "Server -> Mac chat
+delivery"). The paired-server store, its migration, `paired-server-asks-methods.ts` and
+`NativeChatPairedServerAskStack.tsx` are upstream's (our hub relay card hooks there are dropped).
+Other resolutions: our worker Claude account pins moved into upstream's new
+`worker-surface-factory.ts` and are carried across upstream's new launch preflight
+(`local-worker-start.ts`, now one `overhedge.keepAccount(preflight, resolvedLaunch)` line);
+`/rc` uses upstream's new per-request deadline and `sendControl`, and the control surface's
+`remoteControl` member is typed by intersection (`ClaudeRemoteControlSurface`) to keep
+`claude-agent-sdk-control-requests.ts` within the 300-line cap; upstream 291's required RPC `share`
+rule is `'not-shared'` on every fork method (and on our `denyRpcMethodForCaller` calls);
+`client-ask-send.ts` passes upstream's new team-share filter on to `requireClientForAsk`. Upstream
+291's opt-in automatic account switching (#55258) moves the host-wide selection and reads each
+chat's launch home through the function our pin answers, so pinned chats keep their pin.
+Upstream 291 keeps a viewed teammate workspace's tabs in the per-workspace maps under a person key
+(new `check:whole-workspace-map-walk-ratchet`): the open-chat mention target and the Send to chat
+sender now walk `ownWorkspaceValues` only. Tests skipped until the two hidden features return:
+the relay's card flow (`hub-relay.test.ts`; 291's "Always allow" is the per-server switch) and the
+chat-mail round trip (`client-chat-round-trip.test.ts`; the 291 pull loop needs our own reason).
+The OpenCode usage cache is schema 8 (model fallback only, same layout) in Stats & Usage.
+Upstream 291 also classifies every registered RPC for a shared agent's workspace teammates
+(`src/main/runtime/rpc/callers/teammate-method-classes.json`, upstream file, entries only): the
+fork's `accounts.claudeChatAccounts`, `accounts.migrateClaudeChats`, `agent.chatDirectory`,
+`agent.chatSendLimit`, `agent.listOpenChats`, `agent.sendToChat` and `overhedge.usage.range` are
+`refused`; `agentSession.remoteControl` (and the Claude Code panels' `agentSession.claude*` on the
+release branch) are `scoped` like every chat method, `hostWindow.none`. The same methods are listed
+as changing no layout in upstream's `layout-write-reply-contract.test.ts` (one line each). The chat
+command guard (`/rename`, `/fast`, settings commands) now reads a chat's record only for a slash
+command, so a teammate's held plain message never touches it.
 
 Port 285 -> 287 (2026-12-03, automated run; upstream 286, 287): the squashed
 `v1.4.285..overhedge/main` diff was re-applied onto v1.4.287 with a 3-way apply, leaving out two
@@ -183,15 +225,16 @@ Remote Control test. Then the `overhedge/peers` code commits were cherry-picked 
 - Chat send limits and hub relay: every fork chat send (Send to chat, `orca chat send | reply`, the
   hub) is rate limited per (sender, recipient) and audited without bodies; a server can reach a
   chat on another server it is not paired with through the desktop as hub, after the founder
-  allows that server pair once. See "Chat send limits and hub relay" below.
+  allows that server pair once. The hub relay is hidden since 1.4.291, returning on a fork-owned
+  grant table (the limits stay). See "Chat send limits and hub relay" below.
 - Decisions in native chats: an agent marks what it needs the person to decide with
   `> [!DECISION]` blocks; the chat numbers them across messages, draws each as a card with quick
   answers, and collects the answers in a panel above the composer that sends them with the next
   message. See "Decision cards and answers panel" below.
 - Server → Mac chat delivery: a chat on a paired server messages a chat on the desktop that pulls
   from it (`orca chat send --to "<name>@<Mac>"`, over a chat-capable `--on-client`), once a person
-  on the Mac allowed that server; mail for an away Mac waits up to 24 h. See "Server → Mac chat
-  delivery" below.
+  on the Mac allowed that server; mail for an away Mac waits up to 24 h. Hidden since 1.4.291,
+  returning on a fork-owned grant table. See "Server → Mac chat delivery" below.
 
 ## Overlap with upstream (checked against v1.4.287)
 
@@ -633,6 +676,36 @@ mention line); no real chat was messaged.
 
 ## Server → Mac chat delivery (branch `overhedge/server-to-mac`)
 
+**Hidden since 1.4.291, returning on a fork-owned grant table.** Upstream 1.4.291 (#57091) removed
+the per-bot allowance API this grant lived in. Until it returns (option (a) in
+`decisions/port-291/analysis.md`, same narrow scope "chats on server X may message chats here"):
+
+- `src/shared/chat-routing/overhedge-hidden-features.ts` (`SERVER_CHAT_MAIL_HIDDEN = true`):
+  `agent.serverChatMail` / `agent.setServerChatMail` are not registered (`method_not_found`, as on
+  an old build; spread in `open-chat-list-method.ts`) and the Cmd+J entry is not listed
+  (`overhedge-quick-actions.ts`). The dialog itself stays and is never opened.
+- `client-chat-grant.ts` reads and writes through `src/main/chat-routing/overhedge-grants.ts`. Its
+  default store allows nothing and refuses writes, so the desktop tells every server
+  `chats: {allowed: false}`, the server refuses `--on-client` chat mail before queueing ("nobody
+  allowed this server"), and any that arrives is declined. Bringing it back = a store on a fork
+  table behind the same interface (plus a pull-loop reason, see below); callers do not change.
+  Tests run the old behaviour on `memoryOverhedgeGrantStore()`; `client-chat-import.test.ts` and
+  `overhedge-hidden-features.test.ts` assert the hidden state.
+- Server side: `requireClientForAsk` sends every `--on-client` address upstream's way
+  (`requireListeningClient`) while the grant store is hidden, so 291's own client messaging is
+  untouched; the roster store and `agent.chatDirectory` client hosts stay as they were.
+- When it returns: 1.4.291's pull loop keeps a connection only for `paired_server_access ...
+  allowed`, held asks or unread mail (`PAIRED_SERVER_ASK_WANTS_SQL`), so our grant needs a
+  one-line reason there.
+- Defensive migration filter (upstream file, one-line slots):
+  `src/main/runtime/orchestration/db/federation/paired-server-access-migration.ts` +4 -3: import,
+  and `${notOverhedgeGrant(...)}` appended to the access insert's WHERE, its latest-row subquery's
+  WHERE and the card admit's WHERE (`src/main/chat-routing/overhedge-reserved-grant-sql.ts`: `AND
+  bot_id <> 'overhedge:chats' AND bot_id NOT LIKE 'hub-relay:%'`). Test:
+  `overhedge-reserved-grant-sql.test.ts` seeds such rows (and pending cards) in a pre-291 database
+  and asserts no `paired_server_access` row and no admitted card, while a real bot grant on the same
+  server still carries over from its own row.
+
 Built 2026-11-30 (spec: `decisions/visual-and-routing/routing.md` §2.2 case 3 and §4 P1).
 
 A chat on a paired server can now message a chat on the desktop that pulls from it, and the reply
@@ -682,9 +755,10 @@ the server's relay queue and the desktop takes it on its pull, as it already doe
   allowed, or for a chat that is gone, it is declined with upstream's "Declined on <machine>"
   notice. A replayed pull stores nothing twice (message id). A store error that is not a refusal
   holds the conversation and retries.
-- Allowance store: upstream's `paired_server_allowances` row with the reserved id
-  `overhedge:chats` (no bot id can contain `:`), so it follows a re-pair, goes with the pairing,
-  and keeps the pull loop running for that server, with no schema change.
+- Allowance store (until 1.4.287): upstream's `paired_server_allowances` row with the reserved id
+  `overhedge:chats` (no bot id can contain `:`), so it followed a re-pair, went with the pairing,
+  and kept the pull loop running for that server, with no schema change. Since 1.4.291: the
+  hidden grant store above.
 - RPCs (desktop): `agent.serverChatMail` → `{servers: [{environmentId, name, allowed}],
   canChange}`; `agent.setServerChatMail {environmentId, allowed}` (person only). The dialog says
   "This Orca cannot do this yet" on `method_not_found`.
@@ -709,9 +783,12 @@ Upstream files touched:
   receipt spreads `clientChatQueuedReceipt` (≈8 lines; `requireListeningClient` import becomes
   type-only).
 - `src/main/runtime/orchestration/federation/paired-server-asks/paired-server-ask-import.ts`:
-  import + one `if (await importPairedServerChatItem(…)) return` before `decideAsk` (≈5 lines).
-- `src/main/runtime/orchestration/federation/paired-server-asks/paired-server-asks-loop.ts`:
-  import + `...clientChatRosterParams(runtime, db, asks)` in `pairedServerPullParams` (≈3 lines).
+  import (as `chatItem`) + one `if (await chatItem(…, declinePairedServerAsk)) return` before
+  `decideAsk` (4 lines; since 1.4.291 the decline function is passed, not a lambda, to stay
+  within the 300-line cap).
+- `paired-server-asks-loop.ts`: no longer touched since 1.4.291. The roster rides the pull params
+  through `src/main/chat-routing/peer-mail-relay-hooks.ts` (`pairedServerPullParams`), which
+  `peer-mail-relay.ts` calls instead of upstream's (see "Chat send limits and hub relay").
 - `src/main/runtime/orchestration/federation/client-asks/client-ask-listeners.ts`: import + one
   `noteClientChatRoster(owner, caller, pull)` in `clientAskPullStarted` (2 lines).
 - `src/shared/rpc-contract/orchestration/orchestration-peer-mail-params.ts`: import + the optional
@@ -1057,6 +1134,25 @@ ux-codex.md §3), doing exactly what `/rc` does.
 
 ## Chat send limits and hub relay (branch `overhedge/hub-relay`)
 
+**Hub relay: hidden since 1.4.291, returning on a fork-owned grant table** (the send limits and
+the audit stay on). Its per-(A -> B) grant lived in upstream's per-bot allowance store, which
+1.4.291 removed; its card ("Allow once / Always allow / Deny") is now upstream's per-server prompt,
+which means something else. While hidden (`HUB_RELAY_HIDDEN = true` in
+`src/shared/chat-routing/overhedge-hidden-features.ts`):
+
+- `agent.hubRelayComputers` is not registered (`chat-send-limit-method.ts` spreads it only when
+  shown), so `orca chat send --to …@<B>` on a server refuses the hub route as against an old build
+  (`host_unknown`). `agent.chatSendLimit` stays.
+- A hub relay ask that still reaches this desktop is declined to A's asker ("the hub relay is turned
+  off on this computer for now") and nothing is held (`importHubRelayAsk`, audit outcome
+  `relay_hidden`); the grant check goes through `overhedge-grants.ts` (see "Server → Mac chat
+  delivery"). The forward and reply paths stay; with nothing admitted they never run.
+- Our hooks in `paired-server-asks-methods.ts` (`hubRelayCardName`) and
+  `NativeChatPairedServerAskStack.tsx` (`card.botName`) are dropped: both files are upstream's.
+  Bringing the card back needs its own card for `hub-relay:%` rows, outside upstream's prompt.
+- Tests: `hub-relay.test.ts` runs the old behaviour on `memoryOverhedgeGrantStore()` and adds the
+  hidden case.
+
 routing.md §2.2 case 4, §2.4, §2.5 and §4 P2: loop and abuse limits on every chat send path the
 fork owns, and the desktop as hub for server → server chat mail when the two servers are not
 paired with each other.
@@ -1131,15 +1227,15 @@ paired with each other.
   `src/renderer/src/components/overhedge/send-to-chat/send-to-chat-send.ts` (sends `toLabel`),
   `src/cli/chat/{chat-send,chat-commands,chat-specs}.ts` (hub route, `--via`, `--queue`, limits), with new `src/cli/chat/chat-send-core.ts` (types, refusal, receipt, limit calls) and `chat-send-hub.ts` (the hub route).
 - Upstream files touched (one-line slots/hooks):
-  - `src/main/runtime/orchestration/federation/peer-mail/peer-mail-relay.ts`: +10 -3 (import;
-    `importHubRelayAsk(...) ||` before `asksLoop.importAsk` in `pullOnce`; `forwardHubRelayReply`
-    first in `importItem`).
+  - `src/main/runtime/orchestration/federation/peer-mail/peer-mail-relay.ts`: +4 -5 since 1.4.291
+    (import of `chat-routing/peer-mail-relay-hooks.ts`; `pullOnce` calls its `importPulled` (hub
+    relay ask, upstream's `importAsk`, hub relay reply, then upstream's `importItem`) and its
+    `pairedServerPullParams` (upstream's plus the chat roster)). Kept in the fork module so the
+    file stays within the 300-line cap.
   - `src/main/runtime/orchestration/federation/paired-server-asks/paired-server-ask-admission.ts`:
     +4 (import; `if (isHubRelayRow(row)) return forwardHubRelayRow(...)` first in `admit`).
-  - `src/main/runtime/rpc/methods/paired-server-asks/paired-server-asks-methods.ts`: +2 -1 (import;
-    `?? hubRelayCardName(row)` for a relay card's `botName`).
-  - `src/renderer/src/components/native-chat/paired-server-asks/NativeChatPairedServerAskStack.tsx`:
-    +1 -1 (`card.botName` before `card.botId` in the card title).
+  - `paired-server-asks-methods.ts` and `NativeChatPairedServerAskStack.tsx`: no longer touched
+    since 1.4.291 (relay card hidden).
   - `src/main/runtime/rpc/methods/agent-conversations/agent-conversation-methods.ts`: +3 -1 (import,
     spread of `CHAT_SEND_LIMIT_METHODS`).
   - `src/shared/rpc-contract/rpc-params-catalog.generated.ts`: +6, from `pnpm
@@ -1587,6 +1683,25 @@ scp ~/orca-debs/orca-ide_*overhedge*/orca-ide_*_amd64.deb orca-ide-ts:/tmp/
 - Desktop and mobile clients drop the websocket for the few seconds of the restart and then
   reconnect. A structured-chat turn that is streaming during the restart may be interrupted
   (inferred, not tested).
+
+## What changes between 1.4.287 and 1.4.291 (server and Mac)
+
+- Daemon protocol 67 -> 68 (provider relay flow control). New terminals start in a `daemon-v68`;
+  the running `daemon-v67` is kept as a legacy daemon. A rollback to 1.4.287 does not attach
+  `daemon-v68`: terminals started under 291 are lost on rollback.
+- `orchestration.db` schema 52 -> 55 (paired-server access switches, #57091; the old allowance
+  tables stay for older builds). The one-time migration carries per-bot "Always" grants into
+  per-server switches, never our reserved ids (filter above). Rollback to 1.4.287 with a 55
+  database: not verified.
+- Headless chats on `orca serve` (POSIX) are routed through the daemon's provider relay and
+  survive an `orca serve` / orcad restart (#56819). See "What a restart does" and the port-291
+  notes for what was checked.
+- Behavior to expect: Settings -> Messages from other computers (one switch per paired server for
+  its agents to message bots here), paired computers and shared agents behind the team
+  allow-list, opt-in automatic Claude account switching (#55258; pinned chats keep their pin),
+  Copilot in native chat (290), an Activity inbox (288), and desktop-driven updates of paired
+  remote servers (`remote-server-release-policy.ts`; not yet checked against our updater guard).
+- Hidden in the fork since 291: Server -> Mac chat delivery and the hub relay (see above).
 
 ## What changes between 1.4.285 and 1.4.287 (server and Mac)
 

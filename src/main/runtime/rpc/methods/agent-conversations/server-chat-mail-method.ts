@@ -51,6 +51,7 @@ export const SERVER_CHAT_MAIL_METHODS = [
   defineMethod({
     name: SERVER_CHAT_MAIL_LIST_METHOD,
     permission: 'workspace',
+    share: 'not-shared',
     params: ServerChatMailListParams,
     handler: async (_params, ctx): Promise<ServerChatMailList> => {
       const grants = listClientChatGrants(ctx.runtime.getOrchestrationDb())
@@ -69,6 +70,7 @@ export const SERVER_CHAT_MAIL_METHODS = [
   defineMethod({
     name: SERVER_CHAT_MAIL_SET_METHOD,
     permission: 'workspace',
+    share: 'not-shared',
     params: ServerChatMailSetParams,
     handler: async (params, ctx) => {
       if (!isPersonCaller(ctx)) {

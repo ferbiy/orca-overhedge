@@ -142,9 +142,15 @@ function fakes(router: ReturnType<typeof fixtureRouter>) {
     }),
     getStructuredAgentSessionCreateSupport: vi.fn(async () => ({ supported: true })),
     getClientSettings: vi.fn(() => ({})),
-    ensureStructuredAgentSessionHost: async () => {}
+    ensureStructuredAgentSessionHost: async () => {},
+    bots: { list: () => [] },
+    getOrchestrationDb: () => ({ getDispatchContextById: () => undefined })
   }
-  const db = { recordWorkerStage: vi.fn(), retainWorkerLaunchObservation: vi.fn() }
+  const db = {
+    recordWorkerStage: vi.fn(),
+    retainWorkerLaunchObservation: vi.fn(),
+    getDispatchContextById: vi.fn(() => undefined)
+  }
   return { runtime, db, pinnedAtSpawn }
 }
 

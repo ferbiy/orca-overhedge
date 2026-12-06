@@ -121,6 +121,17 @@ export function withLocalWorkerClaudeAccount<
   return { ...prepared, launch: { ...prepared.launch, claudeAccountId } }
 }
 
+/** startLocalWorker's settled preflight, its launch carrying the account resolved before it. */
+export function keepAccount<P extends { launch: object }>(
+  preflight: P,
+  resolved: { launch: { claudeAccountId: string | null } }
+): Omit<P, 'launch'> & { launch: P['launch'] & { claudeAccountId: string | null } } {
+  return {
+    ...preflight,
+    launch: { ...preflight.launch, claudeAccountId: resolved.launch.claudeAccountId }
+  }
+}
+
 /** startLocalWorker's `resolveLocalWorkerStartLaunch`, with the worker's account attached. */
 export async function resolveLocalWorkerStartLaunchWithClaudeAccount(
   claudeAccountStart: Parameters<typeof workerClaudeAccountFor>[0],

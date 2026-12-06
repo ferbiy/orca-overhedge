@@ -23,6 +23,7 @@ import {
   rememberedClientChatRostersFor,
   type ClientChatRosterEntry
 } from './client-chat-roster'
+import { overhedgeGrants } from './overhedge-grants'
 
 const NOTHING_SENT = { effectsApplied: false } as const
 
@@ -70,10 +71,13 @@ export function requireClientForAsk(
   runtime: OrcaRuntimeService,
   selector: string,
   to: string,
-  nothingDone: string
+  nothingDone: string,
+  /** Upstream's team-share filter: the asking chat's bot, when it is one. */
+  askingBotId: string | null = null
 ): ClientAskListener {
-  if (!isClientChatTarget(to)) {
-    return requireListeningClient(runtime, selector, nothingDone)
+  // Hidden since 1.4.291 (overhedge-grants.ts): every address goes upstream's way, as on an old build.
+  if (overhedgeGrants().hidden || !isClientChatTarget(to)) {
+    return requireListeningClient(runtime, selector, nothingDone, askingBotId)
   }
   // After a restart nothing is armed yet: mail queued before it still expires.
   if (!expiryTimers.has(runtime)) {
@@ -82,7 +86,7 @@ export function requireClientForAsk(
   let live: ClientAskListener | null = null
   let offline: unknown = null
   try {
-    live = requireListeningClient(runtime, selector, nothingDone)
+    live = requireListeningClient(runtime, selector, nothingDone, askingBotId)
   } catch (error) {
     if (!(error instanceof OrchestrationError) || error.code !== 'remote_runtime_unavailable') {
       throw error
