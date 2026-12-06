@@ -142,7 +142,8 @@ function fakes(router: ReturnType<typeof fixtureRouter>) {
     }),
     getStructuredAgentSessionCreateSupport: vi.fn(async () => ({ supported: true })),
     getClientSettings: vi.fn(() => ({})),
-    ensureStructuredAgentSessionHost: async () => {}
+    ensureStructuredAgentSessionHost: async () => {},
+    bots: { list: () => [] }
   }
   const db = {
     recordWorkerStage: vi.fn(),

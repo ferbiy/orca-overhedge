@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useAppStore } from '@/store'
+import { ownWorkspaceValues } from '@/lib/workspace/ownership/own-workspace-entries'
 import {
   structuredAgentSessionOwnerForTab,
   structuredAgentSessionTargetForHost
@@ -89,7 +90,8 @@ export function useSendToChatAvailable(): boolean {
 /** The structured chat `sessionId` as a sender: its host resolved like its pane (null for this
  *  computer, undefined when it can't be told). */
 export function sendToChatSenderFor(state: AppState, sessionId: string): SendToChatSender {
-  const tab = Object.values(state.unifiedTabsByWorktree)
+  // Own workspaces only: a viewed teammate workspace's chat never sends as this person's.
+  const tab = ownWorkspaceValues(state.unifiedTabsByWorktree)
     .flat()
     .find((entry) => entry.contentType === 'agent-session' && entry.entityId === sessionId)
   const target = tab
