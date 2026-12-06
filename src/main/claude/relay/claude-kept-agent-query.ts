@@ -144,6 +144,12 @@ class ClaudeKeptAgentControlMethods implements ClaudeControlQuery {
     await this.sendControl({ subtype: 'set_prompt_suggestions_paused', paused })
   }
 
+  /** overhedge: `/rc` on a kept agent; the SDK's enableRemoteControl without options. */
+  async enableRemoteControl(enabled: boolean, name?: string): Promise<unknown> {
+    const request = { subtype: 'remote_control', enabled, ...(name !== undefined && { name }) }
+    return (await this.sendControl(request)).response
+  }
+
   async cancelAsyncMessage(uuid: string): Promise<unknown> {
     const answer = await this.sendControl({ subtype: 'cancel_async_message', message_uuid: uuid })
     return responseField(answer, 'cancelled')

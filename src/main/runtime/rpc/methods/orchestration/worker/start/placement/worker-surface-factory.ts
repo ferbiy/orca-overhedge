@@ -33,7 +33,9 @@ export function workerSurfaceFactory(
   onTerminalCreation: (terminal: RuntimeTerminalCreate) => void,
   onStructuredSession: (session: WorkerStructuredSession) => void,
   startupPrompt: string | undefined,
-  onStartupPromptCarry: ((carried: boolean) => void) | undefined
+  onStartupPromptCarry: ((carried: boolean) => void) | undefined,
+  /** Overhedge: the new worker's reserved identity, pinned to a Claude account before it starts. */
+  claudePinKeys?: { paneKey: string; sessionId: string }
 ): AgentLaunchSurfaceFactory {
   const recordSurfaceStage = (worktreeId: string): void => {
     args.db.recordWorkerStage({
@@ -54,6 +56,7 @@ export function workerSurfaceFactory(
         dispatchId: args.dispatchId,
         parentPermission: args.parentPermission,
         ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
+        ...(claudePinKeys ? { sessionId: claudePinKeys.sessionId } : {}),
         effects: args.effects,
         person: workerTabPerson(args.runtime.bots.list(), dispatch, worktreeId)
       })
@@ -75,6 +78,7 @@ export function workerSurfaceFactory(
         ...(startupPrompt ? { startupPrompt } : {}),
         ...(onStartupPromptCarry ? { onStartupPromptCarry } : {}),
         taskId: args.taskId,
+        ...(claudePinKeys ? { paneKey: claudePinKeys.paneKey } : {}),
         effects: args.effects,
         person: workerTabPerson(args.runtime.bots.list(), dispatch, worktreeId)
       })

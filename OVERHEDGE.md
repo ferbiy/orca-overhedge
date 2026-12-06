@@ -1,0 +1,1742 @@
+# Overhedge fork: server and macOS builds, rollout
+
+The server (`orca-ide`, Ubuntu 24.04, headless `orca serve` from the `orca-ide` .deb) runs patched
+code; from 1.4.273 on the fork also builds an ad-hoc-signed macOS app from the same branch (see
+"macOS app" below). Base: upstream tag `v1.4.287`; the patched code is `overhedge/main`, the
+fork's default branch.
+
+Branches, tags and releases (since 2026-11-26):
+
+- `overhedge/main`: the patched Orca now; builds and releases come from it. A port re-applies the
+  patch onto the new upstream tag and moves `overhedge/main` with a merge commit whose tree is the
+  new port (no force push; `git log --first-parent overhedge/main` lists one "port to vX.Y.Z" per
+  port). The name is not plain `overhedge` because git cannot have a ref `overhedge` next to
+  `overhedge/ci`.
+- `overhedge/ci`: the CI workflows and the update tooling (`tools/overhedge/`,
+  `docs/overhedge/UPDATE-RUNBOOK.md`). `main` mirrors upstream `main` and is never pushed by us.
+- Tags: `overhedge-port/vX.Y.Z` = the head of each port (linear history on the upstream tag:
+  `overhedge-port/v1.4.287`, `v1.4.285`, `v1.4.282`, `v1.4.280`, `v1.4.278`, `v1.4.273`, `v1.4.266`); `vX.Y.Z-overhedge.<n>` = a GitHub Release
+  (<https://github.com/ferbiy/orca-overhedge/releases>), `<n>` = the server deb's build number;
+  `archive/overhedge/<name>` = every former branch (`base-*`, `patch-*`, `patch` for 1.4.251,
+  `peers`, `accounts-migration`, `remote-control`, `task-sources`, `status-colors`,
+  `task-board`, `chat-send`), so `git log archive/overhedge/patch-273` still works. Branch names
+  in the port notes below are the names those branches had at the time.
+
+Port 285 -> 287 (2026-12-03, automated run; upstream 286, 287): the squashed
+`v1.4.285..overhedge/main` diff was re-applied onto v1.4.287 with a 3-way apply, leaving out two
+files upstream deleted; nine conflicts (one generated). 1.4.287 is a large release (about 300
+PRs). Upstream removed its Crew UI, which had been switched off in production
+(`useOrchestrationPanelEnabled` was `false`; #53753): the crew panel, the crew strip
+(`NativeChatCrewBackgroundTasksStatus.tsx`), `CrewRowMenu.tsx` and the crew rows of the `@` menu.
+Our two hooks there were never on screen and are dropped: the crew strip's "Move crew…" button
+(`OverhedgeMoveCrewButton.tsx`; the Move dialog's "Coordinator and workers" switch, the workspace
+menu, Cmd+J and the account pill still open it) and a crew row's "Send message…" item. The
+`@` menu's agent slot (`room.agents`, still drawn by upstream's menu) now carries our "Open chats"
+rows alone, wired in `native-chat-composer-room.ts` as before; the crew helpers they used (the
+rows/references shape, the ranking, the status dot) moved into our
+`open-chat-agent-mentions.ts`. No visible change. Updater: upstream added Off/Check/Install update
+modes and a team `disableUpdates` policy (#53707, #54434); the check, download and nudge paths
+still pass the same `app.isPackaged` gates, which stay our `releaseUpdatesAllowed()` (download and
+nudge now also check upstream's new mode; `updater-menu-checks.ts` needed its `electron` import
+back). `claude-structured-launch-resolution.ts`: upstream made the probe env async (`probeEnv`);
+the chat record still goes to `withClaudeLaunchAccountPin`. The composer picker: upstream inlined
+`derive()` and moved completion into `use-native-chat-picker-completion.ts`; our `/orca-account`
+argument menu prefixes both autocomplete derivations and its completion sits in the completion
+hook. `accounts.ts`, `agent-conversation-methods.ts`: both sides kept. Upstream's new
+`orca agent send` / `agent wait` (`agent.send`, `agent.wait`, #53784) drive a chat by Orca session
+id from a script and wait for that turn; our `orca chat send` / `agent.sendToChat` deliver agent
+mail between chats by name, across computers, with replies and limits. Different commands and
+RPC names, no overlap to resolve. `README.md` stays the previous one (upstream only renumbered
+its WeChat group).
+
+Port 282 -> 285 (2026-12-01, automated run; upstream 283, 284, 285): the squashed
+`v1.4.282..overhedge/main` diff was re-applied onto v1.4.285 with a 3-way apply. Six conflicts,
+no behavior change. `worktree-create.ts`: upstream added `--retry-request`; kept with our
+`--account`. `claude-structured-launch-resolution.ts`: upstream renamed the launch env to
+`baseEnv` (#53378, host MCP drift); the chat record still goes to `prepareClaudeLaunchAccount`,
+so a pinned chat launches on its pin. `NativeChatUsageLimitActions.tsx`: upstream moved the
+usage-limit notice into a dock card joined to the composer (#53104, #53408) and made the row's
+account control a `useMemo` value; it is now `upstreamAccount`, and `overhedgeLimitAccount` wraps
+it in a second `useMemo` ("Move this chat to" with upstream's host-wide switch as the last item,
+as before). The plugin authoring `host-api.md` keeps upstream's new `blocked`/`waiting` sentence and
+our `agents.list` `hostId`; `bundled-skill-guides.ts` and `orca-testing.mjs` were taken from
+upstream and regenerated. Upstream reworked the release updater (manifests carry the daemon
+protocol and older-protocol releases are skipped, #53115; rollout flags; a latest-stable lookup);
+no new `app.isPackaged` gate appeared, so the overhedge guard still covers every check, download
+and nudge. Upstream turned on MCP servers in Orca (#48972) and now installs Claude's default hooks
+into `CLAUDE_CONFIG_DIR` (#53308); a pinned chat's launch sets that to the pin's folder, so both
+apply per account. Upstream's "keep chats alive through orcad and orca serve restarts" (#52854)
+was reverted inside 285 (#53772). Upstream's kept-agent relay changes (#53090 line pump, #51086
+bot tool relay) applied without conflict; our `enableRemoteControl` on the kept query is unchanged
+and its two contract-test cases still apply.
+
+Port 280 -> 282 (2026-11-29, automated run; upstream 281, 282): the squashed
+`v1.4.280..overhedge/main` diff was re-applied onto v1.4.282 with a 3-way apply. Six conflicts.
+Upstream 1.4.282 keeps Claude chat agents running while Orca restarts (#47819, macOS and Linux:
+the agent outlives orcad in a daemon provider relay, and the next orcad drives it through
+`ClaudeKeptAgentQuery`, which re-implements each SDK control request over the relay). That query
+had no `enableRemoteControl`, so `/rc` would have answered "not available" on every chat that
+survived a restart (on the server: every chat after each deploy). The control surface now takes
+upstream's `ClaudeControlQuery`; `claudeQueryRemoteControl` accepts it, and the kept query gained
+`enableRemoteControl` (the SDK's `remote_control` request without options, pinned by two cases
+in upstream's kept-agent wire contract test). Known limit: Orca's Remote Control state is in
+memory, so after a restart a kept chat whose Remote Control was on may still be on in Claude
+while `/rc status` says off; `/rc on` or `/rc off` sets it again. Other resolutions, no behavior
+change: the session adapter keeps upstream's `controlActions` helpers and still adds our slash
+commands in `readCommands`; message journaling runs upstream's new compaction rows (#48929)
+before our `remoteControlUser` send object; both account runtime capabilities kept (upstream's
+mobile sign-in, our Claude launch account); the Tasks source bar is upstream's new segmented
+group (#50485, #50486), with our plugin source buttons inside it in upstream's new button style
+(our plugin page keeps its own header: follow-up, it does not use upstream's `RailPageHeader`
+yet); the generated `orca-testing.mjs` was taken from upstream and regenerated. Upstream 1.4.282's
+Antigravity account work (#50216, #51498) is host-wide and agy-only (see "Overlap").
+
+Port 278 -> 280 (2026-11-27, automated run; upstream 279, 280): the squashed
+`v1.4.278..overhedge/main` diff was re-applied onto v1.4.280 with a 3-way apply. Seven conflicts,
+no behavior change. Upstream wrapped many Main/Shared zod schemas in `lazyZodSchema` (#50007 and
+follow-ups); in five of ours (`plugin-declarative-catalog.ts`, `plugin-host-api-panel-methods.ts`,
+`plugin-host-api-workspace-methods.ts`, `agent-launch-params.ts`,
+`orchestration-worker-start-params.ts`) upstream's lazy version was taken and our fields re-added
+inside it (Badge `color`, `agents.list` `hostId`, `project.list` `hostLabel`/`unreachableHostIds`,
+`agent.launch` `claudeAccount`, worker-start `account`). `worker-launch-handler.ts`: both imports
+kept. `local-worker-start.ts`: upstream's `--retry-of` now keeps the retried worker's agent, model
+and effort (#50091) and moved launch prep into `resolveLocalWorkerStartLaunch`; our worker account
+is attached to its result (`withLocalWorkerClaudeAccount`, replacing
+`prepareLocalWorkerStartWithClaudeAccount`), still before the Run is bound, so a retried Claude
+worker without `--account` follows its coordinator's pin like a new one. Upstream's relaunch of a
+Claude terminal on an account switch got sturdier (#50362, #50449: it keeps the old terminal when
+it cannot relaunch in the pane); `account migrate --restart` uses that code and gains it, and
+reports the new `saved_layout_differs` refusal like the others (nothing stopped, manual command
+printed). Upstream's new `zod-prefer-lazy-schema` ratchet (#50160) made us wrap our own Main/Shared
+schemas in `lazyZodSchema` too; the paired server answer schemas moved to
+`plugin-host-paired-server-answers.ts` (file length limit). No behavior change from either.
+
+Port 273 -> 278 (2026-11-26, automated run; upstream 274, 277, 278): the squashed
+`base-273..patch-273` diff (task sources, status colours and task board included) was re-applied
+onto v1.4.278 with a 3-way apply. Two conflicts: the structured-session account home (upstream
+added a before-first-turn catalog read for providers that follow the selection until the first
+turn; our Claude pin check now sits ahead of it, so a pinned chat still resolves to its pin), and
+the generated `orca-testing.mjs` (took upstream's, regenerated with
+`pnpm generate:plugin-declarative-runtime`). Upstream 1.4.278 (#45478) now restarts idle native
+Claude chats on a newly selected host-wide account; it decides "on another account" through the
+same launch account home, so pinned chats are left on their pin (see "Overlap").
+
+Port 266 -> 273 (2026-11-24): the squashed `base-266..patch-266` diff was re-applied onto v1.4.273
+with a 3-way apply (no merge of the 266 release branch). Hand-resolved conflicts: worker-start
+params/spec/handler/method (upstream added `--for` and chat lineage), the structured-session
+account home (upstream dropped the bot flag), replay-turn resolution (upstream's answered-turn
+identity), and process listing (upstream builds the chat host's deps in a factory). Upstream
+dropped the Claude session test support in #46786; the two files are restored from 266 for our
+Remote Control test. Then the `overhedge/peers` code commits were cherry-picked (`-x`).
+
+## What the patch adds
+
+- `/rc` and `/remote-control [on [name]|<name>|off|status]` in native Claude chats: Orca toggles
+  Claude Code Remote Control on the chat's live Claude child (Agent SDK `enableRemoteControl`) and
+  answers with a status row; nothing reaches Claude (a malformed form gets a usage row). While it is
+  on, prompts typed in claude.ai or the Claude app show in the Orca chat as user rows, and their
+  replies as normal turns (`claude-remote-control-user-turn.ts`).
+- The slash menu of a Claude chat lists `/rc`, `/remote-control` (live child only),
+  `/orca-account` and `/orca-migrate`, appended to the catalog the server already reports. After
+  `/<command> ` the menu offers the arguments: the host's managed accounts and `auto`, then
+  `--with-workers`; `on`, `off`, `status`. `/orca-account` and `/orca-migrate` also exist in
+  terminal Claude, as Claude Code custom commands Orca installs. See "Arguments of our commands".
+- Per-chat Claude account pins: `/orca-account [<account>|auto]` and
+  `/orca-migrate <account>|auto [--with-workers]` in a Claude chat; `orca account migrate` on the
+  CLI (with opt-in `--restart` for terminal Claude tabs: on a headless server, once the turn has
+  ended, upstream's restart-in-place stops the tab's terminal and resumes the conversation in a new
+  terminal in the same pane, which the pin routes to the account). Workers inherit their
+  coordinator's pin.
+- `--account <id|email>` on `orca agent launch`, `orca worktree create --agent claude` and
+  `orca orchestration worker-start`: the new Claude chat or terminal is pinned before it starts.
+  This differs from upstream's `orca account select --agent claude --account ...` (new in 1.4.266),
+  which changes the host-wide selection for every later launch.
+- The fork's desktop builds never update themselves to an official release:
+  `releaseUpdatesEnabled(installMode)` (`src/main/updater/overhedge-release-updates.ts`) is false
+  for a darwin or linux build whose version carries `+overhedge.`, and the updater's checks,
+  downloads, nudges and pinned/local-build picks go through it
+  (`UpdaterScheduling.releaseUpdatesAllowed()`). Exception: Linux `orca serve` (install mode
+  `supervised-headless-serve`/`unsupported-headless-serve`, i.e. the team server) keeps upstream's
+  behavior, which never installs a release on its own (see "Server facts"). See "Linux desktop app".
+- Plugin chat send: `chat.list` / `chat.send` behind a new `chat:send` capability. See "Plugin
+  chat send" below.
+- Cross-account Claude peers: every Claude chat or terminal on the host lists and messages every
+  other one (ListAgents / SendMessage), whatever managed account or System default it runs under.
+  See "Cross-account Claude peers" below.
+- Plugin task sources: a plugin's `taskSource.<id>.*` worker commands become its own tab on the
+  Tasks page (used by our ClickUp plugin). See "Plugin task sources" below.
+- Plugin status colours: a task source's status and options, and a components panel Badge, can
+  carry a `#rgb`/`#rrggbb` colour that Orca draws like Linear's state pill. See "Plugin status
+  colours" below.
+- Plugin task board: a task source can offer a Kanban board (status columns, drag and drop to
+  change status) beside its list. See "Plugin task board" below.
+- Plugin projects on paired servers: in the desktop app, a plugin's `project.list` also lists the
+  projects of each paired Orca server, `workspace.create` for one of them makes the workspace
+  (and starts its agent) on that server, and `agents.list` reads its agents there. See "Plugin projects on paired servers" below.
+- Chat mentions of open chats: the `@` menu of a native chat has an "Open chats" group listing
+  every open chat and agent terminal on this computer and on each paired Orca server, by the
+  name the user gave it; picking one inserts upstream's agent pill, and the sent message tells the
+  agent exactly how to reach that chat. See "Chat mentions of open chats" below.
+- Send to chat: a "Send to chat…" picker sends a person's message from the chat they are in to
+  any other open chat on this computer or a paired server, as agent mail the recipient can reply
+  to. See "Send to chat" below.
+- Chat send limits and hub relay: every fork chat send (Send to chat, `orca chat send | reply`, the
+  hub) is rate limited per (sender, recipient) and audited without bodies; a server can reach a
+  chat on another server it is not paired with through the desktop as hub, after the founder
+  allows that server pair once. See "Chat send limits and hub relay" below.
+- Decisions in native chats: an agent marks what it needs the person to decide with
+  `> [!DECISION]` blocks; the chat numbers them across messages, draws each as a card with quick
+  answers, and collects the answers in a panel above the composer that sends them with the next
+  message. See "Decision cards and answers panel" below.
+- Server → Mac chat delivery: a chat on a paired server messages a chat on the desktop that pulls
+  from it (`orca chat send --to "<name>@<Mac>"`, over a chat-capable `--on-client`), once a person
+  on the Mac allowed that server; mail for an away Mac waits up to 24 h. See "Server → Mac chat
+  delivery" below.
+
+## Overlap with upstream (checked against v1.4.287)
+
+- Remote Control in native Claude chats (`/rc`, `/remote-control`, phone prompts shown in the
+  chat): not in upstream (re-checked in 1.4.287). Upstream has no `enableRemoteControl` call; its
+  `remoteControl` strings are Codex app-server status (1.4.285 adds the `remoteControl/status/changed`
+  frame as status chrome), runtime-environment diagnostics and Claude settings keys carried between
+  profiles (1.4.285 adds `autoAddRemoteControlDaemonWorker`). Still needed. Since 1.4.282 a Claude chat agent can
+  outlive Orca (#47819) and is then driven through `ClaudeKeptAgentQuery`; our
+  `enableRemoteControl` on it must stay in step with the SDK (the kept-agent contract test checks it).
+- Slash-menu entries for our commands: still needed (upstream lists the provider's catalog only;
+  1.4.280 adds installed and Antigravity skills before the first message, #49906, #50262).
+- Idle native chats after a host-wide account switch (new in 1.4.278, #45478): upstream stops each
+  idle Claude chat whose agent runs on another account than the new selection, so its next turn
+  resumes on the selected account (`structured-agent-session-account-switch.ts`,
+  `retireStructuredAgentSessionChildOnOtherAccount`). "Other account" is measured against the
+  launch account home, which our patch resolves to the pin for a pinned chat, so pinned chats keep
+  their agent and pin; unpinned chats follow upstream. Compatible, nothing to change.
+- Chat mentions of open chats: upstream 1.4.287 removed the crew rows of its `@` menu with the
+  disabled Crew UI (#53753); the menu lists room bots and files, and still draws an agent group
+  (`room.agents`), which now holds only our open chats. On each port check whether upstream fills
+  `room.agents` again or lists other chats in `@` (`useNativeChatComposerMentions`); if it lists
+  every open chat, drop ours.
+- Chat-to-chat sending: upstream 1.4.287 adds `orca agent send <session id> <text>` and
+  `orca agent wait` (`agent.send`/`agent.wait`, #53784): a script or agent hands one chat on this
+  host (or a paired one via `--environment`) a prompt by Orca session id and waits for that turn.
+  Ours (`orca chat send`/`reply`, Send to chat, `agent.sendToChat`) addresses chats by the name a
+  person gave them, delivers agent mail the recipient can reply to, with rate limits, audit, the
+  hub relay and server → Mac delivery. Separate names, no collision; re-check if upstream adds
+  name addressing or replies to `agent send`.
+- Plugin chat send (`chat.list`/`chat.send`) and Badge/status colours: not in upstream 1.4.287
+  (no `chat:send` capability; Badge has no `color`; `ui.catalog` was 4 in 1.4.282).
+- Per-chat account pins and `--account` on launches: not in upstream. Upstream's account model is
+  host-wide: `orca account select`, the status-bar switcher and Settings -> Claude ("add accounts
+  only if you want quick switching without moving chat sessions"; all present since 1.4.266).
+  1.4.273 adds usage/sign-in fixes (#47834, #46099, #46002, #42644) and auto-continue of
+  usage-limited chats after an account switch or relaunch (#47079, #47221), not per-chat accounts.
+  1.4.278 makes a selection change atomic with a restore on failure
+  (`claude-account-selection-sync.ts`) and adds the idle-chat move above; still host-wide.
+  1.4.280 only polishes account rows; its notes list "Auto account switching" under "Coming soon"
+  (re-check when it ships: it may move chats between accounts on its own). 1.4.282 makes an
+  Antigravity account switch move every agy chat at its next message (#50216) and frees
+  usage-limited agy chats on a switch, with a "Switch account" menu in their usage-limit row
+  (#51498): agy only, and it still switches the host-wide selection, not one chat. It reuses the
+  same "launched on another account" retirement as Claude's switch, comparing a saved-account key
+  only where the home cannot tell accounts apart (agy); Claude chats are still compared by
+  launch account home, so pinned chats stay on their pin. 1.4.283-285: account list search and an
+  active badge (#52261), the Claude organization in the account list (#52166), agy login
+  follow-up (#51255), Claude's default hooks written to `CLAUDE_CONFIG_DIR` (#53308); still
+  host-wide, and "Auto account switching" is no longer listed under "Coming soon" in 1.4.284/285
+  without having shipped. 1.4.286-287: usage attributed to the account a reading came from
+  (#43087), usage-limited chats held on the limited account while their agent still owes work
+  (#54237) and idle agents restarted after a limit resets (#54328), an opt-in Antigravity usage
+  meter; 1.4.287's "Coming soon" lists "Antigravity account switching next, plus auto account
+  switching" again. Still host-wide. Still needed.
+- Terminal restart on an account change: upstream restarts running terminal Claude tabs when the
+  host-wide account switches (Settings "When you switch accounts while Claude is running in
+  terminals": Ask / Always restart / Never restart; `claude-running-pane-account-move.ts`,
+  `restart-agent-pane-in-place.ts`; #44057, #44431, #44931 in 1.4.266, #45674 and #44661 in 1.4.273,
+  #50362 and #50449 in 1.4.280).
+  That covers the restart mechanism but not a per-chat move. So `orca account migrate --restart`
+  now uses upstream's `restartAgentPaneInPlace` (stop the terminal, resume the conversation in a
+  new terminal in the same pane, which our pane pin routes to the account) instead of our own
+  `/exit`-typing sequence; the screen proof, exclusive input hold and our edit to
+  `terminal-input-admission.ts` are gone. Partly covered -> adapted.
+- Cross-session/peer messaging: upstream 1.4.273 adds paired-host peer questions
+  (`peer_questions_out`, orchestration schema 50); it does not share Claude's `sessions` folder
+  across accounts. Our peers change stays.
+- Plugin task sources on the Tasks page: not in upstream (1.4.287 still keeps
+  `contributes.taskSources` reserved and empty; 1.4.278 adds plugin-contributed MCP servers, a
+  different contribution point); community PR #26282 (still open on 2026-12-03, last updated that
+  day) would add it. On every port check
+  `git grep -n taskSources v<new> -- src` and whether #26282 or a similar change landed: if
+  upstream ships plugin task sources, the founder decides whether our plugin moves to upstream's
+  contract (our item/filter/detail shapes follow #26282, so that should be a small change).
+
+## Plugin task sources
+
+Merged into `overhedge/patch-273` from `overhedge/task-sources` (2026-11-25); a port carries it
+like the rest of the patch.
+
+A plugin can add its own tab to the Tasks page next to GitHub, GitLab, Linear and Jira (made for
+our ClickUp plugin). Upstream keeps `contributes.taskSources` reserved and empty (community PR
+#26282 is open, unreviewed); this is a small stand-in until upstream ships one.
+
+Contract for a plugin (`execution: "trusted-worker"`, a `main` worker):
+
+- Declare worker commands in `contributes.commands`: `taskSource.<id>.list` (required; its
+  `title` is the tab's title), `taskSource.<id>.get` and `taskSource.<id>.action` (optional).
+  `<id>` is letters/digits with `-`/`_`. The manifest stays valid on stock Orca, where these are
+  just palette commands; on the fork they leave the palette and become the tab. The tab's icon is
+  the plugin's first panel icon.
+- Register them with `orca.commands.register(id, (args) => result)`:
+  - `list({ query, filters, cursor? })` -> `{ items, nextCursor?, filters?, notice? }`
+  - `get({ itemId })` -> `{ item, bodyMarkdown?, actions? }`
+  - `action({ itemId, actionId, value? })` -> `{ message?, detail? }`
+- `item`: `{ id, title, status?: { label, tone: open|active|blocked|review|done|closed, color? },
+  priority?, owner?, labels?, updatedAt?, summary?, url? }` (http(s) only). Items, filters and
+  details are the shapes of PR #26282; unknown fields are dropped, so a #26282 `start` recipe does
+  no harm. `filters`: `[{ id (kebab), label, options: [{ value, label }], defaultValue? }]`; the
+  selected values come back in `list` params.
+- `actions`: `[{ id (kebab), label, options?, value?, primary? }]`. Without `options` it is a
+  button; with them a menu (e.g. `set-status` with the list's statuses and the current `value`;
+  `start` with projects from `project.list`, whose handler calls `workspace.create({ projectId,
+  hostId, name, agent, prompt, open: true })`). Return `detail` to repaint at once.
+- The renderer validates every answer (`src/shared/plugins/tasks/plugin-task-source-schema.ts`)
+  and shows the plugin's error text. A demo source for tests:
+  `src/shared/plugins/tasks/demo-plugin-task-source.fake.ts`.
+
+The worker runs in the desktop's main process, like every plugin worker, so with a paired Orca
+server the tracker is called from the desktop; `workspace.create` with a `runtime:` host creates
+the workspace on the server. Upstream files touched: `TaskPage.tsx` (wrapped, 3 lines),
+`SourceBar.tsx` (2), `plugin-list-projection.ts` (3), `plugin-list-entry.ts` (3), `en.json`
+(one block at the top). Everything else is in `components/task-page/plugin-sources/` and
+`src/shared/plugins/tasks/`.
+
+## Plugin status colours (former branch `overhedge/status-colors`)
+
+Made for our ClickUp plugin (0.4.2), whose statuses have their own colours. A plugin colour is
+untrusted, so it is accepted only as `#rgb` or `#rrggbb` (`^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$`:
+no names, alpha, `var()`, functions, spaces or `;`) and only ever reaches a React `style` object,
+through Linear's own pill helpers (`getLinearStatePillStyle`, `getLinearStateMarkerStyle`: tinted
+background and border, text and dot mixed toward `--foreground`, so it reads in light and dark).
+The renderer checks it again right before use (`plugin-status-color-style.ts`).
+
+- Tasks page: optional `color` on an item's `status` and on action and filter `options`. An invalid
+  value is dropped (`.catch(undefined)`); the rest of the answer still shows. With a colour the
+  status pill drops its tone classes and gets the tinted pill plus a dot; status menu items, the
+  menu button's current value and filter options get a dot. Without one, the tone pill as before.
+  The page sends `features: ['status-color']` in every command's params (list, get, action), so a
+  plugin can send plain labels plus `color` and keep its own fallback for older builds.
+- Components panels: `Badge` takes an optional `color` beside `tone`. A valid one draws an outline
+  badge in that colour with a dot; an invalid one is dropped with the usual "ignored invalid color"
+  warning, and the tone badge shows. A plugin feature-detects it with `ui.has('Badge', 'color')`
+  (the props table in `plugin-declarative-message-names.ts` that `ui.has` reads). The catalog
+  version (`ui.catalog`, 4) is not bumped: upstream owns that number and may give 5 a different
+  meaning. Stock Orca drops the prop with a warning, so plugins should check `ui.has` first.
+- Component fixtures for both: `components/plugins/status-color/PluginStatusColor.fixture.tsx`
+  (`pnpm fixtures:shot 'PluginStatusColor*' --theme both`).
+
+Upstream files touched: `plugin-declarative-catalog.ts` (Badge schema, 3 lines),
+`plugin-declarative-message-names.ts` (Badge props, 2), `PluginDeclarativeView.tsx` (Badge case
+and import, 6), `orca-components.d.ts` (`BadgeProps`, 5), plus the regenerated
+`orca-runtime.mjs`, `orca-testing.mjs`, `skill-guides/.../components.md` and
+`bundled-skill-guides.ts` (rerun `pnpm generate:plugin-declarative-runtime` and
+`pnpm generate:plugin-authoring-skill-references` after a port). Everything else is in new files
+(`src/shared/plugins/tasks/plugin-status-color.ts`, `src/renderer/src/components/plugins/status-color/`)
+or in our task-source files.
+
+## Plugin task board (former branch `overhedge/task-board`)
+
+Made for our ClickUp plugin (0.5.0): a **List / Board** switch on a plugin task source tab,
+remembered per source (`localStorage` `overhedge.tasks.pluginSource.view`, at most 20 sources).
+
+Contract (feature-detected like `status-color`; the page now sends `features: ['status-color',
+'board']` with every command, from `src/shared/plugins/tasks/plugin-task-source-features.ts`):
+
+- `list` may answer `board: { columns: [{ value, label, tone, color? }], moveActionId }`: the
+  columns for the current filters in the order to show (1..50, unique `value`s; `color` checked
+  like a status colour), and the kebab id of the action a drop runs. A malformed `board` is dropped
+  (`.catch(undefined)`) and the tab stays list-only, as for a source without one. The switch shows
+  only when the last answer had a board.
+- An item's `status` may carry `value`, the column it sits in; without it the label is matched (any
+  case). Items whose status no column names get extra lanes after the columns (not drop targets),
+  so nothing listed disappears.
+- A drop (or the card's Move menu) calls `action({ itemId, actionId: moveActionId, value:
+  column.value })`, the same command and status path as the detail pane's menu. The card moves at
+  once; the answer's `detail.item` replaces it; an error puts it back (only while it still shows the
+  move, so a refresh in between wins) and shows the source's message in a toast. A card cannot be
+  dragged again while its move runs.
+- Paging: the board shows the list's items. Each column has **Load more** while the list has a next
+  page or the column its own: `list({ ..., column: value, cursor? })` asks for that column only, with
+  its own cursor (a failure is a toast; the board stays). Requests happen only on a click, so the
+  board costs a source no more than the list.
+
+Renderer: `PluginTaskBoard.tsx` (columns side by side in the Jira board's look: `w-72` lanes,
+status pill header, Jira-style cards with id, priority, title and assignees), using Jira's drag
+payload (`writeJiraBoardIssueDragData`/`readJiraBoardIssueDragData`, HTML5 drag and drop with the
+Electron hidden-`getData` fallback), `PluginTaskBoardPane.tsx` (moves, pending cards, toasts),
+`plugin-task-board-columns.ts` (sections, move and revert), `plugin-task-board-move.ts`,
+`plugin-task-view-mode.ts`, `PluginTaskViewToggle.tsx` (Linear toolbar's switch look). The detail
+pane opens beside the board with a close button. Tests: `plugin-task-board-columns.test.ts`,
+`plugin-task-board-move.test.ts` (with the demo source: optimistic move, rollback, refresh during a
+move), `plugin-task-view-mode.test.ts`, and the board cases in `plugin-task-source-client.test.ts`
+and `plugin-task-source-schema.test.ts`. Fixture: `PluginTaskBoard.fixture.tsx`
+(`pnpm fixtures:shot 'task-page/plugin-sources/PluginTaskBoard*' --theme both`), the demo source
+behind a stubbed `window.api.plugins.invokeCommand`.
+
+Upstream files touched: `en.json` only (new keys inside our `overhedge` block). Everything else is in
+our task-source files and new files. Not reused: Jira's lane reorder (`useJiraBoardColumnOrder`):
+columns keep the source's order.
+
+## Plugin chat send (former branch `overhedge/chat-send`)
+
+A plugin with the `chat:send` capability can list the open Orca chats (native chats, not terminal
+agents) on this computer and on paired Orca servers, and send a message into one, as the person
+would type it. Made for our ClickUp plugin's "Send to chat" (a short prepared text with the task
+link, into a chat the person picks). Upstream has no plugin method that sends into an existing
+chat: `agent.launch`/`workspace.create` start a new agent, `agent.resume` takes no prompt, and
+`terminal.sendText` types into terminals (which native chats are not).
+
+- `chat.list({ hostId? })` -> `{ chats: [{ chatId, hostId, hostLabel, agent, title, workspace,
+  project, state, updatedAt }], unreachableHostIds, truncated }`. Rows come from the runtime's
+  `agent.list` (what `orca agent list` reads), only `kind: chat`, with the chat session id taken from
+  the pane key; the last reply is dropped. Paired servers are the runtime environments the desktop
+  has saved (`listEnvironments`), minus ones the person disconnected in Orca; each is asked with
+  `agent.list` and its rows (which it answers as `local`) are re-addressed to `runtime:<environmentId>`.
+- `chat.send({ chatId, hostId, text })` -> `{ status: sent|queued }`. The chat must be in that
+  host's listing now (never a closed chat, which a send would reopen, a terminal agent, or a new
+  chat), and a remote host must be one the desktop has saved. It reads the chat's fence with
+  `agentSession.history` and sends `agentSession.send` with `delivery: 'queue-if-active'` and a
+  text-only user body, the same calls the chat composer makes (operation id in the host's
+  `<ms>-<hex>` form). Text: at most 4000 characters, lines of plain text (no control, bidi or invisible characters), and not starting with `/` (a chat runs
+  that as a command, ours included).
+- Local calls run in process (`pluginRuntimeRpc`, the CLI's identity; the send through
+  `pluginHostEffect`, so approval is re-checked right before it and the plugin is recorded as
+  the caller). Paired-server calls use `callRuntimeEnvironment`, the transport the desktop window
+  uses for that server's chats (`runtimeEnvironments:call`), and are refused for a server the person
+  disconnected in Orca. Desktop only: headless serve has no paired transport.
+- No confirmation dialog: the plugin's own preview is the confirmation. `services.confirm` is there
+  if one is wanted later. Every send is in the plugin audit log (host, chat id, length).
+- Fork-only methods at the current host API minor (10), so no upstream minor is claimed; the
+  capability's `since` is 1.4.273. A plugin guards with `orca.host.has('chat.send')`. A manifest
+  that asks for `chat:send` does not install on stock Orca (closed capability list).
+
+Upstream files touched: `plugin-capabilities.ts` (kind, since, description: 4 lines),
+`plugin-capability-reach.ts` (1), `plugin-host-api-worker-actions.ts` (2),
+`plugin-host-method-bindings.ts` (2), `plugin-host-methods.ts` (audit summary, 2), plus the
+regenerated plugin reference docs and typings. Everything else is in new files:
+`src/shared/plugins/workers/plugin-host-api-chat.ts`,
+`src/shared/plugins/capabilities/plugin-chat-send-capability.ts` and
+`src/main/plugins/workers/host-api/plugin-{host-chat-bindings,chat-projection,chat-paired-runtime}.ts`.
+
+## Plugin projects on paired servers
+
+Upstream's `project.list` and `workspace.create` read and write this computer's runtime only
+(`repo.list` / `worktree.create` in process), so a desktop paired with an Orca server never showed
+the server's projects to a plugin: our ClickUp plugin's "Start <agent>" menu listed only "(this
+computer)" projects. In the desktop app (`services.desktop`):
+
+- `project.list` adds each paired server's own projects (its `repo.list`, rows it keeps for its own
+  SSH hosts left out) after this computer's, with `hostId: runtime:<environmentId>` and the
+  server's name as `hostLabel`. A server that does not answer within 8 s is named in
+  `unreachableHostIds`; the list still answers. Paired servers are the environments the desktop
+  has saved minus ones the person disconnected, the same set and transport as `chat.list`
+  (`plugin-chat-paired-runtime.ts`), with background calls (a listing does not wake an idle host).
+- `workspace.create` with such a `hostId`, when this computer's catalog has no row of that project
+  for that host, runs on the server: the calls `orca worktree create --agent` makes there
+  (`worktree.list` for a free name, then `agent.launch` with a `create-worktree` target, or
+  `worktree.create` without an agent), never `run`, an approved setup hash or a startup command.
+  It is made in the background; `open: true` is refused (the server has no window to show it).
+  Approval is re-checked right before the write. The returned `workspaceId` and `terminalId` are
+  the server's.
+- `agents.list({ workspaceId, hostId })` with a paired server's `hostId` reads that server's
+  `agent.list` for the workspace (a background poll); `terminalId` is null there (the server's
+  terminals are not this computer's). Without `hostId`, or with `local`, it is upstream's.
+- Not covered: this computer's `workspace.list` and agent events (`agent.status.changed`) still
+  report this computer only, so a plugin follows a server run by polling `agents.list`.
+
+Upstream files touched: `plugin-host-workspace-method-bindings.ts` (`project.list`, 3 lines),
+`plugin-host-workspace-create-bindings.ts` (4 lines), `plugin-host-method-bindings.ts`
+(`agents.list`, 5 lines), `plugin-host-api-workspace-methods.ts` (two optional result fields,
+summary), `plugin-host-api-panel-methods.ts` (optional `hostId` param), plus the regenerated plugin reference docs and typings. The rest
+is in `src/main/plugins/workers/host-api/plugin-host-paired-projects.ts`.
+
+## Arguments of our commands (former branch `overhedge/slash-args`)
+
+UI chats (desktop composer; mobile shows the rows as before, without values):
+
+- `/orca-account ` lists the managed Claude accounts of the host the chat runs on (a server chat:
+  the server's accounts), by email (by id when two share an email), each with its short id; the
+  chat's pinned account is marked `current` (an unpinned chat: its global account `global`, and
+  `auto` `current`), then `auto`. `/orca-migrate ` the same, then `--with-workers`. `/rc ` and
+  `/remote-control ` offer `on [name]`, `off`, `status` (the `on` row says any other word is a
+  session name). Typing filters; Tab, Enter or a click inserts the value and a space; a fully
+  typed value or a word matching nothing closes the menu, so Enter sends. Enter on the
+  `/orca-migrate` row completes it instead of sending the bare (usage-only) command.
+- How: the host puts the values on its catalog rows as `orcaArguments` (`{ positions, required }`;
+  `withOrcaAccountCommands` in `claude-chat-account-slash.ts` with
+  `claude-chat-account-slash-choices.ts`, per chat and recomputed on every catalog read, i.e. each
+  time the menu opens; `CLAUDE_REMOTE_CONTROL_SLASH_COMMANDS` for `/rc`). The composer reads them
+  in `src/shared/native-chat/input/composer/orca-command-arguments.ts`. Upstream has no
+  argument completion (only `argumentHint` text); the extra wire field passes through unchanged
+  (no schema), older clients ignore it.
+- Upstream files touched (one hook each): `native-chat-slash-commands.ts`
+  (`sessionSlashCommandSuggestions` keeps the field), `use-native-chat-picker-state.ts` (`derive`
+  tries ours first; `completeItem` applies our value), `use-native-chat-composer-command-picker.ts`
+  (`interceptPick`: Enter on a row that needs an argument completes it),
+  `structured-agent-session-command-reads.ts` (passes the chat's choices). Tests:
+  `orca-command-arguments.test.ts`, `claude-chat-account-slash-choices.test.ts`, a case in
+  `claude-remote-control.test.ts`.
+
+Terminal Claude (`claude` in an Orca terminal pane):
+
+- `/orca-account [<account>|auto]` and `/orca-migrate <account>|auto [--with-workers]` are Claude
+  Code custom commands (Claude Code completes the name and shows `argument-hint`; it has no value
+  completion). Without arguments Claude runs `orca account list --agent claude` and
+  `orca account migrate --unpin --chat "terminal:$ORCA_PANE_KEY" --dry-run` and lists the
+  accounts with this pane's pin; with an account it runs
+  `orca account migrate --to <account> --chat "terminal:$ORCA_PANE_KEY"` (`--unpin` for `auto`;
+  `--with-workers "terminal:$ORCA_PANE_KEY"` for `/orca-migrate ... --with-workers`), via
+  `${ORCA_CLI_COMMAND:-orca}`. The pin takes effect at the next Claude start in the pane; Claude
+  relays Orca's "type /exit, then run ..." line, or `--restart` from another terminal. It never
+  restarts its own pane (that would wait on its own turn).
+- Installed by account setup on every Claude launch Orca routes (`shareClaudeProfileHistory` ->
+  `installOrcaClaudeCommands`, `claude-profile-orca-commands.ts`): it writes
+  `<default home>/commands/orca-account.md` and `orca-migrate.md` (`~/.claude`, or the user's
+  CLAUDE_CONFIG_DIR), and provisioning links that `commands` folder into every managed account
+  folder, so System default and every account see them. A file without the
+  `orca-managed-command: overhedge` marker is the user's and is never overwritten; Orca's copy is
+  rewritten whenever its text changes. Nothing to install by hand on the server.
+- Only hosts with managed Claude accounts run account setup, so only they get the files (the
+  team server does; the Mac, 2026-11-28, has none, and there the commands would only answer that
+  there is nothing to pin). A terminal of a server workspace runs on the server and reads the
+  server's `~/.claude/commands`. The Mac's own config folders (`~/.claude-team`,
+  `~/.claude-personal`, used by shell aliases, not by Orca) would need a one-time
+  `ln -s ~/.claude/commands ~/.claude-team/commands` (same for `~/.claude-personal`) if that Mac
+  ever gets managed accounts. POSIX shells only (`${ORCA_CLI_COMMAND:-orca}`); not Windows.
+- Shell completion for the `orca` CLI: upstream ships none (no `orca completion`), so nothing to
+  register.
+- Re-apply after an Orca update: part of the patch. If upstream adds its own argument completion,
+  move the values onto it and drop ours.
+
+## Chat mentions of open chats (former branch `overhedge/chat-mentions`)
+
+Built 2026-11-28 (research notes: `decisions/chat-mentions/` in the founder's workspace).
+
+The `@` menu of a native (structured) chat gets an "Open chats" group after the room's bots and
+before the files: every open chat and agent terminal on this computer and, for a chat on this
+computer, on each paired Orca server (a chat on a server lists only that server's: mail from there
+reaches no other host). This chat is left out. (Until 1.4.285 upstream's crew agents came first in
+the same agent slot and an agent they listed was skipped here; upstream removed them in 1.4.287.)
+
+- Names: a row shows the name the user gave the chat: an Orca rename or `/rename` of a UI chat
+  (`conversationNameSource: 'user'`), or a `/rename`/`--name` of a terminal Claude (the session's
+  `name` with `nameSource: "user"` in `<claude config>/sessions/<pid>.json`, matched by the session
+  id its hooks report). A chat nobody named shows its Orca title, dimmed, still pickable. A name
+  shared by several rows gets a muted `workspace · host · agent` suffix (and the start of its id
+  if even that repeats); a unique one only notes another host or a non-Claude-chat agent
+  (`Codex chat`, `Claude terminal`). Bare `@` shows the first 6 (this host first, named ones
+  first, then the most recent); typing matches names by word start, never workspaces, so a file
+  path after `@` doesn't pull a chat in.
+- `/rename` in a UI chat needed no change: Claude handles the command itself (it emits
+  `session_title_changed`; checked on 2.1.332 in stream-json mode), upstream names the Orca chat
+  from it with source `user` (`claude-user-rename.ts`), and an Orca rename is pushed to Claude
+  with `rename_session` (`structured-agent-session-provider-naming.ts`). So the name is the same in
+  this menu, the chat's tab and terminal Claude's native `@session` list.
+- On pick, upstream's agent pill (`nativeChatAgentReference`) goes in. Its opaque `hostKey`
+  attribute carries `open-chat:{host, on, hostLabel, workspace, kind, agent, peer}`. On send,
+  upstream's serializer writes `@name` in the body (clashing labels numbered) and, for an open
+  chat, our routing line instead of upstream's:
+  `[Orca chat "MAESTRO" (Claude chat in workspace "maestro" on the paired Orca server orca-ide):
+  orca_session_id:... -- message it with orca orchestration send --to orca_session_id:... --on
+  orca-ide --subject "<topic>" --body "<message>"]`. A terminal is addressed by its `term_...`
+  handle (its Orca session id can't be sent to). When the chat is on the same host and a live
+  Claude session there carries exactly its user-given name, the line adds `; while its Claude runs
+  it is also the Claude Code session "<name>" here, so SendMessage to "<name>" reaches it too`.
+  `--on` is the server's saved name when that is a plain, unique word, else its environment id.
+- Data: `agent.listOpenChats` (new, read-only, `workspace` permission) answers a host's own rows
+  from `worktree.ps`, its session records and the sessions folder (only `<pid>.json`, never the
+  `.key` files; read at most every 2 s). The desktop reads this computer's in process and each
+  paired server's through its own transport with background calls (no idle host is woken, a
+  disconnected one is refused); a server whose Orca predates the method is read with `agent.list`
+  (chats only, titles only, footer "runs an older Orca"). Reads start when `@` opens, are cached
+  10 s per host, and remote rows appear when they arrive; a muted footer names a host still being
+  read or out of reach.
+
+Upstream files touched: `native-chat-composer-room.ts` (since 1.4.287 our open chats fill the
+agent slot upstream emptied: rows, pick and menu payload, about 35 lines; the rows' shape, ranking
+and status dot are in our `open-chat-agent-mentions.ts`),
+`NativeChatComposerPane.tsx` (passes the structured transport, 1 line),
+`NativeChatAutocompleteMenus.tsx` (crew/open-chat split, the "Open chats" group, and the empty
+text of an agents-only menu reads "No matching files" again, about 8 lines),
+`native-chat-agent-reference-send.ts` (our note first, 2 lines), `agent-conversation-methods.ts`
+(registers the method, 3 lines), `en.json` (keys in our `overhedge` block), and the regenerated
+`rpc-params-catalog.generated.ts`. The rest is in `src/renderer/src/components/native-chat/
+open-chat-mentions/`, `src/main/chat-mentions/`, `src/shared/chat-mentions/`,
+`src/shared/rpc-contract/open-chat-list-params.ts` and
+`src/main/runtime/rpc/methods/agent-conversations/open-chat-list-method.ts`.
+
+Not covered: PTY (terminal-hosted) native chats and the mobile composer have no "Open chats"
+group (they don't know their own session and host); delivery to a chat on a paired server goes
+through Orca's own `--on` mail, which was not exercised live here (no real chat was messaged).
+The server lists names only once its deb carries this change.
+
+## Send to any chat by name (branch `overhedge/chat-route-282`)
+
+Built 2026-11-30 (spec: `decisions/visual-and-routing/routing.md` §2–§4, phase P0).
+
+`orca chat` sends mail to an open chat by the name its user gave it, on this host or on a server
+this host has paired, and picks the route itself.
+
+- `orca chat list [--host <h>] [--json]`: every open chat and agent terminal this host can reach,
+  per host: name (only a user-given one: `/rename` or an Orca rename; otherwise "(untitled)" and
+  the Orca title), workspace, agent kind, and the exact `--to` address. A paired server that does
+  not answer within 8 s is listed as out of reach; one with an older Orca is read with
+  `agent.list` (titles only).
+- `orca chat send --to <address> (--body <text>|--body-file <p|->) [--subject <s>]
+  [--type status|question|handoff] [--dry-run] [--json]`. Addresses: `<name>`, `<name>@<host>`,
+  `orca_session_id:<id>[@<host>]`, `term_…[@<host>]` (`@local`/`@here` = this host). A name matches
+  user-given names exactly, in any case; only when none matches is the Orca title tried (the
+  receipt then says so). Several matches never auto-pick: nothing is sent and the candidates are
+  listed with `workspace · host · agent` and their exact addresses.
+- Routes: a chat on this host → local orchestration mail (`--to orca_session_id:…`/`term_…`); a
+  chat on a server this host paired → the existing `--on <env>` peer mail. Any other host (a
+  server addressing a Mac, or an unpaired server) is refused with "<host> is not reachable from
+  here …"; nothing is sent. `--dry-run` prints the chat, the route and the equivalent
+  `orca orchestration send` line. Receipts: `{status, messageId, route, to, command}` with status
+  `delivered | held | queued | dry-run`. The body guards are upstream's (≤ 4000 chars, no
+  control/bidi characters, no leading `/`).
+- `orca chat reply --id <msg> --body …`: a thin wrapper on `orca orchestration reply`.
+- Data: `agent.chatDirectory` (new RPC, `workspace` permission, read-only, `{localOnly?}`) answers the
+  union of this host's `agent.listOpenChats` rows and each paired server's, with the same paired
+  fan-out as the composer's "Open chats" (`listPairedOpenChats`). Background calls: no idle
+  server is woken; on the desktop a manually disconnected server is left out.
+- The composer's "Open chats" mention line now reads `… -- message it with orca chat send --to
+  "<target>[@<host>]" --subject "<topic>" --body "<message>"`. Claude learns the command from a
+  model-invocable `/orca-chat` command installed next to `/orca-account` (only `orca chat list` is
+  pre-allowed; a send still asks).
+- Hides itself on old builds: an old server's CLI has no `orca chat` group; a host whose Orca
+  lacks `agent.chatDirectory` makes `orca chat` fail with `method_not_found` and nothing is sent.
+
+Files: `src/cli/chat/` (specs, handlers, list, send + tests), `src/main/chat-routing/`
+(`chat-directory.ts` + test), `src/shared/chat-routing/` (address parsing, directory contracts,
+resolution/route selection, message guards + tests), `src/shared/rpc-contract/chat-directory-params.ts`,
+and the fork files `open-chat-list-method.ts` (registers `agent.chatDirectory`), `open-chat-contracts.ts`,
+`open-chat-reference.ts`, `open-chat-mention-rows.tsx`, `claude-profile-orca-commands.ts`.
+
+Upstream files touched: `src/cli/dispatch/handler-group-manifest.ts` (import + group, 2 lines),
+`src/cli/specs/index.ts` (import + spread, 2 lines),
+`src/shared/rpc-contract/rpc-params-catalog.generated.ts` (generated by `pnpm generate:rpc-params-catalog`:
+import + `agent.chatDirectory` entry, 2 lines; regenerate rather than hand-merge on a re-port).
+
+Not yet (later phases): the desktop hub relay and the per-(sender, recipient) rate limit of
+routing.md §2.5 (TODO in `chat-send.ts`). Server → Mac chats: see the next section. A name containing `@` must be addressed by its `orca_session_id:`.
+Not tested live: the installed app has no `orca chat` yet, so the coverage is unit tests (address
+parsing, name resolution and ambiguity, route selection with mock transports, dry-run output, the
+mention line); no real chat was messaged.
+
+## Server → Mac chat delivery (branch `overhedge/server-to-mac`)
+
+Built 2026-11-30 (spec: `decisions/visual-and-routing/routing.md` §2.2 case 3 and §4 P1).
+
+A chat on a paired server can now message a chat on the desktop that pulls from it, and the reply
+comes back. No new port or listener: the server still never dials the desktop; the item waits in
+the server's relay queue and the desktop takes it on its pull, as it already does for bot asks.
+
+**How to use.**
+
+1. On the Mac, once per server: Cmd+J "Let chats on paired servers message chats here…", switch
+   the server on. Only a person can do this (upstream's `isPersonCaller`: the desktop window, a
+   phone, a paired window; never an agent or the `orca` CLI). Off again stops it at the next pull.
+2. On the server: `orca chat list` now lists the Mac as a host, `Alice's Mac (paired computer,
+   connected, --on-client <installation id>)`, with its open chats; `orca chat send --to
+   "<name>@<Mac name>"` (or `--to <name>`, or `orca_session_id:…@<installation id>`) picks the new
+   route by itself. The equivalent upstream line is `orca orchestration send --on-client <id> --to
+   orca_session_id:… --subject … --body …`.
+3. The Mac chat gets ordinary orchestration mail: sender `<chat> on <server>` with upstream's
+   sender card, and it answers with `orca orchestration reply --id <msg>` (or `orca chat reply`);
+   the reply lands in the sending server chat.
+
+**Behaviour.**
+
+- Roster: on each pull (`clientAsks`) the desktop adds `chats: {allowed, rows}`: `allowed` says
+  whether a person allowed this server; `rows` (at most 200, newest first, only `orca_session_id:`
+  / `term_` addresses, no repo or local-only fields) only when allowed. The rows are read in the
+  background from `agent.listOpenChats` (at most every 10 s), so a new chat shows within a pull or
+  two. An older desktop omits the field; a malformed one is dropped, never the pull.
+- Server side: the last roster per (device, installation) is kept in memory, also after the
+  desktop disconnects (until 24 h after its last pull; a server restart forgets it).
+  `agent.chatDirectory` lists each such desktop (`hostId: client:<installation id>`, `client:
+  {onClient, connected, capable, allowed}`).
+- Sending (`--on-client` with an `orca_session_id:`/`term_` `--to`): upstream's `sendClientAsk`
+  builds and queues the `client_ask` exactly as for a bot; our `requireClientForAsk` only chooses
+  the computer. Refused before anything is queued (`effectsApplied: false`): a desktop whose Orca
+  names no chats ("can't take mail for its chats (it predates this route)"), one where nobody
+  allowed this server (`forbidden`, names the Cmd+J action), a chat it did not list as open. A bot
+  `--to` is untouched (still fails at once while the desktop is away).
+- Away desktop: chat mail is queued anyway (the relay queue already persists until acked) and the
+  receipt carries `queued: {reason, expiresAt}`; `orca chat send` reports `Queued: … delivered
+  when it connects`. After 24 h unacked it is dropped and the sender gets one "Not delivered"
+  mail. The expiry is a deadline timer armed for the oldest waiting item (stops when none waits).
+  Mail to a connected desktop is also reported `queued` (it waits for the next pull, seconds).
+- Desktop import (`importPairedServerItem` → our `importPairedServerChatItem`): mail for a chat
+  from an allowed server is stored with upstream's `storePeerMailForAgent` on the conversation the
+  server opened (role `peer`), so the chat is woken like any mail, and its reply goes back through
+  upstream's `queuePeerMailReply` → `peerMailReturn` (the path bot replies use). From a server not
+  allowed, or for a chat that is gone, it is declined with upstream's "Declined on <machine>"
+  notice. A replayed pull stores nothing twice (message id). A store error that is not a refusal
+  holds the conversation and retries.
+- Allowance store: upstream's `paired_server_allowances` row with the reserved id
+  `overhedge:chats` (no bot id can contain `:`), so it follows a re-pair, goes with the pairing,
+  and keeps the pull loop running for that server, with no schema change.
+- RPCs (desktop): `agent.serverChatMail` → `{servers: [{environmentId, name, allowed}],
+  canChange}`; `agent.setServerChatMail {environmentId, allowed}` (person only). The dialog says
+  "This Orca cannot do this yet" on `method_not_found`.
+
+**Files.** `src/main/chat-routing/` `client-chat-ask.ts` (server: route choice, queued receipt,
+expiry), `client-chat-roster.ts` (desktop roster params; server roster store),
+`client-chat-directory.ts`, `client-chat-import.ts` (desktop import), `client-chat-grant.ts`,
+tests `client-chat-ask.test.ts`, `client-chat-import.test.ts`, `client-chat-round-trip.test.ts`
+(both sides with the real pull loop); `src/shared/chat-routing/client-chat-roster-contract.ts`,
+`server-chat-mail-contract.ts`; `src/main/runtime/rpc/methods/agent-conversations/
+server-chat-mail-method.ts`; `src/renderer/src/components/overhedge/server-chat-mail/` (dialog,
+client, Cmd+J action). Fork files changed: `chat-route.ts`, `chat-directory-contracts.ts`,
+`chat-directory.ts`, `open-chat-list-method.ts` (exports `readLocalOpenChats`, registers the two
+RPCs, adds the desktops to `agent.chatDirectory`), `src/cli/chat/{chat-send,chat-list,
+chat-commands}.ts` (+ tests), `overhedge-quick-actions.ts`, `OverhedgeSendToChatDialogHost.tsx`
+(mounts the dialog), `send-to-chat-view-model.ts` (the "remote chat" reason names this route).
+
+Upstream files touched:
+
+- `src/main/runtime/rpc/methods/orchestration/messaging/client-ask-send.ts`: import, the `to`
+  check's message names chat addresses, `requireListeningClient` → `requireClientForAsk`, the
+  receipt spreads `clientChatQueuedReceipt` (≈8 lines; `requireListeningClient` import becomes
+  type-only).
+- `src/main/runtime/orchestration/federation/paired-server-asks/paired-server-ask-import.ts`:
+  import + one `if (await importPairedServerChatItem(…)) return` before `decideAsk` (≈5 lines).
+- `src/main/runtime/orchestration/federation/paired-server-asks/paired-server-asks-loop.ts`:
+  import + `...clientChatRosterParams(runtime, db, asks)` in `pairedServerPullParams` (≈3 lines).
+- `src/main/runtime/orchestration/federation/client-asks/client-ask-listeners.ts`: import + one
+  `noteClientChatRoster(owner, caller, pull)` in `clientAskPullStarted` (2 lines).
+- `src/shared/rpc-contract/orchestration/orchestration-peer-mail-params.ts`: import + the optional
+  `chats` field of `PeerMailClientAsksPull` (≈4 lines).
+- `src/shared/rpc-contract/rpc-params-catalog.generated.ts` (regenerate, don't hand-merge) and
+  `en.json` (keys in our `overhedge.serverChatMail` block, one changed `sendToChat.remoteChat`).
+
+Re-port watch: upstream may widen `--on-client` to chats itself, or rework `sendClientAsk` /
+`importPairedServerItem`; check these hooks on every port.
+
+Not done / not verified: the Send to chat picker still sends only from a chat on this computer (a
+server chat → Mac chat send from the picker needs the server's `agent.sendToChat` to accept a
+paired person window and an `onClient` target; its reason text now points to `orca chat send`);
+`agent.sendToChat` itself has no `onClient`. No live run: covered by unit and two-sided tests with
+the real pull loop and real databases; no real chat was messaged. The server forgets a desktop's
+roster on restart (mail already queued still reaches it when it reconnects; an away desktop is
+"offline" again until it pulls). A removed paired computer may still be listed as away (with its
+mail expiring) for up to 24 h.
+
+## Account pill and usage-limit "Move this chat to" (branch `overhedge/account-pill`)
+
+Built 2026-11-30 (spec: `decisions/visual-and-routing/features-ui.md` P0 items 1 and 2, wording
+from `ux-codex.md` §§2-3).
+
+- **Account pill** (Claude chats only, in the chat pane header before the chat settings button): a
+  compact pill with the account's short name (the user's account name, else the part before `@`;
+  same-named accounts get their short id). Tooltip: the full label and why — "Pinned to this
+  chat", "From coordinator" or "Follows host default" — plus "switches at next message" while the
+  running Claude still uses another account, and a warning when the chat's pin names an account
+  this host no longer has. Click opens a menu: every managed account with upstream's usage gauge
+  (`AccountUsageGauge` fed by `useAccountOwnerUsage` / `fetchInactiveClaudeAccountUsage`), a check
+  on the current one; "Use this account" pins this chat, "Follow host default" unpins it; a
+  "Coordinator and workers" checkbox only on a coordinator (unticked by default, so a coordinator's
+  change leaves its workers alone unless ticked); and a footer link "Move chats to another
+  account…" shown only while the Move dialog is registered (`move-chats-dialog-bridge.ts`, a no-op
+  without it). Actions run `accounts.migrateClaudeChats` (the operation behind `/orca-account` and
+  `/orca-migrate --with-workers`) with a `toast.loading` replaced by success/error under the same
+  id, then every pill and menu of that host re-reads. A client without `accounts-admin` sees the
+  rows but cannot pick them.
+- **Usage-limit row**: on a Claude chat that hit its limit, upstream's host-wide "Switch account"
+  is replaced by "Move this chat to ▾": the same account list with gauges; picking one pins this
+  chat to it and continues the chat there. Upstream's host-wide switcher stays as the menu's last
+  item ("Switch for the whole host…"). Until the read answers, on an older host or without managed
+  accounts, upstream's control shows as it is.
+- **Data**: `accounts.claudeChatAccounts({ chatIds })` (new, read-only, `workspace` permission) →
+  `{ accounts: [{id, label, shortId}], chats: [{chatId, accountId, source: 'pin'|'coordinator'|
+  'global', stalePinId?, runningAccountId?, workers?}], canChange }`, built from
+  `claudeChatAccount()` and the pin store (`claude-chat-account-view.ts`). Every call goes to the
+  chat's own host (a server chat asks the server). A host that answers `method_not_found` hides
+  the pill and keeps upstream's limit control, and is not asked again in that window.
+- Files: `src/renderer/src/components/overhedge/chat-header/OverhedgeChatHeaderControls.tsx` (the
+  shared header slot), `src/renderer/src/components/overhedge/chat-account/*`,
+  `src/main/claude-accounts/chat-pins/claude-chat-account-view.ts`,
+  `src/shared/claude-accounts/claude-chat-accounts-view.ts`,
+  `src/shared/rpc-contract/claude-chat-accounts-params.ts`, the method in our
+  `claude-chat-account-rpc.ts`. Tests: `claude-chat-account-view.test.ts`,
+  `claude-chat-account-rpc.test.ts`, `claude-chat-account-view-model.test.ts`,
+  `claude-chat-account-client.test.ts`.
+
+Upstream files touched: `NativeChatPaneHeader.tsx` (the header slot, 2 lines: import and element),
+`NativeChatUsageLimitActions.tsx` (the limit hook, 2 lines: import and one assignment), `en.json`
+(keys under `overhedge.chatAccount`), `rpc-params-catalog.generated.ts` (generated, 2 lines:
+re-run `pnpm generate:rpc-params-catalog` after a port instead of hand-merging).
+
+Not covered: the terminal-pane badge, sidebar badges and the Settings list (P2); the Move dialog
+itself (another branch); no live run against real chats.
+
+## Send to chat (branch `overhedge/send-picker`)
+
+Built 2026-11-30 (spec: `decisions/visual-and-routing/features-ui.md` §3.5.1 and `ux-codex.md`).
+
+**How to use.** In a native (structured) chat on this computer: the header's send icon (focused
+pane), the chat's `⋯` menu "Send to chat…" or Cmd+J "Send to chat…" (the active chat). (A crew
+row's "Send message…" went with upstream's disabled Crew UI in 1.4.287; it was never shown.) Pick a chat (type to fuzzy-search names, then
+workspace/host/agent; ↑↓, Enter, Esc), choose Message / Question / Handoff, write (at most 4000
+characters, counter shown), optionally tick "Include a link to this chat", Send (⌘↵). The toast
+says Delivered, Queued (the recipient is running a turn), Held (the delivery gate's reason),
+Not sent (the refusal) or Delivery unknown (the answer was lost: the draft stays, and Send again
+reuses the request id, so it never mails twice). The draft also survives closing the dialog.
+
+**Picker.** The rows are the same data as the `@` menu's "Open chats" group (the shared cache in
+`use-open-chat-mentions.ts`, read as from this computer), grouped by host with this computer
+first; the sending chat is left out. A row shows the user-given name (`/rename` or an Orca rename),
+else the Orca title (dimmed), else the workspace — never an invented name — with
+`workspace · host · agent` and a status dot. A row without a mail address or a paired server with
+no `--on` route is listed disabled with the reason. A sending chat on a paired server, an
+unresolvable host or no active chat disables Send with the reason (mail must leave from a chat on
+this computer). A Claude chat's row also ends in its Claude account (see "Account in the Send to
+chat rows" below).
+
+**Delivery** (`agent.sendToChat`, new; `src/main/chat-routing/send-to-chat-mail.ts`):
+
+- Owner only: refused (`forbidden`, nothing sent) unless the caller is this computer's desktop
+  window (`caller.kind === 'desktop'`, `clientId === 'desktop-renderer'`, no plugin, no paired
+  device, not mobile, owner scope). Agents (the `orca` CLI), plugins, phones and paired servers are
+  refused, the probe too, so the controls hide for them.
+- The sending chat is verified with upstream's `readActingSessionRecord` (it runs on this host
+  and may act now); its `OrchestrationSessionCaller` is built from `resolveOrcaSessionParty` and
+  the record's workspace exactly as upstream's settled-worker follow-through builds one. The
+  registered `orchestration.send` handler is then run with that caller (its own access check,
+  routing, delivery gate and `--on` peer mail apply). No token or caller evidence is made up.
+  `from` is the chat's own mailbox, so a reply lands in that chat.
+- Kind → mail type: Message → `status`, Question → `question`, Handoff → `handoff`. Subject
+  "Message/Question/Handoff from the user"; the body's first line is
+  `Written by the user in Orca, via chat "<name>"`, then the message, then (if ticked) a note
+  with the sending chat's address. Same text guards as plugin `chat.send` (no leading `/`,
+  printable, ≤ 4000).
+- Idempotent per `(from, requestId)` for 15 minutes in memory; a refusal that applied nothing
+  frees the id.
+- `{ probe: true }` answers `{ probe: true }` and sends nothing; every control hides on
+  `method_not_found` (an older Orca) or a refusal.
+
+**Files.** `src/renderer/src/components/overhedge/send-to-chat/` (dialog, host, menu items, header
+button, view model, send adapter, store, tests), `src/renderer/src/components/overhedge/chat-header/`
+(`OverhedgeChatHeaderControls.tsx`, `OverhedgeChatPaneMenuItems.tsx`: shared fork slots),
+`src/renderer/src/components/cmd-j/overhedge-quick-actions.ts`,
+`src/main/chat-routing/send-to-chat-mail.ts` (+ test),
+`src/main/runtime/rpc/methods/agent-conversations/send-to-chat-method.ts` (+ test),
+`src/shared/chat-mentions/send-to-chat-contract.ts`; `use-open-chat-mentions.ts` (ours) exports
+its snapshot hook.
+
+Upstream files touched: `NativeChatPaneHeader.tsx` (header slot, 2 lines),
+`NativeChatStructuredPaneMenuItems.tsx` (menu slot, 2 lines),
+`cmd-j/quick-actions.ts` (spread, 2 lines), `AppNotificationCards.tsx` (mounts the dialog host once,
+2 lines; `AppRootSurfaces.tsx` is at its 400-line cap),
+`agent-conversation-methods.ts` (registers the method, 3 lines), `en.json` (keys in our
+`overhedge` block).
+
+Not verified live: no real chat was messaged; delivery through `--on` to a paired server is
+upstream's peer mail path, exercised only by unit tests with a mocked send.
+
+## Account in the Send to chat rows (branch `overhedge/picker-account-live`)
+
+Built 2026-11-30 (spec: `decisions/visual-and-routing/features-ui.md` §3.5.1, the row's
+`workspace · host · agent · account`).
+
+**What it does.** Each Claude chat's row in the "Send to chat…" picker ends in the account the
+chat runs under, in the Account pill's words: the name the user gave the account, else the part of
+its email before `@`, or "System default". "—" when the chat's host cannot tell (a terminal Claude,
+whose pane maps to no structured chat, or a chat the host did not report). The segment is left out
+for other agents, while a host's read is pending or failed, for a host with no managed Claude
+accounts (as the pill hides there), and on a host whose Orca predates `accounts.claudeChatAccounts`
+(`method_not_found`, remembered per host, like the pill). The picker's search also matches it, so
+typing an account name finds that account's chats.
+
+**How.** One `accounts.claudeChatAccounts { chatIds }` per listed host (this computer and each
+reachable, non-legacy paired server), with the rows' `chatSessionId`s (at most 256, the RPC's cap),
+read in the background once per set of chats while the dialog is open. Account names come from the
+host's account list (`fetchProviderAccountsSnapshot`, given up after 3 s: the email's local part is
+shown then). No new RPC and no server change.
+
+**Files.** `src/renderer/src/components/overhedge/send-to-chat/send-to-chat-accounts.ts` (+ test:
+labels, targets, ids), `use-send-to-chat-accounts.ts` (the per-host reads),
+`send-to-chat-view-model.ts` (the `account` segment; tests in `send-to-chat-accounts.test.ts`),
+`OverhedgeSendToChatDialog.tsx` (1 hook call); `chat-account/claude-chat-account-client.ts`
+(`readClaudeChatAccounts` for many chats; `readClaudeChatAccount` now uses it; + tests),
+`claude-chat-account-view-model.ts` (`claudeChatAccountShortLabel`).
+
+**Fixtures** (component screenshots: `pnpm fixtures:shot 'overhedge/*' --theme both`):
+`overhedge/fixture-support/overhedge-fixture-runtime.ts` (stand-in runtime answers for our RPCs,
+open-a-menu helpers), `chat-account/OverhedgeAccountPill.fixture.tsx` (pill closed/stale/long name,
+menu open, read-only, limit row closed/open), `remote-control/OverhedgeRemoteControlButton.fixture.tsx`
+(off, starting, on with QR, on without a link, error, no Claude, unreachable, the `⋯` entry),
+`send-to-chat/OverhedgeSendToChat.fixture.tsx` (header button, list, filtered, no chat, compose,
+over the limit, every receipt toast), `move-chats/OverhedgeMoveChatsDialog.fixture.tsx` (opened,
+preview), `cmd-j/OverhedgeCmdJ.fixture.tsx` (both palette entries). Screenshots and the isolated
+live check: `decisions/visual-and-routing/screenshots/` and `live-check.md` (outside the repo).
+
+**Visual fixes found with the fixtures** (fork files only): the Remote Control popover had no
+inner padding (upstream's `PopoverContent` adds none; the panel now pads itself); the account pill's
+and usage-limit row's menus were `w-80`, which cut account emails to about 14 characters next to the
+usage gauge (now `w-96`); the Move dialog's footer said "1 terminals" (now `moveChatsCountsText`:
+"1 chat", "2 chats, 1 terminal", a zero part left out; tested).
+
+Upstream files touched: `src/renderer/src/i18n/locales/en.json` (our `overhedge.moveChats` block:
+`counts` replaced by `countChat`/`countChats`/`countTerminal`/`countTerminals`, +3 lines).
+
+## Chat header buttons (branch `overhedge/header-buttons`)
+
+Built 2026-12-01 (founder request: the native chat header buttons were too small and looked
+glued together).
+
+**What it does.** In the native chat pane header only, every button (upstream hand off, resume in
+CLI, split, settings; our account pill, Remote Control, Send to chat) is a 28px target with a 15px
+icon, with a 3px gap between buttons, instead of the chromeless 18px-wide strip with 12px icons
+and no gap. The account pill keeps its name (it was squeezed to 18px before) and the Remote
+Control dot sits inside its own button. Below a 320px-wide pane the row goes back to 24px buttons,
+13px icons and a 1px gap, and the pill caps at 72px, so it never runs over the title. The header
+is chromeless (a transparent, click-through row over the transcript): its own height grows to
+30px; the transcript offset and the find bar still read the pane's 24px, so nothing under it moves.
+
+**How.** One fork stylesheet, `src/renderer/src/assets/overhedge.css`, scoped to a pane title bar
+holding our slot's hidden marker `[data-overhedge-chat-header]` (rendered by
+`OverhedgeChatHeaderControls`). Terminal title overlays also carry `data-chromeless` and
+`data-pane-title-surface`, so the marker is what tells the chat header apart; terminal titles are
+untouched. Every `:has()` is anchored on `.pane-title-bar` (passes `check:has-restyle-scope`).
+
+**Files.** `src/renderer/src/assets/overhedge.css` (new), `chat-header/OverhedgeChatHeaderControls.tsx`
+(the marker), `remote-control/OverhedgeRemoteControlButton.tsx` (dot inset 4px),
+`chat-header/OverhedgeChatHeader.fixture.tsx` (the whole header row at 720/300/240px; before/after
+screenshots in `decisions/visual-and-routing/screenshots/header-*.png`, outside the repo).
+
+Upstream files touched: `src/renderer/src/assets/main.css` (`@import './overhedge.css';`, 1 line).
+
+## Move chats to account dialog (branch `overhedge/move-dialog`)
+
+Built 2026-11-30 (spec: `decisions/visual-and-routing/features-ui.md` §3.3, P1; wording from
+`ux-codex.md` §2).
+
+One dialog moves many Claude chats to another managed Claude account (a per-chat pin) or back to
+"Follow host default" (unpin), on the host the workspace lives on (this computer, or a paired
+server through its runtime target).
+
+- **Open it**: right-click one or more workspaces → "Move Claude chats to account…" (the current
+  workspace selection; workspaces on another host than the first one's are left out); Cmd+J →
+  "Move Claude chats to account…" (the active workspace). (The crew strip's "Move crew…" button
+  went with upstream's disabled Crew UI in 1.4.287; it was never shown. `withWorkersOf` still
+  opens the dialog with a coordinator and its workers ticked.) Code opens it with
+  `openOverhedgeMoveChatsDialog({ target, workspaceIds?, chatIds?, withWorkersOf? })`
+  (`move-chats-open.ts`), the window event `overhedge:open-move-chats` with the same object as
+  `detail`, or the account pill's "Move chats to another account…" link, which goes through
+  `chat-account/move-chats-dialog-bridge.ts` (the dialog registers there when it mounts).
+- **In the dialog**: "To" lists the host's accounts (the status bar's usage gauge beside each on
+  this computer; a server's readings are not shown) and "Follow host default". Below, a checkbox
+  tree: workspaces, then chats, each coordinator with its workers nested. Chats and coordinators
+  start ticked; workers only with "Coordinator and workers" (off by default, so "Follow host
+  default" on a coordinator leaves its workers alone). Names are only the user's (`/rename` or an
+  Orca rename); a chat nobody named shows Orca's title dimmed, and nothing is made up. Each row
+  previews what happens: `from → to` with "at next message" (a UI chat), "restart when idle" (a
+  terminal, with "Restart terminal chats when idle" on) or "restart by hand" (with a Copy button
+  for the resume command); "Already on …"; or, for an unticked worker on its coordinator's pin,
+  "Follows coordinator → …". Footer: counts, "Cancel", "Move N chats".
+- **Moving**: one `accounts.migrateClaudeChats { to|unpin, chatIds, restart, yes }` call; a loading
+  toast, then "Moved N to … · …" (or "M moved, K not: see the dialog"). Rows that failed or need a
+  hand restart stay on screen read-only, with their reason and command.
+- **RPC**: `accounts.migrateClaudeChats` gained `inWorkspaces` (worktree ids: every open Claude
+  chat and Claude terminal there) and returns `plan` (one row per chat: `chatId, title?,
+  orcaTitle?, role, kind, coordinatorId?, workspaceId?, from, to, restart: none|auto|manual,
+  included, status, followsCoordinator?, detail?, manualCommand?`; a coordinator's other workers
+  come as `included: false` rows) and `accounts` beside the unchanged `lines` and `moved`. The
+  CLI (`orca account migrate`) and the slash commands print `lines` only, as before. Previews are
+  dry runs (`dryRun: true`) over every listed chat, re-run 200 ms after the destination or the
+  restart switch changes; ticks re-run nothing.
+- **Old hosts**: a host that answers `method_not_found`, or answers without `plan`, is remembered
+  for the app session; the workspace menu item hides for it, Cmd+J reports the
+  action unavailable, and the dialog (if already open) says the host runs an older Orca.
+
+Files: `src/main/claude-accounts/chat-pins/claude-chat-account-plan.ts` (plan rows, from the wip
+commit), `claude-chat-directory.ts` (workspace and names per chat), `claude-chat-account-current.ts` and
+`claude-chat-account-text.ts` (split out of `claude-chat-account-commands.ts`, which re-exports
+them, to keep it under the 300-line limit), `claude-chat-account-commands.ts`
+and `claude-chat-account-migration.ts` (fork files: `plan`, `accounts`, `inWorkspaces`),
+`terminal-restart/claude-terminal-migration.ts` (restart outcomes revise rows),
+`src/main/runtime/rpc/methods/accounts/claude-chat-account-rpc.ts` (param, directory, result),
+`src/shared/claude-accounts/claude-chat-migration-plan.ts` (wire types),
+`src/renderer/src/components/overhedge/move-chats/*` (dialog, tree, destination, data hook,
+client, view model, entry points) and `src/renderer/src/components/cmd-j/overhedge-quick-actions.ts`
+(fork Cmd+J list; each entry comes from its own fork module). Tests:
+`claude-chat-account-plan.test.ts`, `move-chats-view-model.test.ts`.
+
+Upstream files touched: `App.tsx` (mounts the dialog host, 2 lines), `cmd-j/quick-actions.ts`
+(`...getOverhedgeQuickActions()`, 2 lines), `WorktreeContextMenuPopup.tsx` (the menu item, 2
+lines), `en.json` (keys in our `overhedge.moveChats` block). Fork file touched beyond our own: `claude-terminal-restart-port.ts`
+(`worktreeId` on its hook row type, 1 line).
+
+Not verified: the dialog was not rendered or driven live (no screenshots), and no real chat was
+moved; the account pill's link is wired through the bridge but that pill lives on another branch.
+
+## Cross-account Claude peers
+
+Claude Code finds its peers in `<CLAUDE_CONFIG_DIR>/sessions/`: one `<pid>.json` per running
+session (pid, session id, cwd, name, status, version, inbox socket path) and one
+`<pid>.<sha256 of socket path>.key` (a per-session random peer token, mode 600). The inbox sockets
+are already shared (`/tmp/cc-socks/<pid>.sock`). Upstream gives each managed account folder
+(`~/.config/orca/claude-profiles/<id>/home`) a private `sessions` and, on every launch, removes a
+link an earlier build made, so a chat sees only peers under the same account.
+
+- What it touches: `src/main/claude-accounts/profiles/setup/claude-profile-shared-sessions.ts`
+  (new) and one call in `claude-profile-history.ts` (`shareClaudeProfileHistory`), which replaces
+  upstream's `unlinkSharedSessions`. Test: `claude-profile-shared-sessions.test.ts`; upstream's
+  "keeps Claude's live sessions per folder" case is removed from `claude-profile-history.test.ts`.
+- Effect: on every Claude launch (chat, terminal, worker, pinned chat, account switch or migrate),
+  account setup links `<profile>/sessions` to `~/.claude/sessions` (or the user's own
+  CLAUDE_CONFIG_DIR's), the folder System default sessions use, moving the records of running
+  sessions there by hard link. Running Claude processes resolve the folder by path, so they follow
+  the link without a restart.
+- Shared: only that one folder, i.e. the session records and peer keys above. The login
+  (`.credentials.json`), `.claude.json`, `daemon*`, `jobs`, `state`, settings and everything else
+  stay per folder, as upstream has them.
+- Re-apply after an Orca update: part of the patch on `overhedge/main`, so a port carries it (the
+  original commits: tag `archive/overhedge/peers`). If upstream changed
+  `shareClaudeProfileHistory`, keep its other steps and put the `shareClaudeProfileSessions` call
+  where the `sessions` step is. Unchanged in v1.4.273, v1.4.278, v1.4.280, v1.4.282, v1.4.285 and v1.4.287. Drop this change if upstream starts
+  sharing `sessions` itself.
+- `~/relink-sessions.sh` on the server (a manual workaround that relinks one account's `sessions`) is no longer
+  needed with this build; its `sessions.plain-*` / `sessions.bak-*` folders are left alone.
+
+## Remote Control button (branch `overhedge/rc-button`)
+
+A Remote Control control in the header of every Claude chat (features-ui.md P0 item 3,
+ux-codex.md §3), doing exactly what `/rc` does.
+
+- How to use: the phone icon in a Claude chat's header carries a dot (emerald on, amber turning
+  on/off, red error, grey off). Click it: a "Remote Control" switch, a "Session name" field
+  prefilled with the chat's title (editable; used when turning on), and once on, the session link
+  with Copy and Open and a QR code of it, plus the account the phone must be signed into (the
+  chat's acquired account, else its pin, else the host default; only with Orca-managed accounts).
+  Failures show inline with Retry. Keyboard: the chat's `⋯` pane menu has "Remote Control", which
+  opens the same popover. Works for chats on a paired server (calls go to the chat's own host);
+  the control hides itself on a host whose Orca has no `agentSession.remoteControl`
+  (`method_not_found`) and in non-Claude chats.
+- RPC: `agentSession.remoteControl({ sessionId, action: 'status'|'enable'|'disable', name? })` ->
+  `{ state: 'off'|'starting'|'on'|'no-child'|'error', url?, name?, error?, pending?, wanted?,
+  account? }`. `enable`/`disable` go through `startRemoteControlCommand`, the step `/rc` now also
+  uses: write the chat's status row first, then toggle and revise that row; nothing changes when the
+  row cannot be written. The registry's `snapshot()` answers status (toggles in flight count as
+  `starting`; the last failure is kept as `error` until the next success).
+- Live state: the button re-reads status on open and whenever the chat's transcript gets or
+  revises a Remote Control status row (published by the chat view; no new subscription).
+- Files (new): `src/shared/rpc-contract/overhedge-remote-control-params.ts`,
+  `src/main/native-chat/agent-session-wire/orca-commands/structured-agent-session-remote-control-rpc.ts`
+  (+ `.test.ts`), `src/renderer/src/components/overhedge/remote-control/*` (client, view model +
+  tests, hooks, `OverhedgeRemoteControlButton`, `OverhedgeRemoteControlMenuItem`),
+  `src/renderer/src/components/overhedge/chat-header/OverhedgeChatHeaderControls.tsx` (header
+  slot, shared with the Account pill) and `OverhedgeChatPaneMenuItems.tsx` (`⋯` menu slot).
+  `src/main/claude/remote-control/claude-remote-control-snapshot.ts` (the status answer).
+  Fork files changed: `claude-remote-control-registry.ts` (snapshot, toggling count, lastError),
+  `structured-agent-session-remote-control.ts` (`startRemoteControlCommand` split out of `/rc`),
+  `claude-chat-account-commands.ts` (`acquiredManagedAccountId` exported, 1 line).
+- Upstream files touched (one-line slots/hooks):
+  - `src/main/runtime/rpc/methods/structured-sessions/structured-agent-session.ts`: +3 (import,
+    comment, spread of `STRUCTURED_AGENT_SESSION_REMOTE_CONTROL_METHODS`), -1 (trailing comma).
+  - `src/renderer/src/components/native-chat/pane/actions/NativeChatPaneHeader.tsx`: +2 (import,
+    `<OverhedgeChatHeaderControls …/>`; identical to the Account pill branch's lines).
+  - `src/renderer/src/components/native-chat/pane/actions/NativeChatStructuredPaneMenuItems.tsx`: +2
+    (import, `<OverhedgeChatPaneMenuItems …/>`).
+  - `src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx`: +2 (import,
+    `useOverhedgeRemoteControlRowWatch(...)`).
+  - `src/renderer/src/i18n/locales/en.json`: +22 (`overhedge.remoteControl.*` strings).
+  - `src/shared/rpc-contract/rpc-params-catalog.generated.ts`: +2, from
+    `pnpm generate:rpc-params-catalog` (rerun it after a port instead of merging by hand).
+- QR code: the `qrcode` package upstream already ships (mobile page), so no lockfile change.
+
+## Chat send limits and hub relay (branch `overhedge/hub-relay`)
+
+routing.md §2.2 case 4, §2.4, §2.5 and §4 P2: loop and abuse limits on every chat send path the
+fork owns, and the desktop as hub for server → server chat mail when the two servers are not
+paired with each other.
+
+- **Send limits.** Per (sender, recipient): at most 10 messages per 10 minutes and 60 per hour
+  (`src/main/chat-routing/chat-send-limits.ts`). Past a limit nothing is sent and the refusal reads
+  "Too many messages to <name>; try again in N min. Nothing was sent." (code `rate_limited`). It
+  applies to `agent.sendToChat` (the Send to chat picker shows it as Refused with that reason; the
+  picker now also passes `toLabel`, the row's name), `orca chat send` and `orca chat reply` (the CLI
+  asks its host through `agent.chatSendLimit` `check`, then `record` after the send went; a reply's
+  recipient is the sender of the message it answers), and the hub relay (keyed by the asking server,
+  its root chat and sender, to `<target>@<server>`). Upstream orchestration mail (coordinator and
+  worker mail, `orca orchestration send`) is never counted.
+  - Storage: in memory, per host process; a restart forgets the counts. Chosen on purpose: the
+    limits stop ping-pong and floods within minutes, and a restart already breaks any loop, so a
+    persisted counter would add a table for no practical gain. The CLI is short-lived, so its counts
+    live in the host process it talks to. A host without `agent.chatSendLimit` (older build) limits
+    nothing and the CLI sends as before.
+  - Hops: a relayed item carries at most sender → hub → target (`CHAT_SEND_MAX_HOPS = 2`); a relay
+    address naming another relay is refused with `too_many_hops`. B receives the relayed message as
+    plain peer mail, so it can never be relayed on.
+  - Not built: routing.md's thread-depth cap (20 messages in a thread without a human turn).
+- **Audit.** One line per send in the host's log, on the sender's host and on the hub:
+  `[overhedge:chat-send] role=sender|hub path=… host="…" target="…" route=… length=N outcome=…`.
+  Never the message body or subject.
+- **Hub relay, how to use.** On server A, address a chat on server B by its id:
+  `orca chat send --to "orca_session_id:<id>@<B>" --body "…" [--type question] [--via <computer>]
+  [--queue] [--dry-run]`. `<B>` is B's name or environment id as the relaying computer knows it; a
+  name like `maestro@B` is refused (A has no directory of B's chats: run `orca chat list` on the
+  computer to get the id). When A is not paired with B and exactly one paired computer is connected
+  to A, that computer relays; `--via` picks one when several are. The receipt is `awaiting-approval`
+  (handed to the computer) or, with `--queue` and the computer offline, `queued`.
+  - On the computer (the hub): the first relay from A to B shows the same permission card a bot ask
+    shows ("<sender> wants to message <chat> on <B> on this computer", Allow once / Always allow
+    <A> / Deny) in A's asking chat. "Always allow" is the per-(A → B) grant; "Deny" sends "Declined
+    on <computer>" back. No new dialog. With the grant the hub forwards at once with its own `--on
+    B` peer mail, under A's message id (idempotent retries), and the sender label "… via
+    <computer>".
+  - Replies: B's reply comes back on the hub's own pull of B and goes on to A as the reply to A's
+    ask (it settles A's question). Refusals (unknown server, same server, limit, hops, expired, B
+    unreachable, B's Orca too old) reach A's asker as "Declined on <computer>: <reason>".
+  - `--queue`: the address carries a deadline (24 h). The ask waits in A's relay queue until the
+    computer pulls; the hub then waits for B while it is unreachable. Past the deadline the hub
+    declines it as expired, and A itself takes an unpulled one off its queue and tells the asker
+    ("Expired: …", swept on each `agent.chatSendLimit` call and by a one-shot timer at the deadline of each queued send).
+    Without `--queue` an offline computer or an unreachable B is refused at once.
+  - For always-on server ↔ server mail, pair the servers directly instead (`orca environment add`
+    on A with B's pairing code); `orca chat send --to …@B` then uses the existing `--on` route.
+- **Design notes.** The relay rides upstream's `--on-client` ask: A sends `orchestration send
+  --on-client <computer> --to hub-relay:<B>/<target>[;until=<ms>]`
+  (`src/shared/chat-routing/hub-relay-address.ts`), which upstream already queues for the computer
+  (its `to` check refuses only `run:`/`dispatch:`/`task:`/`@`), so **server A needs no fork code to
+  relay**, only to use `orca chat send`. The grant and the waiting asks reuse the paired-server
+  admission store (`paired_server_allowances` / `paired_server_asks`) under the pseudo agent id
+  `hub-relay:<B environment id>`; `pairedServerPullParams` only announces real bots, so the pseudo
+  id never reaches a server. The hub's conversation with B has local party `hub-relay:<A's
+  conversation id>`, which is how B's replies find A's conversation (no new table).
+- **Limits of this version.** A's agent can't answer B's reply through the hub again (a reply to the
+  relayed reply is not relayed); start a new `orca chat send`. No "delivered" receipt goes back to A
+  (it would wake A's chat for nothing); the hub's audit line has it. The hub must run this fork; an
+  upstream desktop declines `hub-relay:` asks as it declines any non-bot ask. Not tested live (no
+  real chats were messaged); covered by unit tests with a real orchestration database.
+- RPC: `agent.chatSendLimit({ action: 'check'|'record', from?, to?, host?, replyTo?, name?, path?,
+  route?, length? })` → `{ ok: true } | { ok: false, code, message, retryInMs? }`;
+  `agent.hubRelayComputers({})` → `{ computers: [{ name, onClient }] }` (paired computers that pulled
+  within the last minute).
+- Files (new): `src/main/chat-routing/{chat-send-limits,hub-relay,hub-relay-shared,hub-relay-forward,hub-relay-queue}.ts`, `src/main/runtime/rpc/methods/agent-conversations/chat-send-limit-method.ts`
+  (+ tests for the three chat-routing files), `src/shared/chat-routing/{hub-relay-address,chat-send-limit-contract}.ts`
+  (+ address test). Fork files changed: `src/main/chat-routing/send-to-chat-mail.ts` (limits +
+  audit deps), `src/main/runtime/rpc/methods/agent-conversations/send-to-chat-method.ts` (passes
+  them, `toLabel`), `src/shared/chat-mentions/send-to-chat-contract.ts` (`toLabel`),
+  `src/renderer/src/components/overhedge/send-to-chat/send-to-chat-send.ts` (sends `toLabel`),
+  `src/cli/chat/{chat-send,chat-commands,chat-specs}.ts` (hub route, `--via`, `--queue`, limits), with new `src/cli/chat/chat-send-core.ts` (types, refusal, receipt, limit calls) and `chat-send-hub.ts` (the hub route).
+- Upstream files touched (one-line slots/hooks):
+  - `src/main/runtime/orchestration/federation/peer-mail/peer-mail-relay.ts`: +10 -3 (import;
+    `importHubRelayAsk(...) ||` before `asksLoop.importAsk` in `pullOnce`; `forwardHubRelayReply`
+    first in `importItem`).
+  - `src/main/runtime/orchestration/federation/paired-server-asks/paired-server-ask-admission.ts`:
+    +4 (import; `if (isHubRelayRow(row)) return forwardHubRelayRow(...)` first in `admit`).
+  - `src/main/runtime/rpc/methods/paired-server-asks/paired-server-asks-methods.ts`: +2 -1 (import;
+    `?? hubRelayCardName(row)` for a relay card's `botName`).
+  - `src/renderer/src/components/native-chat/paired-server-asks/NativeChatPairedServerAskStack.tsx`:
+    +1 -1 (`card.botName` before `card.botId` in the card title).
+  - `src/main/runtime/rpc/methods/agent-conversations/agent-conversation-methods.ts`: +3 -1 (import,
+    spread of `CHAT_SEND_LIMIT_METHODS`).
+  - `src/shared/rpc-contract/rpc-params-catalog.generated.ts`: +6, from `pnpm
+    generate:rpc-params-catalog` (rerun it after a port instead of merging by hand).
+  - `overhedge/server-to-mac` (merged here) hooks `client-ask-send.ts` and
+    `paired-server-ask-import.ts`; this feature touches neither. Both share `orca chat send`: a send
+    goes local, `--on` (paired server), `--on-client` (a desktop that pulls from this host) or through
+    the hub, and the limits apply to all four.
+
+## Decision cards and answers panel (branches `overhedge/decisions`, `overhedge/decisions-v2`)
+
+Built 2026-12-01 (variants B + D of the founder's decision-UI mockups); v2 2026-12-03 after the
+founder found that a later message's decision 1 overwrote an earlier message's answer 1. v2 was
+chosen over making Claude's AskUserQuestion non-blocking (comparison: AskUserQuestion stops Claude
+until answered and hides the composer, `claude-structured-inbound-control.ts:30`,
+`NativeChatStructuredSession.tsx:154`; Orca already keeps its answers in history as receipts; our
+blocks let the agent keep working).
+
+**What it does.** An agent reply stays one message, but the parts that need the person's decision
+draw differently in a native (structured) chat:
+
+- **Open decisions, numbered across the chat:** every `[!DECISION]` block in the agent's messages
+  since the person's last delivered message, numbered 1, 2, 3... in order; the same number on the
+  card and in the panel. A decision quoted by a message of the person's still on its way (queued or
+  pending), or whose answers left in a queued card, is no longer open. Upstream's async-question
+  rules (reset on a delivered human turn, hide what a queued answer quotes) via its own helpers
+  (`isDeliveredNativeChatUserMessage`, `quotedByQueuedAnswer`); the upstream scanner is not touched.
+- **Stable ids:** each decision is `<messageId>#<index in its message>`; answers are keyed by it,
+  never by the shown number.
+- **Cards in the message:** number, the question (its own markdown), the suggested answers as pills,
+  and "Other…" ("Answer…" without suggestions). A pill records the answer (the picked one fills with
+  a check); "Other…" opens that decision's row in the panel and focuses it. Nothing is sent. A card
+  whose decision is no longer open stays, read-only and without a number.
+- **Answers panel above the composer** (replaces the v1 bar): the count, "N of M answered" ("N/M"
+  under 360px), "Send answers" once something is answered, and one row per open decision: its number
+  and question (click: scroll to the card), its answer in an editable field, and a remove button.
+  It sits in the composer's own column (`OverhedgeDecisionAnswersColumn`: the same
+  `data-composer-field`, `@container/composer-field`, `native-chat-composer-gutter` and centered
+  `--chat-content-max-width` wrappers as NativeChatComposerField), so it lines up with the transcript
+  and the composer at every pane width.
+- **On send:** the answers go in front of what the person typed, in upstream's async-answer form
+  (`> question`, blank line, answer; one per answered decision), through the composer's own send
+  (`OverhedgeDecisionComposer` wraps `structuredTransport.send`). They are dropped once the host
+  admits the message (sent or queued) and kept when it refuses it. A slash command goes as typed.
+  Answers not yet sent live per chat in memory and in localStorage (`overhedge.decisionAnswers.*`).
+
+**Marker grammar** (`src/shared/overhedge-decisions/decision-grammar.ts`):
+
+```
+> [!DECISION]
+> Drop the old users_old table now, or keep it 30 days?
+> - Drop now
+> - Keep 30 days
+```
+
+- A top-level blockquote whose first line is exactly `[!DECISION]` (any case, nothing else on it).
+- Then the question: one or more lines, not empty.
+- Then optionally one list (`-`, `*`, `+` or `1.`), last in the block: 0 to 8 suggested answers, one
+  line each.
+- Anything else (no question, a nested list, text after the list, the marker sharing its line, more
+  than 8 options, inside a list or code block) is not a decision and stays the quote it is.
+- Never guessed from text: no `?` heuristics. In the CLI, a terminal chat, a mobile client, an
+  official or older Orca build, the block reads as an ordinary quote.
+
+**Teaching the agent.** Native Claude chats get a short "Decisions in this Orca chat" section (the
+grammar, how answers come back, and: AskUserQuestion only when it truly cannot continue, `[!DECISION]`
+for everything else) appended to the instructions Orca already appends to Claude's system prompt
+(`claudeBotSessionOptions`: despite its name it runs for every structured Claude session, normal
+chats, coordinators and workers alike, because `claudeStructuredLaunchPart` spreads it into the
+launch options unconditionally and that is the one launch part of the one structured Claude adapter;
+pinned by `src/main/overhedge-decisions/claude-decision-launch.test.ts`). Terminal Claude (including
+a worker started as a terminal tab), Codex and other agents are not taught (harmless: they never
+write the block; if they do, it still renders).
+
+**How to use.** Nothing to switch on: ask Claude in a native chat for something with open choices;
+its decisions show as numbered cards. Click answers or type them in the panel, then send any message
+(or "Send answers"); the agent receives each question with its answer, then your text.
+
+**Files.** `src/shared/overhedge-decisions/decision-grammar.ts` (+ test),
+`decision-session.ts` (open decisions across messages, ids, the answers block; + test with the
+founder's case: A asks 1 and 2, B asks 1, three distinct answers);
+`src/main/overhedge-decisions/claude-decision-instructions.ts` (+ test), `claude-decision-launch.test.ts`;
+`src/renderer/src/components/overhedge/decisions/`: `remark-overhedge-decisions.ts`,
+`decision-markdown-extension.tsx`, `OverhedgeDecisionCard.tsx` (+ render test),
+`decision-message-context.ts`, `OverhedgeDecisionScope.tsx`, `decision-session-store.ts` (open
+decisions published by the composer, read by the cards), `decision-answers-store.ts`,
+`decision-answers-send.ts` (+ test), `decision-pane-dom.ts`, `OverhedgeDecisionAnswers.tsx`
+(+ test), `OverhedgeDecisionComposer.tsx`, fixtures `OverhedgeDecisions.fixture.tsx` (across
+messages, panel empty / partly / edited / long question at 320, 720 and 1240px) and
+`OverhedgeDecisionsPane.fixture.tsx` (with the header, 320 to 1240px).
+
+Upstream files touched: `NativeChatMarkdown.tsx` (import + `return withOverhedgeDecisions({…})`,
+3 lines), `NativeChatAssistantMessageRow.tsx` (import swapped, `OverhedgeDecisionPacedMarkdown` in
+place of `NativeChatPacedMarkdown`, one `decisions` prop; 3 lines),
+`pane/dock/NativeChatStructuredDockFooter.tsx` (one import added, upstream's composer import made
+type-only, `OverhedgeDecisionComposer` in place of `NativeChatComposer`; 3 lines),
+`claude-bot-session-options.ts` (import + wrap of the instructions read, 4 lines), `en.json`
+(`overhedge.decisions` keys). v2 adds no upstream touch.
+
+Limits: "Show" only reaches a card that is mounted; mobile shows the quote; a queued card deleted
+after sending does not bring its decisions back until the next reload of the chat. No RPC, so
+nothing to hide on `method_not_found`. Not verified live in a real chat (fixtures and unit tests).
+
+## Stats & Usage: period, all computers, accounts (branch `overhedge/stats-usage`)
+
+Built 2026-12-02 (research and decision: `decisions/stats-usage/research.md`, Option B).
+
+**What it does.** Settings → Stats & usage → Overview now says what its numbers cover and lets you
+change it:
+
+- **Period & coverage bar**: Today / 7d / 30d / 90d / All / Custom (From and To with the upstream
+  month calendar), "Orca workspaces only" or "All folders", and, with paired servers, the host
+  shown or **All my computers**. One caption under it states all three, e.g. "Last 30 days (Nov 3,
+  2026 – Dec 2, 2026) · Orca workspaces only · orca-ide".
+- **Cards**: Total tokens (with sessions), Est. cost labelled "API list-price equivalent, not your
+  subscription bill", Active days "x of N", and "Read from cache" (cache reads ÷ all input, one
+  decimal rounded down, so it never reads 100% unless it is).
+- **Notes**: unpriced models by name with their tokens ("No price, not in the cost:
+  codex-auto-review (51M)"), Muse has no prices; "Updated …" and "data from <earliest day>".
+- **Tokens per day** for the period (per week past 92 days).
+- **Providers** with "Top model" and "Top project" spelled out (the old "claude-opus-5-5 ·
+  maestro" read like an account).
+- **Computers** (All my computers): every paired host asked in parallel (background calls, 20 s
+  timeout, idle hosts are not woken), one row each, and "Not counted: …" naming hosts that are
+  offline, run an older Orca, failed, or are the **same computer** reached twice (deduplicated by
+  the runtime id the host answers with, so SSH + paired serve count once).
+- **Claude accounts**: per managed account (email), System default, another Claude folder, and
+  **Unattributed**. Transcripts carry no account and account homes link `projects/` to the default
+  home, so the account comes from a new ledger: every Claude hook's `transcript_path` names the
+  config folder Claude runs under (`$CLAUDE_CONFIG_DIR/projects/…`); the hook server records
+  `(session id, file id, folder, first/last seen)` in `<userData>/overhedge-claude-account-ledger.json`
+  (debounced, 20 000 sessions max). A session counts whole under the folder it was last seen in by
+  its last turn; everything not seen (before recording began, outside Orca) is the Unattributed rest
+  of the period's total. Rows show "recorded since <date>" and the footnote that whole sessions
+  that ended in the period count, so a long session may include earlier usage.
+- **Top cards**: "Lifetime on <host>" with "Since <date> · not affected by the period below";
+  "Agents spawned" is now **Agent turns** (it counts every start of work), "Agent working time
+  (summed)".
+
+**How it works.** New RPC `overhedge.usage.range` (`workspace` permission, read-only, params
+`{from, to, scope, refresh?}`, days are the answering host's local days). Its handler forwards to
+the host's usage service operation `overhedge:range` (desktop backend process or orcad), which for
+each provider cuts a copy of the store's persisted state to the days (daily rows by day, sessions
+by their last turn's local day, as upstream's presets do) and calls the store's own `getSnapshot`
+with range `all` while that copy is in place (synchronous swap, restored in `finally`), so totals,
+scope, prices and the unpriced flag are upstream's. **Upstream `getSnapshot` is unchanged.** A
+cache schema this build does not know answers `unsupported-schema` ("Not readable" badge); known
+versions are in `KNOWN_USAGE_SCHEMA_VERSIONS`, and `usage-range-query.test.ts` reads the stores'
+current versions so a re-port that bumps one fails until it is checked. `refresh: true` starts a
+background scan when stale; the overview re-reads every 8 s while any host scans. Labels for
+account folders are added in the main process from the account router. The renderer sums hosts
+with upstream's `buildUsageOverview` per host. **Hides on `method_not_found`**: when the shown host
+lacks the RPC, upstream's overview renders instead; in All my computers such a host is listed as
+"runs an older Orca".
+
+**Not exact by design.** Est. cost is list price, never a bill. Account rows: whole sessions;
+sessions Orca never saw are Unattributed; a `/login` inside a running Claude is not seen. Hosts
+bucket days in their own time zone.
+
+Files: `src/shared/overhedge-usage/usage-range-contract.ts`,
+`src/shared/rpc-contract/overhedge-usage-range-params.ts` (namespace zod import, mobile-safe),
+`src/main/overhedge-usage/` (`claude-account-ledger.ts`, `claude-account-ledger-recorder.ts`,
+`claude-account-labels.ts`, `usage-range-query.ts`, `usage-range-service.ts` + tests),
+`src/main/runtime/rpc/methods/host-management/overhedge-usage-range.ts`,
+`src/renderer/src/components/overhedge/stats/` (`OverhedgeUsageOverview.tsx` container,
+`OverhedgeUsageOverviewView.tsx`, `UsagePeriodBar.tsx`, `usage-range-sections.tsx`,
+`usage-range-breakdowns.tsx`, `OverhedgeLifetimeCards.tsx`, `usage-period.ts`,
+`usage-range-model.ts`, `usage-range-client.ts`, `usage-view-store.ts`,
+`usage-range-sample.test-fixture.ts` (synthetic data), tests, `OverhedgeUsageOverview.fixture.tsx`).
+
+Upstream files touched (all one-line slots):
+`src/main/backend/usage-service.ts` (import + `registerOverhedgeUsageRange`, 2 lines),
+`src/main/agent-hooks/server/server-ingest-normalization.ts` (import + record call, 2 lines),
+`src/main/agent-hooks/server/server-ingest-structured.ts` (import + record call, 2 lines),
+`src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts` (`overhedge.usage.` group, 4 lines),
+`src/main/runtime/rpc/methods/rpc-method-registry.ts` (import + spread, 2 lines),
+`src/renderer/src/components/stats/StatsPane.tsx` (2 imports; the cards line becomes
+`summary && OVERHEDGE_LIFETIME_CARDS ? <OverhedgeLifetimeCards/> : summary ? (` keeping upstream's
+block; `<UsageOverviewPane />` wrapped as our overview's `fallback`; 6 lines),
+`src/shared/rpc-contract/rpc-params-catalog.generated.ts` (regenerate, 2 lines),
+`src/renderer/src/i18n/locales/en.json` (our `overhedge.stats` block, +99 lines).
+Watch upstream PR #29680 (overview range selector): if it lands, keep our caption, custom dates,
+all computers and accounts, and drop our presets in favour of its state.
+
+## Open-chat mention chips (branch `overhedge/mention-chip`)
+
+Built 2026-12-03.
+
+**What it does.** When a person @mentions an open chat in a native chat, the message still ends
+with the routing note the agent needs (`[Orca chat "video" (Claude chat in workspace "FUTURE" on this
+machine): orca_session_id:... — message it with orca chat send --to ...]`), unchanged. Their own bubble
+no longer shows that note: each `@video` in it draws as a compact chip (chat icon and the name the
+user gave the chat; a terminal icon for an agent terminal). Hover or keyboard focus shows a tooltip
+with the name, `kind · workspace · host` ("Claude chat · FUTURE · this Mac") and either "Click to
+open this chat" or why it can't open: "Not open on <host> now", "<host> isn't paired with this
+computer", or "Open agent terminals from the sidebar". Clicking a chip whose chat has an open tab on
+this computer or on a paired server this window knows opens that workspace and focuses the tab;
+any other chip is not a link. A long name truncates (16rem).
+
+- **History.** Nothing new is sent: messages sent before this change are read by the same shape
+  (the trailing block of note lines after one empty line). A note line that does not parse, a
+  note-like line in the middle of a message, or a note whose `--to` names another chat stays text.
+  Upstream's crew notes (`[Orca agent ...]`) stay text. A mention the body no longer spells still
+  shows, as a chip after the text.
+- **Hosts.** "this machine" in a note is the host of the chat it was sent in (the bubble's
+  `runtimeContext.target`); a paired server is matched by its saved name, then by the `--on` selector.
+- **Composer.** Unchanged: the draft already shows upstream's agent pill for an open chat.
+- **CLI, mobile, older builds.** Untouched; they keep the plain text. Copy keeps the full text.
+
+**Files** (fork-owned, `src/renderer/src/components/native-chat/open-chat-mentions/`):
+`open-chat-mention-text.ts` (parse the notes, build the chip marks: private-use marks around base64
+JSON of the mention and sending host), `open-chat-mention-target.ts` (host and open-tab lookup),
+`open-chat-mention-markdown.tsx` (remark plugin + span renderer, wraps the previous span renderer),
+`OpenChatMentionChip.tsx` (chip, tooltip, click), tests `open-chat-mention-text.test.ts` and
+`OpenChatMentionChip.test.tsx`, fixture `OpenChatMentionChips.fixture.tsx` (five messages: one
+mention, two, next to a file mention, unreachable server, long name; 320/720/1240 px; tooltips
+open) — `pnpm fixtures:shot '*OpenChatMentionChips*' --theme both`.
+`src/renderer/src/components/overhedge/markdown/overhedge-markdown-extension.ts` composes our
+markdown additions (decisions, then mention chips). en.json: four `overhedge.chatMentions.chip*` keys.
+
+**Upstream files touched:**
+
+- `native-chat/messages/rows/NativeChatUserMessageBody.tsx`: +1 import line, 1 line changed
+  (`content={openChatMentionMarkdown(drawnMarkdown ?? markdown, runtimeContext?.target)}`).
+- `native-chat/markdown/NativeChatMarkdown.tsx`: 1 line changed (the decisions import now imports
+  `withOverhedgeMarkdown as withOverhedgeDecisions` from the fork file above).
+
+## Claude Code commands in the chat (branch `overhedge/slash-a`)
+
+Design: `decisions/slash-commands/research.md` (Option A). A Claude chat's `/` menu already comes
+from the session's own catalog (upstream). This adds what the CLI's terminal-only commands need:
+
+- Terminal-only built-ins (`/permissions`, `/hooks`, `/memory`, `/status`, `/help`, `/export`,
+  `/theme`, ...: 61 commands and 6 aliases; probed on Claude Code 2.1.333, which answers them in an SDK
+  session with "isn't available in this environment") never reach Claude. The server writes an
+  Orca row saying where the same thing lives in Orca (or "open a terminal and run claude there")
+  and "Nothing was sent to Claude", and accepts the send. Table:
+  `src/shared/chat-routing/claude-chat-commands.ts`. Drift guard: a name the session's own catalog
+  reports (live, else at rest) is passed through, so a command a newer Claude Code runs headless,
+  or a user's custom command of that name, works as before; an unknown catalog leaves the table
+  in charge.
+- The `/` menu lists the useful ones (15: help, status, permissions, hooks, memory, export, rewind,
+  tasks, add-dir, branch, diff, copy, plugin, skills, login) as "Not in chat: <where>", and leaves
+  out `__remote-workflow`, `workflow-launch-exec` and `heapdump`. Done in the catalog the server
+  serves (`withClaudeChatCommandRows`), so desktop and phone, old and new, show the same.
+- Settings guard: `/config key=value` and `/autocompact <value>` save to the account's global
+  `settings.json` (every chat and terminal on that account, not just this chat). The first send
+  gets a warning row and nothing is sent; the same command sent again within 2 minutes (a new
+  send, not a client retry) goes to Claude. Chosen over refusing outright (users can still do it
+  on purpose, from the phone too) and over a new confirm control (needs client changes, and old
+  clients would lose the command). The bare forms only print and pass.
+- `/rename <name>` renames the Orca chat (`setUserConversationName`); bare `/rename` has Orca name
+  it from the conversation (`regenerateConversationName`). `/fast [on|off]` sets the chat's
+  `fastMode` option through `host.setOption` (bare toggles). Both answer with a row.
+- Composer (shared, so desktop and newly built phones): `/clear <name>` runs `/clear` (the name only
+  labels the CLI's picker; Orca keeps the earlier conversation in the chat's history); `/effort
+  status` goes to Claude, which prints the effort it runs at (it used to try to set effort to
+  "status").
+- Desktop only: `/branch` forks like `/fork` (`/branch <name>` says the fork takes no name);
+  `/rewind`, `/checkpoint`, `/undo` press "Rewind to here" on the latest message that offers it
+  (its own confirmation follows; a disabled one shows its reason). Where that cannot run, the send
+  reaches the server, which answers with the pointer row (that is also what the phone gets).
+- Old servers: no rows and no interception, exactly as before; no new RPC, so nothing to hide on
+  `method_not_found`.
+- Fork files: `src/shared/chat-routing/claude-chat-commands.ts`,
+  `src/main/chat-routing/claude-chat-command-{guard,host,send,rows}.ts`,
+  `src/renderer/src/components/overhedge/slash-commands/use-overhedge-claude-chat-aliases.ts`,
+  `OverhedgeSlashCommands.fixture.tsx` (menu and rows, narrow and wide); the ledger in
+  `structured-agent-session-orca-notice.ts` gained `peek` (a retried warning send replays its
+  answer instead of counting as the confirmation). Tests: `claude-chat-commands.test.ts`,
+  `claude-chat-composer-dispatch.test.ts`, `claude-chat-command-guard.test.ts`,
+  `claude-chat-command-rows.test.ts`.
+- Upstream files touched: `structured-agent-session-composer.ts` (import + hook, 8 lines),
+  `NativeChatRewindAction.tsx` (`data-overhedge-rewind` attribute, 1 line), `en.json` (two keys in
+  our `overhedge` block); already-fork lines extended: `structured-agent-session-send-compatibility.ts`
+  (import + one more intercept, 2 lines), `structured-agent-session-command-reads.ts` (import +
+  rows, 4 lines), `use-native-chat-composer-command-picker.ts` (import + aliases, 12 lines).
+
+## Build a commit
+
+Workflow: `.github/workflows/overhedge-server-deb.yml` (Actions tab: "Overhedge server deb").
+
+```bash
+# Any commit of the fork (full SHA); the workflow file itself is taken from --ref.
+gh workflow run overhedge-server-deb.yml -R ferbiy/orca-overhedge --ref overhedge/ci \
+  -f ref=$(git rev-parse origin/overhedge/main)
+gh run list -R ferbiy/orca-overhedge --workflow overhedge-server-deb.yml -L 1
+gh run watch <run-id> -R ferbiy/orca-overhedge --exit-status
+```
+
+- Refs that do not contain the workflow (e.g. `archive/overhedge/remote-control`) build fine
+  through `-f ref=...` while dispatching from `overhedge/ci`.
+- It runs upstream's `qualified-orcad-template.yml` (the same server-template qualification
+  release-cut uses, on GitHub-hosted runners), then builds and packages the deb only. That reusable
+  workflow, `node-server-tests.yml` and `.github/actions` are taken from `overhedge/ci`, which is
+  synced to v1.4.287; keep them in step with the base when it moves again.
+- No secrets are needed. The build is unsigned and has telemetry compiled to null.
+- Package version: `<package.json version>+overhedge.<run number>.g<sha10>`, e.g.
+  `1.4.287+overhedge.21.g0123456789`. dpkg sorts it above `1.4.287`. The app's own version checks
+  ignore the `+...` part (`src/shared/app-lifecycle/identity/app-version.ts`), so the app still
+  counts as 1.4.287 (also for the chat store's old-journal retirement, which waits for a later
+  version than the one that copied the profile).
+- Use a full 40-character SHA for `-f ref=<sha>`: actions/checkout cannot fetch a short one.
+- Pushing an edit of the workflow file to an `overhedge/**` branch starts a run that skips every
+  job. It exists only so GitHub lists the workflow for dispatch; the workflows that count are the
+  ones on `overhedge/ci`.
+
+## macOS app
+
+Workflow: `.github/workflows/overhedge-mac-app.yml` on `overhedge/ci` ("Overhedge mac app").
+
+```bash
+gh workflow run overhedge-mac-app.yml -R ferbiy/orca-overhedge --ref overhedge/ci \
+  -f ref=<full sha of overhedge/main> -f arch=arm64
+```
+
+- Upstream builds the mac app in `release-mac-build.yml` (dispatched by `release-cut.yml`) with a
+  Developer ID certificate (`MAC_CERTS`), notarization (`APPLE_ID`, app password, team
+  6CX3WHS9HZ) and `ORCA_MAC_RELEASE=1` (hardened runtime, `sign-mac-app.mjs`). We have none of
+  those secrets. The fork workflow runs the same build steps without `ORCA_MAC_RELEASE` and packages
+  a zip with `electron-builder --mac zip --arm64 -c.mac.identity=-`, i.e. an **ad-hoc** signature
+  (an unsigned arm64 app would be killed at launch). Not notarized, no hardened runtime.
+- Same `appId` (`com.stablyai.orca`) and product name, so it uses the same data
+  (`~/Library/Application Support/orca`, `~/.orca`) as the official app.
+- Updates: upstream's updater (electron-updater, feed
+  `https://github.com/stablyai/orca/releases/latest/download`, `latest-mac.yml`, Squirrel.Mac)
+  starts only in a packaged app; the overhedge guard turns it off for this build (above). The
+  workflow refuses a ref without the guard and checks that `app.asar`'s package.json carries the
+  stamped `+overhedge` version the guard keys on.
+- Keychain: Electron safeStorage keeps its key in the login keychain item "Orca Safe Storage",
+  whose access list trusts the official app's designated requirement (Apple anchor + team
+  6CX3WHS9HZ + `com.stablyai.orca`). An ad-hoc app does not match it, so macOS asks once for the
+  login password; **Always Allow** keeps everything readable. Deny leaves Orca-encrypted secrets
+  (saved API keys, connector tokens) unreadable for that run; nothing is re-encrypted. An ad-hoc
+  signature changes with every build, so each new build asks again. Claude Code's own credentials
+  are written and read by the `claude` CLI through `/usr/bin/security`, so they are unaffected.
+  Privacy grants (Files and Folders, Accessibility, Screen Recording for computer use) are tied to
+  the signature too and may need granting again. A stable self-signed certificate (one-time
+  "Always Allow", then quiet across builds) would avoid the repeat prompts; not set up.
+- Install (manual): quit Orca; keep the official app as `Orca-official-<version>.app`; unzip the
+  artifact; `xattr -dr com.apple.quarantine Orca.app`; move it to `/Applications`. Rollback:
+  quit, reinstall the official app from https://github.com/stablyai/orca/releases (or orca.dev).
+  Step by step: [docs/overhedge/install/macos.md](docs/overhedge/install/macos.md).
+
+## Linux desktop app
+
+Same package as the server: the `orca-ide_<ver>+overhedge.<n>.g<sha>_amd64.deb` from "Overhedge
+server deb" is the full Electron desktop app (upstream ships one deb for desktop and headless use).
+The same workflow also packages `Orca-<ver>_overhedge.<n>.g<sha10>-linux-x86_64.AppImage` as a
+separate artifact (`linux-appimage-Orca-<ver>_overhedge.<n>.g<sha10>-linux-x86_64`) for non-Debian
+distros (built as upstream's `orca-linux.AppImage`, then copied to the versioned name); that step is
+`continue-on-error`, so it never blocks the server deb.
+
+- Upstream releases Linux as AppImage + deb + rpm for x64 and arm64 (`release-cut.yml`,
+  `--linux AppImage deb rpm`). We build x64 deb + AppImage only.
+- The deb installs `/opt/Orca`, `/usr/share/applications/orca-ide.desktop` (`StartupWMClass=orca`),
+  hicolor icons and `/usr/bin/orca-ide`; `after-install.sh` sets `chrome-sandbox` to 4755, so the
+  Chromium sandbox works on Ubuntu 24.04's AppArmor userns restriction. Its `depends` include
+  libsecret-1-0 plus the headless helpers (xvfb, xdotool, xclip, python3-gi), harmless on a desktop.
+  Package name `orca-ide`, the same as the official deb: installing ours over it (or the reverse
+  with `--allow-downgrades`) is a normal dpkg upgrade; dpkg sorts `<base>+overhedge.N` above `<base>`.
+- Updates: upstream checks `https://github.com/stablyai/orca/releases/latest/download`
+  (`latest-linux.yml`). On an AppImage it downloads and installs on quit automatically
+  (electron-updater AppImageUpdater, when automatic updates are on); on a deb it offers the update,
+  downloads the official deb and hands the user a `sudo apt install` command
+  (`linux-package-install-command.ts`). Either would replace the
+  fork build, so the guard turns the release updater off for the interactive Linux app. The server
+  is unaffected: `orca-ide serve` from the deb runs on the plain-Node orcad runtime, which has no
+  release updater at all (`updater.getStatus` -> `unsupported-headless-serve`,
+  `updater-unavailable`, identical for the official and the fork deb, checked 2026-11-26). The
+  guard's headless-install-mode exception only keeps an Electron-hosted serve on upstream behavior.
+- Secrets: Electron safeStorage on Linux keeps its key in the Secret Service (gnome-keyring,
+  KWallet; item "Chromium Safe Storage", attribute `application=orca`), looked up by the application
+  name; there is no code signature on Linux. The fork has
+  the same name and app id, so switching official <-> fork keeps everything readable, both ways.
+  Without a keyring Chromium falls back to `basic_text` (built-in key); Orca warns in Settings, and
+  secrets sealed earlier with a keyring stay unreadable until the keyring is back.
+- Data: same `~/.config/orca` and `~/.orca` as the official app.
+- `/usr/bin/orca-ide` is the CLI shim; the window is `/opt/Orca/orca-ide` (the desktop entry's Exec).
+- AppImage: electron-builder's AppRun adds `--no-sandbox` when unprivileged user namespaces are
+  blocked (Ubuntu 24.04 AppArmor), so there it runs without the Chromium sandbox; the deb keeps it
+  (setuid `chrome-sandbox`). Needs the host's GTK/NSS libraries and FUSE (static runtime, no
+  libfuse2). The deb is the recommended install on Debian/Ubuntu.
+- Smoke (2026-11-26, build `1.4.278+overhedge.30.gbce58c734d`, Ubuntu 24.04 container, Xvfb,
+  unlocked gnome-keyring): deb and AppImage start and render the window; `updater.getStatus` reports
+  `interactive` / `updater-unavailable` / `idle` and no feed request, where the official deb logs
+  `[autoUpdater] Checking for update`; the deb created the keyring item above; `orca-ide plugin
+  install ferbiy/orca-clickup-tasks@<sha> --json` returns `approval_required` with the access list
+  (the official deb rejects the manifest: `chat:send` is fork-only). In the container the AppImage
+  fell back to `basic_text` (Orca could not identify the desktop); on such a desktop start it with
+  `--password-store=gnome-libsecret`. Install guide:
+  [docs/overhedge/install/linux-desktop.md](docs/overhedge/install/linux-desktop.md).
+
+## Download a build
+
+Install guides (English and Ukrainian), with checksum check, update, rollback and
+troubleshooting: [docs/overhedge/install/README.md](docs/overhedge/install/README.md) (macOS,
+Linux desktop, server, ClickUp plugin).
+
+Released builds: <https://github.com/ferbiy/orca-overhedge/releases/latest> (server deb, macOS zip,
+Linux desktop AppImage when built, `SHA256SUMS`). Check them with
+`sha256sum -c SHA256SUMS --ignore-missing` (macOS: `shasum -a 256 -c SHA256SUMS --ignore-missing`).
+The release number is the deb's build number; the mac zip's file name carries its own workflow's
+counter, but every file of a release is built from the same commit. Releases never carry updater
+metadata (`latest*.yml`), and Orca's updater reads only stablyai/orca.
+
+A CI run's artifact (builds that were not released):
+
+```bash
+gh run download <run-id> -R ferbiy/orca-overhedge -D ~/orca-debs/
+# -> ~/orca-debs/orca-ide_1.4.287+overhedge.N.g<sha>_amd64/orca-ide_..._amd64.deb (+ .sha256)
+scp ~/orca-debs/orca-ide_*overhedge*/orca-ide_*_amd64.deb orca-ide-ts:/tmp/
+```
+
+## Server facts (read-only inspection, 2026-11-19)
+
+- The package installs to `/opt/Orca`; `/usr/bin/orca-ide` points to it. No apt repo is
+  configured, so nothing updates it on its own. No official .deb is kept on the server.
+- `orca-serve.service`: `ExecStart=/usr/bin/orca-ide serve --port 6768 --pairing-address
+  100.121.247.8 --json` as `ubuntu`. Drop-in `keep-sessions.conf`: `KillMode=process`,
+  `Restart=always`.
+- Processes: the serve CLI (Electron as node, MainPID) starts **orcad**, a plain-Node runtime from
+  `~/.config/orca/orcad-artifacts/linux-x64-glibc/<version>+<hash>/`. orcad starts the PTY
+  daemon (`daemon-v55`). Agents (`claude …`) run in bash shells inside daemon PTYs. A
+  1.4.218 daemon (`daemon-v37`, pid 2503) is still alive with its old shells.
+- Data: `~/.config/orca` (2.3 GB): `agent-session-journal.db` (175 MB, plus -wal/-shm),
+  `orchestration.db`, `orca-devices.json` (paired devices), `orca-e2ee-keypair.json`,
+  `claude-profiles/`, `orcad-artifacts/`, `daemon/`. Also `~/.orca`.
+- The server cannot update itself back to the official build. A deb install reports
+  `manual-service-update-required`
+  (`src/main/updater/lifecycle/updater-remote-status.ts:33-44`). The orcad runtime has no updater
+  and throws `remote_update_manual_required` (`src/main/runtime/remote-server-updater.ts:14-35`).
+  Headless serve downloads are refused too (`updater-install-support.ts` `deferHeadlessServeInstall`).
+
+## What a restart does
+
+- `systemctl restart orca-serve` stops the serve CLI. It forwards SIGTERM to orcad
+  (`src/cli/runtime/serve-update-supervisor.ts`), and the new serve starts orcad from the new
+  package's template. The new template gets a new slot, so **runtime, chat, agent-launch and
+  account code take effect on restart**.
+- The PTY daemons outlive orcad (`KillMode=process`; `orcad-daemon-retirement.ts`: "Daemons
+  outlive orcad"). The new orcad re-adopts the running `daemon-v55`, so terminals and the agents
+  in them keep running, **but on the old daemon code**. Daemon-side (PTY host) changes reach only
+  a new daemon: after all its sessions end, or after the protocol version changes.
+- Desktop and mobile clients drop the websocket for the few seconds of the restart and then
+  reconnect. A structured-chat turn that is streaming during the restart may be interrupted
+  (inferred, not tested).
+
+## What changes between 1.4.285 and 1.4.287 (server and Mac)
+
+- Daemon protocol 66 -> 67 (idle-fenced terminal termination). New terminals start in a
+  `daemon-v67`; the running `daemon-v66` is kept as a legacy daemon, so terminals stay over the
+  upgrade. A rollback to 1.4.285 does not attach `daemon-v67`: terminals started under 287 are
+  lost on rollback.
+- `orchestration.db` schema unchanged (52). The chat store keeps `user_version` 2 and adds a
+  `wire_blob` column with zstd-compressed previews of large tool outputs, backfilled in small
+  background slices (#54037); older builds fall back to the full output for those rows. The
+  profile store gains an additive index. Nothing to undo on rollback.
+- Behavior to expect: native chats no longer spin after an update (#54542), the worktree sidebar
+  scrollbar stays visible, a PTYs tab folded per workspace, `orca agent send`/`agent wait` (see
+  "Overlap with upstream"), Settings → Agents has one default-agent selector, and Off/Check/Install
+  update modes (the fork's desktop apps still never install an official release; `orca serve`
+  unchanged). The opt-in Rust terminal host stays opt-in on Linux (#54444).
+
+## What changes between 1.4.282 and 1.4.285 (server and Mac)
+
+- Daemon protocol 64 -> 66 (`TOOL_RELAY_FRONT_PROTOCOL_VERSION` 65: bot chats keep their tools
+  across a restart, #51086). New terminals start in a `daemon-v66`; the running `daemon-v64` is
+  kept as a legacy daemon, so terminals stay over the upgrade. A rollback to 1.4.282 does not
+  attach `daemon-v66`: terminals started under 285 are lost on rollback. Upstream's updater now
+  refuses to move an install to an older daemon protocol (#53115); that is the release updater
+  only, not `apt-get`/`deploy.sh`.
+- `orchestration.db` schema unchanged (52). The chat store now writes finished tool outputs
+  compressed (#52722); 1.4.282 already reads that format (`journal-stored-output.ts`). Model
+  catalog rows are zstd-compressed (#52684), a cache. Deleting a workspace now deletes its Orca
+  chats (#51700).
+- Behavior to expect: MCP servers added in Orca for every agent (#48972), the native Rust file
+  watcher on by default (`orca-sidecar`), visited chats kept loaded, usage-limit notices in one
+  dock card above the composer (our "Move this chat to" sits in it), one status-bar pill for
+  resumes and updates, lower desktop memory. Upstream's "keep chats alive through orcad restarts"
+  (#52854) was reverted before 1.4.285 shipped.
+
+## What changes between 1.4.280 and 1.4.282 (server and Mac)
+
+- Daemon protocol 63 -> 64 (v64 guarantees the relay keep and batched-ack capabilities). New
+  terminals start in a `daemon-v64`; the running `daemon-v63` is kept as a legacy daemon, so
+  terminals stay over the upgrade. A rollback to 1.4.280 does not attach `daemon-v64`: terminals
+  started under 282 are lost on rollback.
+- Claude chats keep running while Orca restarts (#47819, macOS and Linux): a deploy restart no
+  longer ends a native Claude chat's agent; the new orcad picks it up over the relay. After a
+  restart, `/rc status` may not know about Remote Control turned on before it (see the 280 -> 282
+  port notes). Other chats and terminals resume more reliably across updates (#51160, #51246).
+- `orchestration.db` schema unchanged (52); no chat-store schema change (records gain an optional
+  `launchedAccount.accountId` for agy chats, which 1.4.280 ignores).
+- Behavior to expect: an Activity inbox (experimental), Claude's automatic compaction shown in
+  chat history, `/mcp` before the first message, Tasks page on the new rail layout, a native
+  Windows Arm64 build; Antigravity account switching moves agy chats at their next message.
+
+## What changes between 1.4.278 and 1.4.280 (server and Mac)
+
+- Daemon protocol 62 -> 63 (#47229: a provider relay so a chat agent could outlive the app;
+  groundwork, nothing uses it yet). New terminals start in a `daemon-v63`; the running `daemon-v62`
+  is kept as a legacy daemon, so terminals stay over the upgrade. A rollback to 1.4.278 does not
+  attach `daemon-v63`: terminals started under 280 are lost on rollback.
+- `orchestration.db` schema 51 -> 52 (v52: nullable `progress_note`, `progress_updated_at` on
+  `dispatch_contexts`). Additive; 1.4.278's migrate returns early on a newer `user_version`.
+- Behavior to expect: `worker-start --retry-of` keeps the retried worker's agent, model and effort
+  (#50091); Antigravity (`agy`) is no longer used for the usage meter, avatars or commit messages;
+  agent questions show in the prompt band of the Chat UI.
+
+## What changes between 1.4.273 and 1.4.278 (server and Mac)
+
+- Daemon protocol unchanged (62): running terminals are re-adopted and survive a rollback to 273.
+- `orchestration.db` schema unchanged (51). Chat store: no schema change; stored rows of bot
+  connector replies gain optional fields (`agent-journal-bot-message-fields.ts`) that 1.4.273
+  ignores. 278 and 273 are different versions for the old-journal retirement, as 273 vs 266 were;
+  that only matters for a rollback to 1.4.251.
+- Behavior to expect: a host-wide Claude account switch now restarts idle unpinned native chats on
+  the new account (#45478); pinned chats stay on their pin. Gemini CLI is removed upstream
+  (Antigravity chats run on agy). MCP servers for agents exist behind a switch, off by default.
+
+## What changes between 1.4.266 and 1.4.273 (server and Mac)
+
+- Daemon protocol 61 -> 62. New terminals start in a `daemon-v62`; running `daemon-v61` (and
+  older) are kept as legacy adapters, so terminals stay. A rollback to 1.4.266 does not attach
+  `daemon-v62`: terminals started under 273 are lost on rollback.
+- `orchestration.db` schema 48 -> 51 (v49 indexes, v50 nullable columns + `peer_questions_out`,
+  v51 `chat_lineage`). Additive; 1.4.266's migrate returns early on a newer `user_version`.
+- Chat store `agent-session-domain.db`: schema version unchanged (2); new expression indexes
+  (`journal-submission-window-indexes.ts`, "older builds never name these indexes"), stored rows
+  gain optional fields that 1.4.266's zod schemas strip. 273 counts as later than the 266 copy, so
+  it may retire the old `agent-session-journal.db`; that matters only for a rollback to 1.4.251.
+- Session-search cache: a one-time reread (no schema bump); harmless on rollback.
+
+## What changed between 1.4.251 and 1.4.266 on the server
+
+- Daemon protocol 55 -> 61. The 266 runtime starts a `daemon-v61` for new terminals and keeps
+  older daemons (the running `daemon-v55`, `daemon-v37`) as legacy adapters
+  (`src/main/daemon/providers/routing/daemon-legacy-adapters.ts`), so running terminals stay.
+- Native chats move to a SQLite store, `agent-session-domain.db` (#39256). The first 266 launch
+  copies every chat from `agent-session-journal.db`, which 266 opens read-only and never writes.
+  The old journal is deleted only by a version later than the one that copied it (1.4.266 and
+  1.4.266+overhedge.N compare equal, so neither deletes it).
+- `orchestration.db` schema 46 -> 48 (additive columns, indexes, triggers); 1.4.251 accepts a
+  newer schema without refusing.
+- Some JSON caches (last status, GitHub cache, model catalog, mobile notification dismissals) are
+  converted to SQLite and their JSON removed.
+
+## Rollout (run manually; nothing here has been executed)
+
+The step-by-step plan, hashes and checks live in `decisions/rollout-and-test-plan.md` (outside
+this repo). In short:
+
+```bash
+ssh orca-ide-ts
+sudo systemctl stop orca-serve                      # graceful stop: dbs quiescent, layouts flushed
+ts=$(date +%Y%m%d-%H%M%S)
+tar -C ~/.config -czf ~/orca-debs/orca-config-$ts.tgz \
+  --exclude='orca/orcad-artifacts' --exclude='orca/Cache' --exclude='orca/Code Cache' --exclude='*.sock' orca
+tar -C ~ -czf ~/orca-debs/dot-orca-$ts.tgz .orca
+sudo apt-get install -y ~/overhedge-build/artifacts/orca-ide_1.4.287+overhedge.N.g<sha>_amd64.deb
+sudo systemctl start orca-serve
+dpkg-query -W orca-ide
+journalctl -u orca-serve -n 100 --no-pager
+```
+
+## Rollback
+
+- To the official 1.4.287 (same data format, nothing to undo): `deploy.sh` fetches
+  `orca-ide_1.4.287_amd64.deb` from the release into `artifacts/`; install it with
+  `sudo apt-get install -y --allow-downgrades <deb>` between `systemctl stop` and `start`. Pins
+  (`claude-profiles/`) are ignored by the official build.
+- To the previous install, `artifacts/orca-ide_1.4.285+overhedge.56.g2258d2b17d_amd64.deb`, or the
+  official `artifacts/orca-ide_1.4.285_amd64.deb`: possible (see the 285 -> 287 notes: no schema
+  bump, the chat store's new `wire_blob` column is ignored by 285, which reads the full output
+  instead; terminals started under 287 in `daemon-v67` are lost).
+- To 1.4.282, `artifacts/orca-ide_1.4.282+overhedge.42.gf0899ac23e_amd64.deb`, or the
+  official `artifacts/orca-ide_1.4.282_amd64.deb`: possible (see the 282 -> 285 notes: no schema
+  change, compressed tool outputs are readable by 282; terminals started under 285 or 287 in
+  `daemon-v66`/`daemon-v67` are lost).
+- To 1.4.280, `artifacts/orca-ide_1.4.280+overhedge.35.g87163f40ec_amd64.deb`, or the
+  official `artifacts/orca-ide_1.4.280_amd64.deb`: possible (see the 280 -> 282 notes: no schema
+  change; terminals started under 282 or 285 in `daemon-v64`/`daemon-v66` are lost; a Claude chat whose agent ran in
+  that daemon's relay starts a new agent on its next message, inferred, not tested).
+- To 1.4.278, `artifacts/orca-ide_1.4.278+overhedge.28.g7cc005ec10_amd64.deb`, or the
+  official `artifacts/orca-ide_1.4.278_amd64.deb`: possible (see the 278 -> 280 notes: additive
+  schema; terminals started under 280, 282 or 285 in `daemon-v63`/`daemon-v64`/`daemon-v66` are lost).
+- To 1.4.273, `artifacts/orca-ide_1.4.273+overhedge.18.ge5c6fe334d_amd64.deb`, or the
+  official `artifacts/orca-ide_1.4.273_amd64.deb`: as for 1.4.278 (the 273 -> 278 step changed no
+  data format); terminals started under 280, 282 or 285 are lost.
+- To 1.4.266, `old/orca-ide_1.4.266+overhedge.14.g327df9075c_amd64.deb`, or the
+  official `old/orca-ide_1.4.266_amd64.deb`: possible (see the 266 -> 273 notes: additive schemas;
+  terminals started under 273 in `daemon-v62` are lost).
+- To the official 1.4.251 (what runs today): possible, with caveats. Stop serve gracefully first,
+  and do not run anything newer than 1.4.266 before (it would delete the old chat journal).
+  1.4.251 reads `agent-session-journal.db` as it was at the upgrade: chats and turns created under
+  266 are not shown (they stay in `agent-session-domain.db` and come back on a later upgrade, a chat
+  continued on both sides showing as two). Terminals started under 266 live in `daemon-v61`, which
+  1.4.251 does not attach; stop it before starting 251. Restoring the pre-upgrade tarball is not
+  needed, and would drop anything written since.

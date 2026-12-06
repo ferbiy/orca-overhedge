@@ -49,6 +49,7 @@ import { installActiveWorktreeRemovalSuccessor } from './lib/workspace/activatio
 import { isManagedAuthBlocked } from '../../shared/orca-profiles/orca-managed-auth-gate'
 import { ManagedSignInGate } from './components/orca-profiles/ManagedSignInGate'
 import { useAppStore } from './store'
+import { OverhedgeMoveChatsDialogHost } from './components/overhedge/move-chats/OverhedgeMoveChatsDialog'
 
 // Only the macOS desktop app has a Dock badge.
 const showsDockBadge = isMac && !isWebClientLocation()
@@ -158,6 +159,7 @@ function App(): React.JSX.Element {
           <WorktreeBaseFallbackDialog />
           <AccountSwitchDialog agent="claude" />
           <AccountSwitchDialog agent="antigravity" />
+          <OverhedgeMoveChatsDialogHost />
           <PinnedTabCloseDialog />
           <RunningTerminalCloseDialog />
         </>
