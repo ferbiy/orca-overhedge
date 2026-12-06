@@ -42,7 +42,7 @@ function LongChat({ scopeKey, height }: { scopeKey: string; height: number }): R
       className="native-chat-appearance flex flex-col overflow-hidden rounded-md border border-border bg-chat-pane"
       style={{ height }}
     >
-      <div data-fixture-transcript="" className="min-h-0 flex-1 overflow-y-auto px-3 pt-4 sm:px-4">
+      <div data-fixture-transcript="" className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto px-3 pt-4 sm:px-4">
         <div className={NATIVE_CHAT_TRANSCRIPT_COLUMN_CLASS}>
           {REPLIES.map((reply) => (
             <Reply key={reply.id} reply={reply} scopeKey={scopeKey} />

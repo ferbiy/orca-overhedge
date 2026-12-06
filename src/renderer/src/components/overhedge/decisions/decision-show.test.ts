@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import { useBotLinkItemTarget } from '@/lib/agent-session/open/bot-link-item-target'
 import { showDecisionInChat, type ShowDecisionDeps } from './decision-show'
 
@@ -8,7 +8,7 @@ let panel: HTMLElement
 let transcript: HTMLElement
 let clock = 0
 
-function deps(): ShowDecisionDeps & { notFound: ReturnType<typeof vi.fn> } {
+function deps(): ShowDecisionDeps & { notFound: Mock<() => void> } {
   return {
     now: () => clock,
     // Each frame advances 100 ms, so the 4 s wait is about 40 frames.
@@ -18,7 +18,7 @@ function deps(): ShowDecisionDeps & { notFound: ReturnType<typeof vi.fn> } {
         callback()
       }, 0)
     },
-    notFound: vi.fn()
+    notFound: vi.fn<() => void>()
   }
 }
 
