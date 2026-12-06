@@ -115,7 +115,7 @@ export function OverhedgeClaudeExportBody({
           <p
             role="status"
             className={cn(
-              'min-w-0 text-sm break-all',
+              'min-w-0 text-sm wrap-anywhere',
               result.refused ? 'text-destructive' : 'text-muted-foreground'
             )}
           >
@@ -130,7 +130,7 @@ export function OverhedgeClaudeExportBody({
         </div>
       ) : null}
       <p className="text-xs text-muted-foreground">
-        {text
+        {text !== undefined
           ? t(
               'overhedge.claudePanels.export.how',
               "Plain text: your messages, Claude's replies and tool calls. Save never replaces an existing file."
