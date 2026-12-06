@@ -32,9 +32,7 @@ const browserDeps: ShowDecisionDeps = {
     requestAnimationFrame(() => callback())
   },
   notFound: () => {
-    toast.info(
-      translate('overhedge.decisions.showMissing', "Couldn't find where this was asked.")
-    )
+    toast.info(translate('overhedge.decisions.showMissing', "Couldn't find where this was asked."))
   }
 }
 

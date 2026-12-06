@@ -108,8 +108,7 @@ export function openSessionDecisionState(
   const { decisions, onTheirWay } = chatTail(messages, wordsOf)
   const waiting = decisions.filter(
     (decision) =>
-      !sent.has(decision.id) &&
-      !quotedByQueuedAnswer(asAskQuestion(decision.question), onTheirWay)
+      !sent.has(decision.id) && !quotedByQueuedAnswer(asAskQuestion(decision.question), onTheirWay)
   )
   const newest = new Map<string, TailDecision>()
   for (const decision of waiting) {

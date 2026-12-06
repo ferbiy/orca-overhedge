@@ -101,7 +101,10 @@ describe('showDecisionInChat', () => {
   it('toasts when the chat has no session to jump in', async () => {
     const used = deps()
     expect(
-      await showDecisionInChat({ from: panel, decisionId: 'a#0', messageId: 'a', sessionId: null }, used)
+      await showDecisionInChat(
+        { from: panel, decisionId: 'a#0', messageId: 'a', sessionId: null },
+        used
+      )
     ).toBe('missing')
     expect(used.notFound).toHaveBeenCalledTimes(1)
   })
