@@ -14,10 +14,13 @@ import {
 import { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { generateId } from '../runtime/orchestration/db/generated-id'
-import { getPairedServerAsk } from '../runtime/orchestration/db/federation/paired-server-asks-store'
+import {
+  getPairedServerAccess,
+  getPairedServerAsk
+} from '../runtime/orchestration/db/federation/paired-server-asks-store'
 import type { PairedServerAsks } from '../runtime/orchestration/federation/paired-server-asks/paired-server-asks-pull'
 import { admitPairedServerAsks } from '../runtime/orchestration/federation/paired-server-asks/paired-server-ask-admission'
-import { decidePairedServerAsk } from '../runtime/orchestration/federation/paired-server-asks/paired-server-ask-decisions'
+import { setPairedServerAgentAccess } from '../runtime/orchestration/federation/paired-server-asks/paired-server-ask-decisions'
 import {
   ORCHESTRATION_PEER_MAIL_RUNTIME_CAPABILITY,
   ORCHESTRATION_PEER_MAIL_TYPES_RUNTIME_CAPABILITY
@@ -25,17 +28,14 @@ import {
 import {
   forwardHubRelayReply,
   forwardHubRelayRow,
-  hubRelayCardName,
   importHubRelayAsk,
   type HubRelayDeps
 } from './hub-relay'
-import {
-  memoryOverhedgeGrantStore,
-  overhedgeGrants,
-  setOverhedgeGrantStoreForTests
-} from './overhedge-grants'
+import { HIDDEN_STORE, overhedgeGrants, setOverhedgeGrantStoreForTests } from './overhedge-grants'
+import { getHubRelayCard } from './hub-relay-card-store'
+import { decideHubRelayCard, hubRelayCardView } from './hub-relay-cards'
 
-// The (A -> B) grant as the old allowance row kept it, now in the grant store.
+// The (A -> B) grant, in the fork's grant table.
 function allowServer(
   db: OrchestrationDb,
   grant: { serverKey: string; botId: string; environmentId: string }
@@ -98,8 +98,6 @@ describe('desktop hub relay', () => {
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'overhedge-hub-relay-'))
     db = new OrchestrationDb(join(dir, 'hub.db'))
-    // The grant store as it will be once the relay returns (hidden since 1.4.291).
-    setOverhedgeGrantStoreForTests(memoryOverhedgeGrantStore())
     runtime = new OrcaRuntimeService(null)
     bOnline = true
     vi.spyOn(runtime, 'readMachineName').mockReturnValue("Alice's Mac")
@@ -145,8 +143,8 @@ describe('desktop hub relay', () => {
     vi.restoreAllMocks()
   })
 
-  it('while hidden (since 1.4.291), declines every relay to its asker and holds nothing', async () => {
-    setOverhedgeGrantStoreForTests(null)
+  it('while hidden (as on build 60), declines every relay to its asker and holds nothing', async () => {
+    setOverhedgeGrantStoreForTests(HIDDEN_STORE)
     expect(await importHubRelayAsk(runtime, db, asks, ask('hub-relay:build-b/term_1'), deps)).toBe(
       true
     )
@@ -181,14 +179,23 @@ describe('desktop hub relay', () => {
         deps
       )
     ).toBe(true)
-    const row = getPairedServerAsk(db, ASK_ID)
+    // Our own card, never a row of upstream's per-server prompt.
+    expect(getPairedServerAsk(db, ASK_ID)).toBeUndefined()
+    const row = getHubRelayCard(db, ASK_ID)
     expect(row).toMatchObject({
-      state: 'card',
-      bot_id: 'hub-relay:env_b',
+      server_key: 'key_a',
+      target_environment_id: 'env_b',
       environment_id: 'env_a',
       root_session: 'orca_session_id:root-1'
     })
-    expect(hubRelayCardName(row!)).toBe('orca_session_id:target-1 on build-b')
+    expect(hubRelayCardView(row!, 'server-a')).toMatchObject({
+      messageId: ASK_ID,
+      serverName: 'server-a',
+      from: 'term_x on server-a',
+      target: 'orca_session_id:target-1',
+      targetServerName: 'build-b',
+      subject: 'Build'
+    })
     expect(delivered()).toHaveLength(0)
     expect(deps.audit).toHaveBeenCalledWith(
       expect.objectContaining({ role: 'hub', outcome: 'awaiting-approval', length: 12 })
@@ -206,10 +213,7 @@ describe('desktop hub relay', () => {
     expect(deps.audit).toHaveBeenCalledTimes(1)
   })
 
-  // Upstream 1.4.291 turned "Always allow" on a held card into its per-server switch ("agents on
-  // A may message every bot here"), so the relay needs its own card when it returns (option (a)).
-  // ast-grep-ignore: test-skip-needs-quarantine -- hidden since 1.4.291; returns with option (a)
-  it.skip('a person allowing the card forwards it to B under its own conversation', async () => {
+  it('a person allowing the card forwards it to B under its own conversation', async () => {
     await importHubRelayAsk(
       runtime,
       db,
@@ -217,13 +221,58 @@ describe('desktop hub relay', () => {
       ask('hub-relay:build-b/orca_session_id:target-1'),
       deps
     )
-    expect(decidePairedServerAsk(runtime, ASK_ID, 'always')).toBe(true)
+    expect(await decideHubRelayCard(runtime, ASK_ID, 'always')).toBe(true)
+    expect(getHubRelayCard(db, ASK_ID)).toBeUndefined()
     await vi.waitFor(() => expect(getPairedServerAsk(db, ASK_ID)).toBeUndefined())
     expect(delivered()).toHaveLength(1)
-    // "Always allow" is the (A → B) grant: the next ask from A to B is admitted with no card.
+    // Answered: a second answer finds nothing.
+    expect(await decideHubRelayCard(runtime, ASK_ID, 'deny')).toBe(false)
+    // "Always allow" is the (A → B) grant only: A's agents still can't message bots here.
+    expect(overhedgeGrants().isAllowed(db, 'key_a', 'hub-relay:env_b')).toBe(true)
+    expect(overhedgeGrants().isAllowed(db, 'key_a', 'hub-relay:env_c')).toBe(false)
+    expect(getPairedServerAccess(db, 'key_a')).toBeNull()
+    // The next ask from A to B is admitted with no card.
     const next = { ...ask('hub-relay:build-b/term_2'), messageId: 'msg_relay_0002' }
     await importHubRelayAsk(runtime, db, asks, next, deps)
+    expect(getHubRelayCard(db, 'msg_relay_0002')).toBeUndefined()
     expect(getPairedServerAsk(db, 'msg_relay_0002')?.state).toBe('admit')
+  })
+
+  it('Allow once forwards that one relay and keeps no grant', async () => {
+    await importHubRelayAsk(runtime, db, asks, ask('hub-relay:build-b/term_1'), deps)
+    expect(await decideHubRelayCard(runtime, ASK_ID, 'once')).toBe(true)
+    await vi.waitFor(() => expect(delivered()).toHaveLength(1))
+    expect(overhedgeGrants().isAllowed(db, 'key_a', 'hub-relay:env_b')).toBe(false)
+
+    // No grant: the next relay from A to B asks again.
+    const next = { ...ask('hub-relay:build-b/term_1'), messageId: 'msg_relay_0002' }
+    await importHubRelayAsk(runtime, db, asks, next, deps)
+    expect(getHubRelayCard(db, 'msg_relay_0002')).toBeDefined()
+  })
+
+  it('Deny declines to the asker on the reply route and forwards nothing', async () => {
+    await importHubRelayAsk(runtime, db, asks, ask('hub-relay:build-b/term_1'), deps)
+    expect(await decideHubRelayCard(runtime, ASK_ID, 'deny')).toBe(true)
+    expect(getHubRelayCard(db, ASK_ID)).toBeUndefined()
+    expect(declined()).toBe(
+      "Declined on Alice's Mac: a person there did not allow this relay. Nothing was sent."
+    )
+    expect(delivered()).toHaveLength(0)
+  })
+
+  it("stays out of upstream's per-server prompt: allowing A's agents admits no relay", async () => {
+    await importHubRelayAsk(runtime, db, asks, ask('hub-relay:build-b/term_1'), deps)
+    vi.spyOn(runtime, 'isOrchestrationEnvironmentPaired').mockResolvedValue(true)
+    expect(
+      await setPairedServerAgentAccess(
+        runtime,
+        { serverKey: 'key_a', environmentId: 'env_a' },
+        true
+      )
+    ).toBe(true)
+    expect(getHubRelayCard(db, ASK_ID)).toBeDefined()
+    expect(getPairedServerAsk(db, ASK_ID)).toBeUndefined()
+    expect(delivered()).toHaveLength(0)
   })
 
   it("with the (A → B) grant, admits and forwards with A's message id", async () => {

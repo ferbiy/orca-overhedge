@@ -10,7 +10,7 @@ import { queuePeerMailReply } from '../runtime/orchestration/federation/peer-mai
 import { notifyPeerMailQueued } from '../runtime/orchestration/federation/peer-mail/peer-mail-waiters'
 import { ClientAskPayload } from '../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
 import { replySubject } from '../../shared/orchestration/mailbox/reply-subject'
-import { toSafeDisplayLine } from '../../shared/text/display-text-safety'
+import { HUB_RELAY_GRANT_PREFIX } from './overhedge-grants'
 import {
   auditChatSend,
   chatSendLimits,
@@ -18,8 +18,9 @@ import {
   type ChatSendLimits
 } from './chat-send-limits'
 
-/** The pseudo agent id the admission store keeps the (A -> B) grant and A's waiting asks under. */
-export const HUB_RELAY_GRANT_PREFIX = 'hub-relay:'
+/** The grant id of (A -> B), `hub-relay:<B>`, also the pseudo agent id an admitted relay is held
+ *  under in upstream's ask store until it is forwarded. */
+export { HUB_RELAY_GRANT_PREFIX }
 /** The local party of this computer's conversation with B, naming A's conversation it carries. */
 export const HUB_RELAY_PARTY_PREFIX = 'hub-relay:'
 
@@ -96,17 +97,6 @@ export function readHeld(payload: string): HeldRelay | null {
       ...(until !== undefined ? { until } : {})
     }
   }
-}
-
-/** The name a waiting relay card shows for whom A's agent wants to reach. */
-export function hubRelayCardName(
-  row: Pick<PairedServerAskRow, 'bot_id' | 'payload'>
-): string | null {
-  if (!isHubRelayRow(row)) {
-    return null
-  }
-  const held = readHeld(row.payload)
-  return held ? `${held.hubRelay.target} on ${toSafeDisplayLine(held.hubRelay.serverName)}` : null
 }
 
 export function isDeclined(

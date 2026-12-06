@@ -1273,8 +1273,13 @@
     "accounts.migrateClaudeChats",
     "agent.chatDirectory",
     "agent.chatSendLimit",
+    "agent.decideHubRelayCard",
+    "agent.hubRelayCards",
+    "agent.hubRelayComputers",
     "agent.listOpenChats",
     "agent.sendToChat",
+    "agent.serverChatMail",
+    "agent.setServerChatMail",
     "overhedge.usage.range"
   ],
   "hostWindow": {

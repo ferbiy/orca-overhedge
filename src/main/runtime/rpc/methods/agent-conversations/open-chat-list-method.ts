@@ -83,6 +83,6 @@ export const OPEN_CHAT_METHODS = [
         { localOnly: params.localOnly === true }
       )
   }),
-  // Hidden since 1.4.291: not registered, so callers see method_not_found as on an old build.
+  // While hidden (overhedge-hidden-features.ts): not registered, so callers see method_not_found.
   ...(SERVER_CHAT_MAIL_HIDDEN ? [] : SERVER_CHAT_MAIL_METHODS)
 ]

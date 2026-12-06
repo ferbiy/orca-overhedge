@@ -1,12 +1,13 @@
-// Overhedge: fork features hidden since 1.4.291, returning on a fork-owned grant table.
+// Overhedge: switches to hide Server -> Mac chat mail ('overhedge:chats') and the hub relay
+// ('hub-relay:<B>') again.
 //
-// Server -> Mac chat mail ('overhedge:chats') and the hub relay ('hub-relay:<B>') kept their grants
-// in upstream's per-bot paired-server allowance store. Upstream 1.4.291 (#57091) removed that store's
-// API and replaced it with one per-server switch, so both are hidden until they come back on a
-// table of their own with the same narrow scope (decisions/port-291/analysis.md, option (a)).
-// While hidden: their RPCs are not registered (callers see `method_not_found`, as on an old build),
-// the Cmd+J entry is gone, every grant check answers "not allowed" and nothing is written.
+// Hidden in build 60 (1.4.291): upstream #57091 removed the per-bot paired-server allowance store
+// their grants lived in. Back since: the grants live in the fork's own table
+// (src/main/chat-routing/overhedge-chat-grants-sql.ts, decisions/port-291/analysis.md option (a)).
+// Set a flag to true to hide that feature as on build 60: its RPCs are not registered (callers see
+// `method_not_found`, as on an old build) and, for chat mail, the Cmd+J entry is gone. To also stop
+// every grant check, plug `HIDDEN_STORE` in overhedge-grants.ts.
 // See OVERHEDGE.md, "Server -> Mac chat delivery" and "Chat send limits and hub relay".
 
-export const SERVER_CHAT_MAIL_HIDDEN = true
-export const HUB_RELAY_HIDDEN = true
+export const SERVER_CHAT_MAIL_HIDDEN = false
+export const HUB_RELAY_HIDDEN = false

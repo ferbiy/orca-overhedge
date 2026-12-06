@@ -53,7 +53,15 @@ import {
   DesktopBrowserBridgeResultParams
 } from '../browser/client-hosting/desktop-browser-bridge-protocol'
 import { SendToChatParams } from '../chat-mentions/send-to-chat-contract'
-import { ChatSendLimitParams } from '../chat-routing/chat-send-limit-contract'
+import {
+  ChatSendLimitParams,
+  HubRelayComputersParams
+} from '../chat-routing/chat-send-limit-contract'
+import { HubRelayCardsParams, HubRelayDecideParams } from '../chat-routing/hub-relay-card-contract'
+import {
+  ServerChatMailListParams,
+  ServerChatMailSetParams
+} from '../chat-routing/server-chat-mail-contract'
 import { MobileWebBundleChunkParamsSchema } from '../mobile-web-bundle/bundle-rpc-contract'
 import { MobileWebBundleLocaleCatalogParamsSchema } from '../mobile-web-bundle/locale-catalog-contract'
 import { OrcadMigrationBlobChunkRequestSchema } from '../orcad-migration/orcad-migration-blob-transfer'
@@ -1276,6 +1284,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.zcodePlanSaveApiKey': UsageCredentialApiKeyParams,
   'agent.chatDirectory': ChatDirectoryParams,
   'agent.chatSendLimit': ChatSendLimitParams,
+  'agent.decideHubRelayCard': HubRelayDecideParams,
+  'agent.hubRelayCards': HubRelayCardsParams,
+  'agent.hubRelayComputers': HubRelayComputersParams,
   'agent.launch': AgentLaunch,
   'agent.launchReplay': AgentLaunchReplay,
   'agent.list': AgentListParams,
@@ -1283,6 +1294,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'agent.read': AgentReadParams,
   'agent.send': AgentSendParams,
   'agent.sendToChat': SendToChatParams,
+  'agent.serverChatMail': ServerChatMailListParams,
+  'agent.setServerChatMail': ServerChatMailSetParams,
   'agent.show': AgentShowParams,
   'agent.wait': AgentWaitParams,
   'agentActivity.clear': AgentActivityClearParams,
