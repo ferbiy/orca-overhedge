@@ -140,7 +140,7 @@ describe('the desktop side of server → Mac chat mail', () => {
   })
 })
 
-describe('server → Mac chat mail while hidden (since 1.4.291)', () => {
+describe('server -> Mac chat mail while hidden (since 1.4.291)', () => {
   let dir: string
   let db: OrchestrationDb
 
