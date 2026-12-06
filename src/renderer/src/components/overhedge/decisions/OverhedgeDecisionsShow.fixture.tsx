@@ -39,7 +39,7 @@ const REPLIES: readonly FixtureReply[] = [
 function LongChat({ scopeKey, height }: { scopeKey: string; height: number }): React.JSX.Element {
   return (
     <div
-      className="native-chat-appearance flex flex-col overflow-hidden rounded-md border border-border bg-chat-pane"
+      className="native-chat-appearance flex flex-col overflow-hidden rounded-md border border-border bg-chat-pane pt-3"
       style={{ height }}
     >
       <div
