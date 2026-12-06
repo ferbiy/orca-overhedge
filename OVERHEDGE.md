@@ -54,6 +54,15 @@ sender now walk `ownWorkspaceValues` only. Tests skipped until the two hidden fe
 the relay's card flow (`hub-relay.test.ts`; 291's "Always allow" is the per-server switch) and the
 chat-mail round trip (`client-chat-round-trip.test.ts`; the 291 pull loop needs our own reason).
 The OpenCode usage cache is schema 8 (model fallback only, same layout) in Stats & Usage.
+Upstream 291 also classifies every registered RPC for a shared agent's workspace teammates
+(`src/main/runtime/rpc/callers/teammate-method-classes.json`, upstream file, entries only): the
+fork's `accounts.claudeChatAccounts`, `accounts.migrateClaudeChats`, `agent.chatDirectory`,
+`agent.chatSendLimit`, `agent.listOpenChats`, `agent.sendToChat` and `overhedge.usage.range` are
+`refused`; `agentSession.remoteControl` (and the Claude Code panels' `agentSession.claude*` on the
+release branch) are `scoped` like every chat method, `hostWindow.none`. The same methods are listed
+as changing no layout in upstream's `layout-write-reply-contract.test.ts` (one line each). The chat
+command guard (`/rename`, `/fast`, settings commands) now reads a chat's record only for a slash
+command, so a teammate's held plain message never touches it.
 
 Port 285 -> 287 (2026-12-03, automated run; upstream 286, 287): the squashed
 `v1.4.285..overhedge/main` diff was re-applied onto v1.4.287 with a 3-way apply, leaving out two
@@ -682,8 +691,9 @@ the per-bot allowance API this grant lived in. Until it returns (option (a) in
   table behind the same interface (plus a pull-loop reason, see below); callers do not change.
   Tests run the old behaviour on `memoryOverhedgeGrantStore()`; `client-chat-import.test.ts` and
   `overhedge-hidden-features.test.ts` assert the hidden state.
-- The server side (roster store, `agent.chatDirectory` client hosts, `requireClientForAsk`) is
-  unchanged: with every desktop saying "not allowed" it only refuses.
+- Server side: `requireClientForAsk` sends every `--on-client` address upstream's way
+  (`requireListeningClient`) while the grant store is hidden, so 291's own client messaging is
+  untouched; the roster store and `agent.chatDirectory` client hosts stay as they were.
 - When it returns: 1.4.291's pull loop keeps a connection only for `paired_server_access ...
   allowed`, held asks or unread mail (`PAIRED_SERVER_ASK_WANTS_SQL`), so our grant needs a
   one-line reason there.
