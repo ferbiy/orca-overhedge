@@ -1175,7 +1175,17 @@ draw differently in a native (structured) chat:
   whose decision is no longer open stays, read-only and without a number.
 - **Answers panel above the composer** (replaces the v1 bar): the count, "N of M answered" ("N/M"
   under 360px), "Send answers" once something is answered, and one row per open decision: its number
-  and question (click: scroll to the card), its answer in an editable field, and a remove button.
+  and question, an arrow button ("Show where this was asked", with tooltip and aria-label), its
+  answer in an editable field, and a remove button. The arrow scrolls to a mounted card at once;
+  the transcript is virtualized, so for a card in an older message it hands the message to the
+  transcript's own jump (upstream's link target, `useBotLinkItemTarget`: pages history in and lands
+  the message), waits for the card, scrolls it into view and pulses its border. A message the
+  transcript can no longer find gets upstream's "Couldn't find that message." toast; any other
+  miss gets ours ("Couldn't find where this was asked."). (`decision-show.ts`, branch
+  `overhedge/decisions-show-fix`.)
+- **Asked again:** when a newer open decision has exactly the same question as an older open one
+  (after trimming, collapsing spaces and lowercasing), only the newer one is listed and numbered;
+  the older card stays read-only with "Asked again below". Different wording is never merged.
   It sits in the composer's own column (`OverhedgeDecisionAnswersColumn`: the same
   `data-composer-field`, `@container/composer-field`, `native-chat-composer-gutter` and centered
   `--chat-content-max-width` wrappers as NativeChatComposerField), so it lines up with the transcript
@@ -1239,7 +1249,7 @@ type-only, `OverhedgeDecisionComposer` in place of `NativeChatComposer`; 3 lines
 `claude-bot-session-options.ts` (import + wrap of the instructions read, 4 lines), `en.json`
 (`overhedge.decisions` keys). v2 adds no upstream touch.
 
-Limits: "Show" only reaches a card that is mounted; mobile shows the quote; a queued card deleted
+Limits: mobile shows the quote; a queued card deleted
 after sending does not bring its decisions back until the next reload of the chat. No RPC, so
 nothing to hide on `method_not_found`. Not verified live in a real chat (fixtures and unit tests).
 

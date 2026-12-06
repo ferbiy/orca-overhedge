@@ -6,9 +6,10 @@ import { NativeChatMarkdown } from '../../native-chat/markdown/NativeChatMarkdow
 import { NATIVE_CHAT_TRANSCRIPT_COLUMN_CLASS } from '../../native-chat/appearance/native-chat-appearance-style'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import { parseDecisions } from '../../../../../shared/overhedge-decisions/decision-grammar'
-import { openSessionDecisions } from '../../../../../shared/overhedge-decisions/decision-session'
+import { openSessionDecisionState } from '../../../../../shared/overhedge-decisions/decision-session'
 import { DecisionMessageScopeContext, type DecisionMessageScope } from './decision-message-context'
 import { publishOpenDecisions, useOpenDecisions } from './decision-session-store'
+import { showDecisionInChat } from './decision-show'
 import {
   clearDecisionAnswers,
   removeDecisionAnswer,
@@ -99,7 +100,8 @@ export function seedChat(
   answers: Readonly<Record<string, string>> = {}
 ): () => void {
   return () => {
-    publishOpenDecisions(scopeKey, openSessionDecisions(replies.map(agentMessage), words))
+    const state = openSessionDecisionState(replies.map(agentMessage), words)
+    publishOpenDecisions(scopeKey, state.open, state.superseded)
     clearDecisionAnswers(scopeKey)
     for (const [id, answer] of Object.entries(answers)) {
       setDecisionAnswer(scopeKey, id, answer)
@@ -151,6 +153,14 @@ export function Panel({ scopeKey }: { scopeKey: string }): React.JSX.Element | n
         onChange={(id, answer) => setDecisionAnswer(scopeKey, id, answer)}
         onRemove={(id) => removeDecisionAnswer(scopeKey, id)}
         onSend={() => {}}
+        onShow={(decision, from) => {
+          void showDecisionInChat({
+            from,
+            decisionId: decision.id,
+            messageId: decision.messageId,
+            sessionId: null
+          })
+        }}
       />
     </OverhedgeDecisionAnswersColumn>
   )
