@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SessionDecision } from '../../../../../shared/overhedge-decisions/decision-session'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { OverhedgeDecisionAnswersView } from './OverhedgeDecisionAnswers'
 
 const OPEN: SessionDecision[] = [
@@ -13,13 +14,15 @@ const OPEN: SessionDecision[] = [
 afterEach(cleanup)
 
 function view(answers: Record<string, string>) {
-  const handlers = { onChange: vi.fn(), onRemove: vi.fn(), onSend: vi.fn() }
+  const handlers = { onChange: vi.fn(), onRemove: vi.fn(), onSend: vi.fn(), onShow: vi.fn() }
   const rendered = render(
-    <OverhedgeDecisionAnswersView
-      decisions={OPEN}
-      answers={new Map(Object.entries(answers))}
-      {...handlers}
-    />
+    <TooltipProvider>
+      <OverhedgeDecisionAnswersView
+        decisions={OPEN}
+        answers={new Map(Object.entries(answers))}
+        {...handlers}
+      />
+    </TooltipProvider>
   )
   return { ...handlers, root: rendered.container }
 }
@@ -64,5 +67,14 @@ describe('decision answers panel', () => {
       .find((b) => b.textContent === 'Send answers')
       ?.click()
     expect(onSend).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows where a decision was asked through a labelled arrow button', () => {
+    const { root, onShow } = view({})
+    const arrow = root.querySelector<HTMLButtonElement>('[data-overhedge-decision-show="b#0"]')
+    expect(arrow?.tagName).toBe('BUTTON')
+    expect(arrow?.getAttribute('aria-label')).toBe('Show where decision 3 was asked')
+    arrow?.click()
+    expect(onShow).toHaveBeenCalledWith(OPEN[2], expect.any(HTMLElement))
   })
 })

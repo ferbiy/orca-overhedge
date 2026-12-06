@@ -13,8 +13,10 @@ import { nativeChatAnswerSendIntent } from '../../../../../shared/native-chat/in
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import {
   chatDecisionIds,
-  openSessionDecisions
+  openSessionDecisionState
 } from '../../../../../shared/overhedge-decisions/decision-session'
+import { structuredAgentSessionIdOfDraftScope } from '../../native-chat/drafts/native-chat-draft-scope'
+import { showDecisionInChat } from './decision-show'
 import {
   pruneSentDecisionIds,
   removeDecisionAnswer,
@@ -40,13 +42,16 @@ export const OverhedgeDecisionComposer = forwardRef<
   const messages = props.recallSource?.messages ?? NO_MESSAGES
   const sent = useSentDecisionIds(scope)
   const answers = useDecisionAnswers(scope)
-  const open = useMemo(() => openSessionDecisions(messages, wordsOf, sent), [messages, sent])
+  const { open, superseded } = useMemo(
+    () => openSessionDecisionState(messages, wordsOf, sent),
+    [messages, sent]
+  )
   useLayoutEffect(() => {
     if (scope) {
-      publishOpenDecisions(scope, open)
+      publishOpenDecisions(scope, open, superseded)
       pruneSentDecisionIds(scope, chatDecisionIds(messages, wordsOf))
     }
-  }, [messages, open, scope])
+  }, [messages, open, scope, superseded])
   const transport = props.structuredTransport
   const answeringTransport = useMemo(
     () =>
@@ -67,6 +72,14 @@ export const OverhedgeDecisionComposer = forwardRef<
             answers={answers}
             onChange={(id, answer) => setDecisionAnswer(scope, id, answer)}
             onRemove={(id) => removeDecisionAnswer(scope, id)}
+            onShow={(decision, from) => {
+              void showDecisionInChat({
+                from,
+                decisionId: decision.id,
+                messageId: decision.messageId,
+                sessionId: structuredAgentSessionIdOfDraftScope(scope)
+              })
+            }}
             onSend={
               answeringTransport
                 ? () => {

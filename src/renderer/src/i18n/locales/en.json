@@ -362,6 +362,7 @@
       "answerFor": "Answer to \"{{value0}}\"",
       "answerPlaceholder": "Pick above or type",
       "answersLabel": "Answers to \"{{value0}}\"",
+      "askedAgain": "Asked again below",
       "barLabel": "Decisions waiting for your answer",
       "barProgress": "{{value0}} of {{value1}} answered",
       "barProgressShort": "{{value0}}/{{value1}}",
@@ -372,7 +373,9 @@
       "otherLabel": "Other answer to \"{{value0}}\"",
       "removeAnswer": "Remove the answer to \"{{value0}}\"",
       "sendAnswers": "Send answers",
-      "showLabel": "Show decision {{value0}}"
+      "showLabel": "Show where decision {{value0}} was asked",
+      "showMissing": "Couldn't find where this was asked.",
+      "showTooltip": "Show where this was asked"
     },
     "stats": {
       "computers": {

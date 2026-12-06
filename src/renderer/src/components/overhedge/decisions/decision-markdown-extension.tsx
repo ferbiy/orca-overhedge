@@ -14,7 +14,7 @@ import {
 } from '../../../../../shared/overhedge-decisions/decision-grammar'
 import { decisionId } from '../../../../../shared/overhedge-decisions/decision-session'
 import { remarkOverhedgeDecisions } from './remark-overhedge-decisions'
-import { useOpenDecisions } from './decision-session-store'
+import { useOpenDecisions, useSupersededDecisions } from './decision-session-store'
 import { useDecisionMessageScope } from './decision-message-context'
 import { OverhedgeDecisionCard } from './OverhedgeDecisionCard'
 
@@ -47,6 +47,7 @@ function DecisionBlockquote(props: BlockquoteProps): React.JSX.Element {
   const scope = useDecisionMessageScope()
   const blockLine = useContext(CommentMarkdownBlockLineContext)
   const open = useOpenDecisions(scope?.draftScopeKey ?? null)
+  const superseded = useSupersededDecisions(scope?.draftScopeKey ?? null)
   const properties = props.node?.properties
   const line = Number(properties?.[DECISION_LINE_PROPERTY])
   // Lines in the tree count from the rendered block's start.
@@ -63,6 +64,7 @@ function DecisionBlockquote(props: BlockquoteProps): React.JSX.Element {
     <OverhedgeDecisionCard
       decisionId={id}
       number={open.find((item) => item.id === id)?.number ?? null}
+      askedAgain={superseded.has(id)}
       question={withoutOptionsList(props.children)}
       questionText={decision.question}
       // The drawn block's own options: a reply still arriving may hold fewer than the whole one.

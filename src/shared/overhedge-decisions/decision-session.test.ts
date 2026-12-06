@@ -4,7 +4,9 @@ import {
   answeredCount,
   chatDecisionIds,
   decisionAnswersBlock,
+  openSessionDecisionState,
   openSessionDecisions,
+  sameDecisionQuestion,
   withDecisionAnswers
 } from './decision-session'
 
@@ -104,6 +106,41 @@ describe('openSessionDecisions', () => {
     expect([...chatDecisionIds([agent('a', A), person('u', 'ok'), agent('b', B)], words)]).toEqual([
       'b#0'
     ])
+  })
+})
+
+describe('a question asked again', () => {
+  const again = '> [!DECISION]\n>   drop the OLD table now?  \n> - Drop now'
+  const similar = '> [!DECISION]\n> Drop the old table right now?\n> - Drop now'
+
+  it('keeps only the newest ask in the open list, numbered once, and names the older one', () => {
+    const state = openSessionDecisionState([agent('a', A), agent('b', B), agent('c', again)], words)
+    expect(state.open.map((decision) => [decision.id, decision.number])).toEqual([
+      ['a#1', 1],
+      ['b#0', 2],
+      ['c#0', 3]
+    ])
+    expect([...state.superseded]).toEqual([['a#0', 'c#0']])
+  })
+
+  it('keeps both when the wording differs at all', () => {
+    const state = openSessionDecisionState([agent('a', A), agent('c', similar)], words)
+    expect(state.open.map((decision) => decision.id)).toEqual(['a#0', 'a#1', 'c#0'])
+    expect(state.superseded.size).toBe(0)
+  })
+
+  it('does not count a question already answered and sent', () => {
+    const state = openSessionDecisionState(
+      [agent('a', A), agent('c', again)],
+      words,
+      new Set(['a#0'])
+    )
+    expect(state.open.map((decision) => decision.id)).toEqual(['a#1', 'c#0'])
+    expect(state.superseded.size).toBe(0)
+  })
+
+  it('compares trimmed, lowercased text with spaces collapsed', () => {
+    expect(sameDecisionQuestion('  Drop  the OLD table now? ')).toBe('drop the old table now?')
   })
 })
 

@@ -12,7 +12,7 @@ import {
   answeredCount,
   type SessionDecision
 } from '../../../../../shared/overhedge-decisions/decision-session'
-import { showDecisionCard } from './decision-pane-dom'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 export type OverhedgeDecisionAnswersViewProps = {
   decisions: readonly SessionDecision[]
@@ -21,6 +21,8 @@ export type OverhedgeDecisionAnswersViewProps = {
   onRemove: (id: string) => void
   /** Sends the answers alone; absent where nothing can be sent now. */
   onSend?: () => void
+  /** Brings the transcript to where the decision was asked; `from` is the panel. */
+  onShow?: (decision: SessionDecision, from: HTMLElement | null) => void
   className?: string
 }
 
@@ -30,6 +32,7 @@ export function OverhedgeDecisionAnswersView({
   onChange,
   onRemove,
   onSend,
+  onShow,
   className
 }: OverhedgeDecisionAnswersViewProps): React.JSX.Element {
   const t = useTranslate()
@@ -85,24 +88,35 @@ export function OverhedgeDecisionAnswersView({
               data-overhedge-answer-row={decision.id}
               className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
             >
-              <button
-                type="button"
-                title={decision.question}
-                aria-label={t('overhedge.decisions.showLabel', 'Show decision {{value0}}', {
-                  value0: decision.number
-                })}
-                onClick={() => showDecisionCard(root.current, decision.id)}
-                className="group flex min-w-0 grow basis-[16rem] items-center gap-1.5 rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-              >
+              <span className="flex min-w-0 grow basis-[16rem] items-center gap-1.5">
                 <span className="shrink-0 tabular-nums text-muted-foreground">
                   {decision.number}.
                 </span>
-                <span className="min-w-0 truncate">{decision.question}</span>
-                <ArrowUp
-                  aria-hidden
-                  className="size-3 shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
-                />
-              </button>
+                <span className="min-w-0 truncate" title={decision.question}>
+                  {decision.question}
+                </span>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost-muted"
+                      size="icon-xs"
+                      data-overhedge-decision-show={decision.id}
+                      aria-label={t(
+                        'overhedge.decisions.showLabel',
+                        'Show where decision {{value0}} was asked',
+                        { value0: decision.number }
+                      )}
+                      onClick={() => onShow?.(decision, root.current)}
+                    >
+                      <ArrowUp aria-hidden />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top">
+                    {t('overhedge.decisions.showTooltip', 'Show where this was asked')}
+                  </TooltipContent>
+                </Tooltip>
+              </span>
               <div className="relative flex min-w-0 grow basis-[12rem] items-center">
                 <Input
                   data-overhedge-answer-input={decision.id}
