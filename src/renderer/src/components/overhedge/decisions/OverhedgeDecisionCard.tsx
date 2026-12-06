@@ -15,6 +15,8 @@ export type OverhedgeDecisionCardProps = {
   decisionId: string
   /** Its number across the chat while open; null once it is no longer open. */
   number: number | null
+  /** The agent asked the same question again in a later message; that one is answered instead. */
+  askedAgain?: boolean
   /** The question's own markdown, already drawn. */
   question: ReactNode
   /** Plain question text, for labels. */
@@ -29,6 +31,7 @@ const CHIP = 'min-w-0 max-w-full'
 export function OverhedgeDecisionCard({
   decisionId,
   number,
+  askedAgain = false,
   question,
   questionText,
   options,
@@ -47,7 +50,7 @@ export function OverhedgeDecisionCard({
       tabIndex={-1}
       data-overhedge-decision={decisionId}
       data-overhedge-decision-open={open ? '' : undefined}
-      className="@container my-3 overflow-hidden rounded-lg border border-status-warning-border outline-none first:mt-0 last:mb-0 focus-visible:ring-2 focus-visible:ring-ring/50 data-[flash]:ring-2 data-[flash]:ring-status-warning/60"
+      className="@container my-3 overflow-hidden rounded-lg border border-status-warning-border outline-none first:mt-0 last:mb-0 transition-[box-shadow,border-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring/50 data-[flash]:border-status-warning data-[flash]:ring-4 data-[flash]:ring-status-warning/35"
     >
       <div className="flex items-start gap-2 bg-status-warning-background px-3 py-2">
         <span
@@ -70,6 +73,11 @@ export function OverhedgeDecisionCard({
               : t('overhedge.decisions.cardLabelClosed', 'Earlier decision:')}{' '}
           </span>
           {question}
+          {askedAgain ? (
+            <p className="mt-1 text-xs font-normal text-muted-foreground">
+              {t('overhedge.decisions.askedAgain', 'Asked again below')}
+            </p>
+          ) : null}
         </div>
       </div>
       <div

@@ -210,3 +210,45 @@ describe('/fast', () => {
     ])
   })
 })
+
+describe('commands Orca has a panel for', () => {
+  it("answers /status from a phone or older desktop with the chat's status line", async () => {
+    const panelText = vi.fn(async () => 'Claude Code 2.1.333 \u00b7 model opus.')
+    const { host, notices } = fakeHost({ panelText })
+    await run(host, send('/status'))
+    expect(panelText).toHaveBeenCalledWith(CHAT, 'status', '')
+    expect(notices[0]?.text).toBe('Claude Code 2.1.333 \u00b7 model opus.')
+  })
+
+  it('falls back to the pointer row when the status cannot be read', async () => {
+    const { host, notices } = fakeHost({
+      panelText: async () => {
+        throw new Error('no record')
+      }
+    })
+    await run(host, send('/status'))
+    expect(notices[0]?.text).toMatch(/^\/status only works in Claude Code's terminal screen/)
+  })
+})
+
+describe('/help where no panel opens', () => {
+  it('answers with the grouped command line', async () => {
+    const panelText = vi.fn(async (_sessionId: string, name: string) =>
+      name === 'help' ? 'Orca: /model, /effort.' : undefined
+    )
+    const { host, notices } = fakeHost({ panelText })
+    await run(host, send('/help'))
+    expect(panelText).toHaveBeenCalledWith(CHAT, 'help', '')
+    expect(notices[0]?.text).toBe('Orca: /model, /effort.')
+  })
+})
+
+describe('/add-dir where no panel opens', () => {
+  it('hands the typed path to the host and answers with what happened', async () => {
+    const panelText = vi.fn(async () => 'Claude can now read and edit /w/docs in this chat.')
+    const { host, notices } = fakeHost({ panelText })
+    await run(host, send('/add-dir /w/docs'))
+    expect(panelText).toHaveBeenCalledWith(CHAT, 'add-dir', '/w/docs')
+    expect(notices[0]?.text).toBe('Claude can now read and edit /w/docs in this chat.')
+  })
+})

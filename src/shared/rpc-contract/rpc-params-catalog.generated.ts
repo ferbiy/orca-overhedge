@@ -816,6 +816,11 @@ import {
 } from './orchestration/orchestration-worker-release-schemas-params'
 import { WorkerStartParams } from './orchestration/orchestration-worker-start-params'
 import { WorkerDispatchParams as WorkerDispatchParamsOfOrchestrationWorkerStopParams } from './orchestration/orchestration-worker-stop-params'
+import { OverhedgeClaudeExportParams } from './overhedge-claude-export-params'
+import { OverhedgeClaudeFoldersParams } from './overhedge-claude-folders-params'
+import { OverhedgeClaudeHooksParams } from './overhedge-claude-hooks-params'
+import { OverhedgeClaudeMemoryParams } from './overhedge-claude-memory-params'
+import { OverhedgeClaudeStatusParams } from './overhedge-claude-status-params'
 import { OverhedgeRemoteControlParams } from './overhedge-remote-control-params'
 import { OverhedgeUsageRangeParams } from './overhedge-usage-range-params'
 import {
@@ -1296,6 +1301,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.backgroundCommand': BackgroundCommandParams,
   'agentSession.cancel': CancelParams,
   'agentSession.cancelUsageLimitContinue': CancelUsageLimitContinueParams,
+  'agentSession.claudeExport': OverhedgeClaudeExportParams,
+  'agentSession.claudeFolders': OverhedgeClaudeFoldersParams,
+  'agentSession.claudeHooks': OverhedgeClaudeHooksParams,
+  'agentSession.claudeMemory': OverhedgeClaudeMemoryParams,
+  'agentSession.claudeStatus': OverhedgeClaudeStatusParams,
   'agentSession.close': OptionsParams,
   'agentSession.commands': OptionsParams,
   'agentSession.continuationContext': ContinuationContextParams,

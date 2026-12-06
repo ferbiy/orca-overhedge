@@ -86,26 +86,53 @@ export function chatDecisionIds(
   return new Set(chatTail(messages, wordsOf).decisions.map((decision) => decision.id))
 }
 
+/** The same question asked again: exact text after trimming, collapsing spaces and lowercasing. */
+export function sameDecisionQuestion(question: string): string {
+  return question.replace(/\s+/g, ' ').trim().toLowerCase()
+}
+
+export type OpenDecisionsState = {
+  open: SessionDecision[]
+  /** Open decisions the agent asked again later, word for word: old id -> the newer id. */
+  superseded: ReadonlyMap<string, string>
+}
+
 /** The chat's open decisions, oldest first, numbered across messages. `wordsOf` reads an agent
  *  message's text as its row draws it; `sent` are decisions whose answers already left in a message
- *  the transcript does not show yet. */
+ *  the transcript does not show yet. A question asked again keeps only its newest ask. */
+export function openSessionDecisionState(
+  messages: readonly NativeChatMessage[],
+  wordsOf: (message: NativeChatMessage) => string,
+  sent: ReadonlySet<string> = new Set()
+): OpenDecisionsState {
+  const { decisions, onTheirWay } = chatTail(messages, wordsOf)
+  const waiting = decisions.filter(
+    (decision) =>
+      !sent.has(decision.id) && !quotedByQueuedAnswer(asAskQuestion(decision.question), onTheirWay)
+  )
+  const newest = new Map<string, TailDecision>()
+  for (const decision of waiting) {
+    newest.set(sameDecisionQuestion(decision.question), decision)
+  }
+  const superseded = new Map<string, string>()
+  const open: SessionDecision[] = []
+  for (const decision of waiting) {
+    const latest = newest.get(sameDecisionQuestion(decision.question))
+    if (latest && latest.id !== decision.id) {
+      superseded.set(decision.id, latest.id)
+      continue
+    }
+    open.push({ ...decision, number: open.length + 1 })
+  }
+  return { open, superseded }
+}
+
 export function openSessionDecisions(
   messages: readonly NativeChatMessage[],
   wordsOf: (message: NativeChatMessage) => string,
   sent: ReadonlySet<string> = new Set()
 ): SessionDecision[] {
-  const { decisions, onTheirWay } = chatTail(messages, wordsOf)
-  const open: SessionDecision[] = []
-  for (const decision of decisions) {
-    if (
-      sent.has(decision.id) ||
-      quotedByQueuedAnswer(asAskQuestion(decision.question), onTheirWay)
-    ) {
-      continue
-    }
-    open.push({ ...decision, number: open.length + 1 })
-  }
-  return open
+  return openSessionDecisionState(messages, wordsOf, sent).open
 }
 
 /** The answers as the agent reads them: each answered question quoted, its answer under it. */

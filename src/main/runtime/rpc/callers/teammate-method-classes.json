@@ -546,7 +546,12 @@
     "worktree.show",
     "worktree.sleep",
     "worktree.teardownMissingTerminals",
-    "agentSession.remoteControl"
+    "agentSession.remoteControl",
+    "agentSession.claudeExport",
+    "agentSession.claudeFolders",
+    "agentSession.claudeHooks",
+    "agentSession.claudeMemory",
+    "agentSession.claudeStatus"
   ],
   "filtered": [
     "agent.list",
@@ -1905,7 +1910,12 @@
       "worktree.show",
       "worktree.sleep",
       "worktree.teardownMissingTerminals",
-      "agentSession.remoteControl"
+      "agentSession.remoteControl",
+      "agentSession.claudeExport",
+      "agentSession.claudeFolders",
+      "agentSession.claudeHooks",
+      "agentSession.claudeMemory",
+      "agentSession.claudeStatus"
     ]
   },
   "homeTabs": {

@@ -1271,7 +1271,17 @@ draw differently in a native (structured) chat:
   whose decision is no longer open stays, read-only and without a number.
 - **Answers panel above the composer** (replaces the v1 bar): the count, "N of M answered" ("N/M"
   under 360px), "Send answers" once something is answered, and one row per open decision: its number
-  and question (click: scroll to the card), its answer in an editable field, and a remove button.
+  and question, an arrow button ("Show where this was asked", with tooltip and aria-label), its
+  answer in an editable field, and a remove button. The arrow scrolls to a mounted card at once;
+  the transcript is virtualized, so for a card in an older message it hands the message to the
+  transcript's own jump (upstream's link target, `useBotLinkItemTarget`: pages history in and lands
+  the message), waits for the card, scrolls it into view and pulses its border. A message the
+  transcript can no longer find gets upstream's "Couldn't find that message." toast; any other
+  miss gets ours ("Couldn't find where this was asked."). (`decision-show.ts`, branch
+  `overhedge/decisions-show-fix`.)
+- **Asked again:** when a newer open decision has exactly the same question as an older open one
+  (after trimming, collapsing spaces and lowercasing), only the newer one is listed and numbered;
+  the older card stays read-only with "Asked again below". Different wording is never merged.
   It sits in the composer's own column (`OverhedgeDecisionAnswersColumn`: the same
   `data-composer-field`, `@container/composer-field`, `native-chat-composer-gutter` and centered
   `--chat-content-max-width` wrappers as NativeChatComposerField), so it lines up with the transcript
@@ -1335,7 +1345,7 @@ type-only, `OverhedgeDecisionComposer` in place of `NativeChatComposer`; 3 lines
 `claude-bot-session-options.ts` (import + wrap of the instructions read, 4 lines), `en.json`
 (`overhedge.decisions` keys). v2 adds no upstream touch.
 
-Limits: "Show" only reaches a card that is mounted; mobile shows the quote; a queued card deleted
+Limits: mobile shows the quote; a queued card deleted
 after sending does not bring its decisions back until the next reload of the chat. No RPC, so
 nothing to hide on `method_not_found`. Not verified live in a real chat (fixtures and unit tests).
 
@@ -1513,6 +1523,145 @@ from the session's own catalog (upstream). This adds what the CLI's terminal-onl
   our `overhedge` block); already-fork lines extended: `structured-agent-session-send-compatibility.ts`
   (import + one more intercept, 2 lines), `structured-agent-session-command-reads.ts` (import +
   rows, 4 lines), `use-native-chat-composer-command-picker.ts` (import + aliases, 12 lines).
+
+## Claude Code panels (Option B)
+
+Orca's own panels for Claude Code's terminal-only commands (design:
+`decisions/slash-commands/research.md`, Option B), one branch each. They build on "Claude Code
+commands in the chat" (Option A): a command with a panel keeps its table entry, gets
+`panel: <menu description>` instead of "Not in chat", and the desktop composer opens the panel.
+Where no panel can open (the phone, an older desktop, or a host without the panel's RPC), the
+command is sent and the chat's host answers it as text. All panels open in one dialog host,
+`OverhedgeClaudePanelsHost` (mounted once in `App.tsx`), through `openOverhedgeClaudePanel`.
+
+### /status (branch `overhedge/slash-b-status`)
+
+- What Claude Code's `/status` shows, read-only: Claude Code version, model (the running one;
+  the chosen one, effort and Fast mode from Orca), permission mode, account (email, plan,
+  organization, provider as Claude signed in; the Orca-managed account below), folder and extra
+  folders, output style, Claude's session id, the Orca chat id, the config folder, and MCP
+  servers with their state as Claude reported them at start ("Manage MCP servers" opens Orca's
+  MCP panel, which is live). A chat at rest shows what Orca chose for it and says Claude starts
+  with the next message.
+- `agentSession.claudeStatus` (new RPC, `workspace` permission, read-only) answers on the chat's
+  own host (this computer or a paired server). It reads the live Claude process's `initialize`
+  reply and first `system/init` frame, kept in `src/main/claude/chat-status/` (published next to
+  Remote Control's observer, dropped when the process exits), and the chat's record.
+- Desktop: `/status` opens the panel. A host that answers `method_not_found` is remembered, and
+  `/status` is sent there instead. Phone and older desktops: the server answers `/status` with one
+  status line in the transcript; it leaves out the account email and the Orca account (rows stay
+  in the transcript and may be mirrored). The `/` menu row reads "Show this chat's Claude version,
+  model, account, folder and MCP servers".
+- Fork files: `src/shared/rpc-contract/overhedge-claude-status-params.ts`,
+  `src/main/claude/chat-status/claude-chat-status-sessions.ts`,
+  `src/main/chat-routing/claude-chat-status{,-rpc}.ts`,
+  `src/renderer/src/components/overhedge/claude-panels/` (open store, opener, client, view, host,
+  fixture); the Option A files gained the `panel` field, the panel alias and `panelText`. Tests:
+  `claude-chat-status.test.ts`, `claude-panels.test.ts`, new cases in
+  `claude-chat-commands.test.ts`, `claude-chat-command-guard.test.ts`,
+  `claude-chat-command-rows.test.ts`.
+- Upstream files touched: `App.tsx` (import + host, 2 lines), `structured-agent-session.ts`
+  (import + methods, 2 lines), `claude-structured-start-ending.ts` (import + observer, 2 lines),
+  `rpc-params-catalog.generated.ts` (regenerate with `pnpm generate:rpc-params-catalog`),
+  `en.json` (keys in our `overhedge` block); already-fork lines extended:
+  `use-native-chat-composer-command-picker.ts` (import + `openPanel`, 2 lines).
+
+### /help (branch `overhedge/slash-b-help`, stacked on `overhedge/slash-b-status`)
+
+- Every command the chat can run, grouped: run by Orca (`/model`, `/effort`, `/fast`, `/plan`,
+  `/clear`, `/compact`, `/mcp`, `/status`, `/help`, `/resume`, `/fork`, `/branch`, `/rewind`,
+  `/btw`, `/usage`, `/rename`, `/rc`, `/orca-account`, `/orca-migrate`), Claude Code's own
+  commands this chat runs, the user's and plugins' commands, skills, and Claude Code's
+  terminal-only commands with where each lives in Orca. A filter on name and description; picking
+  a runnable command puts `/<name> ` in the chat's composer. A name the session reports itself
+  stays the session's (drift guard). Grouping: `src/shared/chat-routing/claude-chat-help.ts`.
+- No host call: the panel reads the `/` catalog the composer already has, so it opens on any
+  host. Where no panel opens (phone, older desktop) the server answers `/help` with one line naming
+  the commands by group (lists capped at 40 names, skills counted). The `/` menu row reads "Show
+  every command this chat can run".
+- Files: `claude-chat-help.ts` (+ test), `OverhedgeClaudeHelpView.tsx`,
+  `OverhedgeClaudeHelp.fixture.tsx`; the panels host, opener and open store learned `help`; the
+  guard's host answers `panelText('help')`. No new upstream file touched (the `/status` slots
+  carry it).
+
+### /memory (branch `overhedge/slash-b-memory`, stacked on `overhedge/slash-b-help`)
+
+- Read-only, like Claude Code's `/memory` list: the CLAUDE.md files Claude reads for the chat, in
+  its reading order (managed, the account's own in its config folder, every CLAUDE.md in the
+  folders above the chat's folder, the project's CLAUDE.md and .claude/CLAUDE.md, CLAUDE.local.md),
+  each with scope, size, last change and a collapsible preview of its first 4 KB, then Claude's auto
+  memory notes (MEMORY.md first, up to 50, the folder as the running Claude reports it in
+  `system/init` `memory_paths.auto`). Files that would go in the project but don't exist yet are
+  listed as "Not created yet"; managed, folder-above and .claude/CLAUDE.md only when present.
+- "Open in editor" opens the file in Orca's editor on the chat's host, through the chat file-link
+  opener (`openDetectedFilePath`, explicit editor destination); a file that can't open says so in a
+  toast. Nothing is written by Orca: editing happens in the editor, by the user.
+- `agentSession.claudeMemory` (new RPC, `workspace` permission, read-only: stat and the first 4 KB)
+  answers on the chat's host; registered with `agentSession.claudeStatus` (no new upstream slot).
+  Hosts answering `method_not_found` are remembered per method (`claude-panel-read.ts`, now also
+  behind `/status`). Phone and older desktops get a line listing the files in use.
+- Drift guard for all panels: a session's own command named like a panel (a user's /memory, or a
+  newer Claude Code running it) runs as itself on desktop, and `/help` lists it as the session's.
+- Files: `claude-chat-memory{,-rpc}.ts` (+ test), `overhedge-claude-memory-params.ts`,
+  `OverhedgeClaudeMemoryView.tsx`, `claude-memory-open.ts`, `claude-panel-read.ts`,
+  `OverhedgeClaudeMemory.fixture.tsx`; `rpc-params-catalog.generated.ts` regenerated.
+
+### /hooks (branch `overhedge/slash-b-hooks`, stacked on `overhedge/slash-b-memory`)
+
+- Read-only, like Claude Code's `/hooks` list: every hook Claude runs for the chat, grouped by
+  event, with matcher ("every match" when none), type, timeout, what it runs, and where it is set;
+  then the files hooks come from (managed `managed-settings.json`, the account's `settings.json`,
+  the project's `.claude/settings.json` and `.claude/settings.local.json`, and each loaded plugin's
+  `hooks/hooks.json` from `system/init` `plugins`), each with its count and "Open in editor". A
+  file that sets `disableAllHooks` is called out; a file that isn't valid JSON shows the parse error.
+- Orca never writes a settings file here, and never `~/.claude/settings.json`: editing is the
+  user's, in Orca's editor.
+- `agentSession.claudeHooks` (new RPC, read-only) answers on the chat's host; phone and older
+  desktops get a line with the hooks by event and the files they come from.
+- Files: `claude-chat-hooks{,-rpc}.ts` (+ test), `overhedge-claude-hooks-params.ts`,
+  `OverhedgeClaudeHooksView.tsx`, `OverhedgeClaudeHooks.fixture.tsx`; the panels host gained
+  `usePanelRead` (shared by `/memory` and `/hooks`); `rpc-params-catalog.generated.ts` regenerated.
+
+### /add-dir (branch `overhedge/slash-b-add-dir`, stacked on `overhedge/slash-b-hooks`)
+
+- The folders Claude may read and edit in the chat besides its own: the ones added for this chat
+  (with Remove), the ones Orca sets at launch (attachments, visuals; listed, not removable), and a
+  field to add a folder by its full path on the chat's computer (`/add-dir <path>` fills it). Phone
+  and older desktops: `/add-dir <path>` adds the folder on the server and answers with what
+  happened; bare `/add-dir` lists them.
+- How: Orca hands the chat's list to its running Claude with `apply_flag_settings`
+  `{ permissions: { additionalDirectories: [...] } }`. Probed on Claude Code 2.1.333: it takes
+  effect at once (the next `system/init` reports it), deep-merges with the launch `--settings`
+  (other flag settings stay; a later fast-mode change keeps the folders), a new list replaces the
+  old one (so Remove works), and no settings file is written (`~/.claude/settings.json` was
+  checked unchanged). The list is kept in Orca's own `<userData>/overhedge-chat-folders.json`,
+  keyed by the chat's /clear root like the account pins, and handed to every new Claude process
+  of the chat when Orca publishes it (`claude-chat-status-sessions.ts`). Paths must be absolute and
+  existing folders on the chat's host; the chat's own folder and repeats are refused.
+- `agentSession.claudeFolders` (new RPC: `list`, `add`, `remove`) answers on the chat's host.
+- Files: `claude-chat-folders{,-rpc}.ts` (+ test), `claude-chat-folder-store.ts`,
+  `overhedge-claude-folders-params.ts`, `OverhedgeClaudeFoldersView.tsx`,
+  `OverhedgeClaudeFolders.fixture.tsx`; the panel alias carries the typed argument; the guard's
+  `panelText` gets the argument; `rpc-params-catalog.generated.ts` regenerated.
+
+### /export (branch `overhedge/slash-b-export`, stacked on `overhedge/slash-b-add-dir`)
+
+- Upstream checked first: no chat `/export` there (only the hand-off context export, #44203).
+- The conversation as plain text: a header (date, folder, what was shortened), then each message
+  as `[user] ...`, `[assistant] ...`, tool calls as `[tool Name] {...}`, the same per-message
+  format a hand-off to another agent uses (`formatWorkerTranscriptMessage`). Orca reads the chat's
+  journal (`continuationContext()`, the hand-off read), so it works whether or not Claude runs;
+  tool outputs over 32 KiB come as their start and end, and the panel says how many.
+- The panel shows the message count and size, Copy (exports up to 2 MiB) and Save under a file
+  name in the chat's folder (suggested as `<date>-<first message>.txt`, like Claude Code's;
+  `/export <name>` fills it). Save writes a new file only (`wx`): an existing file is never
+  replaced, and names with folders or a leading dot are refused. After a save, Open shows the
+  file in Orca's editor. Phone and older desktops: `/export <name>` saves on the chat's host and
+  answers with the path; bare `/export` says how.
+- `agentSession.claudeExport` (new RPC: `preview`, `save`) answers on the chat's host.
+- Files: `claude-chat-export{,-rpc}.ts` (+ test), `overhedge-claude-export-params.ts`,
+  `OverhedgeClaudeExportView.tsx`, `OverhedgeClaudeExport.fixture.tsx`; `rpc-params-catalog.generated.ts`
+  regenerated.
 
 ## Build a commit
 

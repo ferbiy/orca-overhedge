@@ -6,22 +6,35 @@ import type { SessionDecision } from '../../../../../shared/overhedge-decisions/
 
 const NONE: readonly SessionDecision[] = []
 
+const NO_SUPERSEDED: ReadonlyMap<string, string> = new Map()
+
 const openByScope = new Map<string, readonly SessionDecision[]>()
+const supersededByScope = new Map<string, ReadonlyMap<string, string>>()
 const keyByScope = new Map<string, string>()
 const listeners = new Map<string, Set<() => void>>()
 
-function identity(decisions: readonly SessionDecision[]): string {
-  return decisions.map((decision) => `${decision.id}=${decision.number}`).join('|')
+function identity(
+  decisions: readonly SessionDecision[],
+  superseded: ReadonlyMap<string, string>
+): string {
+  const open = decisions.map((decision) => `${decision.id}=${decision.number}`).join('|')
+  return `${open}/${[...superseded].map(([old, newer]) => `${old}>${newer}`).join('|')}`
 }
 
-/** Publishes the chat's open decisions; a list equal to the last one changes nothing. */
-export function publishOpenDecisions(scope: string, decisions: readonly SessionDecision[]): void {
-  const key = identity(decisions)
+/** Publishes the chat's open decisions, and the ones asked again later (old id -> newer id); an
+ *  equal state changes nothing. */
+export function publishOpenDecisions(
+  scope: string,
+  decisions: readonly SessionDecision[],
+  superseded: ReadonlyMap<string, string> = NO_SUPERSEDED
+): void {
+  const key = identity(decisions, superseded)
   if (keyByScope.get(scope) === key) {
     return
   }
   keyByScope.set(scope, key)
   openByScope.set(scope, decisions)
+  supersededByScope.set(scope, superseded)
   listeners.get(scope)?.forEach((listener) => listener())
 }
 
@@ -29,8 +42,8 @@ export function readOpenDecisions(scope: string): readonly SessionDecision[] {
   return openByScope.get(scope) ?? NONE
 }
 
-export function useOpenDecisions(scope: string | null): readonly SessionDecision[] {
-  const subscribe = useCallback(
+function useScopeSubscription(scope: string | null): (listener: () => void) => () => void {
+  return useCallback(
     (listener: () => void) => {
       if (!scope) {
         return () => {}
@@ -47,11 +60,24 @@ export function useOpenDecisions(scope: string | null): readonly SessionDecision
     },
     [scope]
   )
-  return useSyncExternalStore(subscribe, () => (scope ? readOpenDecisions(scope) : NONE))
+}
+
+export function useOpenDecisions(scope: string | null): readonly SessionDecision[] {
+  return useSyncExternalStore(useScopeSubscription(scope), () =>
+    scope ? readOpenDecisions(scope) : NONE
+  )
+}
+
+/** Open decisions asked again later in the chat: old id -> the newer id. */
+export function useSupersededDecisions(scope: string | null): ReadonlyMap<string, string> {
+  return useSyncExternalStore(useScopeSubscription(scope), () =>
+    scope ? (supersededByScope.get(scope) ?? NO_SUPERSEDED) : NO_SUPERSEDED
+  )
 }
 
 export function resetOpenDecisionsForTests(): void {
   openByScope.clear()
+  supersededByScope.clear()
   keyByScope.clear()
   listeners.clear()
 }

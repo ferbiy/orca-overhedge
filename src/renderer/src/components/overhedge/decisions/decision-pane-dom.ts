@@ -2,13 +2,13 @@
 // panel. Walks up from the starting element so a second pane of the same chat is never picked.
 const FLASH_MS = 1200
 
-function attributeValue(value: string): string {
+export function attributeValue(value: string): string {
   return typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
     ? CSS.escape(value)
     : value.replaceAll(/["\\]/g, '\\$&')
 }
 
-function findNear(from: Element | null, selector: string): HTMLElement | null {
+export function findNear(from: Element | null, selector: string): HTMLElement | null {
   for (let scope = from?.parentElement ?? null; scope; scope = scope.parentElement) {
     const found = scope.querySelector<HTMLElement>(selector)
     if (found) {
@@ -18,14 +18,17 @@ function findNear(from: Element | null, selector: string): HTMLElement | null {
   return null
 }
 
-/** Scrolls the decision's card into view and flashes it. */
-export function showDecisionCard(from: Element | null, decisionId: string): void {
-  const card = findNear(from, `[data-overhedge-decision="${attributeValue(decisionId)}"]`)
-  if (!card) {
-    return
-  }
+export function decisionCardSelector(decisionId: string): string {
+  return `[data-overhedge-decision="${attributeValue(decisionId)}"]`
+}
+
+/** Scrolls a mounted card into view and pulses its border once. */
+export function revealDecisionCard(card: HTMLElement): void {
   card.scrollIntoView({ block: 'center', behavior: 'smooth' })
   card.focus({ preventScroll: true })
+  card.removeAttribute('data-flash')
+  // Restarts the pulse when the same card is shown twice in a row.
+  void card.offsetWidth
   card.setAttribute('data-flash', '')
   window.setTimeout(() => card.removeAttribute('data-flash'), FLASH_MS)
 }
