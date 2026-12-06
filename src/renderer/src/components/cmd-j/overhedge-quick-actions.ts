@@ -12,6 +12,7 @@ import {
 } from '../overhedge/send-to-chat/send-to-chat-store'
 import { getMoveChatsQuickAction } from '../overhedge/move-chats/move-chats-quick-action'
 import { getServerChatMailQuickAction } from '../overhedge/server-chat-mail/server-chat-mail-quick-action'
+import { SERVER_CHAT_MAIL_HIDDEN } from '../../../../shared/chat-routing/overhedge-hidden-features'
 
 function sendToChatAvailability(): CmdJQuickActionAvailability {
   if (!isSendToChatAvailable()) {
@@ -51,5 +52,10 @@ function sendToChatQuickAction(): CmdJQuickAction {
 }
 
 export function overhedgeQuickActions(): CmdJQuickAction[] {
-  return [sendToChatQuickAction(), getMoveChatsQuickAction(), getServerChatMailQuickAction()]
+  return [
+    sendToChatQuickAction(),
+    getMoveChatsQuickAction(),
+    // Hidden since 1.4.291 (overhedge-hidden-features.ts).
+    ...(SERVER_CHAT_MAIL_HIDDEN ? [] : [getServerChatMailQuickAction()])
+  ]
 }

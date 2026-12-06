@@ -1,22 +1,18 @@
 // Overhedge: whether a person on this desktop lets a paired server's chats message the chats here.
 // See OVERHEDGE.md, "Server -> Mac chat delivery".
 //
-// Kept in upstream's per-server allowance table under a reserved id no bot can have (bot ids are
-// `[\w-]+`), so it follows the server through a re-pair (`rerouteServer`), goes with the pairing
-// (`forgetServerRoute`), and is a reason for the pull loop to keep pulling that server, all with no
-// upstream change. `always = 0` once a person turned it off: the loop still pulls once more, and the
-// server hears "not allowed" instead of keeping the last chat list it was told.
+// Hidden since 1.4.291, returning on a fork-owned grant table: the grant lived in upstream's
+// per-bot allowance store under the reserved id below, which 1.4.291 removed. It is now kept by
+// overhedge-grants.ts, whose default store allows nothing and writes nothing, so every server hears
+// "not allowed" and its chat mail is declined. Off again (`allowed = false`) once a person turned it
+// off, so the loop still pulls once more and the server hears "not allowed".
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import {
-  allowServer,
-  isServerAllowed,
-  removeServerAllowance
-} from '../runtime/orchestration/db/federation/paired-server-asks-store'
+import { overhedgeGrants } from './overhedge-grants'
 
 export const CLIENT_CHAT_GRANT_ID = 'overhedge:chats'
 
 export function isClientChatServerAllowed(db: OrchestrationDb, serverKey: string): boolean {
-  return isServerAllowed(db, serverKey, CLIENT_CHAT_GRANT_ID)
+  return overhedgeGrants().isAllowed(db, serverKey, CLIENT_CHAT_GRANT_ID)
 }
 
 export function setClientChatServerAllowed(
@@ -24,26 +20,14 @@ export function setClientChatServerAllowed(
   server: { serverKey: string; environmentId: string },
   allowed: boolean
 ): void {
-  if (allowed) {
-    allowServer(db, { ...server, botId: CLIENT_CHAT_GRANT_ID })
-  } else {
-    removeServerAllowance(db, server.serverKey, CLIENT_CHAT_GRANT_ID)
-  }
+  overhedgeGrants().set(db, { ...server, grantId: CLIENT_CHAT_GRANT_ID, allowed })
 }
 
 /** Every pairing a person allowed (or once allowed) to message the chats here. */
 export function listClientChatGrants(
   db: OrchestrationDb
 ): { serverKey: string; environmentId: string; allowed: boolean }[] {
-  return db.db
-    .prepare(
-      `SELECT server_key, environment_id, always FROM paired_server_allowances
-       WHERE bot_id = ? ORDER BY created_at, server_key`
-    )
-    .all(CLIENT_CHAT_GRANT_ID)
-    .map((row) => ({
-      serverKey: String(row.server_key),
-      environmentId: String(row.environment_id),
-      allowed: Number(row.always) === 1
-    }))
+  return overhedgeGrants()
+    .list(db, CLIENT_CHAT_GRANT_ID)
+    .map(({ serverKey, environmentId, allowed }) => ({ serverKey, environmentId, allowed }))
 }

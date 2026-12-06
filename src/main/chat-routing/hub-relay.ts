@@ -4,7 +4,9 @@
 //
 // Server A's agent sends `orchestration send --on-client <this computer> --to hub-relay:<B>/<chat>`.
 // A queues it like any ask for this computer. Here, on import, it is admitted under a per-(A -> B)
-// grant kept in the paired-server admission store (a pseudo agent id `hub-relay:<B's environment>`),
+// grant (overhedge-grants.ts, id `hub-relay:<B's environment>`; hidden since 1.4.291, so every
+// relay is declined until it returns on a fork-owned grant table), held in the paired-server ask
+// store under that pseudo agent id,
 // so the first relay from A to B waits for a person's click on the same card a bot ask shows, in A's
 // asking chat; "Always allow" there is the grant. Once admitted this computer delivers it to B with
 // its own `--on B` peer mail under a conversation of its own, mapped to A's by its local party. B's
@@ -15,8 +17,7 @@ import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-
 import { isGeneratedId } from '../runtime/orchestration/db/generated-id'
 import {
   getPairedServerAsk,
-  holdPairedServerAsk,
-  isServerAllowed
+  holdPairedServerAsk
 } from '../runtime/orchestration/db/federation/paired-server-asks-store'
 import type { PairedServerAsks } from '../runtime/orchestration/federation/paired-server-asks/paired-server-asks-pull'
 import { notifyPairedServerCardsChanged } from '../runtime/orchestration/federation/paired-server-asks/paired-server-card-notices'
@@ -26,6 +27,7 @@ import {
   parseHubRelayAddress
 } from '../../shared/chat-routing/hub-relay-address'
 import { checkChatSendHops } from './chat-send-limits'
+import { overhedgeGrants } from './overhedge-grants'
 import {
   declineHubRelay,
   DEFAULT_DEPS,
@@ -101,6 +103,14 @@ export async function importHubRelayAsk(
       outcome
     })
   }
+  // Hidden since 1.4.291 (overhedge-hidden-features.ts): A's asker hears it, nothing is held.
+  if (overhedgeGrants().hidden) {
+    decline(
+      'the hub relay is turned off on this computer for now. Nothing was sent.',
+      'relay_hidden'
+    )
+    return true
+  }
   const address = parseHubRelayAddress(ask.to)
   if (!address.ok) {
     decline(`${address.message} Nothing was sent.`, address.code)
@@ -152,7 +162,7 @@ export async function importHubRelayAsk(
       ...(until !== undefined ? { until } : {})
     }
   }
-  const allowed = isServerAllowed(db, asks.serverKey, grant)
+  const allowed = overhedgeGrants().isAllowed(db, asks.serverKey, grant)
   holdPairedServerAsk(db, {
     message_id: item.messageId,
     conversation_id: item.conversationId,

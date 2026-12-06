@@ -14,10 +14,7 @@ import {
 import { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { generateId } from '../runtime/orchestration/db/generated-id'
-import {
-  allowServer,
-  getPairedServerAsk
-} from '../runtime/orchestration/db/federation/paired-server-asks-store'
+import { getPairedServerAsk } from '../runtime/orchestration/db/federation/paired-server-asks-store'
 import type { PairedServerAsks } from '../runtime/orchestration/federation/paired-server-asks/paired-server-asks-pull'
 import { admitPairedServerAsks } from '../runtime/orchestration/federation/paired-server-asks/paired-server-ask-admission'
 import { decidePairedServerAsk } from '../runtime/orchestration/federation/paired-server-asks/paired-server-ask-decisions'
@@ -32,6 +29,24 @@ import {
   importHubRelayAsk,
   type HubRelayDeps
 } from './hub-relay'
+import {
+  memoryOverhedgeGrantStore,
+  overhedgeGrants,
+  setOverhedgeGrantStoreForTests
+} from './overhedge-grants'
+
+// The (A -> B) grant as the old allowance row kept it, now in the grant store.
+function allowServer(
+  db: OrchestrationDb,
+  grant: { serverKey: string; botId: string; environmentId: string }
+): void {
+  overhedgeGrants().set(db, {
+    serverKey: grant.serverKey,
+    environmentId: grant.environmentId,
+    grantId: grant.botId,
+    allowed: true
+  })
+}
 
 const ASK_ID = 'msg_relay_0001'
 
@@ -83,6 +98,8 @@ describe('desktop hub relay', () => {
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'overhedge-hub-relay-'))
     db = new OrchestrationDb(join(dir, 'hub.db'))
+    // The grant store as it will be once the relay returns (hidden since 1.4.291).
+    setOverhedgeGrantStoreForTests(memoryOverhedgeGrantStore())
     runtime = new OrcaRuntimeService(null)
     bOnline = true
     vi.spyOn(runtime, 'readMachineName').mockReturnValue("Alice's Mac")
@@ -122,9 +139,20 @@ describe('desktop hub relay', () => {
   })
 
   afterEach(() => {
+    setOverhedgeGrantStoreForTests(null)
     db.close()
     rmSync(dir, { recursive: true, force: true })
     vi.restoreAllMocks()
+  })
+
+  it('while hidden (since 1.4.291), declines every relay to its asker and holds nothing', async () => {
+    setOverhedgeGrantStoreForTests(null)
+    expect(
+      await importHubRelayAsk(runtime, db, asks, ask('hub-relay:build-b/term_1'), deps)
+    ).toBe(true)
+    expect(getPairedServerAsk(db, ASK_ID)).toBeUndefined()
+    expect(deps.audit).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'relay_hidden' }))
+    expect(call).not.toHaveBeenCalled()
   })
 
   it('leaves anything that is not a hub relay to upstream', async () => {

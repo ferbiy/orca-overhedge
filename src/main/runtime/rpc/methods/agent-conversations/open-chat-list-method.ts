@@ -21,6 +21,7 @@ import { projectOpenChats } from '../../../../chat-mentions/open-chat-list'
 import { buildChatDirectory, hostPairedServers } from '../../../../chat-routing/chat-directory'
 import { clientChatDirectoryHosts } from '../../../../chat-routing/client-chat-directory'
 import { SERVER_CHAT_MAIL_METHODS } from './server-chat-mail-method'
+import { SERVER_CHAT_MAIL_HIDDEN } from '../../../../../shared/chat-routing/overhedge-hidden-features'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 
 // As `agent.list`: every workspace's open agents, so no workspace page hides one.
@@ -80,5 +81,6 @@ export const OPEN_CHAT_METHODS = [
         { localOnly: params.localOnly === true }
       )
   }),
-  ...SERVER_CHAT_MAIL_METHODS
+  // Hidden since 1.4.291: not registered, so callers see method_not_found as on an old build.
+  ...(SERVER_CHAT_MAIL_HIDDEN ? [] : SERVER_CHAT_MAIL_METHODS)
 ]
