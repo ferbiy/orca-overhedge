@@ -14,6 +14,7 @@ import { ORCHESTRATION_METHODS } from '../runtime/rpc/methods/orchestration/orch
 import { clientChatRosterOf } from '../../shared/chat-routing/client-chat-roster-contract'
 import { expireClientChatAsks } from './client-chat-ask'
 import { clientChatDirectoryHosts } from './client-chat-directory'
+import { memoryOverhedgeGrantStore, setOverhedgeGrantStoreForTests } from './overhedge-grants'
 
 const ASKER_PANE = 'tab_s:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const CLIENT = { pairedDeviceId: 'device_a', authenticatedCallerFingerprint: 'fp_a' }
@@ -53,9 +54,12 @@ describe('server → Mac chat mail over --on-client', () => {
     )
     runtime.setOrchestrationDb(db)
     dispatcher = new RpcDispatcher({ runtime, methods: ORCHESTRATION_METHODS })
+    // The server's chat route as it will be once the feature returns (hidden since 1.4.291).
+    setOverhedgeGrantStoreForTests(memoryOverhedgeGrantStore())
   })
 
   afterEach(() => {
+    setOverhedgeGrantStoreForTests(null)
     db.close()
     rmSync(dir, { recursive: true, force: true })
   })
