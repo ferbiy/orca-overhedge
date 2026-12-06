@@ -40,10 +40,20 @@ delivery"). The paired-server store, its migration, `paired-server-asks-methods.
 `NativeChatPairedServerAskStack.tsx` are upstream's (our hub relay card hooks there are dropped).
 Other resolutions: our worker Claude account pins moved into upstream's new
 `worker-surface-factory.ts` and are carried across upstream's new launch preflight
-(`local-worker-start.ts`); `/rc` uses upstream's new per-request deadline and `sendControl`;
+(`local-worker-start.ts`, now one `overhedge.keepAccount(preflight, resolvedLaunch)` line);
+`/rc` uses upstream's new per-request deadline and `sendControl`, and the control surface's
+`remoteControl` member is typed by intersection (`ClaudeRemoteControlSurface`) to keep
+`claude-agent-sdk-control-requests.ts` within the 300-line cap; upstream 291's required RPC `share`
+rule is `'not-shared'` on every fork method (and on our `denyRpcMethodForCaller` calls);
 `client-ask-send.ts` passes upstream's new team-share filter on to `requireClientForAsk`. Upstream
 291's opt-in automatic account switching (#55258) moves the host-wide selection and reads each
 chat's launch home through the function our pin answers, so pinned chats keep their pin.
+Upstream 291 keeps a viewed teammate workspace's tabs in the per-workspace maps under a person key
+(new `check:whole-workspace-map-walk-ratchet`): the open-chat mention target and the Send to chat
+sender now walk `ownWorkspaceValues` only. Tests skipped until the two hidden features return:
+the relay's card flow (`hub-relay.test.ts`; 291's "Always allow" is the per-server switch) and the
+chat-mail round trip (`client-chat-round-trip.test.ts`; the 291 pull loop needs our own reason).
+The OpenCode usage cache is schema 8 (model fallback only, same layout) in Stats & Usage.
 
 Port 285 -> 287 (2026-12-03, automated run; upstream 286, 287): the squashed
 `v1.4.285..overhedge/main` diff was re-applied onto v1.4.287 with a 3-way apply, leaving out two
@@ -763,9 +773,12 @@ Upstream files touched:
   receipt spreads `clientChatQueuedReceipt` (≈8 lines; `requireListeningClient` import becomes
   type-only).
 - `src/main/runtime/orchestration/federation/paired-server-asks/paired-server-ask-import.ts`:
-  import + one `if (await importPairedServerChatItem(…)) return` before `decideAsk` (≈5 lines).
-- `src/main/runtime/orchestration/federation/paired-server-asks/paired-server-asks-loop.ts`:
-  import + `...clientChatRosterParams(runtime, db, asks)` in `pairedServerPullParams` (≈3 lines).
+  import (as `chatItem`) + one `if (await chatItem(…, declinePairedServerAsk)) return` before
+  `decideAsk` (4 lines; since 1.4.291 the decline function is passed, not a lambda, to stay
+  within the 300-line cap).
+- `paired-server-asks-loop.ts`: no longer touched since 1.4.291. The roster rides the pull params
+  through `src/main/chat-routing/peer-mail-relay-hooks.ts` (`pairedServerPullParams`), which
+  `peer-mail-relay.ts` calls instead of upstream's (see "Chat send limits and hub relay").
 - `src/main/runtime/orchestration/federation/client-asks/client-ask-listeners.ts`: import + one
   `noteClientChatRoster(owner, caller, pull)` in `clientAskPullStarted` (2 lines).
 - `src/shared/rpc-contract/orchestration/orchestration-peer-mail-params.ts`: import + the optional
@@ -1204,9 +1217,11 @@ paired with each other.
   `src/renderer/src/components/overhedge/send-to-chat/send-to-chat-send.ts` (sends `toLabel`),
   `src/cli/chat/{chat-send,chat-commands,chat-specs}.ts` (hub route, `--via`, `--queue`, limits), with new `src/cli/chat/chat-send-core.ts` (types, refusal, receipt, limit calls) and `chat-send-hub.ts` (the hub route).
 - Upstream files touched (one-line slots/hooks):
-  - `src/main/runtime/orchestration/federation/peer-mail/peer-mail-relay.ts`: +10 -3 (import;
-    `importHubRelayAsk(...) ||` before `asksLoop.importAsk` in `pullOnce`; `forwardHubRelayReply`
-    first in `importItem`).
+  - `src/main/runtime/orchestration/federation/peer-mail/peer-mail-relay.ts`: +4 -5 since 1.4.291
+    (import of `chat-routing/peer-mail-relay-hooks.ts`; `pullOnce` calls its `importPulled` (hub
+    relay ask, upstream's `importAsk`, hub relay reply, then upstream's `importItem`) and its
+    `pairedServerPullParams` (upstream's plus the chat roster)). Kept in the fork module so the
+    file stays within the 300-line cap.
   - `src/main/runtime/orchestration/federation/paired-server-asks/paired-server-ask-admission.ts`:
     +4 (import; `if (isHubRelayRow(row)) return forwardHubRelayRow(...)` first in `admit`).
   - `paired-server-asks-methods.ts` and `NativeChatPairedServerAskStack.tsx`: no longer touched
