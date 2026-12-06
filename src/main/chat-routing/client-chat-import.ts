@@ -66,13 +66,18 @@ export async function importPairedServerChatItem(
   asks: { serverKey: string; environmentId: string; pairing: string },
   item: { conversationId: string; messageId: string },
   ask: z.infer<typeof ClientAskPayload>,
-  decline: ClientChatImportDeps['decline']
+  /** Upstream's `declinePairedServerAsk`. */
+  decline: (
+    runtime: OrcaRuntimeService,
+    db: OrchestrationDb,
+    ask: Parameters<ClientChatImportDeps['decline']>[0]
+  ) => void
 ): Promise<boolean> {
   if (!isClientChatTarget(ask.to)) {
     return false
   }
   return importClientChatAsk(db, asks, item, ask, {
-    decline,
+    decline: (declined) => decline(runtime, db, declined),
     store: () =>
       storePeerMailForAgent(
         runtime,

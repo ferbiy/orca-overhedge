@@ -206,7 +206,9 @@ describe('desktop hub relay', () => {
     expect(deps.audit).toHaveBeenCalledTimes(1)
   })
 
-  it('a person allowing the card forwards it to B under its own conversation', async () => {
+  // Upstream 1.4.291 turned "Always allow" on a held card into its per-server switch ("agents on
+  // A may message every bot here"), so the relay needs its own card when it returns (option (a)).
+  it.skip('a person allowing the card forwards it to B under its own conversation', async () => {
     await importHubRelayAsk(
       runtime,
       db,

@@ -226,7 +226,8 @@ function createClaudeMcpControls(run: RunControl): ClaudeMcpControls {
   }
 }
 
-export type ClaudeControlSurface = {
+// overhedge: `remoteControl`, absent when this SDK has no enableRemoteControl.
+export type ClaudeControlSurface = overhedgeRc.ClaudeRemoteControlSurface & {
   interrupt: (
     options?: ClaudeControlOptions & { cancelQueued?: boolean }
   ) => Promise<SDKControlInterruptResponse | undefined>
@@ -254,8 +255,6 @@ export type ClaudeControlSurface = {
   mcp?: ClaudeMcpControls
   /** Stops or restarts the CLI generating prompt suggestions; a new process starts unpaused. */
   setPromptSuggestionsPaused?: (paused: boolean, options?: ClaudeControlOptions) => Promise<void>
-  /** overhedge: absent when this SDK has no enableRemoteControl. */
-  remoteControl?: overhedgeRc.ClaudeRemoteControlRequest
 }
 
 type InterruptingQuery = {

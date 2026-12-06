@@ -37,7 +37,6 @@ import {
   type PulledItem
 } from './paired-server-ask-import'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
-import { clientChatRosterParams } from '../../../../chat-routing/client-chat-roster' // overhedge
 
 const Answered = lazyZodSchema(() =>
   z.object({ clientAsks: z.object({ seenAs: z.string() }).optional() })
@@ -202,9 +201,7 @@ export function pairedServerPullParams(
     .map((bot) => ({ id: bot.id, name: bot.name }))
   // Past the cap the server is told some go unnamed, so it never reads the list as all of them.
   const more = askable.length > bots.length ? { moreBots: true } : {}
-  return {
-    clientAsks: { ...asks.wire, bots, ...more, ...clientChatRosterParams(runtime, db, asks) }
-  }
+  return { clientAsks: { ...asks.wire, bots, ...more } }
 }
 
 /** The server answered: a pairing not announced yet is announced now. */

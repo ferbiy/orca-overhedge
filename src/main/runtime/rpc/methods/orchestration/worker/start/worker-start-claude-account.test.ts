@@ -144,7 +144,11 @@ function fakes(router: ReturnType<typeof fixtureRouter>) {
     getClientSettings: vi.fn(() => ({})),
     ensureStructuredAgentSessionHost: async () => {}
   }
-  const db = { recordWorkerStage: vi.fn(), retainWorkerLaunchObservation: vi.fn() }
+  const db = {
+    recordWorkerStage: vi.fn(),
+    retainWorkerLaunchObservation: vi.fn(),
+    getDispatchContextById: vi.fn(() => undefined)
+  }
   return { runtime, db, pinnedAtSpawn }
 }
 

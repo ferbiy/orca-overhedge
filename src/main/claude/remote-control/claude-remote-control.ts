@@ -101,6 +101,9 @@ export type ClaudeRemoteControlRequest = (
   options?: { timeoutMs?: number }
 ) => Promise<ClaudeRemoteControlResponse>
 
+/** What the fork adds to upstream's ClaudeControlSurface (claude-agent-sdk-control-requests.ts). */
+export type ClaudeRemoteControlSurface = { remoteControl?: ClaudeRemoteControlRequest }
+
 /** The control surface's `remoteControl` entry, run under its request deadline (`run`, which may
  * hand over a relay query bound to that deadline). */
 export function claudeRemoteControlControls(
@@ -110,7 +113,7 @@ export function claudeRemoteControlControls(
     invoke: (query: ClaudeControlQuery) => Promise<T>,
     timeoutMs?: number | null
   ) => Promise<T>
-): { remoteControl?: ClaudeRemoteControlRequest } {
+): ClaudeRemoteControlSurface {
   const remoteControl = claudeQueryRemoteControl(query)
   return remoteControl
     ? {
