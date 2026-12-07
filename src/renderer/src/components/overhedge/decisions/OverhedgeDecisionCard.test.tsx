@@ -191,11 +191,15 @@ describe('decision cards', () => {
     })
     publish([])
     const queued = (id: string): Element | null =>
-      view.container.querySelector(`[data-overhedge-decision="${id}"][data-overhedge-decision-queued]`)
+      view.container.querySelector(
+        `[data-overhedge-decision="${id}"][data-overhedge-decision-queued]`
+      )
     expect(queued('a#0')).not.toBeNull()
     expect(button(view.container, 'a#0', 'Keep 30 days').getAttribute('aria-pressed')).toBe('true')
     expect(button(view.container, 'a#0', 'Keep 30 days').hasAttribute('disabled')).toBe(true)
-    expect(queued('a#0')?.textContent).toContain('Answer queued. It goes when the current turn ends.')
+    expect(queued('a#0')?.textContent).toContain(
+      'Answer queued. It goes when the current turn ends.'
+    )
     expect(queued('a#1')?.textContent).toContain('Answer queued: "billing-api".')
     act(() => pruneSentDecisionIds(SCOPE_KEY, new Set()))
     expect(view.container.querySelector('[data-overhedge-decision-queued]')).toBeNull()

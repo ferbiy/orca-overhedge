@@ -94,7 +94,11 @@ function fakeHost(isWorking: boolean) {
   }
   const delivered: { text: string; delivery: 'queue-if-active' | undefined }[] = []
   const send = vi.fn(
-    (text: string, _attachments: readonly unknown[], request?: StructuredAgentSessionSendRequest) => {
+    (
+      text: string,
+      _attachments: readonly unknown[],
+      request?: StructuredAgentSessionSendRequest
+    ) => {
       const delivery = structuredAgentSessionQueueRequest(queue, request?.alternate)
       delivered.push({ text, delivery })
       return delivery && isWorking ? ('queued' as const) : true
@@ -122,7 +126,9 @@ describe('Send answers', () => {
     setDecisionAnswer(SCOPE, 'a#0', 'Yes')
     setDecisionAnswer(SCOPE, 'b#0', 'Later')
     const host = fakeHost(true)
-    const admission = sendDecisionAnswersAlone(withDecisionAnswersSend(host.send, SCOPE, () => OPEN))
+    const admission = sendDecisionAnswersAlone(
+      withDecisionAnswersSend(host.send, SCOPE, () => OPEN)
+    )
     expect(admission).toBe('queued')
     expect(host.send).toHaveBeenCalledWith('> Drop it?\n\nYes\n\n> Publish?\n\nLater', [], {
       callerKeepsText: true
@@ -145,7 +151,9 @@ describe('Send answers', () => {
   it('sends at once in an idle chat, with nothing marked queued', () => {
     setDecisionAnswer(SCOPE, 'a#0', 'Yes')
     const host = fakeHost(false)
-    const admission = sendDecisionAnswersAlone(withDecisionAnswersSend(host.send, SCOPE, () => OPEN))
+    const admission = sendDecisionAnswersAlone(
+      withDecisionAnswersSend(host.send, SCOPE, () => OPEN)
+    )
     expect(admission).toBe(true)
     // The same plain send: it asks to queue only if a turn is running, and none is.
     expect(host.delivered).toEqual([{ text: '> Drop it?\n\nYes', delivery: 'queue-if-active' }])
