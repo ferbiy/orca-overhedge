@@ -173,7 +173,8 @@ export class ExternalInboxService {
     receiptId?: string
     externalIds?: readonly string[]
   }): Promise<ExternalInboxStatusResult | null> {
-    const routeId = input.routeId ?? (input.receiptId ? this.receiptRoute(input.receiptId) : undefined)
+    const routeId =
+      input.routeId ?? (input.receiptId ? this.receiptRoute(input.receiptId) : undefined)
     const auth = routeId ? this.authenticate(routeId, input.key) : null
     if (!auth || auth === 'source_mismatch') {
       return null

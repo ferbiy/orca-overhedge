@@ -1712,6 +1712,11 @@ Upstream files touched:
 - `src/main/runtime/rpc/methods/agent-conversations/agent-conversation-methods.ts`: import plus spread, 2 lines.
 - `src/main/runtime/rpc/callers/teammate-method-classes.json`: nine `externalInbox.*` names in `refused`, 9 lines.
 - `src/shared/rpc-contract/rpc-params-catalog.generated.ts`: regenerated, 20 lines.
+- `src/shared/cli/cli-argument-boundary.ts`: `carry` in `CLI_BOOLEAN_FLAGS`, so `--carry` is a switch, 2 lines.
+- `config/main-blocking-helper-baseline.txt`: 9 rows, 1 line each, every one with an `# overhedge fork:` note.
+- `config/main-sync-fs-baseline.txt`: 2 rows, 1 line each, every one with an `# overhedge fork:` note.
+
+The inbox uses synchronous SQLite on the main process, as upstream's orchestration DB does: short transactions per enqueue or delivery step, on its own small file. The baseline rows make that visible to the ratchets; they need reviewer sign-off.
 
 ## Build a commit
 
