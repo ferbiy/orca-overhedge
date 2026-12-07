@@ -12,6 +12,7 @@ import { publishOpenDecisions, useOpenDecisions } from './decision-session-store
 import { showDecisionInChat } from './decision-show'
 import {
   clearDecisionAnswers,
+  markDecisionAnswersSent,
   removeDecisionAnswer,
   setDecisionAnswer,
   useDecisionAnswers
@@ -93,16 +94,20 @@ function agentMessage(reply: FixtureReply): NativeChatMessage {
 const words = (message: NativeChatMessage): string =>
   message.blocks.map((block) => (block.type === 'text' ? block.text : '')).join('\n')
 
-/** Fixture setup: publishes the chat's open decisions and seeds answers by decision id. */
+/** Fixture setup: publishes the chat's open decisions and seeds answers by decision id; `queued`
+ *  answers left in a queued card ("Send answers" while the agent works). */
 export function seedChat(
   scopeKey: string,
   replies: readonly FixtureReply[],
-  answers: Readonly<Record<string, string>> = {}
+  answers: Readonly<Record<string, string>> = {},
+  queued: Readonly<Record<string, string>> = {}
 ): () => void {
   return () => {
-    const state = openSessionDecisionState(replies.map(agentMessage), words)
-    publishOpenDecisions(scopeKey, state.open, state.superseded)
     clearDecisionAnswers(scopeKey)
+    markDecisionAnswersSent(scopeKey, new Map(Object.entries(queued)), true)
+    const sent = new Set(Object.keys(queued))
+    const state = openSessionDecisionState(replies.map(agentMessage), words, sent)
+    publishOpenDecisions(scopeKey, state.open, state.superseded)
     for (const [id, answer] of Object.entries(answers)) {
       setDecisionAnswer(scopeKey, id, answer)
     }

@@ -9,7 +9,6 @@ import type {
   NativeChatComposerProps
 } from '../../native-chat/composer/native-chat-composer-types'
 import { nativeChatAgentRowWords } from '../../native-chat/messages/rows/native-chat-message-row-words'
-import { nativeChatAnswerSendIntent } from '../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import {
   chatDecisionIds,
@@ -25,7 +24,7 @@ import {
   useSentDecisionIds
 } from './decision-answers-store'
 import { publishOpenDecisions, readOpenDecisions } from './decision-session-store'
-import { withDecisionAnswersSend } from './decision-answers-send'
+import { sendDecisionAnswersAlone, withDecisionAnswersSend } from './decision-answers-send'
 import {
   OverhedgeDecisionAnswersColumn,
   OverhedgeDecisionAnswersView
@@ -83,10 +82,7 @@ export const OverhedgeDecisionComposer = forwardRef<
             onSend={
               answeringTransport
                 ? () => {
-                    void answeringTransport.send('', [], {
-                      ...nativeChatAnswerSendIntent(answeringTransport.sendFollowUp),
-                      callerKeepsText: true
-                    })
+                    void sendDecisionAnswersAlone(answeringTransport.send)
                   }
                 : undefined
             }

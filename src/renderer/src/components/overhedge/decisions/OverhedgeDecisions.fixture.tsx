@@ -20,12 +20,13 @@ function chat(
   name: string,
   width: number,
   replies: readonly FixtureReply[],
-  answers: Readonly<Record<string, string>> = {}
+  answers: Readonly<Record<string, string>> = {},
+  queued: Readonly<Record<string, string>> = {}
 ) {
   const scopeKey = `fixture-decisions-${name}-${width}`
   return defineFixture({
     width,
-    setup: seedChat(scopeKey, replies, answers),
+    setup: seedChat(scopeKey, replies, answers, queued),
     render: () => <Chat replies={replies} scopeKey={scopeKey} />
   })
 }
@@ -64,6 +65,13 @@ const LONG_ANSWER = { 'msg-long#0': 'Shift it two hours later' }
 export const longQuestion320 = chat('long', 320, [LONG_REPLY], LONG_ANSWER)
 export const longQuestion720 = chat('long', 720, [LONG_REPLY], LONG_ANSWER)
 export const longQuestion1240 = chat('long', 1240, [LONG_REPLY], LONG_ANSWER)
+
+/** "Send answers" while the agent works: message A's two answers wait in a queued card, so their
+ *  cards are read-only with the answer and "Answer queued"; message B's decision is still open. */
+const QUEUED = { 'msg-a#0': 'Keep 30 days', 'msg-a#1': 'Only after the Monday standup' }
+export const queuedAnswers320 = chat('queued', 320, ACROSS, {}, QUEUED)
+export const queuedAnswers720 = chat('queued', 720, ACROSS, {}, QUEUED)
+export const queuedAnswers1240 = chat('queued', 1240, ACROSS, {}, QUEUED)
 
 /** A decision with no suggested answers: only "Answer…". */
 export const noOptions = chat('none', 720, [{ id: 'msg-none', content: NO_OPTIONS }])

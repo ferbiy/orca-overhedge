@@ -378,6 +378,8 @@
       "cardLabelClosed": "Earlier decision:",
       "other": "Other…",
       "otherLabel": "Other answer to \"{{value0}}\"",
+      "queued": "Answer queued. It goes when the current turn ends.",
+      "queuedOther": "Answer queued: \"{{value0}}\". It goes when the current turn ends.",
       "removeAnswer": "Remove the answer to \"{{value0}}\"",
       "sendAnswers": "Send answers",
       "showLabel": "Show where decision {{value0}} was asked",

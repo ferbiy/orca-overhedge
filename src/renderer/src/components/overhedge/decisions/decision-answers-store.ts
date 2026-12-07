@@ -124,42 +124,70 @@ export function useDecisionAnswers(scope: string | null): ReadonlyMap<string, st
 // stay out of the open list until the person's message is delivered, which resets the list anyway.
 const sentByScope = new Map<string, ReadonlySet<string>>()
 const NONE_SENT: ReadonlySet<string> = new Set()
+// Of those, the answers that wait in a queued card (decision id -> answer): the cards show them as
+// queued until the message is delivered.
+const queuedByScope = new Map<string, ReadonlyMap<string, string>>()
+const NONE_QUEUED: ReadonlyMap<string, string> = new Map()
 
 export function readSentDecisionIds(scope: string): ReadonlySet<string> {
   return sentByScope.get(scope) ?? NONE_SENT
 }
 
-/** Records sent decisions and drops their answers in one change. */
-export function markDecisionAnswersSent(scope: string, ids: readonly string[]): void {
-  if (ids.length === 0) {
+export function readQueuedDecisionAnswers(scope: string): ReadonlyMap<string, string> {
+  return queuedByScope.get(scope) ?? NONE_QUEUED
+}
+
+/** Records sent decisions (id -> answer) and drops their answers in one change; `queued` when the
+ *  host holds the message as a queued card rather than sending it now. */
+export function markDecisionAnswersSent(
+  scope: string,
+  answered: ReadonlyMap<string, string>,
+  queued = false
+): void {
+  if (answered.size === 0) {
     return
   }
-  sentByScope.set(scope, new Set([...readSentDecisionIds(scope), ...ids]))
-  clearDecisionAnswers(scope, ids)
+  sentByScope.set(scope, new Set([...readSentDecisionIds(scope), ...answered.keys()]))
+  if (queued) {
+    queuedByScope.set(scope, new Map([...readQueuedDecisionAnswers(scope), ...answered]))
+  }
+  clearDecisionAnswers(scope, answered.keys())
   listeners.get(scope)?.forEach((listener) => listener())
 }
 
-/** Forgets sent ids no longer among the chat's decisions (the list was reset). */
+/** Forgets sent ids no longer among the chat's decisions (the list was reset: delivered). */
 export function pruneSentDecisionIds(scope: string, current: ReadonlySet<string>): void {
   const sent = sentByScope.get(scope)
-  if (!sent || [...sent].every((id) => current.has(id))) {
-    return
+  if (sent && ![...sent].every((id) => current.has(id))) {
+    sentByScope.set(scope, new Set([...sent].filter((id) => current.has(id))))
   }
-  sentByScope.set(scope, new Set([...sent].filter((id) => current.has(id))))
+  const queued = queuedByScope.get(scope)
+  if (queued && ![...queued.keys()].every((id) => current.has(id))) {
+    queuedByScope.set(scope, new Map([...queued].filter(([id]) => current.has(id))))
+    listeners.get(scope)?.forEach((listener) => listener())
+  }
 }
 
-export function useSentDecisionIds(scope: string | null): ReadonlySet<string> {
+function useScopeStore<T>(scope: string | null, read: (scope: string) => T, none: T): T {
   const subscribeScope = useCallback(
     (listener: () => void) => (scope ? subscribe(scope, listener) : () => {}),
     [scope]
   )
-  return useSyncExternalStore(subscribeScope, () =>
-    scope ? readSentDecisionIds(scope) : NONE_SENT
-  )
+  return useSyncExternalStore(subscribeScope, () => (scope ? read(scope) : none))
+}
+
+export function useSentDecisionIds(scope: string | null): ReadonlySet<string> {
+  return useScopeStore(scope, readSentDecisionIds, NONE_SENT)
+}
+
+/** The chat's answers waiting in a queued card, live. */
+export function useQueuedDecisionAnswers(scope: string | null): ReadonlyMap<string, string> {
+  return useScopeStore(scope, readQueuedDecisionAnswers, NONE_QUEUED)
 }
 
 export function resetDecisionAnswersForTests(): void {
   answersByScope.clear()
   sentByScope.clear()
+  queuedByScope.clear()
   listeners.clear()
 }
