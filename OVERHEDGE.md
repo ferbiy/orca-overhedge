@@ -1104,6 +1104,36 @@ link an earlier build made, so a chat sees only peers under the same account.
 - `~/relink-sessions.sh` on the server (a manual workaround that relinks one account's `sessions`) is no longer
   needed with this build; its `sessions.plain-*` / `sessions.bak-*` folders are left alone.
 
+## Claude profile hooks survive a settings sync
+
+On every Claude launch and every Orca start, upstream's account setup syncs each managed account
+folder's `settings.json` (`~/.config/orca/claude-profiles/<id>/home/settings.json`) from the
+default home (`~/.claude/settings.json`) in `syncClaudeProfileSettings`
+(`claude-profile-settings.ts`, since #38219/#56288): each top-level key the default home changed
+since the last sync (digests in `<profile>/settings-sync.json`) is copied over whole, and with no
+record the default home wins whole. `hooks` is one key, so any change to the default home's hooks
+replaced every hook a tool had registered in the profile. 1.4.291 rewrote Orca's own managed hook
+commands in `~/.claude/settings.json` (the POSIX exec-drain form), so the build 60 restart
+(2026-12-06 20:34:30Z) dropped the eight hooks kit `overhedge_ops` had added to its profile,
+40 ms after Orca rewrote the default home. The same merge was in 287 and earlier; it fired only
+when the default home's hooks changed, which no earlier Overhedge deploy did after the kit
+registered its hooks.
+
+- Fix: `hooks` is merged per entry. The default home's entries win; a profile entry stays unless
+  it was synced from the default home before (digests per event in
+  `<profile>/settings-sync-hooks.json`) or is one of Orca's managed hooks (stale forms; Orca
+  installs the current ones itself). Every other key keeps upstream's behaviour.
+- What it touches: `src/main/claude-accounts/profiles/setup/overhedge-profile-hooks.ts` (new) and
+  three marked slot lines in upstream's `claude-profile-settings.ts` (the import, the
+  `keepProfileOwnHooks(mergeSettings(...))` wrap, `recordProfileSyncedHooks` after the write).
+  Test: `overhedge-profile-hooks.test.ts`.
+- Where third-party hooks belong: Claude Code also reads hooks from a project's
+  `.claude/settings.json` and `.claude/settings.local.json`, and from enabled plugins
+  (`hooks/hooks.json`). Orca never writes a project's settings, so those are out of this sync's
+  reach. A plugin is only as safe as the key that enables it: the profile's `enabledPlugins` is
+  still a whole top-level key the sync replaces when the default home's changes. The profile's own
+  `settings.json` `hooks` is now safe.
+
 ## Remote Control button (branch `overhedge/rc-button`)
 
 A Remote Control control in the header of every Claude chat (features-ui.md P0 item 3,
