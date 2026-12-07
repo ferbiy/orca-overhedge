@@ -135,10 +135,9 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       picker
     const mentions = useNativeChatComposerMentions(room, draft, picker, {
       terminalTabId,
-      structuredWorktreeId: structuredTransport?.worktreeId,
+      openChatSelf: structuredTransport,
       caret,
-      notices,
-      openChatSelf: structuredTransport
+      notices
     })
     const { autocomplete } = mentions
 

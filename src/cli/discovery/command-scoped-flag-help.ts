@@ -18,7 +18,6 @@ const SKILLS_FORCE_FLAG_HELP =
 
 const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'agent launch': { account: CLAUDE_LAUNCH_ACCOUNT_HELP },
-  'orchestration worker-start': { account: CLAUDE_LAUNCH_ACCOUNT_HELP },
   'bot item add': {
     title: BOT_ITEM_TITLE_HELP,
     for: '--for bot:<name>       Make the item for another bot'
@@ -181,7 +180,8 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'orchestration worker-start': {
     for: '--for <message_id>     Link the worker to a question you are starting it to answer',
     'retry-of':
-      '--retry-of <dispatch_id> Retry a failed Dispatch in its workspace unless --worktree or --terminal is set'
+      '--retry-of <dispatch_id> Retry a failed Dispatch in its workspace unless --worktree or --terminal is set',
+    account: CLAUDE_LAUNCH_ACCOUNT_HELP
   },
   'orchestration run-show': {
     removed: '--removed              List the Tasks, Dispatches and workers removed from this Run',
