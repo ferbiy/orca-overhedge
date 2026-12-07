@@ -94,9 +94,9 @@ describe('open decisions on the host', () => {
   })
 
   it('answers nothing for a chat this host does not keep', async () => {
-    const journalReads = vi.fn()
+    const journalReads = vi.fn(async () => reads([]))
     const host = { deps: { store: { getRecord: () => undefined } }, journalReads }
-    expect(await openDecisionsOnHost(host as never, 'gone')).toEqual({
+    expect(await openDecisionsOnHost(host, 'gone')).toEqual({
       sessionId: 'gone',
       open: []
     })

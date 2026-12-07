@@ -37,12 +37,18 @@ export function overhedgeDecisionNotificationDefaults(): OverhedgeDecisionNotifi
   }
 }
 
-function isDecisionSoundId(value: unknown): value is OverhedgeDecisionSoundId {
+export function isOverhedgeDecisionBuiltInSound(
+  value: unknown
+): value is OverhedgeDecisionBuiltInSound {
+  return OVERHEDGE_DECISION_BUILT_IN_SOUNDS.some((id) => id === value)
+}
+
+export function isOverhedgeDecisionSoundId(value: unknown): value is OverhedgeDecisionSoundId {
   return (
     value === 'same' ||
     value === 'none' ||
     value === 'custom' ||
-    (OVERHEDGE_DECISION_BUILT_IN_SOUNDS as readonly unknown[]).includes(value)
+    isOverhedgeDecisionBuiltInSound(value)
   )
 }
 
@@ -61,7 +67,7 @@ export function normalizeOverhedgeDecisionNotificationSettings(
       typeof candidate.overhedgeOnlyDecisions === 'boolean'
         ? candidate.overhedgeOnlyDecisions
         : defaults.overhedgeOnlyDecisions,
-    overhedgeDecisionSoundId: isDecisionSoundId(candidate.overhedgeDecisionSoundId)
+    overhedgeDecisionSoundId: isOverhedgeDecisionSoundId(candidate.overhedgeDecisionSoundId)
       ? candidate.overhedgeDecisionSoundId
       : defaults.overhedgeDecisionSoundId,
     overhedgeDecisionSoundPath: typeof path === 'string' && path ? path : null

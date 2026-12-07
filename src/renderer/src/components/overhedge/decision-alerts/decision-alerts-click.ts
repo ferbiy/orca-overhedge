@@ -30,7 +30,7 @@ export function takeNotifiedSession(paneKey: string | undefined, now = Date.now(
 
 export type ShowFirstDeps = {
   firstOpenId: (sessionId: string) => string | null
-  findShowButton: (decisionId: string) => HTMLElement | null
+  findShowButton: (decisionId: string) => { click: () => void } | null
   wait: (ms: number) => Promise<void>
 }
 

@@ -74,7 +74,10 @@ export async function readOpenDecisions(
 }
 
 export async function openDecisionsOnHost(
-  host: Pick<StructuredAgentSessionHost, 'deps' | 'journalReads'>,
+  host: {
+    deps: { store: Pick<StructuredAgentSessionHost['deps']['store'], 'getRecord'> }
+    journalReads: (sessionId: string) => Promise<DecisionReads>
+  },
   sessionId: string
 ): Promise<OverhedgeOpenDecisions> {
   // A chat this host does not keep has nothing waiting here.

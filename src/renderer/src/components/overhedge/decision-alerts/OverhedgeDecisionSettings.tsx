@@ -6,8 +6,8 @@ import { toast } from 'sonner'
 import { BellRing, FileAudio, ListChecks, Play, Upload, VolumeX } from 'lucide-react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import {
-  OVERHEDGE_DECISION_BUILT_IN_SOUNDS,
-  type OverhedgeDecisionSoundId
+  isOverhedgeDecisionBuiltInSound,
+  isOverhedgeDecisionSoundId
 } from '../../../../../shared/overhedge-decisions/decision-notification-settings'
 import { usesCustomNotificationSound } from '../../../../../shared/notifications/notification-settings-types'
 import { getNotificationSoundOptions } from '@/components/notifications/notification-sound-options'
@@ -39,15 +39,6 @@ export type OverhedgeDecisionSettingsProps = {
   pickAudio?: () => Promise<string | null>
 }
 
-function isDecisionSoundId(value: string): value is OverhedgeDecisionSoundId {
-  return (
-    value === 'same' ||
-    value === 'none' ||
-    value === 'custom' ||
-    (OVERHEDGE_DECISION_BUILT_IN_SOUNDS as readonly string[]).includes(value)
-  )
-}
-
 export function OverhedgeDecisionSettings({
   notificationSettings,
   onUpdate,
@@ -61,7 +52,7 @@ export function OverhedgeDecisionSettings({
   const soundId = notificationSettings.overhedgeDecisionSoundId
   const soundPath = notificationSettings.overhedgeDecisionSoundPath
   const builtIns = getNotificationSoundOptions(null).filter((option) =>
-    (OVERHEDGE_DECISION_BUILT_IN_SOUNDS as readonly string[]).includes(option.id)
+    isOverhedgeDecisionBuiltInSound(option.id)
   )
 
   const test = async (next: NotificationSettings = notificationSettings): Promise<void> => {
@@ -106,7 +97,7 @@ export function OverhedgeDecisionSettings({
       await chooseFile()
       return
     }
-    if (!isDecisionSoundId(value)) {
+    if (!isOverhedgeDecisionSoundId(value)) {
       return
     }
     await onUpdate({ overhedgeDecisionSoundId: value })

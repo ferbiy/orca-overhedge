@@ -19,7 +19,7 @@ function load(storage: SeenStorage | null): Map<string, string[]> {
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return new Map()
     }
-    const entries = Object.entries(parsed as Record<string, unknown>).flatMap(([key, ids]) =>
+    const entries = Object.entries(parsed).flatMap(([key, ids]) =>
       Array.isArray(ids)
         ? [[key, ids.filter((id): id is string => typeof id === 'string')] as const]
         : []

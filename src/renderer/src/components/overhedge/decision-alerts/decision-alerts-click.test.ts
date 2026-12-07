@@ -25,7 +25,7 @@ describe('opening a chat from a decision alert', () => {
     let tries = 0
     const shown = await showFirstOpenDecision('s1', {
       firstOpenId: () => (tries > 2 ? 'm#0' : null),
-      findShowButton: (id) => (id === 'm#0' ? ({ click } as unknown as HTMLElement) : null),
+      findShowButton: (id) => (id === 'm#0' ? { click } : null),
       wait: async () => {
         tries += 1
       }
