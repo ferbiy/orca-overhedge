@@ -25,6 +25,12 @@ function inboxPath(): string | null {
   }
 }
 
+/** The inbox file's path when the file exists. */
+function existingInboxPath(): string | null {
+  const path = inboxPath()
+  return path && existsSync(path) ? path : null
+}
+
 function log(line: string): void {
   console.warn(line)
 }
@@ -34,8 +40,8 @@ export function getExternalInboxService(options: { create: boolean }): ExternalI
   if (service) {
     return service
   }
-  const path = inboxPath()
-  if (!path || (!options.create && !existsSync(path))) {
+  const path = options.create ? inboxPath() : existingInboxPath()
+  if (!path) {
     return null
   }
   const ensure = runtime ? () => runtime!.ensureStructuredAgentSessionHost() : undefined
@@ -56,6 +62,10 @@ export function resetExternalInboxForTests(next: ExternalInboxService | null = n
 
 export function installExternalInbox(owner: InboxRuntime): { dispose(): void } {
   runtime = owner
+  // No file yet: nothing to reopen, and no timer outlives a runtime that never had an inbox.
+  if (!existingInboxPath()) {
+    return { dispose: () => {} }
+  }
   const timer = setTimeout(() => {
     try {
       getExternalInboxService({ create: false })
