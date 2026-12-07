@@ -109,7 +109,9 @@ export class ExternalInboxDelivery {
           try {
             await this.pass(route.route_id)
           } catch (error) {
-            this.log(`[overhedge:external-inbox] pass failed route=${route.route_id} error=${errorCode(error)}`)
+            this.log(
+              `[overhedge:external-inbox] pass failed route=${route.route_id} error=${errorCode(error)}`
+            )
           }
         }
       } while (this.again && !this.stopped)
@@ -168,7 +170,10 @@ export class ExternalInboxDelivery {
       return
     }
     const now = this.clock.now()
-    if (route.window_started_at !== null && now < route.window_started_at + EXTERNAL_INBOX_LIMITS.windowMs) {
+    if (
+      route.window_started_at !== null &&
+      now < route.window_started_at + EXTERNAL_INBOX_LIMITS.windowMs
+    ) {
       this.waits.set(routeId, { kind: 'waiting', reason: 'window' })
       return
     }
@@ -191,7 +196,9 @@ export class ExternalInboxDelivery {
     if (binding.kind === 'fenced') {
       fenceRoute(this.db, route.route_id, binding.reason, this.clock.now())
       this.waits.set(route.route_id, { kind: 'held', reason: binding.reason })
-      this.log(`[overhedge:external-inbox] route fenced route=${route.route_id} reason=${binding.reason}`)
+      this.log(
+        `[overhedge:external-inbox] route fenced route=${route.route_id} reason=${binding.reason}`
+      )
       return null
     }
     if (binding.kind === 'unavailable') {
@@ -254,7 +261,12 @@ export class ExternalInboxDelivery {
     await this.attempt(route, batch, chat.fence, reuse)
   }
 
-  private async attempt(route: RouteRow, sealed: BatchRow, fence: number, reuse: string | null): Promise<void> {
+  private async attempt(
+    route: RouteRow,
+    sealed: BatchRow,
+    fence: number,
+    reuse: string | null
+  ): Promise<void> {
     const now = this.clock.now()
     const batch = beginAttempt(this.db, sealed.batch_id, {
       operationId: reuse ?? this.port.mintOperationId(now),
@@ -274,12 +286,25 @@ export class ExternalInboxDelivery {
     const after = this.clock.now()
     switch (outcome.kind) {
       case 'admitted':
-        markAdmitted(this.db, batch.batch_id, { queued: outcome.queued, commandFp: outcome.commandFp, now: after })
-        this.log(`[overhedge:external-inbox] batch admitted route=${route.route_id} batch=${batch.batch_id} records=${batch.record_count} queued=${outcome.queued}`)
+        markAdmitted(this.db, batch.batch_id, {
+          queued: outcome.queued,
+          commandFp: outcome.commandFp,
+          now: after
+        })
+        this.log(
+          `[overhedge:external-inbox] batch admitted route=${route.route_id} batch=${batch.batch_id} records=${batch.record_count} queued=${outcome.queued}`
+        )
         return
       case 'refused':
-        markRefused(this.db, batch.batch_id, outcome.reason, after + refusalBackoffMs(batch.attempt))
-        this.log(`[overhedge:external-inbox] batch refused route=${route.route_id} batch=${batch.batch_id} reason=${outcome.reason}`)
+        markRefused(
+          this.db,
+          batch.batch_id,
+          outcome.reason,
+          after + refusalBackoffMs(batch.attempt)
+        )
+        this.log(
+          `[overhedge:external-inbox] batch refused route=${route.route_id} batch=${batch.batch_id} reason=${outcome.reason}`
+        )
         return
       case 'fenced':
         // The epoch moved between seal and send; settleOpen re-checks the route on the next pass.

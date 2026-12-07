@@ -40,7 +40,9 @@ export function receiptIdOf(input: {
   generation: number
   observations: readonly { externalId: string; payloadFp: string }[]
 }): string {
-  const members = input.observations.map((entry) => `${entry.externalId}\n${entry.payloadFp}`).sort()
+  const members = input.observations
+    .map((entry) => `${entry.externalId}\n${entry.payloadFp}`)
+    .sort()
   return `xrc_${sha256(canonicalJson([input.principal, input.source, input.routeId, input.generation, members])).slice(0, 32)}`
 }
 

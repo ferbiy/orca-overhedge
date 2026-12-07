@@ -25,7 +25,11 @@ type RecordRow = {
   body_pruned_at: number | null
 }
 
-function batchState(batch: BatchRow): { state: ExternalInboxRecordState; reason?: string; outcome?: string } {
+function batchState(batch: BatchRow): {
+  state: ExternalInboxRecordState
+  reason?: string
+  outcome?: string
+} {
   switch (batch.state) {
     case 'sealed':
       return { state: 'accepted_pending', reason: 'sealed' }
@@ -48,7 +52,11 @@ function batchState(batch: BatchRow): { state: ExternalInboxRecordState; reason?
     case 'turn_started':
       return { state: 'turn_started', ...(reason ? { reason } : {}) }
     case 'turn_finished':
-      return { state: 'turn_finished', ...(reason ? { reason } : {}), ...(batch.turn_outcome ? { outcome: batch.turn_outcome } : {}) }
+      return {
+        state: 'turn_finished',
+        ...(reason ? { reason } : {}),
+        ...(batch.turn_outcome ? { outcome: batch.turn_outcome } : {})
+      }
     case 'fenced':
       return { state: 'fenced', reason: reason ?? 'context_replaced' }
     case 'returned':
@@ -93,7 +101,9 @@ export async function readExternalInboxStatus(
     const receipt = db
       .prepare('SELECT result_json FROM receipts WHERE receipt_id = ? AND route_id = ?')
       .get(input.receiptId, route.route_id) as { result_json: string } | undefined
-    const parsed = receipt ? (JSON.parse(receipt.result_json) as { records?: { record_id: string }[] }) : null
+    const parsed = receipt
+      ? (JSON.parse(receipt.result_json) as { records?: { record_id: string }[] })
+      : null
     for (const entry of parsed?.records ?? []) {
       ids.set(entry.record_id, [])
     }
@@ -111,12 +121,20 @@ export async function readExternalInboxStatus(
   const records: ExternalInboxRecordStatus[] = []
   const refreshed = new Set<string>()
   for (const recordId of ids.keys()) {
-    const record = db.prepare('SELECT * FROM records WHERE record_id = ?').get(recordId) as RecordRow | undefined
+    const record = db.prepare('SELECT * FROM records WHERE record_id = ?').get(recordId) as
+      | RecordRow
+      | undefined
     if (!record) {
       continue
     }
     let batch = record.batch_id ? readBatch(db, record.batch_id) : null
-    if (batch && input.port && batch.state === 'admitted' && !FINAL_TURN_STATES.includes(batch.turn_state ?? 'submitted') && !refreshed.has(batch.batch_id)) {
+    if (
+      batch &&
+      input.port &&
+      batch.state === 'admitted' &&
+      !FINAL_TURN_STATES.includes(batch.turn_state ?? 'submitted') &&
+      !refreshed.has(batch.batch_id)
+    ) {
       refreshed.add(batch.batch_id)
       await refreshOne(db, input.port, batch)
       batch = readBatch(db, batch.batch_id)
@@ -129,7 +147,9 @@ export async function readExternalInboxStatus(
           : batchState(batch)
     const externalIds = (
       db
-        .prepare('SELECT external_id FROM observations WHERE record_id = ? ORDER BY observed_at, external_id')
+        .prepare(
+          'SELECT external_id FROM observations WHERE record_id = ? ORDER BY observed_at, external_id'
+        )
         .all(recordId) as { external_id: string }[]
     ).map((row) => row.external_id)
     records.push({

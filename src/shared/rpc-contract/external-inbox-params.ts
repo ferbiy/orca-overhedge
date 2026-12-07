@@ -14,7 +14,11 @@ const key = () => z.string().min(1).max(256)
 export const ExternalInboxCapabilitiesParams = lazyZodSchema(() => z.object({}))
 
 export const ExternalInboxPrincipalAddParams = lazyZodSchema(() =>
-  z.object({ principal: externalInboxNameSchema, source: z.enum(EXTERNAL_INBOX_SOURCES), key_hash: keyHash() })
+  z.object({
+    principal: externalInboxNameSchema,
+    source: z.enum(EXTERNAL_INBOX_SOURCES),
+    key_hash: keyHash()
+  })
 )
 
 export const ExternalInboxPrincipalRotateParams = lazyZodSchema(() =>
@@ -39,12 +43,16 @@ export const ExternalInboxRouteRebindParams = lazyZodSchema(() =>
   })
 )
 
-export const ExternalInboxRouteRemoveParams = lazyZodSchema(() => z.object({ route_id: externalInboxNameSchema }))
+export const ExternalInboxRouteRemoveParams = lazyZodSchema(() =>
+  z.object({ route_id: externalInboxNameSchema })
+)
 
 export const ExternalInboxRouteListParams = lazyZodSchema(() => z.object({}))
 
 // The request is checked by the handler, so a bad one is answered as a refusal with its index.
-export const ExternalInboxEnqueueParams = lazyZodSchema(() => z.object({ request: z.unknown(), key: key() }))
+export const ExternalInboxEnqueueParams = lazyZodSchema(() =>
+  z.object({ request: z.unknown(), key: key() })
+)
 
 // A receipt names its route; external ids need the route they were sent to.
 export const ExternalInboxStatusParams = lazyZodSchema(() =>
@@ -52,7 +60,10 @@ export const ExternalInboxStatusParams = lazyZodSchema(() =>
     .object({
       route_id: externalInboxNameSchema.optional(),
       key: key(),
-      receipt_id: z.string().regex(/^xrc_[0-9a-f]{32}$/).optional(),
+      receipt_id: z
+        .string()
+        .regex(/^xrc_[0-9a-f]{32}$/)
+        .optional(),
       external_ids: z.array(z.string().min(1).max(256)).max(500).optional()
     })
     .refine((params) => params.receipt_id !== undefined || (params.external_ids?.length ?? 0) > 0, {

@@ -3,7 +3,11 @@
 // "External inbox" and decisions/external-inbox/api.md.
 import { readFile, writeFile } from 'node:fs/promises'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
-import { getOptionalStringFlag, getRepeatedStringFlag, getRequiredStringFlag } from '../arguments/flags'
+import {
+  getOptionalStringFlag,
+  getRepeatedStringFlag,
+  getRequiredStringFlag
+} from '../arguments/flags'
 import { readTextOrFileFlag } from '../arguments/command-body-input'
 import { resolveCallerFilePath } from '../arguments/caller-file-path'
 import { RuntimeClientError } from '../runtime/connection/types'
@@ -63,7 +67,10 @@ async function writeNewKey(ctx: HandlerContext): Promise<string> {
     await writeFile(path, `${key}\n`, { mode: 0o600, flag: 'wx' })
   } catch (error) {
     const reason = error instanceof Error && 'code' in error ? String(error.code) : 'unwritable'
-    throw new RuntimeClientError('invalid_argument', `Could not create the key file (${reason}); it must not exist yet.`)
+    throw new RuntimeClientError(
+      'invalid_argument',
+      `Could not create the key file (${reason}); it must not exist yet.`
+    )
   }
   return key
 }
@@ -92,14 +99,30 @@ export const EXTERNAL_INBOX_HANDLERS: Record<string, CommandHandler> = {
     const principal = getRequiredStringFlag(ctx.flags, 'principal')
     const source = getOptionalStringFlag(ctx.flags, 'source') ?? 'slack'
     const key = await writeNewKey(ctx)
-    const answer = requireOk(await call<Answer>(ctx, M.principalAdd, { principal, source, key_hash: principalKeyHash(key) }))
-    print(ctx, answer, `Principal ${principal} (${source}) added; its key is in the key file (owner-only). Give it only to the helper.`)
+    const answer = requireOk(
+      await call<Answer>(ctx, M.principalAdd, {
+        principal,
+        source,
+        key_hash: principalKeyHash(key)
+      })
+    )
+    print(
+      ctx,
+      answer,
+      `Principal ${principal} (${source}) added; its key is in the key file (owner-only). Give it only to the helper.`
+    )
   },
   'chat external-principal rotate': async (ctx) => {
     const principal = getRequiredStringFlag(ctx.flags, 'principal')
     const key = await writeNewKey(ctx)
-    const answer = requireOk(await call<Answer>(ctx, M.principalRotate, { principal, key_hash: principalKeyHash(key) }))
-    print(ctx, answer, `Principal ${principal} has a new key in the new key file; the old key no longer works.`)
+    const answer = requireOk(
+      await call<Answer>(ctx, M.principalRotate, { principal, key_hash: principalKeyHash(key) })
+    )
+    print(
+      ctx,
+      answer,
+      `Principal ${principal} has a new key in the new key file; the old key no longer works.`
+    )
   },
   'chat external-route add': async (ctx) => {
     const answer = requireOk(
@@ -119,10 +142,18 @@ export const EXTERNAL_INBOX_HANDLERS: Record<string, CommandHandler> = {
         ...(ctx.flags.has('carry') ? { carry: true } : {})
       })
     )
-    print(ctx, answer, `Route rebound (carried ${String(answer.carried)} record(s)): ${JSON.stringify(answer.route)}`)
+    print(
+      ctx,
+      answer,
+      `Route rebound (carried ${String(answer.carried)} record(s)): ${JSON.stringify(answer.route)}`
+    )
   },
   'chat external-route remove': async (ctx) => {
-    const answer = requireOk(await call<Answer>(ctx, M.routeRemove, { route_id: getRequiredStringFlag(ctx.flags, 'route') }))
+    const answer = requireOk(
+      await call<Answer>(ctx, M.routeRemove, {
+        route_id: getRequiredStringFlag(ctx.flags, 'route')
+      })
+    )
     print(ctx, answer, 'Route removed; its accepted records are kept (fenced).')
   },
   'chat external-route list': async (ctx) => {
@@ -135,9 +166,15 @@ export const EXTERNAL_INBOX_HANDLERS: Record<string, CommandHandler> = {
     try {
       request = JSON.parse(text)
     } catch {
-      throw new RuntimeClientError('invalid_request', 'The input is not JSON. Nothing was accepted.')
+      throw new RuntimeClientError(
+        'invalid_request',
+        'The input is not JSON. Nothing was accepted.'
+      )
     }
-    const result = await call<ExternalInboxEnqueueResult>(ctx, M.enqueue, { request, key: await readKey(ctx) })
+    const result = await call<ExternalInboxEnqueueResult>(ctx, M.enqueue, {
+      request,
+      key: await readKey(ctx)
+    })
     if (result.status === 'refused') {
       throw new RuntimeClientError(result.code, result.message, {
         retryable: result.retryable,

@@ -201,14 +201,23 @@ export function removeRoute(db: ExternalInboxDb, routeId: string, now: number): 
 }
 
 /** The chat was replaced, cleared or deleted under the route: delivery stops until a rebind. */
-export function fenceRoute(db: ExternalInboxDb, routeId: string, reason: string, now: number): void {
+export function fenceRoute(
+  db: ExternalInboxDb,
+  routeId: string,
+  reason: string,
+  now: number
+): void {
   db.prepare(
     `UPDATE routes SET state = 'fenced', reason = ?, updated_at = ?
      WHERE route_id = ? AND state = 'active'`
   ).run(reason, now, routeId)
 }
 
-export function routeView(db: ExternalInboxDb, route: RouteRow, source: string): ExternalInboxRouteView {
+export function routeView(
+  db: ExternalInboxDb,
+  route: RouteRow,
+  source: string
+): ExternalInboxRouteView {
   const pending = db
     .prepare("SELECT COUNT(*) AS n FROM records WHERE route_id = ? AND state = 'pending'")
     .get(route.route_id) as { n: number }

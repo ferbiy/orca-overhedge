@@ -47,7 +47,7 @@ export const EXTERNAL_INBOX_METHODS = {
 // a control, bidi or newline character into the prompt or a log line.
 const OPAQUE_ID = /^[\x21-\x7E]+$/
 // Bidi controls, C0/C1 controls and line/paragraph separators.
-const UNSAFE_LABEL = new RegExp(String.raw`[\u0000-\u001F\u007F-\u009F‎‏ -‮⁦-⁩]`)
+const UNSAFE_LABEL = new RegExp(String.raw`[\u0000-\u001F\u007F-\u009F\u200E\u200F\u2028-\u202E\u2066-\u2069]`)
 /** Slack's `<seconds>.<fraction>`; sorted exactly as decimal digits, never as a float. */
 export const SLACK_TS = /^(\d{1,12})\.(\d{1,9})$/
 const NAME = /^[a-z0-9][a-z0-9._-]{0,63}$/
@@ -117,7 +117,10 @@ export const externalInboxRequestSchema = lazyZodSchema(() =>
       source: z.enum(EXTERNAL_INBOX_SOURCES),
       route_id: externalInboxNameSchema,
       route_generation: z.number().int().min(1),
-      records: z.array(externalInboxRecordSchema).min(1).max(EXTERNAL_INBOX_LIMITS.maxRecordsPerRequest)
+      records: z
+        .array(externalInboxRecordSchema)
+        .min(1)
+        .max(EXTERNAL_INBOX_LIMITS.maxRecordsPerRequest)
     })
     .strict()
 )
@@ -177,7 +180,13 @@ export type ExternalInboxEnqueueResult =
         disposition: ExternalInboxRecordDisposition
       }[]
     }
-  | { status: 'refused'; code: ExternalInboxRefusalCode; message: string; retryable: boolean; index?: number }
+  | {
+      status: 'refused'
+      code: ExternalInboxRefusalCode
+      message: string
+      retryable: boolean
+      index?: number
+    }
 
 export const EXTERNAL_INBOX_REFUSAL_CODES = [
   'invalid_request',

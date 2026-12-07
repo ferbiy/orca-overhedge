@@ -6,7 +6,12 @@ import { markTurn, type BatchRow, type BatchTurnState } from './external-inbox-b
 import type { ExternalInboxChatPort } from './external-inbox-chat-port'
 
 /** Turn states after which nothing more is read for a batch. */
-export const FINAL_TURN_STATES: readonly BatchTurnState[] = ['turn_finished', 'fenced', 'returned', 'unproven']
+export const FINAL_TURN_STATES: readonly BatchTurnState[] = [
+  'turn_finished',
+  'fenced',
+  'returned',
+  'unproven'
+]
 
 // Reasons that will not change on a later read.
 const FINAL_UNPROVEN = new Set([
@@ -31,15 +36,24 @@ export function turnOfVerdict(
         ? { state: 'queued' }
         : verdict.stage === 'submitted'
           ? { state: 'submitted' }
-          : { state: 'turn_started', ...(verdict.blockedOn ? { reason: `waiting_for_${verdict.blockedOn}` } : {}) }
+          : {
+              state: 'turn_started',
+              ...(verdict.blockedOn ? { reason: `waiting_for_${verdict.blockedOn}` } : {})
+            }
     case 'done':
-      return { state: 'turn_finished', outcome: verdict.outcome, ...(verdict.turn === 'shared' ? { reason: 'shared_turn' } : {}) }
+      return {
+        state: 'turn_finished',
+        outcome: verdict.outcome,
+        ...(verdict.turn === 'shared' ? { reason: 'shared_turn' } : {})
+      }
     case 'fenced':
       return { state: 'fenced', reason: verdict.reason }
     case 'refused':
       return { state: 'returned', reason: verdict.reason }
     case 'unproven':
-      return FINAL_UNPROVEN.has(verdict.reason) ? { state: 'unproven', reason: verdict.reason } : null
+      return FINAL_UNPROVEN.has(verdict.reason)
+        ? { state: 'unproven', reason: verdict.reason }
+        : null
   }
 }
 
@@ -66,11 +80,17 @@ export async function refreshBatchTurn(
   }
   const latest = rows.at(-1)
   return latest
-    ? ((db.prepare('SELECT * FROM batches WHERE batch_id = ?').get(latest.batch_id) as BatchRow | undefined) ?? null)
+    ? ((db.prepare('SELECT * FROM batches WHERE batch_id = ?').get(latest.batch_id) as
+        | BatchRow
+        | undefined) ?? null)
     : null
 }
 
-export async function refreshOne(db: ExternalInboxDb, port: ExternalInboxChatPort, batch: BatchRow): Promise<void> {
+export async function refreshOne(
+  db: ExternalInboxDb,
+  port: ExternalInboxChatPort,
+  batch: BatchRow
+): Promise<void> {
   if (!batch.operation_id) {
     return
   }

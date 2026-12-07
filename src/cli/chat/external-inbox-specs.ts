@@ -12,14 +12,20 @@ export const EXTERNAL_INBOX_COMMAND_SPECS: CommandSpec[] = [
     summary: 'Show the external inbox version, limits and states this host supports',
     usage: 'orca chat external-capabilities [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
-    notes: ['An older host answers incompatible_runtime: a helper must fail closed and keep its outbox.']
+    notes: [
+      'An older host answers incompatible_runtime: a helper must fail closed and keep its outbox.'
+    ]
   },
   {
     path: ['chat', 'external-principal', 'add'],
     summary: 'Add an external inbox principal (an integration) and write its new key to a file',
-    usage: 'orca chat external-principal add --principal <name> [--source slack] --key-file <path> [--json]',
+    usage:
+      'orca chat external-principal add --principal <name> [--source slack] --key-file <path> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'principal', 'source', 'key-file'],
-    notes: ['The key file must not exist; it is created owner-only (0600). The host keeps only the key hash.', HOST_ONLY]
+    notes: [
+      'The key file must not exist; it is created owner-only (0600). The host keeps only the key hash.',
+      HOST_ONLY
+    ]
   },
   {
     path: ['chat', 'external-principal', 'rotate'],
@@ -31,7 +37,8 @@ export const EXTERNAL_INBOX_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['chat', 'external-route', 'add'],
     summary: 'Approve a route: one principal to one native chat on this host',
-    usage: 'orca chat external-route add --route <id> --principal <name> --chat <name|orca_session_id:<id>> [--json]',
+    usage:
+      'orca chat external-route add --route <id> --principal <name> --chat <name|orca_session_id:<id>> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'route', 'principal', 'chat'],
     notes: [
       'The chat is a name its user gave it (exactly, any case) or its orca_session_id address; titles are never used, several matches are refused, and terminals and agents other than Claude and Codex are refused.',
@@ -42,7 +49,8 @@ export const EXTERNAL_INBOX_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['chat', 'external-route', 'rebind'],
     summary: 'Bind a route to a chat again under a new generation',
-    usage: 'orca chat external-route rebind --route <id> --chat <name|orca_session_id:<id>> [--carry] [--json]',
+    usage:
+      'orca chat external-route rebind --route <id> --chat <name|orca_session_id:<id>> [--carry] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'route', 'chat', 'carry'],
     notes: [
       'Input still owed to the old generation stays fenced (kept, not delivered); --carry moves it to the new generation, by your explicit choice.',
@@ -78,7 +86,8 @@ export const EXTERNAL_INBOX_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['chat', 'external-status'],
     summary: 'Show where external inbox records stand',
-    usage: 'orca chat external-status (--receipt <id> | --route <id> --external-id <id>...) --key-file <path> [--json]',
+    usage:
+      'orca chat external-status (--receipt <id> | --route <id> --external-id <id>...) --key-file <path> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'receipt', 'route', 'external-id', 'key-file'],
     repeatableFlags: ['external-id'],
     notes: [
@@ -88,4 +97,6 @@ export const EXTERNAL_INBOX_COMMAND_SPECS: CommandSpec[] = [
   }
 ]
 
-export const EXTERNAL_INBOX_HANDLER_KEYS = EXTERNAL_INBOX_COMMAND_SPECS.map((spec) => spec.path.join(' '))
+export const EXTERNAL_INBOX_HANDLER_KEYS = EXTERNAL_INBOX_COMMAND_SPECS.map((spec) =>
+  spec.path.join(' ')
+)

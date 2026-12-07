@@ -5,14 +5,26 @@ import type { OpenChatRow } from '../../../shared/chat-mentions/open-chat-contra
 import { parseOrcaSessionAddress } from '../../../shared/agent-session/identity/orca-session-address'
 import { EXTERNAL_INBOX_ADAPTERS } from '../../../shared/chat-routing/external-inbox-contract'
 import type { StructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-host'
-import { resolveLineageRunningSession } from '../../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
+import {
+  conversationRecordReader,
+  resolveLineageRunningSession
+} from '../../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
 import type { RouteBinding } from './external-inbox-routes'
 
 export type RouteResolution =
   | { ok: true; binding: RouteBinding }
-  | { ok: false; code: string; message: string; candidates?: { address: string; workspace: string }[] }
+  | {
+      ok: false
+      code: string
+      message: string
+      candidates?: { address: string; workspace: string }[]
+    }
 
-const fail = (code: string, message: string, extra: Partial<RouteResolution> = {}): RouteResolution =>
+const fail = (
+  code: string,
+  message: string,
+  extra: Partial<RouteResolution> = {}
+): RouteResolution =>
   ({ ok: false, code, message: `${message} No route was changed.`, ...extra }) as RouteResolution
 
 function same(a: string | undefined | null, b: string): boolean {
@@ -39,25 +51,41 @@ export async function resolveRouteChat(input: {
     )
   }
   if (matches.length > 1) {
-    return fail('chat_ambiguous', `${matches.length} chats are named "${written}"; none was picked. Use one of these addresses.`, {
-      candidates: matches.map((row) => ({ address: row.address, workspace: row.workspace }))
-    })
+    return fail(
+      'chat_ambiguous',
+      `${matches.length} chats are named "${written}"; none was picked. Use one of these addresses.`,
+      {
+        candidates: matches.map((row) => ({ address: row.address, workspace: row.workspace }))
+      }
+    )
   }
   const chat = matches[0]!
   if (chat.kind !== 'chat') {
-    return fail('terminal_unsupported', `"${written}" is an agent terminal; the external inbox reaches native chats only.`)
+    return fail(
+      'terminal_unsupported',
+      `"${written}" is an agent terminal; the external inbox reaches native chats only.`
+    )
   }
   if (!chat.agent || !(EXTERNAL_INBOX_ADAPTERS as readonly string[]).includes(chat.agent)) {
-    return fail('agent_unsupported', `"${written}" is a ${chat.agent ?? 'unknown'} chat; the external inbox supports ${EXTERNAL_INBOX_ADAPTERS.join(' and ')} chats.`)
+    return fail(
+      'agent_unsupported',
+      `"${written}" is a ${chat.agent ?? 'unknown'} chat; the external inbox supports ${EXTERNAL_INBOX_ADAPTERS.join(' and ')} chats.`
+    )
   }
   const orcaSessionId = parseOrcaSessionAddress(chat.address)
   if (!orcaSessionId || !input.host) {
-    return fail('chat_unavailable', `The native chat host is not ready, so "${written}" cannot be checked.`)
+    return fail(
+      'chat_unavailable',
+      `The native chat host is not ready, so "${written}" cannot be checked.`
+    )
   }
   const store = input.host.deps.store
-  const running = resolveLineageRunningSession(store, orcaSessionId)
+  const running = resolveLineageRunningSession(conversationRecordReader(store), orcaSessionId)
   if (running.kind === 'other-host') {
-    return fail('unsupported_host', `"${written}" runs on another host; a route reaches chats on this host only (phase 1).`)
+    return fail(
+      'unsupported_host',
+      `"${written}" runs on another host; a route reaches chats on this host only (phase 1).`
+    )
   }
   if (running.kind === 'unverifiable') {
     return fail('chat_unavailable', `Orca cannot verify "${written}"'s current conversation.`)

@@ -56,7 +56,9 @@ type RecordRow = {
 function externalIdsOf(db: ExternalInboxDb, recordId: string): string[] {
   return (
     db
-      .prepare('SELECT external_id FROM observations WHERE record_id = ? ORDER BY observed_at, external_id')
+      .prepare(
+        'SELECT external_id FROM observations WHERE record_id = ? ORDER BY observed_at, external_id'
+      )
       .all(recordId) as { external_id: string }[]
   ).map((row) => row.external_id)
 }
@@ -98,7 +100,10 @@ export function openBatch(db: ExternalInboxDb, routeId: string): BatchRow | null
 }
 
 export function readBatch(db: ExternalInboxDb, batchId: string): BatchRow | null {
-  return (db.prepare('SELECT * FROM batches WHERE batch_id = ?').get(batchId) as BatchRow | undefined) ?? null
+  return (
+    (db.prepare('SELECT * FROM batches WHERE batch_id = ?').get(batchId) as BatchRow | undefined) ??
+    null
+  )
 }
 
 /** Seals the route's eligible pending records into one batch, or null when there are none. */
@@ -117,11 +122,16 @@ export function sealBatch(
       )
       .all(route.route_id, route.generation) as RecordRow[]
     if (rows.length === 0) {
-      db.prepare('UPDATE routes SET window_started_at = NULL WHERE route_id = ?').run(route.route_id)
+      db.prepare('UPDATE routes SET window_started_at = NULL WHERE route_id = ?').run(
+        route.route_id
+      )
       return null
     }
     // Which records: queue order within the budget. How they read: Slack order.
-    const taken = takeBatchWithinBudget(rows.map((row) => renderRecordOf(db, row)), input.budgetBytes)
+    const taken = takeBatchWithinBudget(
+      rows.map((row) => renderRecordOf(db, row)),
+      input.budgetBytes
+    )
     const ordered = [...taken].sort(compareExternalRecords)
     const batchId = newBatchId()
     const batchSeq = route.next_batch_seq
@@ -138,8 +148,20 @@ export function sealBatch(
     db.prepare(
       `INSERT INTO batches (batch_id, route_id, batch_seq, generation, session_id, epoch, prompt,
         record_count, state, sealed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'sealed', ?)`
-    ).run(batchId, route.route_id, batchSeq, route.generation, route.session_id, input.epoch, prompt, taken.length, input.now)
-    const mark = db.prepare("UPDATE records SET state = 'batched', batch_id = ? WHERE record_id = ? AND state = 'pending'")
+    ).run(
+      batchId,
+      route.route_id,
+      batchSeq,
+      route.generation,
+      route.session_id,
+      input.epoch,
+      prompt,
+      taken.length,
+      input.now
+    )
+    const mark = db.prepare(
+      "UPDATE records SET state = 'batched', batch_id = ? WHERE record_id = ? AND state = 'pending'"
+    )
     for (const record of taken) {
       mark.run(batchId, record.record_id)
     }
@@ -176,13 +198,23 @@ export function markAdmitted(
 }
 
 /** Refused before admission: kept as sealed, retried after a backoff under a new operation id. */
-export function markRefused(db: ExternalInboxDb, batchId: string, reason: string, retryAt: number): void {
+export function markRefused(
+  db: ExternalInboxDb,
+  batchId: string,
+  reason: string,
+  retryAt: number
+): void {
   db.prepare(
     "UPDATE batches SET state = 'refused', reason = ?, next_attempt_at = ? WHERE batch_id = ?"
   ).run(reason, retryAt, batchId)
 }
 
-export function markUnknown(db: ExternalInboxDb, batchId: string, reason: string, retryAt: number): void {
+export function markUnknown(
+  db: ExternalInboxDb,
+  batchId: string,
+  reason: string,
+  retryAt: number
+): void {
   db.prepare(
     "UPDATE batches SET state = 'unknown', reason = ?, next_attempt_at = ? WHERE batch_id = ?"
   ).run(reason, retryAt, batchId)
@@ -190,10 +222,20 @@ export function markUnknown(db: ExternalInboxDb, batchId: string, reason: string
 
 /** Its chat changed before the batch was admitted: the batch is kept as evidence, its records are
  *  fenced (an owner's rebind with carry may send them again in a new batch). */
-export function markFencedBeforeAdmission(db: ExternalInboxDb, batchId: string, reason: string): void {
+export function markFencedBeforeAdmission(
+  db: ExternalInboxDb,
+  batchId: string,
+  reason: string
+): void {
   inTransaction(db, () => {
-    db.prepare("UPDATE batches SET state = 'fenced', reason = ? WHERE batch_id = ?").run(reason, batchId)
-    db.prepare("UPDATE records SET state = 'fenced', reason = ? WHERE batch_id = ?").run(reason, batchId)
+    db.prepare("UPDATE batches SET state = 'fenced', reason = ? WHERE batch_id = ?").run(
+      reason,
+      batchId
+    )
+    db.prepare("UPDATE records SET state = 'fenced', reason = ? WHERE batch_id = ?").run(
+      reason,
+      batchId
+    )
   })
 }
 
@@ -202,8 +244,13 @@ export function markFencedBeforeAdmission(db: ExternalInboxDb, batchId: string, 
 export function releaseBatchRecords(db: ExternalInboxDb, batchId: string, reason: string): void {
   inTransaction(db, () => {
     const batch = readBatch(db, batchId)
-    db.prepare("UPDATE batches SET state = 'fenced', reason = ? WHERE batch_id = ?").run(reason, batchId)
-    db.prepare("UPDATE records SET state = 'pending', batch_id = NULL WHERE batch_id = ? AND state = 'batched'").run(batchId)
+    db.prepare("UPDATE batches SET state = 'fenced', reason = ? WHERE batch_id = ?").run(
+      reason,
+      batchId
+    )
+    db.prepare(
+      "UPDATE records SET state = 'pending', batch_id = NULL WHERE batch_id = ? AND state = 'batched'"
+    ).run(batchId)
     if (batch) {
       db.prepare(
         'UPDATE routes SET window_started_at = COALESCE(window_started_at, ?) WHERE route_id = ?'
@@ -217,12 +264,9 @@ export function markTurn(
   batchId: string,
   turn: { state: BatchTurnState; outcome?: string; reason?: string | null }
 ): void {
-  db.prepare('UPDATE batches SET turn_state = ?, turn_outcome = ?, reason = ? WHERE batch_id = ?').run(
-    turn.state,
-    turn.outcome ?? null,
-    turn.reason ?? null,
-    batchId
-  )
+  db.prepare(
+    'UPDATE batches SET turn_state = ?, turn_outcome = ?, reason = ? WHERE batch_id = ?'
+  ).run(turn.state, turn.outcome ?? null, turn.reason ?? null, batchId)
 }
 
 export function routesWithWork(db: ExternalInboxDb): RouteRow[] {

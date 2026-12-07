@@ -40,12 +40,21 @@ export function refusal(
 }
 
 /** A record's fields apart from its text, as stored beside it. */
-export type StoredRecordMeta = Omit<ExternalInboxRecordInput, 'text' | 'external_id' | 'source_event_id'> & {
+export type StoredRecordMeta = Omit<
+  ExternalInboxRecordInput,
+  'text' | 'external_id' | 'source_event_id'
+> & {
   event: 'message' | 'edit' | 'delete'
 }
 
 type Planned =
-  | { kind: 'new'; index: number; record: ExternalInboxRecordInput; payloadFp: string; contentFp: string }
+  | {
+      kind: 'new'
+      index: number
+      record: ExternalInboxRecordInput
+      payloadFp: string
+      contentFp: string
+    }
   | { kind: 'seen'; index: number; externalId: string; recordId: string; disposition: 'duplicate' }
   | {
       kind: 'alias'
@@ -94,7 +103,11 @@ function plan(
     const earlier = inRequest.get(record.external_id)
     if (earlier !== undefined) {
       if (earlier !== payloadFp) {
-        return refusal('external_id_conflict', `Record ${index} reuses external_id ${record.external_id} with other content in this request.`, { index })
+        return refusal(
+          'external_id_conflict',
+          `Record ${index} reuses external_id ${record.external_id} with other content in this request.`,
+          { index }
+        )
       }
       continue
     }
@@ -104,24 +117,45 @@ function plan(
       | undefined
     if (seen) {
       if (seen.payload_fp !== payloadFp) {
-        return refusal('external_id_conflict', `external_id ${record.external_id} was accepted before with other content.`, { index })
+        return refusal(
+          'external_id_conflict',
+          `external_id ${record.external_id} was accepted before with other content.`,
+          { index }
+        )
       }
-      planned.push({ kind: 'seen', index, externalId: record.external_id, recordId: seen.record_id, disposition: 'duplicate' })
+      planned.push({
+        kind: 'seen',
+        index,
+        externalId: record.external_id,
+        recordId: seen.record_id,
+        disposition: 'duplicate'
+      })
       continue
     }
-    const version = versionLookup.get(route.principal, source, route.route_id, record.message_version_id) as
-      | { record_id: string; content_fp: string }
-      | undefined
+    const version = versionLookup.get(
+      route.principal,
+      source,
+      route.route_id,
+      record.message_version_id
+    ) as { record_id: string; content_fp: string } | undefined
     const versionInRequest = versionsInRequest.get(record.message_version_id)
     if (version || versionInRequest !== undefined) {
       if ((version?.content_fp ?? versionInRequest) !== contentFp) {
-        return refusal('message_version_conflict', `message_version_id ${record.message_version_id} was accepted with other content.`, { index })
+        return refusal(
+          'message_version_conflict',
+          `message_version_id ${record.message_version_id} was accepted with other content.`,
+          { index }
+        )
       }
       planned.push({ kind: 'alias', index, record, payloadFp, recordId: version?.record_id ?? '' })
       continue
     }
     if (!fitsOnePrompt(record)) {
-      return refusal('invalid_request', `Record ${index} is too large for one chat prompt once escaped.`, { index })
+      return refusal(
+        'invalid_request',
+        `Record ${index} is too large for one chat prompt once escaped.`,
+        { index }
+      )
     }
     versionsInRequest.set(record.message_version_id, contentFp)
     planned.push({ kind: 'new', index, record, payloadFp, contentFp })
@@ -129,7 +163,11 @@ function plan(
   return planned
 }
 
-function backpressure(db: ExternalInboxDb, routeId: string, adding: readonly Planned[]): Refused | null {
+function backpressure(
+  db: ExternalInboxDb,
+  routeId: string,
+  adding: readonly Planned[]
+): Refused | null {
   const newOnes = adding.filter((entry) => entry.kind === 'new')
   if (newOnes.length === 0) {
     return null
@@ -144,7 +182,11 @@ function backpressure(db: ExternalInboxDb, routeId: string, adding: readonly Pla
     Number(row.n) + newOnes.length > EXTERNAL_INBOX_LIMITS.maxPendingRecordsPerRoute ||
     Number(row.bytes) + bytes > EXTERNAL_INBOX_LIMITS.maxPendingBytesPerRoute
   ) {
-    return refusal('backpressure', `Route ${routeId} holds too much undelivered input; retry later.`, { retryable: true })
+    return refusal(
+      'backpressure',
+      `Route ${routeId} holds too much undelivered input; retry later.`,
+      { retryable: true }
+    )
   }
   return null
 }
@@ -166,10 +208,16 @@ export function enqueueExternalRecords(
     }
     if (route.state === 'fenced') {
       // Its chat was replaced, cleared or deleted: only the owner's rebind (a new generation) reopens it.
-      return refusal('route_fenced', `Route ${request.route_id} is fenced (${route.reason ?? 'chat changed'}); the owner must rebind it.`)
+      return refusal(
+        'route_fenced',
+        `Route ${request.route_id} is fenced (${route.reason ?? 'chat changed'}); the owner must rebind it.`
+      )
     }
     if (route.generation !== request.route_generation) {
-      return refusal('stale_generation', `Route ${request.route_id} is at generation ${route.generation}, not ${request.route_generation}.`)
+      return refusal(
+        'stale_generation',
+        `Route ${request.route_id} is at generation ${route.generation}, not ${request.route_generation}.`
+      )
     }
     const receiptId = receiptIdOf({
       principal: input.principal,
@@ -181,11 +229,14 @@ export function enqueueExternalRecords(
         payloadFp: payloadFingerprint(record)
       }))
     })
-    const stored = db.prepare('SELECT result_json FROM receipts WHERE receipt_id = ?').get(receiptId) as
-      | { result_json: string }
-      | undefined
+    const stored = db
+      .prepare('SELECT result_json FROM receipts WHERE receipt_id = ?')
+      .get(receiptId) as { result_json: string } | undefined
     if (stored) {
-      return { ...(JSON.parse(stored.result_json) as ExternalInboxEnqueueResult), replayed: true } as ExternalInboxEnqueueResult
+      return {
+        ...(JSON.parse(stored.result_json) as ExternalInboxEnqueueResult),
+        replayed: true
+      } as ExternalInboxEnqueueResult
     }
     const planned = plan(db, route, request.source, request.records)
     if (!Array.isArray(planned)) {
@@ -230,7 +281,12 @@ function commit(
   for (const entry of planned) {
     if (entry.kind === 'seen') {
       const row = seqOf.get(entry.recordId) as { seq: number }
-      out.push({ external_id: entry.externalId, record_id: entry.recordId, seq: Number(row.seq), disposition: 'duplicate' })
+      out.push({
+        external_id: entry.externalId,
+        record_id: entry.recordId,
+        seq: Number(row.seq),
+        disposition: 'duplicate'
+      })
       continue
     }
     let recordId: string
@@ -263,9 +319,23 @@ function commit(
       recordId = entry.recordId || versionIds.get(entry.record.message_version_id)!
       disposition = 'alias'
     }
-    observe.run(route.principal, source, route.route_id, entry.record.external_id, recordId, entry.payloadFp, entry.record.source_event_id ?? null, now)
+    observe.run(
+      route.principal,
+      source,
+      route.route_id,
+      entry.record.external_id,
+      recordId,
+      entry.payloadFp,
+      entry.record.source_event_id ?? null,
+      now
+    )
     const row = seqOf.get(recordId) as { seq: number }
-    out.push({ external_id: entry.record.external_id, record_id: recordId, seq: Number(row.seq), disposition })
+    out.push({
+      external_id: entry.record.external_id,
+      record_id: recordId,
+      seq: Number(row.seq),
+      disposition
+    })
   }
   if (added > 0) {
     // The window starts with the first pending record and is never moved by later ones.

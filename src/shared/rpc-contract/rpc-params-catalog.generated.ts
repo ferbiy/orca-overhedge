@@ -463,6 +463,17 @@ import {
   TypeParams
 } from './emulator/emulator-params'
 import {
+  ExternalInboxCapabilitiesParams,
+  ExternalInboxEnqueueParams,
+  ExternalInboxPrincipalAddParams,
+  ExternalInboxPrincipalRotateParams,
+  ExternalInboxRouteAddParams,
+  ExternalInboxRouteListParams,
+  ExternalInboxRouteRebindParams,
+  ExternalInboxRouteRemoveParams,
+  ExternalInboxStatusParams
+} from './external-inbox-params'
+import {
   FileCommitUpload,
   FileCopy,
   FileDelete,
@@ -1745,6 +1756,15 @@ export const RPC_PARAMS_BY_METHOD = {
   'emulator.type': TypeParams,
   'emulator.unregisterActive': EmulatorUnregisterActiveParams,
   'environment.doctor': EnvironmentDoctorParams,
+  'externalInbox.capabilities': ExternalInboxCapabilitiesParams,
+  'externalInbox.enqueue': ExternalInboxEnqueueParams,
+  'externalInbox.principalAdd': ExternalInboxPrincipalAddParams,
+  'externalInbox.principalRotate': ExternalInboxPrincipalRotateParams,
+  'externalInbox.routeAdd': ExternalInboxRouteAddParams,
+  'externalInbox.routeList': ExternalInboxRouteListParams,
+  'externalInbox.routeRebind': ExternalInboxRouteRebindParams,
+  'externalInbox.routeRemove': ExternalInboxRouteRemoveParams,
+  'externalInbox.status': ExternalInboxStatusParams,
   'files.browseServerDir': ServerDirectoryBrowse,
   'files.commitUpload': FileCommitUpload,
   'files.copy': FileCopy,

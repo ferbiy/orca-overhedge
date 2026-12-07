@@ -10,16 +10,15 @@ import {
   onStructuredAgentSessionHostChanged
 } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-host'
-import { resolveLineageRunningSession } from '../../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
+import {
+  conversationRecordReader,
+  resolveLineageRunningSession
+} from '../../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
 import { readStructuredMailAdmitFacts } from '../../runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host'
 import { mintAgentSessionOperationId } from '../../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
 import { sendAgentTurn } from '../../runtime/orchestration/turn-delivery/send-agent-turn'
 import { readAgentSendVerdict } from '../../runtime/agent-conversations/agent-conversation-wait-verdict'
-import type {
-  BatchTarget,
-  ExternalInboxChatPort,
-  Readiness
-} from './external-inbox-chat-port'
+import type { BatchTarget, ExternalInboxChatPort, Readiness } from './external-inbox-chat-port'
 
 /** Scopes the chat's operation ledger to one route, so its sends never spend another sender's budget. */
 export function externalInboxCallerKey(routeId: string): string {
@@ -80,7 +79,7 @@ export function createExternalInboxHostPort(source: HostSource): ExternalInboxCh
       if (!store.getRecord(route.sessionId) && !store.getRecord(route.orcaSessionId)) {
         return { kind: 'fenced', reason: 'chat_deleted' }
       }
-      const running = resolveLineageRunningSession(store, route.orcaSessionId)
+      const running = resolveLineageRunningSession(conversationRecordReader(store), route.orcaSessionId)
       if (running.kind === 'unverifiable') {
         return { kind: 'unavailable', reason: 'lineage_unverifiable' }
       }
@@ -125,7 +124,9 @@ export function createExternalInboxHostPort(source: HostSource): ExternalInboxCh
       }
       const host = source.host()
       try {
-        const pauses = host ? await (await host.conversation(sessionId)).journal.queuedMessages.pauses() : []
+        const pauses = host
+          ? await (await host.conversation(sessionId)).journal.queuedMessages.pauses()
+          : []
         // A person's Stop holds automatic input until they send again; Orca never lifts it here.
         if (pauses.some((pause) => pause.reason === 'stopped')) {
           return { kind: 'held', reason: 'stopped_by_person' }
@@ -193,7 +194,11 @@ export function createExternalInboxHostPort(source: HostSource): ExternalInboxCh
         // The chat admitted it and its agent then refused it: kept as admitted, its verdict says so.
         return { kind: 'admitted', queued: false, commandFp: outcome.commandFingerprint }
       }
-      return { kind: 'admitted', queued: outcome.kind === 'queued', commandFp: outcome.commandFingerprint }
+      return {
+        kind: 'admitted',
+        queued: outcome.kind === 'queued',
+        commandFp: outcome.commandFingerprint
+      }
     },
 
     async verdict(target) {

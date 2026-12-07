@@ -60,7 +60,9 @@ export function installExternalInbox(owner: InboxRuntime): { dispose(): void } {
     try {
       getExternalInboxService({ create: false })
     } catch (error) {
-      log(`[overhedge:external-inbox] could not reopen the inbox: ${error instanceof Error ? error.name : 'unknown'}`)
+      log(
+        `[overhedge:external-inbox] could not reopen the inbox: ${error instanceof Error ? error.name : 'unknown'}`
+      )
     }
   }, 1_000)
   timer.unref?.()

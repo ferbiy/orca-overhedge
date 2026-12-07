@@ -89,7 +89,11 @@ export class ExternalInboxService {
     rotatePrincipalKey(this.db, input, this.now())
   }
 
-  addRoute(input: { routeId: string; principal: string; binding: RouteBinding }): ExternalInboxRouteView {
+  addRoute(input: {
+    routeId: string
+    principal: string
+    binding: RouteBinding
+  }): ExternalInboxRouteView {
     const route = addRoute(this.db, input, this.now())
     return this.view(route.route_id)
   }
@@ -144,9 +148,17 @@ export class ExternalInboxService {
     }
     let result: ExternalInboxEnqueueResult
     try {
-      result = enqueueExternalRecords(this.db, { principal: auth.principal.principal, request: input.request }, this.now())
+      result = enqueueExternalRecords(
+        this.db,
+        { principal: auth.principal.principal, request: input.request },
+        this.now()
+      )
     } catch {
-      return refusal('storage_unavailable', 'The inbox could not commit the records (storage error); retry later.', { retryable: true })
+      return refusal(
+        'storage_unavailable',
+        'The inbox could not commit the records (storage error); retry later.',
+        { retryable: true }
+      )
     }
     if (result.status === 'accepted' && !result.replayed) {
       this.delivery.kick()
@@ -163,9 +175,11 @@ export class ExternalInboxService {
     const routeId =
       input.routeId ??
       (input.receiptId
-        ? (this.db.prepare('SELECT route_id FROM receipts WHERE receipt_id = ?').get(input.receiptId) as
-            | { route_id: string }
-            | undefined)?.route_id
+        ? (
+            this.db
+              .prepare('SELECT route_id FROM receipts WHERE receipt_id = ?')
+              .get(input.receiptId) as { route_id: string } | undefined
+          )?.route_id
         : undefined)
     const auth = routeId ? this.authenticate(routeId, input.key) : null
     if (!auth || auth === 'source_mismatch') {

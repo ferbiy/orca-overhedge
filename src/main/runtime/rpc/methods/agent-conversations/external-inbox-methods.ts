@@ -32,15 +32,22 @@ type Failure = { ok: false; code: string; message: string; candidates?: unknown 
 
 /** This host's owner (its desktop or its own CLI), never a paired device, a teammate, a phone or
  *  an agent's session. Same-user processes are not told apart: see the limits in OVERHEDGE.md. */
-export function externalInboxCallerRefusal(ctx: Pick<RpcContext, 'callerScope' | 'caller' | 'orchestrationCaller'>): Failure | null {
+export function externalInboxCallerRefusal(
+  ctx: Pick<RpcContext, 'callerScope' | 'caller' | 'orchestrationCaller'>
+): Failure | null {
   if (ctx.callerScope && ctx.callerScope.kind !== 'owner') {
-    return { ok: false, code: 'caller_refused', message: 'Only this host itself may use the external inbox.' }
+    return {
+      ok: false,
+      code: 'caller_refused',
+      message: 'Only this host itself may use the external inbox.'
+    }
   }
   if (ctx.caller?.kind === 'paired-device' || ctx.orchestrationCaller !== undefined) {
     return {
       ok: false,
       code: 'caller_refused',
-      message: 'The external inbox refuses calls from paired devices and from agent sessions; run it as the host user outside Orca chats.'
+      message:
+        'The external inbox refuses calls from paired devices and from agent sessions; run it as the host user outside Orca chats.'
     }
   }
   return null
@@ -94,7 +101,11 @@ export const EXTERNAL_INBOX_RPC_METHODS = [
     params: ExternalInboxPrincipalAddParams,
     handler: (params, ctx) =>
       admin(ctx, () => {
-        service().addPrincipal({ principal: params.principal, source: params.source, keyHash: params.key_hash })
+        service().addPrincipal({
+          principal: params.principal,
+          source: params.source,
+          keyHash: params.key_hash
+        })
         return { ok: true as const, principal: params.principal, source: params.source }
       })
   }),
@@ -118,7 +129,11 @@ export const EXTERNAL_INBOX_RPC_METHODS = [
         if (!resolved.ok) {
           return resolved
         }
-        const route = service().addRoute({ routeId: params.route_id, principal: params.principal, binding: resolved.binding })
+        const route = service().addRoute({
+          routeId: params.route_id,
+          principal: params.principal,
+          binding: resolved.binding
+        })
         return { ok: true as const, route }
       })
   }),
@@ -132,7 +147,11 @@ export const EXTERNAL_INBOX_RPC_METHODS = [
         if (!resolved.ok) {
           return resolved
         }
-        const rebound = service().rebindRoute({ routeId: params.route_id, binding: resolved.binding, carry: params.carry === true })
+        const rebound = service().rebindRoute({
+          routeId: params.route_id,
+          binding: resolved.binding,
+          carry: params.carry === true
+        })
         return { ok: true as const, ...rebound }
       })
   }),
@@ -140,14 +159,18 @@ export const EXTERNAL_INBOX_RPC_METHODS = [
     name: M.routeRemove,
     ...base,
     params: ExternalInboxRouteRemoveParams,
-    handler: (params, ctx) => admin(ctx, () => ({ ok: true as const, route: service().removeRoute(params.route_id) }))
+    handler: (params, ctx) =>
+      admin(ctx, () => ({ ok: true as const, route: service().removeRoute(params.route_id) }))
   }),
   defineMethod({
     name: M.routeList,
     ...base,
     params: ExternalInboxRouteListParams,
     handler: (_params, ctx) =>
-      admin(ctx, () => ({ ok: true as const, routes: getExternalInboxService({ create: false })?.listRoutes() ?? [] }))
+      admin(ctx, () => ({
+        ok: true as const,
+        routes: getExternalInboxService({ create: false })?.listRoutes() ?? []
+      }))
   }),
   defineMethod({
     name: M.enqueue,
@@ -161,8 +184,15 @@ export const EXTERNAL_INBOX_RPC_METHODS = [
       const parsed = externalInboxRequestSchema.safeParse(params.request)
       if (!parsed.success) {
         const issue = parsed.error.issues[0]
-        const index = issue?.path[0] === 'records' && typeof issue.path[1] === 'number' ? issue.path[1] : undefined
-        return refusal('invalid_request', `The request does not match version 1 (${issue?.path.join('.') || 'request'}: ${issue?.message ?? 'invalid'}).`, index !== undefined ? { index } : {})
+        const index =
+          issue?.path[0] === 'records' && typeof issue.path[1] === 'number'
+            ? issue.path[1]
+            : undefined
+        return refusal(
+          'invalid_request',
+          `The request does not match version 1 (${issue?.path.join('.') || 'request'}: ${issue?.message ?? 'invalid'}).`,
+          index !== undefined ? { index } : {}
+        )
       }
       const inbox = getExternalInboxService({ create: false })
       if (!inbox) {
@@ -188,7 +218,11 @@ export const EXTERNAL_INBOX_RPC_METHODS = [
       })
       return status
         ? { ok: true as const, ...status }
-        : { ok: false as const, code: 'unauthorized', message: 'This key does not open that route.' }
+        : {
+            ok: false as const,
+            code: 'unauthorized',
+            message: 'This key does not open that route.'
+          }
     }
   })
 ]
