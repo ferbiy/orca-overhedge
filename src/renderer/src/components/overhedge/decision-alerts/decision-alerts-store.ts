@@ -75,6 +75,20 @@ export function useDecisionCount(sessionId: string | null): number {
   return useSyncExternalStore(subscribe, () => (sessionId ? readDecisionCount(sessionId) : 0))
 }
 
+/** How many decisions a set of chats waits on in all (a collapsed workspace card's pill). */
+export function useDecisionTotal(sessionIds: readonly string[]): number {
+  const subscribe = useCallback(
+    (listener: () => void) => {
+      const stops = sessionIds.map((sessionId) => subscribeDecisionCount(sessionId, listener))
+      return () => stops.forEach((stop) => stop())
+    },
+    [sessionIds]
+  )
+  return useSyncExternalStore(subscribe, () =>
+    sessionIds.reduce((total, sessionId) => total + readDecisionCount(sessionId), 0)
+  )
+}
+
 export function resetDecisionAlertsStoreForTests(): void {
   hostOpen.clear()
   localCount.clear()

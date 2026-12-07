@@ -1421,7 +1421,9 @@ sound, and chats with open decisions standing out in the sidebar; design and cho
   host caches the answer per chat by journal cursor and pending sends, so a chat that has not moved
   is not read again.
 - **Kept current in the window** (`OverhedgeDecisionAlertsBridge`, mounted beside upstream's
-  attention bridge): per chat tab, one read when it appears, then a read after every turn its host
+  attention bridge): every chat the sidebar lists, the same list upstream's status and attention
+  bridges follow: each chat tab in every workspace (this Mac and paired servers, focused or not)
+  plus a bot's thread and run sessions that have no tab yet. Per chat, one read when it appears, then a read after every turn its host
   finishes (upstream's turn-completion feed) and whenever its status or newest prompt changes
   (upstream's status feed: the person answered, from any window or the phone). Reads of one chat
   never overlap. An open chat's composer publishes its own live count, which wins while it is
@@ -1451,7 +1453,9 @@ sound, and chats with open decisions standing out in the sidebar; design and cho
   `--status-warning-background` / `--status-warning`, drawn as box-shadows so the row's own hover
   and selected backgrounds stay underneath). Compact rows (default) and full rows. It clears when
   every decision is answered or asked again, and stays hidden for a server whose Orca predates the
-  read (`method_not_found`, remembered per host). No Dock bounce or count (founder's E).
+  read (`method_not_found`, remembered per host). A collapsed workspace card's agent pill shows a
+  warning dot while any chat under it (workers included) waits for a decision
+  (`OverhedgeDecisionPillDot.tsx`). No Dock bounce or count (founder's E).
 
 **Files.** `src/shared/rpc-contract/overhedge-open-decisions-params.ts`,
 `src/shared/overhedge-decisions/decision-words.ts`, `decision-notification-settings.ts` (+ test:
@@ -1463,8 +1467,9 @@ seed, dedupe, restart, clear on answer, remote target, old server, no overlap, c
 `decision-alerts-seen.ts`, `decision-alerts-read.ts` (+ test: remote target, method_not_found),
 `decision-alerts-client.ts`, `decision-alerts-store.ts`, `decision-alerts-notify.ts`,
 `decision-alerts-click.ts` (+ test), `decision-sound.ts`, `use-local-decision-count.ts`,
-`OverhedgeDecisionAlertsBridge.tsx`, `OverhedgeDecisionRowBadge.tsx`, `OverhedgeDecisionSettings.tsx`,
-`OverhedgeDecisionAlerts.test.tsx` (settings toggles, the badge), fixtures
+`OverhedgeDecisionAlertsBridge.tsx`, `OverhedgeDecisionRowBadge.tsx`, `OverhedgeDecisionPillDot.tsx`,
+`OverhedgeDecisionSettings.tsx`, `OverhedgeDecisionAlerts.test.tsx` (settings toggles, the badge, the
+pill dot), fixtures `OverhedgeDecisionPill.fixture.tsx` (collapsed pill with and without the dot),
 `OverhedgeDecisionAlertsSidebar.fixture.tsx` (compact and full rows: plain, selected, hovered, with
 and without decisions, 240 and 420px) and `OverhedgeDecisionSettings.fixture.tsx` (defaults, own
 file + Only decisions, alerts off, the sound menu). `OverhedgeDecisionComposer.tsx` (fork file)
@@ -1484,6 +1489,10 @@ Upstream files touched:
 - `src/renderer/src/components/settings/notifications/NotificationsPane.tsx`: import + the section (5).
 - `src/renderer/src/components/sidebar/workspace-card/activity/worktree-card-compact-agent-row.tsx`:
   import (4) + the badge in `rowBadges` + the tint class (6 in all).
+- `src/renderer/src/components/sidebar/workspace-card/activity/worktree-card-compact-agents.tsx`:
+  an `overhedgeDecisionDot` prop on the pill, rendered while collapsed (3).
+- `src/renderer/src/components/sidebar/workspace-card/activity/worktree-card-agent-keyed-summary.tsx`:
+  import + the dot passed to the pill (2).
 - `src/renderer/src/components/dashboard/DashboardAgentRow.tsx`: import (4) + the badge in both
   title layouts + the tint class (7 in all).
 - `src/main/runtime/rpc/callers/teammate-method-classes.json` (the two methods classified),
@@ -1492,10 +1501,9 @@ Upstream files touched:
 
 **Limits.** Not verified on a real Mac: the banner, its click, the macOS permission and the sound
 (fixtures, unit tests and the server build only). Phones are not sent decision alerts (the desktop
-sends them with `mobileDeliveredByHost`; a server's own phone pushes are unchanged). Chats are
-tracked while they have a tab in this window; a chat with no tab (a bot's background thread) has no
-badge or decision alert. A decision that arrives while the window is closed is counted on the
-sidebar after the start but not announced. The collapsed worktree pill shows no decision mark.
+sends them with `mobileDeliveredByHost`; a server's own phone pushes are unchanged). A decision
+that arrives while the window is closed is counted on the sidebar after the start but not
+announced.
 
 ## Stats & Usage: period, all computers, accounts (branch `overhedge/stats-usage`)
 
