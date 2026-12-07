@@ -3,7 +3,6 @@
 // the open chat's answers panel uses (decision-session.ts). The sidebar and the decision alerts call
 // it for chats that are not open. See OVERHEDGE.md, "Decision alerts".
 import { defineMethod } from '../runtime/rpc/core'
-import { DECISION_SOUND_METHODS } from './decision-sound-rpc'
 import { requireInstalledStructuredHost } from '../runtime/rpc/methods/structured-sessions/creation/structured-agent-session-gate'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { AgentSessionJournalReads } from '../native-chat/agent-session-journal/journal-reads'
@@ -98,6 +97,5 @@ export const OPEN_DECISIONS_METHODS = [
         await requireInstalledStructuredHost(ctx, params.sessionId, true),
         params.sessionId
       )
-  }),
-  ...DECISION_SOUND_METHODS
+  })
 ]
