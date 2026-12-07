@@ -137,7 +137,10 @@ const CALLS: [string, (query: ClaudeKeptAgentQuery) => Promise<unknown>][] = [
   ['rename_session', (q) => q.renameSession('Title', 'sess-1')],
   ['set_prompt_suggestions_paused', (q) => q.setPromptSuggestionsPaused(true)],
   ['get_settings', (q) => q.getSettings()],
-  ['cancel_async_message', (q) => q.cancelAsyncMessage('uuid-1')]
+  ['cancel_async_message', (q) => q.cancelAsyncMessage('uuid-1')],
+  // overhedge: /rc on a kept agent
+  ['remote_control on', (q) => q.enableRemoteControl(true, 'phone')],
+  ['remote_control off', (q) => q.enableRemoteControl(false)]
 ]
 
 describe('kept Claude agent wire contract (pinned SDK)', () => {

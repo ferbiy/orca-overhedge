@@ -28,6 +28,7 @@ import { deletedCoordinatorChat } from '../../../rpc/methods/orchestration/messa
 import { settleRemovedPairedServer, settleRepairedServer } from './paired-server-changes'
 import * as asksLoop from '../paired-server-asks/paired-server-asks-loop'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
+import * as overhedge from '../../../../chat-routing/peer-mail-relay-hooks'
 
 // Under the relay edge's idle cutoff, so an idle pull ends by itself instead of being dropped.
 const PULL_WAIT_MS = 20_000
@@ -218,7 +219,7 @@ export class PeerMailRelay {
         {
           waitMs,
           ...(holdBack.length > 0 ? { holdBack } : {}),
-          ...asksLoop.pairedServerPullParams(this.runtime, loop.db, loop.asks)
+          ...overhedge.pairedServerPullParams(this.runtime, loop.db, loop.asks)
         },
         PULL_TIMEOUT_MS,
         undefined,
@@ -261,9 +262,10 @@ export class PeerMailRelay {
       }
       onlyHeldBack = false
       try {
-        const stored = (await asksLoop.importAsk(this.runtime, loop.db, loop.asks, item))
-          ? undefined
-          : await this.importItem(loop.db, environmentId, item)
+        // Overhedge: hub relay asks and replies first (OVERHEDGE.md, "... and hub relay").
+        const stored = await overhedge.importPulled(this.runtime, loop, environmentId, item, () =>
+          this.importItem(loop.db, environmentId, item)
+        )
         // Wake before the ack: a replay after a failed ack finds the row stored and stays quiet.
         if (stored?.type === 'escalation') {
           this.runtime.notifyCommittedEscalation(stored.to, item.messageId)

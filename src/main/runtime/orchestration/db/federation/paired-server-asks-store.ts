@@ -6,6 +6,7 @@
 // A server is known by its host key's fingerprint, which outlives a re-pair and no other server can
 // claim; `environment_id` is only the pairing to reach it by, rewritten when it answers under another.
 import type { OrchestrationDb } from '../orchestration-db'
+import { OVERHEDGE_STORE_SLOTS as oh } from '../../../../chat-routing/overhedge-chat-grants-sql'
 
 export const PAIRED_SERVER_ASKS_SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS paired_server_introductions (
@@ -61,7 +62,7 @@ CREATE TABLE IF NOT EXISTS paired_server_access_migration (
   id                      INTEGER PRIMARY KEY CHECK(id = 1),
   migrated_at             TEXT NOT NULL DEFAULT (datetime('now'))
 );
-`
+${oh.schema}`
 
 export type PairedServerAskRow = {
   message_id: string
@@ -75,7 +76,7 @@ export type PairedServerAskRow = {
   created_at: string
 }
 
-const ROUTED_TABLES = ['paired_server_access', 'paired_server_asks'] as const
+const ROUTED_TABLES = ['paired_server_access', 'paired_server_asks', ...oh.routedTables] as const
 
 export type PairedServerAccessState = 'allowed' | 'dismissed'
 
@@ -277,7 +278,7 @@ export function recordAnnouncedPairing(
 
 /** Servers this computer has a reason to pull asks from: something routed by them, or a reply owed. */
 export const PAIRED_SERVER_ASK_ENVIRONMENTS_SQL = `
-SELECT environment_id FROM paired_server_access WHERE state = 'allowed'
+SELECT environment_id FROM paired_server_access WHERE state = 'allowed'${oh.environments}
 UNION SELECT environment_id FROM paired_server_asks
 UNION SELECT c.environment_id FROM peer_mail_conversations c
   JOIN federation_relay_items i ON i.dispatch_id = c.conversation_id
@@ -292,7 +293,7 @@ SELECT 1 FROM peer_mail_conversations c
 
 /** One server's arm of the pull loop's reason to run. */
 export const PAIRED_SERVER_ASK_WANTS_SQL = `
-SELECT 1 FROM paired_server_access WHERE environment_id = ?1 AND state = 'allowed'
+SELECT 1 FROM paired_server_access WHERE environment_id = ?1 AND state = 'allowed'${oh.wants}
 UNION ALL
 SELECT 1 FROM paired_server_asks WHERE environment_id = ?1
 UNION ALL

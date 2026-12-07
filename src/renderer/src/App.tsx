@@ -52,6 +52,8 @@ import { installActiveWorktreeRemovalSuccessor } from './lib/workspace/activatio
 import { isManagedAuthBlocked } from '../../shared/orca-profiles/orca-managed-auth-gate'
 import { ManagedSignInGate } from './components/orca-profiles/ManagedSignInGate'
 import { useAppStore } from './store'
+import { OverhedgeMoveChatsDialogHost } from './components/overhedge/move-chats/OverhedgeMoveChatsDialog'
+import { OverhedgeClaudePanelsHost } from './components/overhedge/claude-panels/OverhedgeClaudePanelsHost'
 
 // Only the macOS desktop app has a Dock badge.
 const showsDockBadge = isMac && !isWebClientLocation()
@@ -171,6 +173,8 @@ function App(): React.JSX.Element {
           <WorktreeBaseFallbackDialog />
           <AccountSwitchDialog agent="claude" />
           <AccountSwitchDialog agent="antigravity" />
+          <OverhedgeMoveChatsDialogHost />
+          <OverhedgeClaudePanelsHost />
           <PinnedTabCloseDialog />
           <RunningTerminalCloseDialog />
           {/* Mount last: key owners run in registration order, and the global handler must follow them. */}

@@ -113,6 +113,10 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     async () => (await import('./host-management/usage-analytics')).USAGE_ANALYTICS_METHODS
   ),
   group(
+    ['overhedge.usage.'],
+    async () => (await import('./host-management/overhedge-usage-range')).OVERHEDGE_USAGE_METHODS
+  ),
+  group(
     ['pairedServerAsks.'],
     async () =>
       (await import('./paired-server-asks/paired-server-asks-methods')).PAIRED_SERVER_ASKS_METHODS

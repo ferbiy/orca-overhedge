@@ -49,6 +49,11 @@ export const CLI_BOOLEAN_FLAGS = new Set([
   'mobile',
   'mobile-pairing',
   'no-pairing',
+  // Overhedge: `orca account migrate`.
+  'pin-only',
+  // Overhedge: `orca chat external-route rebind --carry`.
+  'carry',
+  'restart',
   'screen',
   'parent-current',
   'provision',
@@ -75,6 +80,7 @@ export const CLI_BOOLEAN_FLAGS = new Set([
   'takeover-legacy',
   'tasks',
   'text-stdin',
+  'unpin',
   'unread',
   'urls',
   'value-stdin',

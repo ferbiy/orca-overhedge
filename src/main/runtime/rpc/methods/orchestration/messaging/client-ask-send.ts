@@ -25,7 +25,7 @@ import {
 import { clientEnvironmentId } from '../../../../orchestration/federation/client-asks/client-ask-environment'
 import {
   lastClientAskName,
-  requireListeningClient
+  type requireListeningClient
 } from '../../../../orchestration/federation/client-asks/client-ask-listeners'
 import { queueClientItem } from '../../../../orchestration/federation/client-asks/client-ask-queue'
 import { clientAskRootSession } from '../../../../orchestration/federation/client-asks/client-ask-root-session'
@@ -41,6 +41,10 @@ import { peerMailSendingAskers } from './peer-mail-sending-askers'
 import { clientAskCard } from './client-ask-card'
 import { botOfSession } from '../../../../../bots/bot-session-tabs'
 import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/orca-session-address'
+import {
+  clientChatQueuedReceipt,
+  requireClientForAsk
+} from '../../../../../chat-routing/client-chat-ask' // overhedge
 
 const NOTHING_SENT = { effectsApplied: false } as const
 
@@ -66,7 +70,7 @@ export async function sendClientAsk(args: {
   if (!to || /^(run|dispatch|task):/.test(to) || to.startsWith('@')) {
     throw new OrchestrationError(
       'invalid_argument',
-      `--on-client sends to one agent on that computer: --to bot:<name>${to ? `, not ${to}` : ''}. Nothing was sent.`,
+      `--on-client sends to one agent on that computer: --to bot:<name>, orca_session_id:<id> or term_<handle>${to ? `, not ${to}` : ''}. Nothing was sent.`,
       NOTHING_SENT
     )
   }
@@ -108,9 +112,11 @@ export async function sendClientAsk(args: {
     const asking = parseOrcaSessionAddress(
       clientAskRootSession(runtime.getOrchestrationDb(), caller.address)
     )
-    client = requireListeningClient(
+    // overhedge: chats too (requireListeningClient for a bot address).
+    client = requireClientForAsk(
       runtime,
       params.onClient,
+      to,
       'Nothing was sent.',
       (asking && botOfSession(runtime.bots, asking)?.id) ?? null
     )
@@ -191,6 +197,7 @@ export async function sendClientAsk(args: {
       ...(parseBotAddress(to) !== null && sentRequestAwaitsWord(type.data)
         ? { next: BOT_REQUEST_UNREAD_NOTE_PAIRED }
         : {}),
+      ...clientChatQueuedReceipt(client), // overhedge: waits for an away computer
       ...(warnings.length > 0 ? { warnings } : {})
     },
     () => notifyPeerMailQueued(db.db),

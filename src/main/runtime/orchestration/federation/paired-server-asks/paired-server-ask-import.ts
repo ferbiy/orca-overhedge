@@ -29,6 +29,7 @@ import type { PairedServerAsks } from './paired-server-asks-pull'
 import { notifyPairedServerCardsChanged } from './paired-server-card-notices'
 import { replySubject } from '../../../../../shared/orchestration/mailbox/reply-subject'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
+import { importPairedServerChatItem as chatItem } from '../../../../chat-routing/client-chat-import' // overhedge
 
 const Withdrawn = lazyZodSchema(() => z.object({ requestId: z.string().min(1) }))
 
@@ -308,6 +309,10 @@ export async function importPairedServerItem(
     return { card: false }
   }
   openReversedConversation(db, asks, item.conversationId)
+  // overhedge: mail for a chat here, not a bot (OVERHEDGE.md "Server → Mac chat delivery").
+  if (await chatItem(runtime, db, asks, item, plain(ask.data), declinePairedServerAsk)) {
+    return { card: false }
+  }
   decideAsk(runtime, db, asks, item, plain(ask.data))
   return { card: isHeld(db, item.messageId, 'card') }
 }

@@ -1,6 +1,6 @@
 import { createLocalWorkerStartDispatch } from './local-worker-start-dispatch'
 import type { RpcCallerScope } from '../../../../callers/rpc-caller-scope'
-import { resolveLocalWorkerStartLaunch } from './launch/worker-opencode-model-preflight'
+import * as overhedge from './worker-start-claude-account'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import type {
@@ -91,7 +91,8 @@ export async function startLocalWorker(args: {
   const existingWorktree =
     requestedWorktree === 'current' ? `id:${coordinatorWorktreeId}` : requestedWorktree
   const targetLabel = workerStartTargetLabel({ ...args.params, createsWorktree, requestedWorktree })
-  const resolvedLaunch = await resolveLocalWorkerStartLaunch({
+  // Overhedge: also resolves the new worker's Claude account, before the Run is bound.
+  const resolvedLaunch = await overhedge.resolveLocalWorkerStartLaunchWithClaudeAccount(args, {
     params,
     createsWorktree,
     existingWorktree,
@@ -130,7 +131,8 @@ export async function startLocalWorker(args: {
     resolvedLaunch
   })
   let { mode } = preflight
-  const { launch, warning: retryLaunchWarning } = preflight
+  // Overhedge: the settled launch keeps the worker's Claude account.
+  const { launch, warning: retryLaunchWarning } = overhedge.keepAccount(preflight, resolvedLaunch)
   if (followUp?.retainedChat) {
     await runtime.ensureStructuredAgentSessionHost()
   }

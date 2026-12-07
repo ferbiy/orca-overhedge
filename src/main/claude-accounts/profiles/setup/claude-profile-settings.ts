@@ -7,6 +7,7 @@ import {
   ClaudeProfileSurfaceError,
   type ClaudeProfileSurfaceOutcome
 } from '../claude-profile-report'
+import { keepProfileOwnHooks, recordProfileSyncedHooks } from './overhedge-profile-hooks' // Overhedge slot
 
 // Digests, not values, so proxy keys in settings are not stored a second time.
 function digestSettings(value: Record<string, unknown>): Record<string, string> {
@@ -87,7 +88,11 @@ export function syncClaudeProfileSettings(
       outcome = 'synced'
       continue
     }
-    const settings = mergeSettings(defaults, digests, current, lastSync)
+    const settings = keepProfileOwnHooks(
+      mergeSettings(defaults, digests, current, lastSync),
+      current,
+      record
+    ) // Overhedge slot
     const unchanged =
       current.kind === 'present'
         ? JSON.stringify(settings) === read
@@ -100,6 +105,7 @@ export function syncClaudeProfileSettings(
   if (!outcome) {
     throw new ClaudeProfileSurfaceError('locked', 'Profile Claude settings kept changing')
   }
+  recordProfileSyncedHooks(record, defaults) // Overhedge slot
   if (
     JSON.stringify(digests) !== JSON.stringify(lastSync.kind === 'present' ? lastSync.value : null)
   ) {
