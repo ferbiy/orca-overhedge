@@ -65,6 +65,8 @@ describe('decision alert settings', () => {
     expect(overhedgeDecisionBannerSilent(decision, { overhedgeDecisionSoundId: 'same' })).toBe(false)
     expect(overhedgeDecisionBannerSilent(decision, { overhedgeDecisionSoundId: 'ding' })).toBe(true)
     expect(overhedgeDecisionBannerSilent(decision, { overhedgeDecisionSoundId: 'none' })).toBe(true)
-    expect(overhedgeDecisionBannerSilent(finished, { overhedgeDecisionSoundId: 'ding' })).toBe(false)
+    expect(
+      overhedgeDecisionBannerSilent({ attentionKey: 'agent-attention:s1' }, { overhedgeDecisionSoundId: 'ding' })
+    ).toBe(false)
   })
 })

@@ -8,6 +8,7 @@ vi.mock('../notifications/notification-focus-state', () => ({
 }))
 
 import { getDefaultNotificationSettings } from '../../shared/notifications/notification-settings-defaults'
+import type { NotificationSettings } from '../../shared/notifications/notification-settings-types'
 import { decisionSoundPath, readDecisionSound } from './decision-sound-rpc'
 import type { DecisionSoundSelection } from './decision-sound-selection'
 
@@ -26,7 +27,7 @@ afterEach(() => {
   }
 })
 
-const settings = (overrides: object) => ({ ...getDefaultNotificationSettings(), ...overrides })
+const settings = (overrides: Partial<NotificationSettings>) => ({ ...getDefaultNotificationSettings(), ...overrides })
 
 describe('decision sound', () => {
   it('has no file of its own for "same" and "off"', () => {

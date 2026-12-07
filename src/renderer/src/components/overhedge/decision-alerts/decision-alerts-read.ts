@@ -25,8 +25,11 @@ export async function readChatOpenDecisions(
     case 'answer':
       return { kind: 'answer', value: read.value }
     case 'loading':
-      return { kind: 'unreachable', error: 'loading' }
-    default:
-      return read
+      // A single read never answers "loading"; treat it as not answered yet.
+      return { kind: 'unreachable', error: read.kind }
+    case 'unsupported':
+      return { kind: 'unsupported' }
+    case 'unreachable':
+      return { kind: 'unreachable', error: read.error }
   }
 }

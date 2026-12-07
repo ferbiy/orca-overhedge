@@ -30,6 +30,8 @@ type NotificationSettings = GlobalSettings['notifications']
 
 const CHOOSE_FILE = 'choose-custom-file'
 
+const pickAudioFile = (): Promise<string | null> => window.api.shell.pickAudio()
+
 export type OverhedgeDecisionSettingsProps = {
   notificationSettings: NotificationSettings
   onUpdate: (updates: Partial<NotificationSettings>) => Promise<void>
@@ -49,7 +51,7 @@ function isDecisionSoundId(value: string): value is OverhedgeDecisionSoundId {
 export function OverhedgeDecisionSettings({
   notificationSettings,
   onUpdate,
-  pickAudio = () => window.api.shell.pickAudio()
+  pickAudio = pickAudioFile
 }: OverhedgeDecisionSettingsProps): React.JSX.Element {
   const t = useTranslate()
   const mounted = useMountedRef()

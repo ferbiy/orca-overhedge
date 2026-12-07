@@ -39,13 +39,16 @@ export function decisionSoundPath(
 }
 
 export async function readDecisionSound(
-  settings: NotificationSettings,
+  settings: NotificationSettings | undefined,
   options: {
     force?: boolean
     focusActive?: () => Promise<boolean>
     selection?: DecisionSoundSelection
   } = {}
 ): Promise<OverhedgeDecisionSound> {
+  if (!settings) {
+    return { ok: false, reason: 'missing-path' }
+  }
   if (options.force !== true && (await (options.focusActive ?? isNotificationFocusActive)())) {
     return { ok: false, reason: 'focus-active' }
   }

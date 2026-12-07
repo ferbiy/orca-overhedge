@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { OverhedgeOpenDecision } from '../../../../../shared/rpc-contract/overhedge-open-decisions-params'
-import { createDecisionAlertsTracker, type DecisionRead } from './decision-alerts-tracker'
+import {
+  createDecisionAlertsTracker,
+  type DecisionRead,
+  type TrackedChat
+} from './decision-alerts-tracker'
 import { createDecisionSeenSet, type SeenStorage } from './decision-alerts-seen'
 
 function memoryStorage(): SeenStorage & { data: Map<string, string> } {
@@ -24,7 +28,7 @@ type Ctx = { target: { kind: 'local' } | { kind: 'environment'; environmentId: s
 
 function setup(storage = memoryStorage(), reads: DecisionRead[] = []) {
   const queue = [...reads]
-  const read = vi.fn(async (): Promise<DecisionRead> => queue.shift() ?? { kind: 'unreachable', error: 'none' })
+  const read = vi.fn(async (_chat: TrackedChat<Ctx>): Promise<DecisionRead> => queue.shift() ?? { kind: 'unreachable', error: 'none' })
   const publish = vi.fn()
   const announce = vi.fn()
   let supported = true
