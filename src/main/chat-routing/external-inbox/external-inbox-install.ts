@@ -54,8 +54,16 @@ export function resetExternalInboxForTests(next: ExternalInboxService | null = n
   service = next
 }
 
+const NOTHING_TO_REOPEN = { dispose: () => {} }
+
 export function installExternalInbox(owner: InboxRuntime): { dispose(): void } {
   runtime = owner
+  // No inbox file yet means nothing to reopen (the helper's first call makes one), so no timer: a
+  // runtime built in a test or on a host that never used the inbox leaves nothing pending.
+  const path = inboxPath()
+  if (!path || !existsSync(path)) {
+    return NOTHING_TO_REOPEN
+  }
   const timer = setTimeout(() => {
     try {
       getExternalInboxService({ create: false })
