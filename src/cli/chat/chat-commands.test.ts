@@ -17,7 +17,9 @@ describe('orca chat commands', () => {
     }
     // Upstream's rename keeps its own handler.
     expect(HANDLER_COMMAND_KEYS.has('chat rename')).toBe(true)
-  })
+    // Loading every spec and the whole handler group takes ~5 s alone and over 12 s in a busy
+    // full run; the default 30 s is too close.
+  }, 90_000)
 
   it('parses --dry-run as a switch and --to/--host/--type as values', () => {
     expect(CLI_BOOLEAN_FLAGS.has('dry-run')).toBe(true)
