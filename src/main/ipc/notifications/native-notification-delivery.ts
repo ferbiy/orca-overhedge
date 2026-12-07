@@ -18,6 +18,7 @@ import {
   trackNotificationDisplay
 } from './native-notification-lifecycle'
 import { recordNotificationDeliveryOutcome } from './notification-permission-probe'
+import { overhedgeDecisionBannerSilent } from '../../../shared/overhedge-decisions/decision-notification-settings'
 import { getTrustedUIRendererWindow } from '../ui'
 import {
   cancelPendingDesktopNotification,
@@ -30,7 +31,10 @@ export function deliverNativeNotification(
   notificationOptions: ReturnType<typeof buildNotificationOptions>,
   settings: NotificationSettings
 ): NotificationDispatchResult | Promise<NotificationDispatchResult> {
-  if (getEffectiveNotificationSoundId(settings) !== 'system') {
+  if (
+    getEffectiveNotificationSoundId(settings) !== 'system' ||
+    overhedgeDecisionBannerSilent(args, settings)
+  ) {
     notificationOptions.silent = true
   }
   const notification = new Notification({
