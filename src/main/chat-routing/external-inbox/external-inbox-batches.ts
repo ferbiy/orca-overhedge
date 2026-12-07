@@ -53,15 +53,14 @@ type RecordRow = {
   text: string | null
 }
 
-function externalIdsOf(db: ExternalInboxDb, recordId: string): string[] {
-  return (
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
-    db
-      .prepare(
-        'SELECT external_id FROM observations WHERE record_id = ? ORDER BY observed_at, external_id'
-      )
-      .all(recordId) as { external_id: string }[]
-  ).map((row) => row.external_id)
+/** Every external id the helper sent for a record, in the order they were seen. */
+export function externalIdsOf(db: ExternalInboxDb, recordId: string): string[] {
+  const query = db.prepare(
+    'SELECT external_id FROM observations WHERE record_id = ? ORDER BY observed_at, external_id'
+  )
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
+  const rows = query.all(recordId) as { external_id: string }[]
+  return rows.map((row) => row.external_id)
 }
 
 function renderRecordOf(db: ExternalInboxDb, row: RecordRow): ExternalInboxRenderRecord {

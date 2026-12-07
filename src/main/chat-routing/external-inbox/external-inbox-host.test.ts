@@ -90,13 +90,12 @@ async function start(agent: 'codex' | 'claude') {
     (await service!.status({ key, receiptId }))!.records.map((entry) =>
       entry.state === 'outcome_unknown' ? `${entry.state}:${entry.reason}` : entry.state
     )
-  const operationIds = () =>
-    (
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test-only narrowing of a value this test built or a row of the inbox schema.
-      service!.db.prepare('SELECT operation_id FROM batches ORDER BY batch_seq').all() as {
-        operation_id: string | null
-      }[]
-    ).map((row) => row.operation_id)
+  const operationIds = () => {
+    const query = service!.db.prepare('SELECT operation_id FROM batches ORDER BY batch_seq')
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a row of the inbox schema.
+    const rows = query.all() as { operation_id: string | null }[]
+    return rows.map((row) => row.operation_id)
+  }
   const deliver = async () => {
     clock.advance(EXTERNAL_INBOX_LIMITS.windowMs)
     await service!.delivery.runOnce()

@@ -21,7 +21,10 @@ afterEach(() => {
   }
 })
 
-function context(flags: Record<string, string | true>, call: (method: string, params: unknown) => unknown) {
+function context(
+  flags: Record<string, string | true>,
+  call: (method: string, params: unknown) => unknown
+) {
   const calls: { method: string; params: unknown }[] = []
   const ctx = {
     flags: new Map(Object.entries(flags)),
@@ -51,9 +54,12 @@ describe('orca chat external commands', () => {
     dir = mkdtempSync(join(tmpdir(), 'oh-external-cli-'))
     writeFileSync(join(dir, 'k'), 'oxk_x\n')
     writeFileSync(join(dir, 'r.json'), '{"version":1}')
-    const { ctx } = context({ 'input-file': join(dir, 'r.json'), 'key-file': join(dir, 'k') }, () => {
-      throw new RuntimeClientError('method_not_found', 'Unknown method')
-    })
+    const { ctx } = context(
+      { 'input-file': join(dir, 'r.json'), 'key-file': join(dir, 'k') },
+      () => {
+        throw new RuntimeClientError('method_not_found', 'Unknown method')
+      }
+    )
     await expect(EXTERNAL_INBOX_HANDLERS['chat enqueue-external']!(ctx)).rejects.toMatchObject({
       code: 'incompatible_runtime'
     })
@@ -86,12 +92,15 @@ describe('orca chat external commands', () => {
     dir = mkdtempSync(join(tmpdir(), 'oh-external-cli-'))
     writeFileSync(join(dir, 'k'), 'oxk_x\n')
     writeFileSync(join(dir, 'r.json'), '{"version":1}')
-    const { ctx } = context({ 'input-file': join(dir, 'r.json'), 'key-file': join(dir, 'k') }, () => ({
-      status: 'refused',
-      code: 'backpressure',
-      message: 'Too much. Nothing was accepted.',
-      retryable: true
-    }))
+    const { ctx } = context(
+      { 'input-file': join(dir, 'r.json'), 'key-file': join(dir, 'k') },
+      () => ({
+        status: 'refused',
+        code: 'backpressure',
+        message: 'Too much. Nothing was accepted.',
+        retryable: true
+      })
+    )
     await expect(EXTERNAL_INBOX_HANDLERS['chat enqueue-external']!(ctx)).rejects.toMatchObject({
       code: 'backpressure',
       data: { retryable: true }

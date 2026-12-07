@@ -81,8 +81,8 @@ export async function refreshBatchTurn(
   }
   const latest = rows.at(-1)
   return latest
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
-    ? ((db.prepare('SELECT * FROM batches WHERE batch_id = ?').get(latest.batch_id) as
+    ? // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
+      ((db.prepare('SELECT * FROM batches WHERE batch_id = ?').get(latest.batch_id) as
         | BatchRow
         | undefined) ?? null)
     : null

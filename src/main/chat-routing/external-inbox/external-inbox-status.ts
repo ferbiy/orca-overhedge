@@ -7,7 +7,7 @@ import type {
   ExternalInboxStatusResult
 } from '../../../shared/chat-routing/external-inbox-contract'
 import type { ExternalInboxDb } from './external-inbox-db'
-import { readBatch, type BatchRow } from './external-inbox-batches'
+import { externalIdsOf, readBatch, type BatchRow } from './external-inbox-batches'
 import type { RouteRow } from './external-inbox-routes'
 import type { RouteWait } from './external-inbox-delivery'
 import type { ExternalInboxChatPort } from './external-inbox-chat-port'
@@ -103,8 +103,8 @@ export async function readExternalInboxStatus(
       .prepare('SELECT result_json FROM receipts WHERE receipt_id = ? AND route_id = ?')
       .get(input.receiptId, route.route_id) as { result_json: string } | undefined
     const parsed = receipt
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the inbox wrote this JSON itself, from this type, in the same file.
-      ? (JSON.parse(receipt.result_json) as { records?: { record_id: string }[] })
+      ? // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the inbox wrote this JSON itself, from this type, in the same file.
+        (JSON.parse(receipt.result_json) as { records?: { record_id: string }[] })
       : null
     for (const entry of parsed?.records ?? []) {
       ids.set(entry.record_id, [])
@@ -149,14 +149,7 @@ export async function readExternalInboxStatus(
         : record.state === 'pending' || !batch
           ? pendingState(route, record, input.wait)
           : batchState(batch)
-    const externalIds = (
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
-      db
-        .prepare(
-          'SELECT external_id FROM observations WHERE record_id = ? ORDER BY observed_at, external_id'
-        )
-        .all(recordId) as { external_id: string }[]
-    ).map((row) => row.external_id)
+    const externalIds = externalIdsOf(db, recordId)
     records.push({
       record_id: record.record_id,
       external_ids: externalIds,

@@ -173,16 +173,7 @@ export class ExternalInboxService {
     receiptId?: string
     externalIds?: readonly string[]
   }): Promise<ExternalInboxStatusResult | null> {
-    const routeId =
-      input.routeId ??
-      (input.receiptId
-        ? (
-            // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
-            this.db
-              .prepare('SELECT route_id FROM receipts WHERE receipt_id = ?')
-              .get(input.receiptId) as { route_id: string } | undefined
-          )?.route_id
-        : undefined)
+    const routeId = input.routeId ?? (input.receiptId ? this.receiptRoute(input.receiptId) : undefined)
     const auth = routeId ? this.authenticate(routeId, input.key) : null
     if (!auth || auth === 'source_mismatch') {
       return null
@@ -196,6 +187,13 @@ export class ExternalInboxService {
       wait: this.delivery.waitOf(auth.route.route_id),
       port: this.port
     })
+  }
+
+  private receiptRoute(receiptId: string): string | undefined {
+    const query = this.db.prepare('SELECT route_id FROM receipts WHERE receipt_id = ?')
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
+    const row = query.get(receiptId) as { route_id: string } | undefined
+    return row?.route_id
   }
 
   /** Bodies of long-finished turns only; pending input and every dedup key are never pruned. */
