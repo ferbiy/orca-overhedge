@@ -145,7 +145,8 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     exactNames: ['agent.launch', 'agent.launchReplay']
   }),
   group(
-    ['agent.'],
+    // Overhedge: the external inbox's methods load with the agent conversation group.
+    ['agent.', 'externalInbox.'],
     async () =>
       (await import('./agent-conversations/agent-conversation-methods')).AGENT_CONVERSATION_METHODS
   ),
