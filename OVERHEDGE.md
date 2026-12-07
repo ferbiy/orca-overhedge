@@ -1126,7 +1126,8 @@ registered its hooks.
 - What it touches: `src/main/claude-accounts/profiles/setup/overhedge-profile-hooks.ts` (new) and
   three marked slot lines in upstream's `claude-profile-settings.ts` (the import, the
   `keepProfileOwnHooks(mergeSettings(...))` wrap, `recordProfileSyncedHooks` after the write).
-  Test: `overhedge-profile-hooks.test.ts`.
+  Two rows in `config/main-blocking-helper-baseline.txt` (the hook record's sync read and write,
+  marked `# Overhedge`). Test: `overhedge-profile-hooks.test.ts`.
 - Where third-party hooks belong: Claude Code also reads hooks from a project's
   `.claude/settings.json` and `.claude/settings.local.json`, and from enabled plugins
   (`hooks/hooks.json`). Orca never writes a project's settings, so those are out of this sync's

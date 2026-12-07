@@ -176,7 +176,8 @@
 1 src/main/claude-accounts/profiles/setup/claude-profile-history.ts
 14 src/main/claude-accounts/profiles/setup/claude-profile-prompt-history.ts
 10 src/main/claude-accounts/profiles/setup/claude-profile-provisioning.ts
-6 src/main/claude-accounts/profiles/setup/claude-profile-settings.ts
+8 src/main/claude-accounts/profiles/setup/claude-profile-settings.ts # Overhedge +2: keepProfileOwnHooks and recordProfileSyncedHooks read and write one small hook record per profile settings sync, inside the sync that already reads and writes settings.json synchronously
+4 src/main/claude-accounts/profiles/setup/overhedge-profile-hooks.ts # Overhedge: the hook record (<profile>/settings-sync-hooks.json, a few hundred bytes) read and written once per profile settings sync, beside upstream's settings-sync.json
 1 src/main/claude-accounts/profiles/setup/claude-profile-setup-worker.ts
 3 src/main/claude-accounts/profiles/setup/claude-profile-setup.ts
 1 src/main/claude-accounts/profiles/setup/claude-profile-sharing.ts
