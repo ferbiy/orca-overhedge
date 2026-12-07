@@ -37,10 +37,20 @@ apply; 3 conflicts, none generated, no behavior change of the patch:
 - `use-native-chat-picker-state.ts`: upstream's image notes (#46231) made the slash-command import
   type-only; our `deriveOrcaSlashArgumentAutocomplete` import (the `/orca-account` argument menu)
   sits next to it.
-  Upstream 292 drops the experiment gate of automatic account switching (Beta, still opt-in in
-  Settings, now with a cooldown and pausable accounts in 294; `claude-account-selection.ts`,
-  `HostAccountMutationQueue`); it still moves the host-wide selection only, so pinned chats keep their
-  pin. 295 adds Claude usage resets (#58802, #58843), host-wide too.
+
+Found by the checks (2 fix rounds): upstream added its own `'orchestration worker-start'` entry to
+`command-scoped-flag-help.ts` (#57484, #58940), so our `--account` help moved into it (the
+duplicate key overwrote ours). Two files reached upstream's 400-line cap:
+`NativeChatStructuredSession.tsx` now renders one fork element, `OverhedgeChatDockStacks`
+(`src/renderer/src/components/overhedge/hub-relay/`), in place of upstream's paired-server ask
+stack; it renders that stack, then our hub relay cards, and runs the Remote Control row watch (same
+order, same DOM). `NativeChatComposerPane.tsx` passes its transport once as `openChatSelf`, and
+`useNativeChatComposerMentions` takes `structuredWorktreeId` from it when the caller gives none.
+
+Upstream 292 drops the experiment gate of automatic account switching (Beta, still opt-in in
+Settings, now with a cooldown and pausable accounts in 294; `claude-account-selection.ts`,
+`HostAccountMutationQueue`); it still moves the host-wide selection only, so pinned chats keep their
+pin. 295 adds Claude usage resets (#58802, #58843), host-wide too.
 
 Port 287 -> 291 (2026-12-06, supervised; upstream 288, 290, 291): the squashed
 `v1.4.287..overhedge/main` diff was re-applied onto v1.4.291 with a 3-way apply; 23 conflicts
