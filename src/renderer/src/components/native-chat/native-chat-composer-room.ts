@@ -87,7 +87,7 @@ export function useNativeChatComposerMentions(
     /** The composer's own notices; a picked chat that can't go adds its own. */
     notices?: readonly NativeChatComposerNotice[]
     /** Overhedge: the structured chat this composer writes in; it lists the app's open chats. */
-    openChatSelf?: OpenChatComposerSelf & { worktreeId: string | undefined }
+    openChatSelf?: OpenChatComposerSelf & { worktreeId?: string }
   }
 ) {
   const t = useTranslate()
