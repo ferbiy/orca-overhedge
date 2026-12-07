@@ -147,7 +147,8 @@ describe('Send answers', () => {
     const host = fakeHost(false)
     const admission = sendDecisionAnswersAlone(withDecisionAnswersSend(host.send, SCOPE, () => OPEN))
     expect(admission).toBe(true)
-    expect(host.delivered).toEqual([{ text: '> Drop it?\n\nYes', delivery: undefined }])
+    // The same plain send: it asks to queue only if a turn is running, and none is.
+    expect(host.delivered).toEqual([{ text: '> Drop it?\n\nYes', delivery: 'queue-if-active' }])
     expect(readDecisionAnswers(SCOPE).size).toBe(0)
     expect([...readSentDecisionIds(SCOPE)]).toEqual(['a#0'])
     expect(readQueuedDecisionAnswers(SCOPE).size).toBe(0)
