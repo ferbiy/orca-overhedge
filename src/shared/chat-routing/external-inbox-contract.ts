@@ -47,7 +47,9 @@ export const EXTERNAL_INBOX_METHODS = {
 // a control, bidi or newline character into the prompt or a log line.
 const OPAQUE_ID = /^[\x21-\x7E]+$/
 // Bidi controls, C0/C1 controls and line/paragraph separators.
-const UNSAFE_LABEL = new RegExp(String.raw`[\u0000-\u001F\u007F-\u009F\u200E\u200F\u2028-\u202E\u2066-\u2069]`)
+const UNSAFE_LABEL = new RegExp(
+  String.raw`[\u0000-\u001F\u007F-\u009F\u200E\u200F\u2028-\u202E\u2066-\u2069]`
+)
 /** Slack's `<seconds>.<fraction>`; sorted exactly as decimal digits, never as a float. */
 export const SLACK_TS = /^(\d{1,12})\.(\d{1,9})$/
 const NAME = /^[a-z0-9][a-z0-9._-]{0,63}$/

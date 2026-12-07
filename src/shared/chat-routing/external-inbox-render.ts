@@ -75,7 +75,10 @@ export function compareExternalRecords(
 
 // JSON leaves these raw inside strings; escaped, no bidi or line-separator character reaches the
 // chat, and the line stays valid JSON.
-const RAW_UNSAFE = new RegExp(String.raw`[\u007F-\u009F\u200E\u200F\u2028-\u202E\u2066-\u2069\uFEFF]`, 'g')
+const RAW_UNSAFE = new RegExp(
+  String.raw`[\u007F-\u009F\u200E\u200F\u2028-\u202E\u2066-\u2069\uFEFF]`,
+  'g'
+)
 
 /** One record's JSON line: data only, ASCII-safe controls. */
 export function externalRecordLine(record: ExternalInboxRenderRecord, n: number): string {
@@ -118,8 +121,7 @@ export function renderExternalInboxBatch(batch: ExternalInboxRenderBatch): strin
     `<<< ${marker}`,
     ...batch.records.map((record, index) => externalRecordLine(record, index + 1)),
     `>>> ${marker}`
-  ]
-    .join('\n')
+  ].join('\n')
 }
 
 const encoder = new TextEncoder()

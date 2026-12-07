@@ -15,7 +15,8 @@ import {
 } from '../../../shared/chat-routing/external-inbox-contract'
 import { principalKeyMatches } from '../../../shared/chat-routing/external-inbox-key'
 import { openExternalInboxDb, type ExternalInboxDb } from './external-inbox-db'
-import { enqueueExternalRecords, refusal } from './external-inbox-intake'
+import { enqueueExternalRecords } from './external-inbox-intake'
+import { refusal } from './external-inbox-intake-plan'
 import {
   addPrincipal,
   addRoute,

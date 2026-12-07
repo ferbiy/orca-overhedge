@@ -79,7 +79,10 @@ export function createExternalInboxHostPort(source: HostSource): ExternalInboxCh
       if (!store.getRecord(route.sessionId) && !store.getRecord(route.orcaSessionId)) {
         return { kind: 'fenced', reason: 'chat_deleted' }
       }
-      const running = resolveLineageRunningSession(conversationRecordReader(store), route.orcaSessionId)
+      const running = resolveLineageRunningSession(
+        conversationRecordReader(store),
+        route.orcaSessionId
+      )
       if (running.kind === 'unverifiable') {
         return { kind: 'unavailable', reason: 'lineage_unverifiable' }
       }

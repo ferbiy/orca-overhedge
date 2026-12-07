@@ -12,7 +12,12 @@ import {
 } from './external-inbox-render'
 import { externalInboxRecordSchema, externalInboxRequestSchema } from './external-inbox-contract'
 
-function record(seq: number, ts: string, text: string, extra: Partial<ExternalInboxRenderRecord> = {}): ExternalInboxRenderRecord {
+function record(
+  seq: number,
+  ts: string,
+  text: string,
+  extra: Partial<ExternalInboxRenderRecord> = {}
+): ExternalInboxRenderRecord {
   return {
     record_id: `xr_${String(seq).padStart(24, '0')}`,
     seq,
@@ -52,9 +57,9 @@ function dataLines(prompt: string): Record<string, unknown>[] {
 
 describe('external inbox timestamps', () => {
   it('compares exact decimal timestamps, never floats', () => {
-    // As floats these two are equal (both round to 1796475600.0000002).
-    const a = '1796475600.000000100'
-    const b = '1796475600.000000200'
+    // As floats these two are equal (both are 1796475600).
+    const a = '1796475600.000000010'
+    const b = '1796475600.000000020'
     expect(Number(a)).toBe(Number(b))
     expect(slackTsKey(a) < slackTsKey(b)).toBe(true)
     expect(slackTsKey('9.5') < slackTsKey('10.1')).toBe(true)
@@ -66,8 +71,13 @@ describe('external inbox timestamps', () => {
     const first = record(1, '1796475601.000000', 'newest')
     const tieB = record(2, '1796475600.500000', 'tie C2', { channel_id: 'C2' })
     const tieA = record(4, '1796475600.500000', 'tie C1', { channel_id: 'C1' })
-    const edit = record(5, '1796475600.000100', 'older, edited', { event: 'edit', version_ts: '1796475602.000000' })
-    const order = [first, tieB, late, tieA, edit].sort(compareExternalRecords).map((entry) => entry.seq)
+    const edit = record(5, '1796475600.000100', 'older, edited', {
+      event: 'edit',
+      version_ts: '1796475602.000000'
+    })
+    const order = [first, tieB, late, tieA, edit]
+      .sort(compareExternalRecords)
+      .map((entry) => entry.seq)
     expect(order).toEqual([3, 5, 4, 2, 1])
   })
 })
@@ -144,16 +154,30 @@ describe('external inbox prompt', () => {
       expect(externalInboxRecordSchema.safeParse(bad).success).toBe(false)
     }
     // 40,000 code points of a 2-unit character is within the limit.
-    expect(externalInboxRecordSchema.safeParse({ ...ok, text: '\u{1F600}'.repeat(40_000) }).success).toBe(true)
     expect(
-      externalInboxRequestSchema.safeParse({ version: 1, source: 'slack', route_id: 'r', route_generation: 1, records: [ok], key: 'x' }).success
+      externalInboxRecordSchema.safeParse({ ...ok, text: '\u{1F600}'.repeat(40_000) }).success
+    ).toBe(true)
+    expect(
+      externalInboxRequestSchema.safeParse({
+        version: 1,
+        source: 'slack',
+        route_id: 'r',
+        route_generation: 1,
+        records: [ok],
+        key: 'x'
+      }).success
     ).toBe(false)
   })
 })
 
 describe('external inbox batch budget', () => {
   it('splits a large Unicode burst deterministically, whole records only, in queue order', () => {
-    const big = (seq: number) => record(seq, `1796475600.${String(seq).padStart(6, '0')}`, '\u00E9\u{1F600}\u4E2D'.repeat(9_000))
+    const big = (seq: number) =>
+      record(
+        seq,
+        `1796475600.${String(seq).padStart(6, '0')}`,
+        '\u00E9\u{1F600}\u4E2D'.repeat(9_000)
+      )
     const queue = Array.from({ length: 12 }, (_, index) => big(index + 1))
     const budget = 200 * 1024
     const batches: number[][] = []
@@ -171,7 +195,9 @@ describe('external inbox batch budget', () => {
       expect(externalPromptBytes(prompt)).toBeLessThanOrEqual(budget)
       // Under the chat's own 256 KiB send limit, and nothing cut.
       expect(externalPromptBytes(prompt)).toBeLessThan(256 * 1024)
-      expect(dataLines(prompt).every((line) => line.text === '\u00E9\u{1F600}\u4E2D'.repeat(9_000))).toBe(true)
+      expect(
+        dataLines(prompt).every((line) => line.text === '\u00E9\u{1F600}\u4E2D'.repeat(9_000))
+      ).toBe(true)
     }
     expect(externalRecordBytes(queue[0]!)).toBeGreaterThan(9_000 * 9)
   })

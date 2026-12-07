@@ -11,7 +11,7 @@ import {
 } from '../../../shared/chat-routing/external-inbox-render'
 import { inTransaction, type ExternalInboxDb } from './external-inbox-db'
 import { newBatchId, newNonce } from './external-inbox-keys'
-import type { StoredRecordMeta } from './external-inbox-intake'
+import type { StoredRecordMeta } from './external-inbox-intake-plan'
 import { readRoute, type RouteRow } from './external-inbox-routes'
 
 export type BatchState = 'sealed' | 'admitted' | 'refused' | 'fenced' | 'unknown'
@@ -244,6 +244,10 @@ export function markFencedBeforeAdmission(
 export function releaseBatchRecords(db: ExternalInboxDb, batchId: string, reason: string): void {
   inTransaction(db, () => {
     const batch = readBatch(db, batchId)
+    // Their window already ran: it restarts from the first of them, not from now.
+    const first = db
+      .prepare("SELECT MIN(accepted_at) AS t FROM records WHERE batch_id = ? AND state = 'batched'")
+      .get(batchId) as { t: number | null }
     db.prepare("UPDATE batches SET state = 'fenced', reason = ? WHERE batch_id = ?").run(
       reason,
       batchId
@@ -251,10 +255,10 @@ export function releaseBatchRecords(db: ExternalInboxDb, batchId: string, reason
     db.prepare(
       "UPDATE records SET state = 'pending', batch_id = NULL WHERE batch_id = ? AND state = 'batched'"
     ).run(batchId)
-    if (batch) {
+    if (batch && first.t !== null) {
       db.prepare(
-        'UPDATE routes SET window_started_at = COALESCE(window_started_at, ?) WHERE route_id = ?'
-      ).run(batch.sealed_at, batch.route_id)
+        'UPDATE routes SET window_started_at = MIN(COALESCE(window_started_at, ?), ?) WHERE route_id = ?'
+      ).run(first.t, first.t, batch.route_id)
     }
   })
 }
