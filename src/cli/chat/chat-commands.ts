@@ -31,6 +31,7 @@ import {
   type ChatSendLimitCall,
   type ChatSendMail
 } from './chat-send'
+import { EXTERNAL_INBOX_HANDLERS } from './external-inbox-commands'
 
 // Each paired server gets 8 s on the host; the host answers after the slowest.
 const DIRECTORY_TIMEOUT_MS = 20_000
@@ -158,6 +159,7 @@ async function hubComputers(
 }
 
 export const OVERHEDGE_CHAT_HANDLERS: Record<string, CommandHandler> = {
+  ...EXTERNAL_INBOX_HANDLERS,
   'chat list': async (ctx) => {
     const host = getOptionalStringFlag(ctx.flags, 'host')
     const localOnly = host !== undefined && ['local', 'here', 'this'].includes(host.toLowerCase())
