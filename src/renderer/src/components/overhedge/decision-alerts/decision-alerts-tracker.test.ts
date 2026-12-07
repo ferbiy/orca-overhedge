@@ -28,7 +28,10 @@ type Ctx = { target: { kind: 'local' } | { kind: 'environment'; environmentId: s
 
 function setup(storage = memoryStorage(), reads: DecisionRead[] = []) {
   const queue = [...reads]
-  const read = vi.fn(async (_chat: TrackedChat<Ctx>): Promise<DecisionRead> => queue.shift() ?? { kind: 'unreachable', error: 'none' })
+  const read = vi.fn(
+    async (_chat: TrackedChat<Ctx>): Promise<DecisionRead> =>
+      queue.shift() ?? { kind: 'unreachable', error: 'none' }
+  )
   const publish = vi.fn()
   const announce = vi.fn()
   let supported = true
@@ -110,7 +113,10 @@ describe('decision alerts tracker', () => {
 
   it('reads a remote server chat through its own target and keeps the last count when unreachable', async () => {
     const t = setup()
-    const remote = { sessionId: 's1', context: { target: { kind: 'environment' as const, environmentId: 'env-1' } } }
+    const remote = {
+      sessionId: 's1',
+      context: { target: { kind: 'environment' as const, environmentId: 'env-1' } }
+    }
     t.answer([d('a#0')])
     await t.tracker.refresh(remote)
     expect(t.read.mock.calls[0]?.[0]).toBe(remote)
@@ -158,7 +164,10 @@ describe('decision seen-set', () => {
     const storage = memoryStorage()
     storage.setItem('overhedge.decisionAlerts.seen.v1', '{not json')
     const seen = createDecisionSeenSet(storage)
-    seen.add('s', Array.from({ length: 80 }, (_, index) => `m#${index}`))
+    seen.add(
+      's',
+      Array.from({ length: 80 }, (_, index) => `m#${index}`)
+    )
     expect(seen.has('s', 'm#79')).toBe(true)
     expect(seen.has('s', 'm#0')).toBe(false)
     expect(createDecisionSeenSet(storage).has('s', 'm#79')).toBe(true)

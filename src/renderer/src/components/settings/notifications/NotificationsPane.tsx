@@ -169,7 +169,10 @@ export function NotificationsPane({
             })
           }
         />
-        <OverhedgeDecisionSettings notificationSettings={notificationSettings} onUpdate={updateNotificationSettings} />
+        <OverhedgeDecisionSettings
+          notificationSettings={notificationSettings}
+          onUpdate={updateNotificationSettings}
+        />
 
         <NotificationSettingToggle
           icon={<Siren className="size-4" />}

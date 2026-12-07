@@ -1481,7 +1481,7 @@ Upstream files touched:
 - `src/main/ipc/notifications/native-notification-delivery.ts`: import + `||
   overhedgeDecisionBannerSilent(args, settings)` in the silent check (5).
 - `src/renderer/src/app-shell/AppBackgroundServices.tsx`: import + `<OverhedgeDecisionAlertsBridge />` (2).
-- `src/renderer/src/components/settings/notifications/NotificationsPane.tsx`: import + the section (2).
+- `src/renderer/src/components/settings/notifications/NotificationsPane.tsx`: import + the section (5).
 - `src/renderer/src/components/sidebar/workspace-card/activity/worktree-card-compact-agent-row.tsx`:
   import (4) + the badge in `rowBadges` + the tint class (6 in all).
 - `src/renderer/src/components/dashboard/DashboardAgentRow.tsx`: import (4) + the badge in both

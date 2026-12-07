@@ -27,12 +27,19 @@ afterEach(() => {
   }
 })
 
-const settings = (overrides: Partial<NotificationSettings>) => ({ ...getDefaultNotificationSettings(), ...overrides })
+const settings = (overrides: Partial<NotificationSettings>) => ({
+  ...getDefaultNotificationSettings(),
+  ...overrides
+})
 
 describe('decision sound', () => {
   it('has no file of its own for "same" and "off"', () => {
-    expect(decisionSoundPath(settings({ overhedgeDecisionSoundId: 'same' }), selection).path).toBeNull()
-    expect(decisionSoundPath(settings({ overhedgeDecisionSoundId: 'none' }), selection).path).toBeNull()
+    expect(
+      decisionSoundPath(settings({ overhedgeDecisionSoundId: 'same' }), selection).path
+    ).toBeNull()
+    expect(
+      decisionSoundPath(settings({ overhedgeDecisionSoundId: 'none' }), selection).path
+    ).toBeNull()
   })
 
   it('picks a built-in by its id, whatever the shared sound is', () => {

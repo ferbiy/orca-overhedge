@@ -40,7 +40,10 @@ export const soundMenu800 = defineFixture({
     <div className="h-[560px]">
       <SettingsGroup>
         <OverhedgeDecisionSettings
-          notificationSettings={{ ...getDefaultNotificationSettings(), overhedgeDecisionSoundId: 'sonar' }}
+          notificationSettings={{
+            ...getDefaultNotificationSettings(),
+            overhedgeDecisionSoundId: 'sonar'
+          }}
           onUpdate={async () => {}}
           pickAudio={async () => null}
         />

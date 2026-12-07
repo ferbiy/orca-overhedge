@@ -36,7 +36,10 @@ describe('decision settings', () => {
   it('disables the sound when decision alerts are off', () => {
     render(
       <OverhedgeDecisionSettings
-        notificationSettings={{ ...getDefaultNotificationSettings(), overhedgeDecisionAlerts: false }}
+        notificationSettings={{
+          ...getDefaultNotificationSettings(),
+          overhedgeDecisionAlerts: false
+        }}
         onUpdate={vi.fn(async () => {})}
       />
     )

@@ -6,10 +6,7 @@ import { readFile, stat } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { defineMethod } from '../runtime/rpc/core'
 import type { NotificationSettings } from '../../shared/notifications/notification-settings-types'
-import {
-  loadDecisionSoundSelection,
-  type DecisionSoundSelection
-} from './decision-sound-selection'
+import { loadDecisionSoundSelection, type DecisionSoundSelection } from './decision-sound-selection'
 import { isNotificationFocusActive } from '../notifications/notification-focus-state'
 import {
   OVERHEDGE_DECISION_SOUND_METHOD,
@@ -60,7 +57,9 @@ export async function readDecisionSound(
   if (!selected.path) {
     return { ok: false, reason: selected.reason ?? 'missing-path' }
   }
-  const mimeType = selection.NOTIFICATION_SOUND_MIME_BY_EXTENSION.get(extname(selected.path).toLowerCase())
+  const mimeType = selection.NOTIFICATION_SOUND_MIME_BY_EXTENSION.get(
+    extname(selected.path).toLowerCase()
+  )
   if (!mimeType) {
     return { ok: false, reason: 'unsupported-type' }
   }

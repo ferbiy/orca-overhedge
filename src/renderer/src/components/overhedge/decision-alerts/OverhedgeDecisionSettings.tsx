@@ -76,7 +76,9 @@ export function OverhedgeDecisionSettings({
       return
     }
     if (!(await playDecisionSound(next, { force: true }))) {
-      toast.error(t('overhedge.decisionAlerts.soundFailed', 'The decision sound could not be played'))
+      toast.error(
+        t('overhedge.decisionAlerts.soundFailed', 'The decision sound could not be played')
+      )
     }
   }
 
@@ -85,7 +87,10 @@ export function OverhedgeDecisionSettings({
     try {
       const path = await pickAudio()
       if (path) {
-        const updates = { overhedgeDecisionSoundId: 'custom' as const, overhedgeDecisionSoundPath: path }
+        const updates = {
+          overhedgeDecisionSoundId: 'custom' as const,
+          overhedgeDecisionSoundPath: path
+        }
         await onUpdate(updates)
         await test({ ...notificationSettings, ...updates })
       }

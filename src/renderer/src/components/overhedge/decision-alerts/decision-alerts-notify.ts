@@ -35,10 +35,14 @@ export function decisionNotificationBody(fresh: readonly OverhedgeOpenDecision[]
       question: first
     })
   }
-  return translate('overhedge.decisionAlerts.bodyMany', 'Decision: {{question}} (+{{count}} more)', {
-    question: first,
-    count: fresh.length - 1
-  })
+  return translate(
+    'overhedge.decisionAlerts.bodyMany',
+    'Decision: {{question}} (+{{count}} more)',
+    {
+      question: first,
+      count: fresh.length - 1
+    }
+  )
 }
 
 export function decisionAttentionKey(sessionId: string, decisionId: string): string {

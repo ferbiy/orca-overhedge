@@ -23,12 +23,47 @@ type Row = {
 }
 
 const ROWS: Row[] = [
-  { id: 'plain', title: 'Plan the table migration', message: 'Two things to settle.', decisions: 2 },
-  { id: 'selected', title: 'Release notes for 61', message: 'One question first.', decisions: 1, selected: true },
-  { id: 'hovered', title: 'Fix the flaky checkout test', message: 'Pick a region.', decisions: 3, hovered: true },
-  { id: 'none-selected', title: 'Review the sidebar spacing', message: 'Done.', decisions: 0, selected: true },
-  { id: 'none', title: 'Port the CI cache', message: 'Reading the workflow.', decisions: 0, state: 'working' },
-  { id: 'none-hovered', title: 'Rename the settings keys', message: 'Renamed all six.', decisions: 0, hovered: true }
+  {
+    id: 'plain',
+    title: 'Plan the table migration',
+    message: 'Two things to settle.',
+    decisions: 2
+  },
+  {
+    id: 'selected',
+    title: 'Release notes for 61',
+    message: 'One question first.',
+    decisions: 1,
+    selected: true
+  },
+  {
+    id: 'hovered',
+    title: 'Fix the flaky checkout test',
+    message: 'Pick a region.',
+    decisions: 3,
+    hovered: true
+  },
+  {
+    id: 'none-selected',
+    title: 'Review the sidebar spacing',
+    message: 'Done.',
+    decisions: 0,
+    selected: true
+  },
+  {
+    id: 'none',
+    title: 'Port the CI cache',
+    message: 'Reading the workflow.',
+    decisions: 0,
+    state: 'working'
+  },
+  {
+    id: 'none-hovered',
+    title: 'Rename the settings keys',
+    message: 'Renamed all six.',
+    decisions: 0,
+    hovered: true
+  }
 ]
 
 function agentRow(row: Row, index: number): AgentRowData {

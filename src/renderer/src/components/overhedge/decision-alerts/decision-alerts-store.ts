@@ -69,8 +69,7 @@ export function subscribeDecisionCount(sessionId: string, listener: () => void):
 
 export function useDecisionCount(sessionId: string | null): number {
   const subscribe = useCallback(
-    (listener: () => void) =>
-      sessionId ? subscribeDecisionCount(sessionId, listener) : () => {},
+    (listener: () => void) => (sessionId ? subscribeDecisionCount(sessionId, listener) : () => {}),
     [sessionId]
   )
   return useSyncExternalStore(subscribe, () => (sessionId ? readDecisionCount(sessionId) : 0))
