@@ -38,7 +38,7 @@ apply; 3 conflicts, none generated, no behavior change of the patch:
   type-only; our `deriveOrcaSlashArgumentAutocomplete` import (the `/orca-account` argument menu)
   sits next to it.
 
-Found by the checks (2 fix rounds): upstream added its own `'orchestration worker-start'` entry to
+Found by the checks (4 fix rounds): upstream added its own `'orchestration worker-start'` entry to
 `command-scoped-flag-help.ts` (#57484, #58940), so our `--account` help moved into it (the
 duplicate key overwrote ours). Two files reached upstream's 400-line cap:
 `NativeChatStructuredSession.tsx` now renders one fork element, `OverhedgeChatDockStacks`
@@ -46,6 +46,14 @@ duplicate key overwrote ours). Two files reached upstream's 400-line cap:
 stack; it renders that stack, then our hub relay cards, and runs the Remote Control row watch (same
 order, same DOM). `NativeChatComposerPane.tsx` passes its transport once as `openChatSelf`, and
 `useNativeChatComposerMentions` takes `structuredWorktreeId` from it when the caller gives none.
+Upstream's wide suite found two fork bugs. (1) The external inbox's `externalInbox.*` methods ship
+in `agent-conversation-methods.ts`, whose lazy RPC group matched only `agent.`, so they resolved
+only after some `agent.*` call had loaded the group (already so in build 62; upstream's
+`lazy-rpc-method-registry.test.ts`). The group now also matches `externalInbox.`. (2) Every runtime
+armed the inbox's 1 s reopen timer at construction; 295's session-tabs stream tests require a
+runtime to leave no timer. `installExternalInbox` now checks for the inbox file asynchronously
+(`fs/promises` `access`) and arms the reopen only when the file exists, so behavior with an inbox
+is unchanged.
 
 Upstream 292 drops the experiment gate of automatic account switching (Beta, still opt-in in
 Settings, now with a cooldown and pausable accounts in 294; `claude-account-selection.ts`,
