@@ -206,7 +206,13 @@ export function request(
   records: ExternalInboxRecordInput[],
   generation = 1
 ): ExternalInboxRequest {
-  return { version: 1, source: 'slack', route_id: rig.routeId, route_generation: generation, records }
+  return {
+    version: 1,
+    source: 'slack',
+    route_id: rig.routeId,
+    route_generation: generation,
+    records
+  }
 }
 
 /** The texts a prompt carries, in its order. */

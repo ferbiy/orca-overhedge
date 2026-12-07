@@ -19,7 +19,10 @@ afterEach(() => rig?.dispose())
 
 function enqueue(...ns: number[]): string {
   const result = rig.service.enqueue({
-    request: request(rig, ns.map((n) => slackRecord(n))),
+    request: request(
+      rig,
+      ns.map((n) => slackRecord(n))
+    ),
     key: rig.key
   })
   if (result.status !== 'accepted') {
@@ -130,6 +133,9 @@ describe('external inbox crash recovery', () => {
     const pending = await rig.service.status({ key: rig.key, receiptId: waiting })
     expect(pending!.records[0]!.body_pruned).toBeUndefined()
     const again = rig.service.enqueue({ request: request(rig, [slackRecord(1)]), key: rig.key })
-    expect(again).toMatchObject({ status: 'accepted', records: [{ disposition: 'duplicate', seq: 1 }] })
+    expect(again).toMatchObject({
+      status: 'accepted',
+      records: [{ disposition: 'duplicate', seq: 1 }]
+    })
   })
 })

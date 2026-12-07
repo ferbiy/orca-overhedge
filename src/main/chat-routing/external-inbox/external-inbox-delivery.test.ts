@@ -19,7 +19,10 @@ afterEach(() => rig?.dispose())
 
 function enqueue(...ns: number[]) {
   const result = rig.service.enqueue({
-    request: request(rig, ns.map((n) => slackRecord(n))),
+    request: request(
+      rig,
+      ns.map((n) => slackRecord(n))
+    ),
     key: rig.key
   })
   if (result.status !== 'accepted') {
@@ -46,7 +49,11 @@ describe('external inbox delivery', () => {
     expect(textsOf(rig.chat.admitted()[0]!)).toEqual(['message 1', 'message 2', 'message 3'])
     expect(rig.chat.sends[0]).toMatchObject({ sessionId: 'session-1', epoch: 'e1', fence: 7 })
     expect(await states(receipt)).toEqual(Array(3).fill('submitted'))
-    rig.chat.turns.set('op-1', { status: 'timed_out', stage: 'turn_running', blockedOn: 'question' })
+    rig.chat.turns.set('op-1', {
+      status: 'timed_out',
+      stage: 'turn_running',
+      blockedOn: 'question'
+    })
     expect(await states(receipt)).toEqual(Array(3).fill('turn_started:waiting_for_question'))
     rig.chat.finishAll()
     const done = await rig.service.status({ key: rig.key, receiptId: receipt })

@@ -3,7 +3,13 @@
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest'
 import { EXTERNAL_INBOX_LIMITS } from '../../../shared/chat-routing/external-inbox-contract'
 import { newPrincipalKey, principalKeyHash } from '../../../shared/chat-routing/external-inbox-key'
-import { BINDING, createInboxRig, request, slackRecord, type Rig } from './external-inbox.test-fixture'
+import {
+  BINDING,
+  createInboxRig,
+  request,
+  slackRecord,
+  type Rig
+} from './external-inbox.test-fixture'
 
 let rig: Rig
 afterEach(() => {
@@ -33,14 +39,18 @@ describe('external inbox intake', () => {
       rig.service.enqueue({ request: request(rig, [slackRecord(1), slackRecord(2)]), key: rig.key })
     )
     expect(again).toEqual({ ...first, replayed: true })
-    const next = accepted(rig.service.enqueue({ request: request(rig, [slackRecord(3)]), key: rig.key }))
+    const next = accepted(
+      rig.service.enqueue({ request: request(rig, [slackRecord(3)]), key: rig.key })
+    )
     expect(next.records[0]!.seq).toBe(3)
     expect(rig.service.listRoutes()[0]!.pending).toBe(3)
   })
 
   it('a retried event is a duplicate; the same version under a new event id is an alias', () => {
     rig = createInboxRig()
-    const one = accepted(rig.service.enqueue({ request: request(rig, [slackRecord(1)]), key: rig.key }))
+    const one = accepted(
+      rig.service.enqueue({ request: request(rig, [slackRecord(1)]), key: rig.key })
+    )
     const retried = accepted(
       rig.service.enqueue({ request: request(rig, [slackRecord(1), slackRecord(2)]), key: rig.key })
     )
@@ -82,7 +92,10 @@ describe('external inbox intake', () => {
     rig.service.addRoute({ routeId: 'other-route', principal: 'kit', binding: BINDING })
     const elsewhere = accepted(
       rig.service.enqueue({
-        request: { ...request(rig, [slackRecord(1, { text: 'other chat' })]), route_id: 'other-route' },
+        request: {
+          ...request(rig, [slackRecord(1, { text: 'other chat' })]),
+          route_id: 'other-route'
+        },
         key: rig.key
       })
     )
@@ -92,7 +105,11 @@ describe('external inbox intake', () => {
   it('answers one way for a wrong key and an unknown route, and scopes keys to their principal', () => {
     rig = createInboxRig()
     const stranger = newPrincipalKey()
-    rig.service.addPrincipal({ principal: 'other', source: 'slack', keyHash: principalKeyHash(stranger) })
+    rig.service.addPrincipal({
+      principal: 'other',
+      source: 'slack',
+      keyHash: principalKeyHash(stranger)
+    })
     for (const [req, key] of [
       [request(rig, [slackRecord(1)]), 'oxk_wrong'],
       [{ ...request(rig, [slackRecord(1)]), route_id: 'no-such-route' }, rig.key],
@@ -107,19 +124,29 @@ describe('external inbox intake', () => {
 
   it('refuses a stale generation, a fenced route and a removed route', async () => {
     rig = createInboxRig()
-    rig.service.rebindRoute({ routeId: rig.routeId, binding: { ...BINDING, sessionId: 'session-2' }, carry: false })
-    expect(rig.service.enqueue({ request: request(rig, [slackRecord(1)], 1), key: rig.key })).toMatchObject({
+    rig.service.rebindRoute({
+      routeId: rig.routeId,
+      binding: { ...BINDING, sessionId: 'session-2' },
+      carry: false
+    })
+    expect(
+      rig.service.enqueue({ request: request(rig, [slackRecord(1)], 1), key: rig.key })
+    ).toMatchObject({
       code: 'stale_generation'
     })
     accepted(rig.service.enqueue({ request: request(rig, [slackRecord(1)], 2), key: rig.key }))
     rig.chat.binding_ = { kind: 'fenced', reason: 'chat_deleted' }
     rig.clock.advance(EXTERNAL_INBOX_LIMITS.windowMs)
     await rig.service.delivery.runOnce()
-    expect(rig.service.enqueue({ request: request(rig, [slackRecord(2)], 2), key: rig.key })).toMatchObject({
+    expect(
+      rig.service.enqueue({ request: request(rig, [slackRecord(2)], 2), key: rig.key })
+    ).toMatchObject({
       code: 'route_fenced'
     })
     rig.service.removeRoute(rig.routeId)
-    expect(rig.service.enqueue({ request: request(rig, [slackRecord(2)], 2), key: rig.key })).toMatchObject({
+    expect(
+      rig.service.enqueue({ request: request(rig, [slackRecord(2)], 2), key: rig.key })
+    ).toMatchObject({
       code: 'route_removed'
     })
   })
@@ -143,13 +170,18 @@ describe('external inbox intake', () => {
     onTestFinished(() => {
       limits.maxPendingRecordsPerRoute = saved
     })
-    accepted(rig.service.enqueue({ request: request(rig, [slackRecord(1), slackRecord(2)]), key: rig.key }))
-    const full = rig.service.enqueue({ request: request(rig, [slackRecord(3), slackRecord(4)]), key: rig.key })
+    accepted(
+      rig.service.enqueue({ request: request(rig, [slackRecord(1), slackRecord(2)]), key: rig.key })
+    )
+    const full = rig.service.enqueue({
+      request: request(rig, [slackRecord(3), slackRecord(4)]),
+      key: rig.key
+    })
     expect(full).toMatchObject({ status: 'refused', code: 'backpressure', retryable: true })
     // Duplicates add nothing and still answer.
     expect(
-      accepted(rig.service.enqueue({ request: request(rig, [slackRecord(1)]), key: rig.key })).records[0]!
-        .disposition
+      accepted(rig.service.enqueue({ request: request(rig, [slackRecord(1)]), key: rig.key }))
+        .records[0]!.disposition
     ).toBe('duplicate')
     accepted(rig.service.enqueue({ request: request(rig, [slackRecord(3)]), key: rig.key }))
   })

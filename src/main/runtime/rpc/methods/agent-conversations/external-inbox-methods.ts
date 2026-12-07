@@ -23,7 +23,7 @@ import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-ses
 import { localHostLabel } from '../../../../chat-routing/chat-directory'
 import { EXTERNAL_INBOX_CAPABILITIES } from '../../../../chat-routing/external-inbox/external-inbox-service'
 import { getExternalInboxService } from '../../../../chat-routing/external-inbox/external-inbox-install'
-import { refusal } from '../../../../chat-routing/external-inbox/external-inbox-intake'
+import { refusal } from '../../../../chat-routing/external-inbox/external-inbox-intake-plan'
 import { ExternalInboxRouteError } from '../../../../chat-routing/external-inbox/external-inbox-routes'
 import { resolveRouteChat } from '../../../../chat-routing/external-inbox/external-inbox-route-resolve'
 import { readLocalOpenChats } from './open-chat-list-method'
