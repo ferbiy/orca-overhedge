@@ -1348,6 +1348,16 @@ draw differently in a native (structured) chat:
   (`OverhedgeDecisionComposer` wraps `structuredTransport.send`). They are dropped once the host
   admits the message (sent or queued) and kept when it refuses it. A slash command goes as typed.
   Answers not yet sent live per chat in memory and in localStorage (`overhedge.decisionAnswers.*`).
+- **"Send answers" queues like Enter** (branch `overhedge/decisions-send-queue`, 2026-12-07): it
+  sends the answers alone with the composer's plain send (`sendDecisionAnswersAlone`: no
+  `alternate`), so while the agent works a chat whose follow-ups queue (upstream's default) holds
+  them as an ordinary queued card in the queue, delivered when the turn ends. It used to borrow
+  upstream's `nativeChatAnswerSendIntent`, which is meant for answers to the agent's own mid-turn
+  question and takes the alternate (steer; on Claude, "Interrupt & send"), so it cut into the
+  running turn. While the answers wait in that queued card, their cards stay read-only with the
+  answer picked and "Answer queued. It goes when the current turn ends." (the answer quoted when it
+  is typed); the state goes once the message is delivered. An idle chat sends at once, as before.
+  No "send now" action in the panel: Cmd/Ctrl+Enter in the composer still steers.
 
 **Marker grammar** (`src/shared/overhedge-decisions/decision-grammar.ts`):
 
@@ -1391,7 +1401,7 @@ founder's case: A asks 1 and 2, B asks 1, three distinct answers);
 decisions published by the composer, read by the cards), `decision-answers-store.ts`,
 `decision-answers-send.ts` (+ test), `decision-pane-dom.ts`, `OverhedgeDecisionAnswers.tsx`
 (+ test), `OverhedgeDecisionComposer.tsx`, fixtures `OverhedgeDecisions.fixture.tsx` (across
-messages, panel empty / partly / edited / long question at 320, 720 and 1240px) and
+messages, panel empty / partly / edited / long question / queued answers at 320, 720 and 1240px) and
 `OverhedgeDecisionsPane.fixture.tsx` (with the header, 320 to 1240px).
 
 Upstream files touched: `NativeChatMarkdown.tsx` (import + `return withOverhedgeDecisions({…})`,
@@ -1403,7 +1413,8 @@ type-only, `OverhedgeDecisionComposer` in place of `NativeChatComposer`; 3 lines
 (`overhedge.decisions` keys). v2 adds no upstream touch.
 
 Limits: mobile shows the quote; a queued card deleted
-after sending does not bring its decisions back until the next reload of the chat. No RPC, so
+after sending does not bring its decisions back (and their cards keep "Answer queued") until the
+next reload of the chat. No RPC, so
 nothing to hide on `method_not_found`. Not verified live in a real chat (fixtures and unit tests).
 
 ## Stats & Usage: period, all computers, accounts (branch `overhedge/stats-usage`)
