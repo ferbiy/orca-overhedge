@@ -16,6 +16,7 @@ import { CLAUDE_CHAT_MEMORY_METHODS } from './claude-chat-memory-rpc'
 import { CLAUDE_CHAT_HOOKS_METHODS } from './claude-chat-hooks-rpc'
 import { CLAUDE_CHAT_FOLDERS_METHODS } from './claude-chat-folders-rpc'
 import { CLAUDE_CHAT_EXPORT_METHODS } from './claude-chat-export-rpc'
+import { OPEN_DECISIONS_METHODS } from './open-decisions-rpc'
 
 export const CLAUDE_CHAT_STATUS_ONLY_CLAUDE = '/status is available in Claude chats only.'
 
@@ -60,5 +61,7 @@ export const CLAUDE_CHAT_STATUS_METHODS = [
   ...CLAUDE_CHAT_MEMORY_METHODS,
   ...CLAUDE_CHAT_HOOKS_METHODS,
   ...CLAUDE_CHAT_FOLDERS_METHODS,
-  ...CLAUDE_CHAT_EXPORT_METHODS
+  ...CLAUDE_CHAT_EXPORT_METHODS,
+  // Decision alerts: a chat's open decisions, for the sidebar and notifications.
+  ...OPEN_DECISIONS_METHODS
 ]

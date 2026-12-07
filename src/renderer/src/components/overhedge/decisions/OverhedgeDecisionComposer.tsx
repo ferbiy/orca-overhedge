@@ -25,6 +25,7 @@ import {
 } from './decision-answers-store'
 import { publishOpenDecisions, readOpenDecisions } from './decision-session-store'
 import { sendDecisionAnswersAlone, withDecisionAnswersSend } from './decision-answers-send'
+import { useLocalDecisionCount } from '../decision-alerts/use-local-decision-count'
 import {
   OverhedgeDecisionAnswersColumn,
   OverhedgeDecisionAnswersView
@@ -45,6 +46,8 @@ export const OverhedgeDecisionComposer = forwardRef<
     () => openSessionDecisionState(messages, wordsOf, sent),
     [messages, sent]
   )
+  // The sidebar's badge follows this open chat at once (an answer leaving clears it).
+  useLocalDecisionCount(scope, messages.length > 0 ? open.length : null)
   useLayoutEffect(() => {
     if (scope) {
       publishOpenDecisions(scope, open, superseded)

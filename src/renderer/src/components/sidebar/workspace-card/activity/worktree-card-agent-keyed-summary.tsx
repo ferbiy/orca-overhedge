@@ -5,6 +5,7 @@ import { recomputeOn } from '@/lib/recompute-on'
 import { useAgentPresentation } from './useWorktreeAgentRows'
 import { createRootsUnreadSelector } from './worktree-card-agent-ack-inputs'
 import { CompactAgentSummaryButton } from './worktree-card-compact-agents'
+import { OverhedgeDecisionPillDot } from '@/components/overhedge/decision-alerts/OverhedgeDecisionPillDot'
 
 /** The compact pill over a card's root agents, from keyed groups unless rows must regroup. */
 export function KeyedSummary({
@@ -61,6 +62,13 @@ export function KeyedSummary({
       })}
       expanded={expanded}
       onToggle={onToggle}
+      overhedgeDecisionDot={
+        <OverhedgeDecisionPillDot
+          worktreeId={worktreeId}
+          roots={roots}
+          hostFiltered={hostFiltered}
+        />
+      }
     />
   )
 }

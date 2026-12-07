@@ -16,6 +16,7 @@ import { NotificationSoundSection } from './NotificationSoundSection'
 import { PerfNoticeToggles } from './PerfNoticeToggles'
 import { sendNotificationSettingsTestNotification } from '@/components/notifications/notification-test-delivery'
 import { useTranslate } from '@/i18n/use-translate'
+import { OverhedgeDecisionSettings } from '@/components/overhedge/decision-alerts/OverhedgeDecisionSettings'
 
 type NotificationVolumeDraftState = {
   sourceVolume: number
@@ -167,6 +168,10 @@ export function NotificationsPane({
               agentNeedsInput: !notificationSettings.agentNeedsInput
             })
           }
+        />
+        <OverhedgeDecisionSettings
+          notificationSettings={notificationSettings}
+          onUpdate={updateNotificationSettings}
         />
 
         <NotificationSettingToggle
