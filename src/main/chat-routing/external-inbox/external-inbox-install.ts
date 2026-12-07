@@ -1,8 +1,9 @@
 // Overhedge: one external inbox per host process. Runtime construction calls installExternalInbox
-// (a one-line slot); it reopens an existing inbox file shortly after start, so input accepted before
+// (a one-line slot); it reopens an existing inbox file right after start, so input accepted before
 // a restart is delivered without waiting for the helper to call again. See OVERHEDGE.md,
 // "External inbox".
 import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { EXTERNAL_INBOX_DB_FILE } from './external-inbox-db'
@@ -54,29 +55,33 @@ export function resetExternalInboxForTests(next: ExternalInboxService | null = n
   service = next
 }
 
-const NOTHING_TO_REOPEN = { dispose: () => {} }
-
 export function installExternalInbox(owner: InboxRuntime): { dispose(): void } {
   runtime = owner
-  // No inbox file yet means nothing to reopen (the helper's first call makes one), so no timer: a
-  // runtime built in a test or on a host that never used the inbox leaves nothing pending.
+  // Reopens an existing inbox once an async check finds its file; no file means nothing to reopen
+  // (the helper's first call makes one). No timer, so a runtime built in a test leaves nothing
+  // pending.
+  let disposed = false
   const path = inboxPath()
-  if (!path || !existsSync(path)) {
-    return NOTHING_TO_REOPEN
+  if (path) {
+    void access(path).then(
+      () => {
+        if (disposed) {
+          return
+        }
+        try {
+          getExternalInboxService({ create: false })
+        } catch (error) {
+          log(
+            `[overhedge:external-inbox] could not reopen the inbox: ${error instanceof Error ? error.name : 'unknown'}`
+          )
+        }
+      },
+      () => {}
+    )
   }
-  const timer = setTimeout(() => {
-    try {
-      getExternalInboxService({ create: false })
-    } catch (error) {
-      log(
-        `[overhedge:external-inbox] could not reopen the inbox: ${error instanceof Error ? error.name : 'unknown'}`
-      )
-    }
-  }, 1_000)
-  timer.unref?.()
   return {
     dispose: () => {
-      clearTimeout(timer)
+      disposed = true
     }
   }
 }

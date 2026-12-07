@@ -10,12 +10,14 @@ vi.mock('../../../shared/app-lifecycle/app-environment', () => ({
   getAppEnvironment: () => ({ getPath: () => userData.dir })
 }))
 
-const { installExternalInbox } = await import('./external-inbox-install')
+const { installExternalInbox, resetExternalInboxForTests } =
+  await import('./external-inbox-install')
 
 const owner = { ensureStructuredAgentSessionHost: async () => {} }
 
 afterEach(() => {
   vi.useRealTimers()
+  resetExternalInboxForTests()
   if (userData.dir) {
     rmSync(userData.dir, { recursive: true, force: true })
   }
@@ -23,20 +25,12 @@ afterEach(() => {
 })
 
 describe('installExternalInbox', () => {
-  it('leaves no timer when there is no inbox file to reopen', () => {
+  it('leaves no timer behind, with or without an inbox file', () => {
     userData.dir = mkdtempSync(join(tmpdir(), 'oh-inbox-'))
     vi.useFakeTimers()
-    installExternalInbox(owner)
-    expect(vi.getTimerCount()).toBe(0)
-  })
-
-  it('schedules the reopen of an existing inbox, and dispose cancels it', () => {
-    userData.dir = mkdtempSync(join(tmpdir(), 'oh-inbox-'))
+    installExternalInbox(owner).dispose()
     writeFileSync(join(userData.dir, EXTERNAL_INBOX_DB_FILE), '')
-    vi.useFakeTimers()
-    const installed = installExternalInbox(owner)
-    expect(vi.getTimerCount()).toBe(1)
-    installed.dispose()
+    installExternalInbox(owner).dispose()
     expect(vi.getTimerCount()).toBe(0)
   })
 })
