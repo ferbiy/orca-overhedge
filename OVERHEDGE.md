@@ -1508,7 +1508,12 @@ Upstream files touched:
   title layouts + the tint class (7 in all).
 - `src/main/runtime/rpc/callers/teammate-method-classes.json` (the two methods classified),
   `src/main/runtime/rpc/layout-write-reply-contract.test.ts` (1), `en.json`
-  (`overhedge.decisionAlerts` keys). The RPCs ride on the fork's `CLAUDE_CHAT_STATUS_METHODS` list.
+  (`overhedge.decisionAlerts` keys). `agentSession.overhedgeOpenDecisions` rides on the fork's
+  `CLAUDE_CHAT_STATUS_METHODS` list (the `agentSession.` lazy group).
+- `src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts`: an exact-name group for
+  `overhedge.decisionSound` (5), and `rpc-method-registry.ts`: import + spread (2). It cannot ride
+  on the `agentSession.` group: the lazy loader routes by name, and teammates may not be refused an
+  `agentSession.` method.
 
 **Limits.** Not verified on a real Mac: the banner, its click, the macOS permission and the sound
 (fixtures, unit tests and the server build only). Phones are not sent decision alerts (the desktop

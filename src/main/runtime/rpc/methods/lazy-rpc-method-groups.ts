@@ -116,6 +116,12 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     ['overhedge.usage.'],
     async () => (await import('./host-management/overhedge-usage-range')).OVERHEDGE_USAGE_METHODS
   ),
+  // Overhedge: the decision alerts' sound, read from this computer's own Orca (OVERHEDGE.md).
+  group(
+    [],
+    async () => (await import('../../../chat-routing/decision-sound-rpc')).DECISION_SOUND_METHODS,
+    { exactNames: ['overhedge.decisionSound'] }
+  ),
   group(
     ['pairedServerAsks.'],
     async () =>
