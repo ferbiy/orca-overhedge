@@ -7,6 +7,8 @@ import { COMMAND_SPECS } from '../specs/index'
 import { OVERHEDGE_CHAT_COMMAND_SPECS } from './chat-specs'
 
 describe('orca chat commands', () => {
+  // Loading every spec and the whole handler group takes ~5 s alone and over 12 s in a busy full
+  // run; the default 30 s is too close.
   it('routes every handler the module exports, and every spec', async () => {
     const group = HANDLER_GROUPS.find((entry) => entry.name === 'overhedge-chat')
     const handlers = await group?.load()
@@ -17,8 +19,6 @@ describe('orca chat commands', () => {
     }
     // Upstream's rename keeps its own handler.
     expect(HANDLER_COMMAND_KEYS.has('chat rename')).toBe(true)
-    // Loading every spec and the whole handler group takes ~5 s alone and over 12 s in a busy
-    // full run; the default 30 s is too close.
   }, 90_000)
 
   it('parses --dry-run as a switch and --to/--host/--type as values', () => {
