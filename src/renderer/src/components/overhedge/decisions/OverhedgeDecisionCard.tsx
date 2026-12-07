@@ -87,9 +87,9 @@ export function OverhedgeDecisionCard({
             </p>
           ) : null}
           {queued !== undefined ? (
-            <p className="mt-1 flex min-w-0 items-center gap-1 text-xs font-normal text-muted-foreground">
-              <Clock aria-hidden className="size-3 shrink-0" />
-              <span className="min-w-0 truncate" title={otherChosen ? queued : undefined}>
+            <p className="mt-1 flex min-w-0 items-start gap-1 text-xs font-normal text-muted-foreground">
+              <Clock aria-hidden className="mt-0.5 size-3 shrink-0" />
+              <span className="min-w-0 break-words">
                 {otherChosen
                   ? t(
                       'overhedge.decisions.queuedOther',
