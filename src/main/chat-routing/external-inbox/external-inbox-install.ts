@@ -3,6 +3,7 @@
 // a restart is delivered without waiting for the helper to call again. See OVERHEDGE.md,
 // "External inbox".
 import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { EXTERNAL_INBOX_DB_FILE } from './external-inbox-db'
@@ -25,12 +26,6 @@ function inboxPath(): string | null {
   }
 }
 
-/** The inbox file's path when the file exists. */
-function existingInboxPath(): string | null {
-  const path = inboxPath()
-  return path && existsSync(path) ? path : null
-}
-
 function log(line: string): void {
   console.warn(line)
 }
@@ -40,8 +35,8 @@ export function getExternalInboxService(options: { create: boolean }): ExternalI
   if (service) {
     return service
   }
-  const path = options.create ? inboxPath() : existingInboxPath()
-  if (!path) {
+  const path = inboxPath()
+  if (!path || (!options.create && !existsSync(path))) {
     return null
   }
   const ensure = runtime ? () => runtime!.ensureStructuredAgentSessionHost() : undefined
@@ -62,23 +57,36 @@ export function resetExternalInboxForTests(next: ExternalInboxService | null = n
 
 export function installExternalInbox(owner: InboxRuntime): { dispose(): void } {
   runtime = owner
-  // No file yet: nothing to reopen, and no timer outlives a runtime that never had an inbox.
-  if (!existingInboxPath()) {
-    return { dispose: () => {} }
+  let timer: ReturnType<typeof setTimeout> | null = null
+  let disposed = false
+  // Why async: the reopen timer is armed only when a file exists, so a runtime that never had an
+  // inbox leaves no timer behind, and construction makes no synchronous fs call.
+  const path = inboxPath()
+  if (path) {
+    void access(path).then(
+      () => {
+        if (!disposed) {
+          timer = setTimeout(() => {
+            try {
+              getExternalInboxService({ create: false })
+            } catch (error) {
+              log(
+                `[overhedge:external-inbox] could not reopen the inbox: ${error instanceof Error ? error.name : 'unknown'}`
+              )
+            }
+          }, 1_000)
+          timer.unref?.()
+        }
+      },
+      () => {}
+    )
   }
-  const timer = setTimeout(() => {
-    try {
-      getExternalInboxService({ create: false })
-    } catch (error) {
-      log(
-        `[overhedge:external-inbox] could not reopen the inbox: ${error instanceof Error ? error.name : 'unknown'}`
-      )
-    }
-  }, 1_000)
-  timer.unref?.()
   return {
     dispose: () => {
-      clearTimeout(timer)
+      disposed = true
+      if (timer) {
+        clearTimeout(timer)
+      }
     }
   }
 }
