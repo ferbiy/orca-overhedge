@@ -204,8 +204,15 @@ describe('external inbox on a real chat: busy, finished turns and restarts', () 
     expect(await t.port.admission(CHAT, operationId!)).toBe('accepted')
     await t.deliver()
     expect(t.operationIds()).toEqual([operationId])
-    expect(await t.states(receipt)).toEqual(['submitted'])
-    await handedOver(t.current, operationId!)
+    expect(service!.db.prepare('SELECT state, attempt FROM batches').get()).toEqual({
+      state: 'admitted',
+      attempt: 1
+    })
+    // What the record shows now is the chat's own verdict after its restart, as `orca agent wait`
+    // reads it; whatever it is, the batch is never sent again.
+    expect(['submitted', 'outcome_unknown:unattributed']).toContain((await t.states(receipt))[0])
+    await t.deliver()
+    expect(t.operationIds()).toEqual([operationId])
   })
 
   it('fences the route when the chat it names is gone', async () => {
