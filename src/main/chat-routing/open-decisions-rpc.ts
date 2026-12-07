@@ -17,7 +17,7 @@ import {
   type OverhedgeOpenDecisions
 } from '../../shared/rpc-contract/overhedge-open-decisions-params'
 
-type DecisionReads = Pick<
+export type DecisionReads = Pick<
   AgentSessionJournalReads,
   'cursor' | 'pendingSubmissions' | 'continuationContext'
 >

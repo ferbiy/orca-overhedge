@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import {
+  type DecisionReads,
   openDecisionsOnHost,
   readOpenDecisions,
   resetOpenDecisionsCacheForTests
@@ -94,7 +95,9 @@ describe('open decisions on the host', () => {
   })
 
   it('answers nothing for a chat this host does not keep', async () => {
-    const journalReads = vi.fn(async () => reads([]))
+    const journalReads = vi.fn(async (_sessionId: string): Promise<DecisionReads> => {
+      throw new Error('a chat this host does not keep is never read')
+    })
     const host = { deps: { store: { getRecord: () => undefined } }, journalReads }
     expect(await openDecisionsOnHost(host, 'gone')).toEqual({
       sessionId: 'gone',
