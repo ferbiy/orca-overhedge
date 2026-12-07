@@ -47,11 +47,24 @@ function batch(records: ExternalInboxRenderRecord[]) {
   })
 }
 
+/** A character the chat must never receive raw: C0 controls but newline, DEL, bidi and U+2028. */
+function unsafe(char: string): boolean {
+  const code = char.codePointAt(0)!
+  return (
+    (code < 0x20 && code !== 0x0a) ||
+    code === 0x7f ||
+    (code >= 0x202a && code <= 0x202e) ||
+    (code >= 0x2066 && code <= 0x2069) ||
+    code === 0x2028
+  )
+}
+
 /** The record lines between the markers, parsed. */
 function dataLines(prompt: string): Record<string, unknown>[] {
   const lines = prompt.split('\n')
   const start = lines.findIndex((line) => line.startsWith('<<< external-records'))
   const end = lines.findIndex((line) => line.startsWith('>>> external-records'))
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test-only narrowing of a value this test built or a row of the inbox schema.
   return lines.slice(start + 1, end).map((line) => JSON.parse(line) as Record<string, unknown>)
 }
 
@@ -121,7 +134,7 @@ describe('external inbox prompt', () => {
     expect(lines).toHaveLength(6)
     expect(lines.filter((line) => line.startsWith('>>> external-records'))).toHaveLength(1)
     expect(lines.filter((line) => line.startsWith('[Orca:'))).toHaveLength(3)
-    expect(prompt).not.toMatch(/[\u0000-\u0009\u000B-\u001F\u007F\u202A-\u202E\u2066-\u2069\u2028]/)
+    expect([...prompt].filter(unsafe)).toEqual([])
     const [data] = dataLines(prompt)
     expect(data!.text).toBe(hostile)
     expect(data!.author).toEqual({ user_id: 'U1' })

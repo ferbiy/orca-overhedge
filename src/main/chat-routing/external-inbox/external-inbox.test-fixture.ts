@@ -220,6 +220,7 @@ export function textsOf(prompt: string): string[] {
   return prompt
     .split('\n')
     .filter((line) => line.startsWith('{'))
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test-only narrowing of a value this test built or a row of the inbox schema.
     .map((line) => (JSON.parse(line) as { text: string }).text)
 }
 

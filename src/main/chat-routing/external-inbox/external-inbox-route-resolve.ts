@@ -25,6 +25,7 @@ const fail = (
   message: string,
   extra: Partial<RouteResolution> = {}
 ): RouteResolution =>
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a refusal object with ok: false and a code is a RouteResolution failure.
   ({ ok: false, code, message: `${message} No route was changed.`, ...extra }) as RouteResolution
 
 function same(a: string | undefined | null, b: string): boolean {
@@ -66,6 +67,7 @@ export async function resolveRouteChat(input: {
       `"${written}" is an agent terminal; the external inbox reaches native chats only.`
     )
   }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: widening a readonly tuple to string[] only to test membership.
   if (!chat.agent || !(EXTERNAL_INBOX_ADAPTERS as readonly string[]).includes(chat.agent)) {
     return fail(
       'agent_unsupported',
@@ -94,6 +96,7 @@ export async function resolveRouteChat(input: {
     return fail('agent_unsupported', `"${written}" belongs to a bot group.`)
   }
   const provider = store.getRecord(running.sessionId)?.provider
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: widening a readonly tuple to string[] only to test membership.
   if (!provider || !(EXTERNAL_INBOX_ADAPTERS as readonly string[]).includes(provider)) {
     return fail('agent_unsupported', `"${written}" runs ${provider ?? 'an unknown agent'} now.`)
   }

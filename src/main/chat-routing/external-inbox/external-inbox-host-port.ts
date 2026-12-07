@@ -187,6 +187,7 @@ export function createExternalInboxHostPort(source: HostSource): ExternalInboxCh
         if (OUTCOME_UNKNOWN.has(code)) {
           return { kind: 'unknown', reason: code }
         }
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: reads an optional details.reason the chat refusal may carry; absent reads as undefined.
         const detail = (outcome.refusal as { details?: { reason?: unknown } }).details?.reason
         if (detail === 'continuationSuperseded') {
           return { kind: 'fenced', reason: 'context_replaced' }

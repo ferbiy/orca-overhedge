@@ -34,14 +34,18 @@ const TEAMMATE = { callerScope: { kind: 'teammate' } }
 
 describe('externalInbox.* callers', () => {
   it('allows this host owner (desktop or local CLI) and refuses everyone else', () => {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test-only narrowing of a value this test built or a row of the inbox schema.
     expect(externalInboxCallerRefusal(OWNER as never)).toBeNull()
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test-only narrowing of a value this test built or a row of the inbox schema.
     expect(externalInboxCallerRefusal({ caller: { kind: 'local-cli' } } as never)).toBeNull()
     for (const ctx of [AGENT, PAIRED, TEAMMATE]) {
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test-only narrowing of a value this test built or a row of the inbox schema.
       expect(externalInboxCallerRefusal(ctx as never)).toMatchObject({ code: 'caller_refused' })
     }
   })
 
   it('is refused to teammates by the method classes, every method of it', () => {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test-only narrowing of a value this test built or a row of the inbox schema.
     const refused = new Set((teammateClasses as { refused: string[] }).refused)
     for (const name of Object.values(EXTERNAL_INBOX_METHODS)) {
       expect(refused.has(name)).toBe(true)
@@ -95,6 +99,7 @@ describe('externalInbox.* callers', () => {
   it('accepts a valid request from the owner, and answers status only with the key', async () => {
     rig = createInboxRig()
     resetExternalInboxForTests(rig.service)
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test-only narrowing of a value this test built or a row of the inbox schema.
     const answer = (await handler(EXTERNAL_INBOX_METHODS.enqueue)(
       { request: request(rig, [slackRecord(1)]), key: rig.key },
       OWNER

@@ -50,11 +50,14 @@ export function enqueueExternalRecords(
         payloadFp: payloadFingerprint(record)
       }))
     })
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
     const stored = db
       .prepare('SELECT result_json FROM receipts WHERE receipt_id = ?')
       .get(receiptId) as { result_json: string } | undefined
     if (stored) {
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the inbox wrote this JSON itself, from this type, in the same file.
       return {
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the inbox wrote this JSON itself, from this type, in the same file.
         ...(JSON.parse(stored.result_json) as ExternalInboxEnqueueResult),
         replayed: true
       } as ExternalInboxEnqueueResult
@@ -101,6 +104,7 @@ function commit(
   let added = 0
   for (const entry of planned) {
     if (entry.kind === 'seen') {
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
       const row = seqOf.get(entry.recordId) as { seq: number }
       out.push({
         external_id: entry.externalId,
@@ -150,6 +154,7 @@ function commit(
       entry.record.source_event_id ?? null,
       now
     )
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
     const row = seqOf.get(recordId) as { seq: number }
     out.push({
       external_id: entry.record.external_id,

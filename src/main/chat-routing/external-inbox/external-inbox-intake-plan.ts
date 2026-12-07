@@ -104,6 +104,7 @@ export function plan(
       continue
     }
     inRequest.set(record.external_id, payloadFp)
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
     const seen = lookup.get(route.principal, source, route.route_id, record.external_id) as
       | { record_id: string; payload_fp: string }
       | undefined
@@ -124,6 +125,7 @@ export function plan(
       })
       continue
     }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
     const version = versionLookup.get(
       route.principal,
       source,
@@ -164,6 +166,7 @@ export function backpressure(
   if (newOnes.length === 0) {
     return null
   }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
   const row = db
     .prepare(
       "SELECT COUNT(*) AS n, COALESCE(SUM(text_bytes), 0) AS bytes FROM records WHERE route_id = ? AND state = 'pending'"

@@ -85,6 +85,7 @@ describe('external inbox intake', () => {
     ] as const) {
       const result = rig.service.enqueue({ request: request(rig, [...records]), key: rig.key })
       expect(result).toMatchObject({ status: 'refused', code, index, retryable: false })
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test-only narrowing of a value this test built or a row of the inbox schema.
       expect((result as { message: string }).message).toContain('Nothing was accepted.')
     }
     expect(rig.service.listRoutes()[0]!.pending).toBe(1)
@@ -164,6 +165,7 @@ describe('external inbox intake', () => {
 
   it('pushes back, retryably, once a route holds too much undelivered input', () => {
     rig = createInboxRig()
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test-only narrowing of a value this test built or a row of the inbox schema.
     const limits = EXTERNAL_INBOX_LIMITS as { maxPendingRecordsPerRoute: number }
     const saved = limits.maxPendingRecordsPerRoute
     limits.maxPendingRecordsPerRoute = 3

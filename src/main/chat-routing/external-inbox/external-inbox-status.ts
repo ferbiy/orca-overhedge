@@ -98,10 +98,12 @@ export async function readExternalInboxStatus(
     'SELECT record_id FROM observations WHERE principal = ? AND source = ? AND route_id = ? AND external_id = ?'
   )
   if (input.receiptId) {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
     const receipt = db
       .prepare('SELECT result_json FROM receipts WHERE receipt_id = ? AND route_id = ?')
       .get(input.receiptId, route.route_id) as { result_json: string } | undefined
     const parsed = receipt
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the inbox wrote this JSON itself, from this type, in the same file.
       ? (JSON.parse(receipt.result_json) as { records?: { record_id: string }[] })
       : null
     for (const entry of parsed?.records ?? []) {
@@ -109,6 +111,7 @@ export async function readExternalInboxStatus(
     }
   }
   for (const externalId of input.externalIds ?? []) {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
     const row = byExternal.get(route.principal, input.source, route.route_id, externalId) as
       | { record_id: string }
       | undefined
@@ -121,6 +124,7 @@ export async function readExternalInboxStatus(
   const records: ExternalInboxRecordStatus[] = []
   const refreshed = new Set<string>()
   for (const recordId of ids.keys()) {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
     const record = db.prepare('SELECT * FROM records WHERE record_id = ?').get(recordId) as
       | RecordRow
       | undefined
@@ -146,6 +150,7 @@ export async function readExternalInboxStatus(
           ? pendingState(route, record, input.wait)
           : batchState(batch)
     const externalIds = (
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
       db
         .prepare(
           'SELECT external_id FROM observations WHERE record_id = ? ORDER BY observed_at, external_id'

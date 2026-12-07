@@ -75,7 +75,10 @@ async function start(agent: 'codex' | 'claude') {
   })
   const enqueue = (...ns: number[]) => {
     const result = service!.enqueue({
-      request: request({ routeId: ROUTE }, ns.map((n) => slackRecord(n))),
+      request: request(
+        { routeId: ROUTE },
+        ns.map((n) => slackRecord(n))
+      ),
       key
     })
     if (result.status !== 'accepted') {
@@ -84,9 +87,12 @@ async function start(agent: 'codex' | 'claude') {
     return result.receipt_id
   }
   const states = async (receiptId: string) =>
-    (await service!.status({ key, receiptId }))!.records.map((entry) => entry.state)
+    (await service!.status({ key, receiptId }))!.records.map((entry) =>
+      entry.state === 'outcome_unknown' ? `${entry.state}:${entry.reason}` : entry.state
+    )
   const operationIds = () =>
     (
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test-only narrowing of a value this test built or a row of the inbox schema.
       service!.db.prepare('SELECT operation_id FROM batches ORDER BY batch_seq').all() as {
         operation_id: string | null
       }[]
@@ -151,7 +157,9 @@ describe.each(['codex', 'claude'] as const)('external inbox on a real %s chat', 
     expect(operationId).toMatch(/^\d{13}-[0-9a-f]{32}$/)
     await handedOver(t.current, operationId!)
     expect(await t.states(receipt)).toEqual(['submitted', 'submitted'])
-    const history = JSON.stringify(await t.current.host.history({ sessionId: CHAT, direction: 'tail' }))
+    const history = JSON.stringify(
+      await t.current.host.history({ sessionId: CHAT, direction: 'tail' })
+    )
     expect(history).toContain(`external-inbox:${ROUTE}`)
     expect(history).toContain('message 2')
     // A second pass never sends it again.

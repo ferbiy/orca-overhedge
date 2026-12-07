@@ -50,15 +50,18 @@ export function readPrincipal(db: ExternalInboxDb, principal: string): Principal
   const row = db
     .prepare('SELECT principal, source, key_hash FROM principals WHERE principal = ?')
     .get(principal)
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
   return (row as PrincipalRow | undefined) ?? null
 }
 
 export function readRoute(db: ExternalInboxDb, routeId: string): RouteRow | null {
   const row = db.prepare('SELECT * FROM routes WHERE route_id = ?').get(routeId)
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
   return (row as RouteRow | undefined) ?? null
 }
 
 export function listRoutes(db: ExternalInboxDb): RouteRow[] {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
   return db.prepare('SELECT * FROM routes ORDER BY route_id').all() as RouteRow[]
 }
 
@@ -165,12 +168,14 @@ export function rebindRoute(
     ).run(input.routeId, generation)
     let carried = 0
     if (input.carry) {
-      carried = db
-        .prepare(
-          `UPDATE records SET state = 'pending', reason = NULL, generation = ?, batch_id = NULL
-           WHERE route_id = ? AND state = 'fenced'`
-        )
-        .run(generation, input.routeId).changes as number
+      carried = Number(
+        db
+          .prepare(
+            `UPDATE records SET state = 'pending', reason = NULL, generation = ?, batch_id = NULL
+             WHERE route_id = ? AND state = 'fenced'`
+          )
+          .run(generation, input.routeId).changes
+      )
       if (carried > 0) {
         db.prepare(
           'UPDATE routes SET window_started_at = COALESCE(window_started_at, ?) WHERE route_id = ?'
@@ -218,6 +223,7 @@ export function routeView(
   route: RouteRow,
   source: string
 ): ExternalInboxRouteView {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
   const pending = db
     .prepare("SELECT COUNT(*) AS n FROM records WHERE route_id = ? AND state = 'pending'")
     .get(route.route_id) as { n: number }

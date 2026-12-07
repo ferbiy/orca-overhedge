@@ -177,6 +177,7 @@ export class ExternalInboxService {
       input.routeId ??
       (input.receiptId
         ? (
+            // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
             this.db
               .prepare('SELECT route_id FROM receipts WHERE receipt_id = ?')
               .get(input.receiptId) as { route_id: string } | undefined

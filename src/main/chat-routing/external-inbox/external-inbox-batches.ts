@@ -55,6 +55,7 @@ type RecordRow = {
 
 function externalIdsOf(db: ExternalInboxDb, recordId: string): string[] {
   return (
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
     db
       .prepare(
         'SELECT external_id FROM observations WHERE record_id = ? ORDER BY observed_at, external_id'
@@ -64,6 +65,7 @@ function externalIdsOf(db: ExternalInboxDb, recordId: string): string[] {
 }
 
 function renderRecordOf(db: ExternalInboxDb, row: RecordRow): ExternalInboxRenderRecord {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the inbox wrote this JSON itself, from this type, in the same file.
   const meta = JSON.parse(row.meta_json) as StoredRecordMeta
   return {
     record_id: row.record_id,
@@ -83,6 +85,7 @@ function renderRecordOf(db: ExternalInboxDb, row: RecordRow): ExternalInboxRende
 }
 
 export function pendingCount(db: ExternalInboxDb, routeId: string): number {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
   const row = db
     .prepare("SELECT COUNT(*) AS n FROM records WHERE route_id = ? AND state = 'pending'")
     .get(routeId) as { n: number }
@@ -96,11 +99,13 @@ export function openBatch(db: ExternalInboxDb, routeId: string): BatchRow | null
       "SELECT * FROM batches WHERE route_id = ? AND state IN ('sealed', 'unknown', 'refused') ORDER BY batch_seq LIMIT 1"
     )
     .get(routeId)
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
   return (row as BatchRow | undefined) ?? null
 }
 
 export function readBatch(db: ExternalInboxDb, batchId: string): BatchRow | null {
   return (
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
     (db.prepare('SELECT * FROM batches WHERE batch_id = ?').get(batchId) as BatchRow | undefined) ??
     null
   )
@@ -116,6 +121,7 @@ export function sealBatch(
     if (!route || route.state !== 'active') {
       return null
     }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
     const rows = db
       .prepare(
         "SELECT record_id, seq, meta_json, text FROM records WHERE route_id = ? AND state = 'pending' AND generation = ? ORDER BY seq"
@@ -245,6 +251,7 @@ export function releaseBatchRecords(db: ExternalInboxDb, batchId: string, reason
   inTransaction(db, () => {
     const batch = readBatch(db, batchId)
     // Their window already ran: it restarts from the first of them, not from now.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
     const first = db
       .prepare("SELECT MIN(accepted_at) AS t FROM records WHERE batch_id = ? AND state = 'batched'")
       .get(batchId) as { t: number | null }
@@ -274,6 +281,7 @@ export function markTurn(
 }
 
 export function routesWithWork(db: ExternalInboxDb): RouteRow[] {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the query selects columns of the inbox schema (external-inbox-db.ts); the type names that projection.
   return db
     .prepare(
       `SELECT * FROM routes WHERE state <> 'removed' AND (
@@ -291,10 +299,12 @@ export function pruneFinishedBodies(db: ExternalInboxDb, now: number, retentionM
   db.prepare(
     `UPDATE batches SET prompt = '' WHERE state = 'admitted' AND turn_state = 'turn_finished' AND admitted_at < ?`
   ).run(now - retentionMs)
-  return db
-    .prepare(
-      `UPDATE records SET text = NULL, body_pruned_at = ? WHERE text IS NOT NULL AND state = 'batched'
-       AND batch_id IN (SELECT batch_id FROM batches WHERE state = 'admitted' AND turn_state = 'turn_finished' AND admitted_at < ?)`
-    )
-    .run(now, now - retentionMs).changes as number
+  return Number(
+    db
+      .prepare(
+        `UPDATE records SET text = NULL, body_pruned_at = ? WHERE text IS NOT NULL AND state = 'batched'
+         AND batch_id IN (SELECT batch_id FROM batches WHERE state = 'admitted' AND turn_state = 'turn_finished' AND admitted_at < ?)`
+      )
+      .run(now, now - retentionMs).changes
+  )
 }

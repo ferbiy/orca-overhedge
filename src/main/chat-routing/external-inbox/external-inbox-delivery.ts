@@ -35,6 +35,7 @@ const REAL_CLOCK: DeliveryClock = {
     handle.unref?.()
     return handle
   },
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handle passed back is the one this clock returned from setTimeout.
   clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>)
 }
 
@@ -312,7 +313,6 @@ export class ExternalInboxDelivery {
         return
       case 'unknown':
         markUnknown(this.db, batch.batch_id, outcome.reason, after + this.pollMs)
-        return
     }
   }
 }

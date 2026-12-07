@@ -1663,6 +1663,56 @@ command is sent and the chat's host answers it as text. All panels open in one d
   `OverhedgeClaudeExportView.tsx`, `OverhedgeClaudeExport.fixture.tsx`; `rpc-params-catalog.generated.ts`
   regenerated.
 
+## External inbox
+
+Branch `overhedge/external-inbox`. Durable external messages (Slack mentions that the kit helper
+received) are queued into one owner-approved native chat on this host. API and CLI:
+`decisions/external-inbox/api.md`; guarantees and limits: `decisions/external-inbox/report.md`.
+
+How it works:
+
+- `orca chat enqueue-external` (RPC `externalInbox.enqueue`) checks a version-1 request whole.
+  - It commits records, dedup keys, sequence and receipt in one SQLite transaction (`overhedge-external-inbox.sqlite` in userData, WAL, `synchronous=FULL`, 0600), then answers.
+  - Duplicates and aliases are detected per principal, source and route; conflicts refuse the whole request.
+  - Backpressure is retryable.
+- A delivery loop per host process waits out each route's fixed 2 s window (never extended).
+  - It seals the pending records into one batch: one prompt of whole records, within 200 KiB.
+  - It sends the batch with upstream's `sendAgentTurn` (queue delivery, `admissionOnly`, expected fence and epoch).
+  - The operation id is saved before the call. An unknown outcome is reconciled with the chat's operation ledger and resent only under the same id.
+  - A busy chat is waited on; holds (question, permission, Stop, failure pause) are read, never cleared.
+- `orca chat external-status` reports each record from the chat's own evidence (ledger and `orca agent wait`'s verdict).
+- The message is attributed to `External inbox (<route>)`, never the person. Orca's lines are kept apart from one escaped JSON line per record, between nonce markers.
+- Routes bind a chat by its Orca session and running session (a rename keeps it).
+  - `/clear`, replacement, deletion or another host fences the route.
+  - A rebind starts a new generation; older input stays fenced unless `--carry`.
+- Callers: only the host owner, outside agent sessions. Paired devices, phones and teammates are refused, and every `externalInbox.*` method is in the teammate refused class.
+  - The principal key (hash stored) scopes and attributes the helper. It is not a sandbox against same-user processes.
+  - On an older host the CLI answers `incompatible_runtime` and nothing is accepted.
+
+Fork-owned files:
+
+- `src/shared/chat-routing/external-inbox-{contract,key,render}.ts`
+- `src/shared/rpc-contract/external-inbox-params.ts`
+- `src/main/chat-routing/external-inbox/*`
+- `src/main/runtime/rpc/methods/agent-conversations/external-inbox-methods.ts`
+- `src/cli/chat/external-inbox-{commands,specs}.ts`
+
+Tests:
+
+- `external-inbox-render.test.ts`
+- `external-inbox-{intake,delivery,recovery,host}.test.ts` (host: real native chat host, Codex and Claude)
+- `external-inbox-methods.test.ts`
+
+Fork files extended: `src/cli/chat/chat-specs.ts` (4 lines) and `src/cli/chat/chat-commands.ts`
+(2 lines), which import and spread the inbox specs and handlers.
+
+Upstream files touched:
+
+- `src/main/runtime/construction/orca-runtime-agent-transitions.ts`: import plus one field that installs the inbox, 3 lines.
+- `src/main/runtime/rpc/methods/agent-conversations/agent-conversation-methods.ts`: import plus spread, 2 lines.
+- `src/main/runtime/rpc/callers/teammate-method-classes.json`: nine `externalInbox.*` names in `refused`, 9 lines.
+- `src/shared/rpc-contract/rpc-params-catalog.generated.ts`: regenerated, 20 lines.
+
 ## Build a commit
 
 Workflow: `.github/workflows/overhedge-server-deb.yml` (Actions tab: "Overhedge server deb").
