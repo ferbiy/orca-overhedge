@@ -62,7 +62,13 @@ export function KeyedSummary({
       })}
       expanded={expanded}
       onToggle={onToggle}
-      overhedgeDecisionDot={<OverhedgeDecisionPillDot worktreeId={worktreeId} roots={roots} hostFiltered={hostFiltered} />}
+      overhedgeDecisionDot={
+        <OverhedgeDecisionPillDot
+          worktreeId={worktreeId}
+          roots={roots}
+          hostFiltered={hostFiltered}
+        />
+      }
     />
   )
 }
