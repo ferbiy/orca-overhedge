@@ -7,9 +7,9 @@ import { extname } from 'node:path'
 import { defineMethod } from '../runtime/rpc/core'
 import type { NotificationSettings } from '../../shared/notifications/notification-settings-types'
 import {
-  getSelectedNotificationSoundPath,
-  NOTIFICATION_SOUND_MIME_BY_EXTENSION
-} from '../ipc/notifications/notification-sound-selection'
+  loadDecisionSoundSelection,
+  type DecisionSoundSelection
+} from './decision-sound-selection'
 import { isNotificationFocusActive } from '../notifications/notification-focus-state'
 import {
   OVERHEDGE_DECISION_SOUND_METHOD,
@@ -20,7 +20,10 @@ import {
 const MAX_SOUND_BYTES = 10 * 1024 * 1024
 
 /** The file to play, as upstream picks one, for the decision's own choice. */
-export function decisionSoundPath(settings: NotificationSettings): {
+export function decisionSoundPath(
+  settings: NotificationSettings,
+  selection: DecisionSoundSelection
+): {
   path: string | null
   reason?: string
 } {
@@ -28,7 +31,7 @@ export function decisionSoundPath(settings: NotificationSettings): {
   if (id === 'same' || id === 'none') {
     return { path: null, reason: 'missing-path' }
   }
-  return getSelectedNotificationSoundPath({
+  return selection.getSelectedNotificationSoundPath({
     ...settings,
     customSoundId: id,
     customSoundPath: settings.overhedgeDecisionSoundPath
@@ -37,16 +40,24 @@ export function decisionSoundPath(settings: NotificationSettings): {
 
 export async function readDecisionSound(
   settings: NotificationSettings,
-  options: { force?: boolean; focusActive?: () => Promise<boolean> } = {}
+  options: {
+    force?: boolean
+    focusActive?: () => Promise<boolean>
+    selection?: DecisionSoundSelection
+  } = {}
 ): Promise<OverhedgeDecisionSound> {
   if (options.force !== true && (await (options.focusActive ?? isNotificationFocusActive)())) {
     return { ok: false, reason: 'focus-active' }
   }
-  const selected = decisionSoundPath(settings)
+  const selection = options.selection ?? (await loadDecisionSoundSelection())
+  if (!selection) {
+    return { ok: false, reason: 'missing-path' }
+  }
+  const selected = decisionSoundPath(settings, selection)
   if (!selected.path) {
     return { ok: false, reason: selected.reason ?? 'missing-path' }
   }
-  const mimeType = NOTIFICATION_SOUND_MIME_BY_EXTENSION.get(extname(selected.path).toLowerCase())
+  const mimeType = selection.NOTIFICATION_SOUND_MIME_BY_EXTENSION.get(extname(selected.path).toLowerCase())
   if (!mimeType) {
     return { ok: false, reason: 'unsupported-type' }
   }
@@ -72,6 +83,8 @@ export const DECISION_SOUND_METHODS = [
     share: 'not-shared',
     params: OverhedgeDecisionSoundParams,
     handler: async (params, ctx): Promise<OverhedgeDecisionSound> =>
-      readDecisionSound(ctx.runtime.requireStore().getSettings().notifications, params)
+      readDecisionSound(ctx.runtime.requireStore().getSettings().notifications, {
+        force: params.force
+      })
   })
 ]
