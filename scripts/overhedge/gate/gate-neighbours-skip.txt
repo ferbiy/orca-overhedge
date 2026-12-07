@@ -1,0 +1,3 @@
+# Upstream tests gate.sh never runs as neighbours: they fail in the gate container (6 CPUs) at
+# upstream itself, so they would only ever report the machine. Path, then "# why".
+src/main/runtime/terminal/surface/switch-off-frame-stream.test.ts  # times out (30 s) at v1.4.291 too, in node:24 with 6 CPUs

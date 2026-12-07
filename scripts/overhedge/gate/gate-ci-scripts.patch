@@ -1,0 +1,84 @@
+--- scripts/gate.sh	2026-12-07 20:40:09
++++ scripts/gate.sh	2026-12-07 21:21:40
+@@ -7,7 +7,10 @@
+ # ~/overhedge-build/gate/src checked out at exactly <sha>:
+ #   install (frozen lockfile) · RPC params catalog up to date · pnpm tc · pnpm lint
+ #   (ORCA_CODE_QUALITY_BASE = the base, below) · vitest on every fork test file (test files that
+-#   differ from upstream v<version>) · pnpm run build:mobile-web · oxfmt --check on files changed
++#   differ from upstream v<version>) · vitest on the upstream neighbours (upstream test files that
++#   import, directly or through one other file, a source file changed since the base, plus the
++#   registry/contract tests in gate-neighbours-fixed.txt, less gate-neighbours-skip.txt, at most
++#   GATE_NEIGHBOURS_MAX=40; gate-neighbours.py) · pnpm run build:mobile-web · oxfmt --check on files changed
+ #   since the base · component-fixture screenshots of every fork fixture (ids under overhedge/,
+ #   files under an overhedge/ folder, and every *.fixture.tsx the fork adds or changes against
+ #   upstream v<version>, e.g. native-chat/...), light + dark, scale 2 · visual diff against the baseline
+@@ -40,7 +43,7 @@
+ usage() { sed -n '2,34p' "$0"; exit 2; }
+ ovh_load_conf
+ G=$OVH_HOME/gate; SRC=$G/src; M=$OVH_MAIN_BRANCH
+-STEPS="install rpc_catalog tc lint tests mobile_web fmt shots visual"
++STEPS="install rpc_catalog tc lint tests neighbours mobile_web fmt shots visual"
+ 
+ mode=run; target=""; base=""; visual=1; by=""; flagged=""; allow_failed=""; auto=0; carry=1
+ while [ $# -gt 0 ]; do
+@@ -199,13 +202,22 @@
+ if ! git -C "$SRC" checkout -q -f --detach "$sha" || ! git -C "$SRC" clean -q -ffdx -e node_modules; then
+   echo "checkout of $sha failed (root-owned files? see $SRC)" >&2; exit 1
+ fi
++# Upstream neighbours: what a fork change can break outside the fork's own tests.
++git -C "$SRC" diff --name-only --diff-filter=AMR "$base" "$sha" -- src > "$RUN/changed-since-base.txt"
++# At most GATE_NEIGHBOURS_MAX files (default 40, about 3.5 min on 6 CPUs); a port's whole-fork
++# diff fills the cap with the fixed list and the direct importers first.
++python3 "$here/gate-neighbours.py" "$SRC" "$RUN/changed-since-base.txt" --depth 2 \
++  --fixed "$here/gate-neighbours-fixed.txt" --skip "$here/gate-neighbours-skip.txt" \
++  --exclude "$RUN/tests.txt" --max "${GATE_NEIGHBOURS_MAX:-40}" --stats \
++  > "$RUN/neighbours.txt" 2> "$RUN/neighbours-stats.txt" \
++  || { echo "gate-neighbours.py failed: $(tail -1 "$RUN/neighbours-stats.txt")" >&2; exit 1; }
+ {
+   echo "SHA=$sha"; echo "BASE=$base"; echo "UPSTREAM=v$ver"
+   echo "SUBJECT=$(git -C "$SRC" log -1 --format=%s "$sha")"
+-  echo "TEST_FILES=$(grep -c . "$RUN/tests.txt")"; echo "FMT_FILES=$(grep -c . "$RUN/fmt.txt")"; echo "FIXTURE_FILES=$(grep -c . "$RUN/fixture-files.txt")"
++  echo "TEST_FILES=$(grep -c . "$RUN/tests.txt")"; echo "NEIGHBOUR_FILES=$(grep -c . "$RUN/neighbours.txt")"; echo "FMT_FILES=$(grep -c . "$RUN/fmt.txt")"; echo "FIXTURE_FILES=$(grep -c . "$RUN/fixture-files.txt")"
+   echo "BASELINE=$(sed -n 's/^SHA=//p' "$OVH_VISUAL_BASELINE/BASELINE.txt" 2>/dev/null)"
+ } > "$RUN/meta.env"
+-log "gate $sha (base ${base:0:10}, upstream v$ver, $(grep -c . "$RUN/tests.txt") fork test files, $(grep -c . "$RUN/fmt.txt") changed files)"
++log "gate $sha (base ${base:0:10}, upstream v$ver, $(grep -c . "$RUN/tests.txt") fork test files, $(grep -c . "$RUN/neighbours.txt") upstream neighbours, $(grep -c . "$RUN/fmt.txt") changed files)"
+ start=$(date +%s)
+ where=$(ovh_gate_where)
+ [ "$where" != none ] || { echo "gate host $GATE_REMOTE unreachable (GATE_REMOTE_FALLBACK=$GATE_REMOTE_FALLBACK)" >&2; exit 1; }
+@@ -238,7 +250,7 @@
+ [ -d "$R" ] && docker run --rm -v "$R":/x ubuntu:24.04 sh -c 'rm -rf /x/* /x/.[!.]*' >/dev/null 2>&1
+ rm -rf "$R"; mkdir -p "$R"
+ EOF
+-  ovh_rsync "$RUN/tests.txt" "$RUN/fmt.txt" "$RUN/fixture-files.txt" "$RUN/meta.env" "$GATE_REMOTE:$RR/" || rfail "copy the run inputs"
++  ovh_rsync "$RUN/tests.txt" "$RUN/neighbours.txt" "$RUN/fmt.txt" "$RUN/fixture-files.txt" "$RUN/meta.env" "$GATE_REMOTE:$RR/" || rfail "copy the run inputs"
+   ovh_gate_wait_for_host
+   ovh_rssh bash -s -- "$RH" "$sha" "$base" "$visual" "$tol" "$GATE_REMOTE_CPUS" "$GATE_REMOTE_MEMORY" "$GATE_REMOTE_CGROUP" "${GATE_REMOTE_CPUSET:-none}" <<'EOF'
+ RH=$1 sha=$2 base=$3 visual=$4 tol=$5 cpus=$6 mem=$7 cg=$8 cpuset=$9
+--- scripts/gate-inside.sh	2026-12-07 20:40:10
++++ scripts/gate-inside.sh	2026-12-07 20:40:23
+@@ -22,7 +22,7 @@
+ # mobile/ has its own lockfile; build:mobile-web needs it.
+ install_deps() { pnpm install --frozen-lockfile && pnpm -C mobile install --frozen-lockfile; }
+ if ! step install install_deps; then
+-  for s in rpc_catalog tc lint tests mobile_web fmt shots visual; do skip "$s" "install failed"; done
++  for s in rpc_catalog tc lint tests neighbours mobile_web fmt shots visual; do skip "$s" "install failed"; done
+   chown -R "${HOST_UID:-0}:${HOST_GID:-0}" "$R" /w 2>/dev/null
+   exit 0
+ fi
+@@ -47,6 +47,15 @@
+   pnpm vitest run --config config/vitest.config.ts "${T[@]}"
+ }
+ step tests tests
++# Upstream test files next to what the change touches (gate.sh writes the list): a fork change
++# that breaks an upstream registry or contract test fails here, not after release.
++neighbours() {
++  mapfile -t T < <(grep . "$R/neighbours.txt" 2>/dev/null || true)
++  [ "${#T[@]}" -gt 0 ] || { echo "no upstream neighbours"; return 0; }
++  echo "${#T[@]} upstream neighbour test files"
++  pnpm vitest run --config config/vitest.config.ts "${T[@]}"
++}
++step neighbours neighbours
+ step mobile_web pnpm run build:mobile-web
+ fmt() {
+   mapfile -t F < <(grep . "$R/fmt.txt" || true)

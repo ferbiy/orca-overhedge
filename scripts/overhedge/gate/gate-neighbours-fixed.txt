@@ -1,0 +1,7 @@
+# Upstream tests gate.sh always runs as neighbours: they see the whole RPC / CLI surface (every
+# method's lazy group, share class and teammate rule; every CLI spec, flag and help line) without
+# importing the file a fork change touches, so the import walk alone can miss them.
+src/main/runtime/rpc/methods/lazy-rpc-method-registry.test.ts
+src/main/bots/team-share/teammate-rules.test.ts
+src/cli/arguments/args.test.ts
+src/cli/discovery/help.test.ts
