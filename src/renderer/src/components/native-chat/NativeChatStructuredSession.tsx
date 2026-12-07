@@ -1,6 +1,7 @@
 import { useNativeChatStructuredSessionController } from './use-native-chat-structured-session-controller'
 import { useBotLinkPrompt } from '@/lib/agent-session/open/bot-link-item-target'
 import { NativeChatPairedServerAskStack } from './paired-server-asks/NativeChatPairedServerAskStack'
+import { OverhedgeHubRelayCardStack } from '@/components/overhedge/hub-relay/OverhedgeHubRelayCardStack'
 import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
 import { NativeChatStructuredDockFooter } from './pane/dock/NativeChatStructuredDockFooter'
 import { NativeChatOrcaStopContext } from './messages/notices/native-chat-orca-stop-context'
@@ -329,6 +330,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
             <NativeChatUsageLimitActionsProvider {...usageProviderProps}>
               {subagents.dock}
               <NativeChatPairedServerAskStack bot={chatBot} sessionId={props.sessionId} />
+              <OverhedgeHubRelayCardStack target={props.target} sessionId={props.sessionId} />
               {prompt ? null : (
                 <NativeChatStructuredComposerTabStrips
                   runtimeContext={imageRuntimeContext}

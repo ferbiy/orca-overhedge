@@ -357,6 +357,13 @@
         "serverChats": "server chats"
       }
     },
+    "hubRelay": {
+      "always": "Always allow {{server}} → {{targetServer}}",
+      "deny": "Deny",
+      "once": "Allow once",
+      "thisServer": "this server",
+      "title": "{{from}} on {{server}} wants to message {{target}} on {{targetServer}} through this computer"
+    },
     "decisions": {
       "answer": "Answer…",
       "answerFor": "Answer to \"{{value0}}\"",

@@ -55,7 +55,7 @@ export function overhedgeQuickActions(): CmdJQuickAction[] {
   return [
     sendToChatQuickAction(),
     getMoveChatsQuickAction(),
-    // Hidden since 1.4.291 (overhedge-hidden-features.ts).
+    // Listed unless hidden (overhedge-hidden-features.ts).
     ...(SERVER_CHAT_MAIL_HIDDEN ? [] : [getServerChatMailQuickAction()])
   ]
 }

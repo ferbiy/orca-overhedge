@@ -4,11 +4,11 @@
 //
 // Server A's agent sends `orchestration send --on-client <this computer> --to hub-relay:<B>/<chat>`.
 // A queues it like any ask for this computer. Here, on import, it is admitted under a per-(A -> B)
-// grant (overhedge-grants.ts, id `hub-relay:<B's environment>`; hidden since 1.4.291, so every
-// relay is declined until it returns on a fork-owned grant table), held in the paired-server ask
-// store under that pseudo agent id,
-// so the first relay from A to B waits for a person's click on the same card a bot ask shows, in A's
-// asking chat; "Always allow" there is the grant. Once admitted this computer delivers it to B with
+// grant (overhedge-grants.ts, the fork's own table, id `hub-relay:<B's environment>`) into the
+// paired-server ask store under that pseudo agent id. Without the grant the first relay from A to B
+// waits for a person on our own card (hub-relay-cards.ts, shown in A's asking chat; not upstream's
+// per-server prompt, which would let A's agents message every bot here); "Always allow" there is the
+// grant. Once admitted this computer delivers it to B with
 // its own `--on B` peer mail under a conversation of its own, mapped to A's by its local party. B's
 // reply comes back on this computer's pull of B and goes on to A as the reply to A's ask. Refusals
 // reach A's asker as "Declined on <computer>: <reason>".
@@ -19,6 +19,7 @@ import {
   getPairedServerAsk,
   holdPairedServerAsk
 } from '../runtime/orchestration/db/federation/paired-server-asks-store'
+import { getHubRelayCard, holdHubRelayCard } from './hub-relay-card-store'
 import type { PairedServerAsks } from '../runtime/orchestration/federation/paired-server-asks/paired-server-asks-pull'
 import { notifyPairedServerCardsChanged } from '../runtime/orchestration/federation/paired-server-asks/paired-server-card-notices'
 import { ClientAskPayload } from '../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
@@ -45,7 +46,6 @@ export {
   declineHubRelay,
   HUB_RELAY_GRANT_PREFIX,
   HUB_RELAY_PARTY_PREFIX,
-  hubRelayCardName,
   hubRelayGrantId,
   isHubRelayRow,
   type HubRelayDeps,
@@ -80,6 +80,7 @@ export async function importHubRelayAsk(
   if (
     db.getPeerMailMessage(item.messageId) ||
     getPairedServerAsk(db, item.messageId) ||
+    getHubRelayCard(db, item.messageId) ||
     isDeclined(db, item.conversationId, item.messageId)
   ) {
     return true
@@ -103,7 +104,7 @@ export async function importHubRelayAsk(
       outcome
     })
   }
-  // Hidden since 1.4.291 (overhedge-hidden-features.ts): A's asker hears it, nothing is held.
+  // Hidden (overhedge-grants.ts HIDDEN_STORE, as on build 60): A's asker hears it, nothing is held.
   if (overhedgeGrants().hidden) {
     decline(
       'the hub relay is turned off on this computer for now. Nothing was sent.',
@@ -163,18 +164,19 @@ export async function importHubRelayAsk(
     }
   }
   const allowed = overhedgeGrants().isAllowed(db, asks.serverKey, grant)
-  holdPairedServerAsk(db, {
+  const row = {
     message_id: item.messageId,
     conversation_id: item.conversationId,
     server_key: asks.serverKey,
     environment_id: asks.environmentId,
     root_session: ask.rootSession,
-    bot_id: grant,
-    payload: JSON.stringify(held),
-    state: allowed ? 'admit' : 'card'
-  })
-  if (!allowed) {
-    notifyPairedServerCardsChanged(runtime, [grant])
+    payload: JSON.stringify(held)
+  }
+  if (allowed) {
+    holdPairedServerAsk(db, { ...row, bot_id: grant, state: 'admit' })
+  } else {
+    holdHubRelayCard(db, { ...row, target_environment_id: server.environmentId })
+    notifyPairedServerCardsChanged(runtime)
   }
   deps.audit({
     role: 'hub',

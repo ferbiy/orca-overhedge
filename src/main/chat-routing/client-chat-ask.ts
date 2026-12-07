@@ -30,23 +30,12 @@ const NOTHING_SENT = { effectsApplied: false } as const
 // Computers returned while away: their mail waits on this server for their next pull.
 const awayClients = new WeakSet<ClientAskListener>()
 
-function olderOrca(name: string, nothingDone: string): OrchestrationError {
-  return new OrchestrationError(
-    'invalid_argument',
-    `${name}'s Orca can't take mail for its chats (it predates this route); only its bots take mail from here (--to bot:<name>). ${nothingDone}`,
-    NOTHING_SENT
-  )
-}
-
 function checkRoster(
   entry: ClientChatRosterEntry,
   to: string,
   away: boolean,
   nothingDone: string
 ): void {
-  if (!entry.capable) {
-    throw olderOrca(entry.name, nothingDone)
-  }
   if (!entry.allowed) {
     throw new OrchestrationError(
       'forbidden',
@@ -75,7 +64,7 @@ export function requireClientForAsk(
   /** Upstream's team-share filter: the asking chat's bot, when it is one. */
   askingBotId: string | null = null
 ): ClientAskListener {
-  // Hidden since 1.4.291 (overhedge-grants.ts): every address goes upstream's way, as on an old build.
+  // Hidden (overhedge-grants.ts HIDDEN_STORE): every address goes upstream's way, as on an old build.
   if (overhedgeGrants().hidden || !isClientChatTarget(to)) {
     return requireListeningClient(runtime, selector, nothingDone, askingBotId)
   }
@@ -95,8 +84,10 @@ export function requireClientForAsk(
   }
   if (live) {
     const entry = clientChatRosterFor(runtime, live.deviceId, live.installationId)
-    if (!entry) {
-      throw olderOrca(live.name, nothingDone)
+    // A desktop without this route (official Orca, or older) takes the address upstream's way:
+    // since 1.4.291 upstream's --on-client reaches its agents itself, under its own switch.
+    if (!entry?.capable) {
+      return live
     }
     checkRoster(entry, to, false, nothingDone)
     return live
@@ -110,7 +101,7 @@ export function requireClientForAsk(
     )
   }
   const [entry] = remembered
-  if (!entry) {
+  if (!entry?.capable) {
     throw offline
   }
   checkRoster(entry, to, true, nothingDone)

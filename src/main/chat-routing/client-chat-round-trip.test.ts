@@ -23,7 +23,6 @@ import { ORCHESTRATION_REPLY_METHOD } from '../runtime/rpc/methods/orchestration
 import { SERVER_CHAT_MAIL_METHODS } from '../runtime/rpc/methods/agent-conversations/server-chat-mail-method'
 import type * as RecipientRouting from '../runtime/rpc/methods/orchestration/messaging/recipient-routing'
 import { clientChatDirectoryHosts } from './client-chat-directory'
-import { memoryOverhedgeGrantStore, setOverhedgeGrantStoreForTests } from './overhedge-grants'
 
 vi.mock(
   '../runtime/orchestration/federation/relay/federation-relay-scheduler',
@@ -162,14 +161,11 @@ describe('a chat on a paired server mailing a chat on this desktop, end to end',
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'orca-client-chat-round-trip-'))
-    // The grant store as it will be once the feature returns (hidden since 1.4.291).
-    setOverhedgeGrantStoreForTests(memoryOverhedgeGrantStore())
     server = openSide('server', 'orca-ide')
     computer = openSide('computer', "Alice's Mac", true)
   })
 
   afterEach(() => {
-    setOverhedgeGrantStoreForTests(null)
     computer.runtime.stopOrchestrationFederationRelay()
     server.runtime.stopOrchestrationFederationRelay()
     computer.db.close()
@@ -227,10 +223,7 @@ describe('a chat on a paired server mailing a chat on this desktop, end to end',
     expect(rosterOnServer()).toBeUndefined()
   })
 
-  // Returns with the fork's grant table (option (a)): since 1.4.291 the pull loop keeps a paired
-  // server only for upstream's reasons (PAIRED_SERVER_ASK_WANTS_SQL), so the grant needs its own.
-  // ast-grep-ignore: test-skip-needs-quarantine -- hidden since 1.4.291; returns with option (a)
-  it.skip("announces the chats once allowed, delivers mail as the chat's own, and carries the reply back", async () => {
+  it("announces the chats once allowed, delivers mail as the chat's own, and carries the reply back", async () => {
     expect(await setAllowed(true)).toMatchObject({ ok: true, result: { allowed: true } })
     await vi.waitFor(() =>
       expect(rosterOnServer()).toMatchObject({
@@ -267,10 +260,7 @@ describe('a chat on a paired server mailing a chat on this desktop, end to end',
     expect(server.db.getUnreadMessages(ASKER)[0]).toMatchObject({ body: 'Yes, merged.' })
   })
 
-  // Returns with the fork's grant table (option (a)): since 1.4.291 the pull loop keeps a paired
-  // server only for upstream's reasons (PAIRED_SERVER_ASK_WANTS_SQL), so the grant needs its own.
-  // ast-grep-ignore: test-skip-needs-quarantine -- hidden since 1.4.291; returns with option (a)
-  it.skip('stops announcing once a person turns it off, and the server refuses before sending', async () => {
+  it('stops announcing once a person turns it off, and the server refuses before sending', async () => {
     await setAllowed(true)
     await vi.waitFor(() => expect(rosterOnServer()?.chats).toHaveLength(1))
     await setAllowed(false)

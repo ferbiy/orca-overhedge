@@ -1273,6 +1273,9 @@
     "accounts.migrateClaudeChats",
     "agent.chatDirectory",
     "agent.chatSendLimit",
+    "agent.decideHubRelayCard",
+    "agent.hubRelayCards",
+    "agent.hubRelayComputers",
     "externalInbox.capabilities",
     "externalInbox.enqueue",
     "externalInbox.principalAdd",
@@ -1284,6 +1287,8 @@
     "externalInbox.status",
     "agent.listOpenChats",
     "agent.sendToChat",
+    "agent.serverChatMail",
+    "agent.setServerChatMail",
     "overhedge.usage.range"
   ],
   "hostWindow": {

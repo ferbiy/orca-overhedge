@@ -14,7 +14,6 @@ import { ORCHESTRATION_METHODS } from '../runtime/rpc/methods/orchestration/orch
 import { clientChatRosterOf } from '../../shared/chat-routing/client-chat-roster-contract'
 import { expireClientChatAsks } from './client-chat-ask'
 import { clientChatDirectoryHosts } from './client-chat-directory'
-import { memoryOverhedgeGrantStore, setOverhedgeGrantStoreForTests } from './overhedge-grants'
 
 const ASKER_PANE = 'tab_s:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const CLIENT = { pairedDeviceId: 'device_a', authenticatedCallerFingerprint: 'fp_a' }
@@ -54,12 +53,9 @@ describe('server → Mac chat mail over --on-client', () => {
     )
     runtime.setOrchestrationDb(db)
     dispatcher = new RpcDispatcher({ runtime, methods: ORCHESTRATION_METHODS })
-    // The server's chat route as it will be once the feature returns (hidden since 1.4.291).
-    setOverhedgeGrantStoreForTests(memoryOverhedgeGrantStore())
   })
 
   afterEach(() => {
-    setOverhedgeGrantStoreForTests(null)
     db.close()
     rmSync(dir, { recursive: true, force: true })
   })
@@ -167,17 +163,12 @@ describe('server → Mac chat mail over --on-client', () => {
     })
   })
 
-  it('refuses a desktop whose Orca names no chats (older), and queues nothing', async () => {
+  it("leaves a desktop whose Orca names no chats (official, older) to upstream's own ask", async () => {
     await pull()
     const sent = await send()
-    expect(sent).toMatchObject({
-      ok: false,
-      error: { code: 'invalid_argument' }
-    })
-    expect(JSON.stringify(sent)).toContain("can't take mail for its chats")
-    expect(
-      db.listPeerConversationIdsWithPendingReplies('fp_a', 'client:device_a/install_a')
-    ).toEqual([])
+    // Upstream 1.4.291 reaches agents on that computer itself; its switch there decides.
+    expect(sent).toMatchObject({ ok: true })
+    expect(JSON.stringify(sent)).not.toContain("can't take mail for its chats")
   })
 
   it('refuses when a person there has not allowed this server, and names how to allow it', async () => {

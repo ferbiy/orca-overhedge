@@ -11,7 +11,7 @@ import { clientChatRowsOf } from '../../shared/chat-routing/client-chat-roster-c
 import { importClientChatAsk } from './client-chat-import'
 import { clientChatRosterParams } from './client-chat-roster'
 import { listClientChatGrants, setClientChatServerAllowed } from './client-chat-grant'
-import { memoryOverhedgeGrantStore, setOverhedgeGrantStoreForTests } from './overhedge-grants'
+import { HIDDEN_STORE, setOverhedgeGrantStoreForTests } from './overhedge-grants'
 
 const SERVER = { serverKey: 'fingerprint_s', environmentId: 'env_s' }
 const ITEM = { conversationId: 'peerconv_1', messageId: 'msg_1' }
@@ -38,12 +38,9 @@ describe('the desktop side of server → Mac chat mail', () => {
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'orca-client-chat-import-'))
     db = new OrchestrationDb(join(dir, 'computer.db'))
-    // The grant store as it will be once the feature returns (hidden since 1.4.291).
-    setOverhedgeGrantStoreForTests(memoryOverhedgeGrantStore())
   })
 
   afterEach(() => {
-    setOverhedgeGrantStoreForTests(null)
     db.close()
     rmSync(dir, { recursive: true, force: true })
   })
@@ -140,16 +137,18 @@ describe('the desktop side of server → Mac chat mail', () => {
   })
 })
 
-describe('server -> Mac chat mail while hidden (since 1.4.291)', () => {
+describe('server -> Mac chat mail while hidden (the HIDDEN_STORE switch, as on build 60)', () => {
   let dir: string
   let db: OrchestrationDb
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'orca-client-chat-hidden-'))
     db = new OrchestrationDb(join(dir, 'computer.db'))
+    setOverhedgeGrantStoreForTests(HIDDEN_STORE)
   })
 
   afterEach(() => {
+    setOverhedgeGrantStoreForTests(null)
     db.close()
     rmSync(dir, { recursive: true, force: true })
   })

@@ -14,6 +14,7 @@ import { isDevCliInvocation } from '../orchestration/recovery/runtime-compatibil
 import { requirePeerMailCarrier } from '../orchestration/identity/agent-server-route'
 import { resolveOrchestrationTerminalHandle } from '../orchestration/identity/terminal-identity'
 import { chatListView, formatChatList } from './chat-list'
+import { resolveChatSender } from './chat-sender'
 import {
   CHAT_SEND_LIMIT_METHOD,
   HUB_RELAY_COMPUTERS_METHOD,
@@ -97,7 +98,11 @@ async function sendMail(ctx: HandlerContext, mail: ChatSendMail): Promise<unknow
   if (mail.on) {
     await requirePeerMailCarrier({ ...ctx, flags: new Map([...flags, ['on', mail.on]]) })
   }
-  const from = await resolveOrchestrationTerminalHandle(flags, cwd, client, 'from')
+  // Outside any Orca chat or terminal (deploy.sh), no sender instead of a guessed terminal.
+  const from = await resolveChatSender(flags, mail.type, {
+    env: process.env,
+    resolve: () => resolveOrchestrationTerminalHandle(flags, cwd, client, 'from')
+  })
   const result = await callOrchestrationMutation<unknown>(client, flags, 'orchestration.send', {
     from,
     to: mail.to,

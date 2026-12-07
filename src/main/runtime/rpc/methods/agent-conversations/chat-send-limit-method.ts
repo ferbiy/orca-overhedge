@@ -17,6 +17,7 @@ import {
 import { HUB_RELAY_QUEUE_TTL_MS } from '../../../../../shared/chat-routing/hub-relay-address'
 import { auditChatSend, chatSendLimits } from '../../../../chat-routing/chat-send-limits'
 import { HUB_RELAY_HIDDEN } from '../../../../../shared/chat-routing/overhedge-hidden-features'
+import { HUB_RELAY_CARD_METHODS } from './hub-relay-card-method'
 
 // Loaded on first use, so the agent methods never pull the orchestration mail code in at startup.
 const hubRelayQueue = () => import('../../../../chat-routing/hub-relay-queue')
@@ -84,7 +85,7 @@ export const CHAT_SEND_LIMIT_METHODS = [
       return { ok: true }
     }
   }),
-  // Hidden since 1.4.291: not registered, so `orca chat send` sees method_not_found and refuses
-  // the hub route as on an old build (overhedge-hidden-features.ts).
-  ...(HUB_RELAY_HIDDEN ? [] : [hubRelayComputersMethod()])
+  // While hidden (overhedge-hidden-features.ts) none is registered: `orca chat send` sees
+  // method_not_found and refuses the hub route as on an old build, and no relay card is listed.
+  ...(HUB_RELAY_HIDDEN ? [] : [hubRelayComputersMethod(), ...HUB_RELAY_CARD_METHODS])
 ]
