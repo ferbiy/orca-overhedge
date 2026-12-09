@@ -1,7 +1,8 @@
 // Overhedge: a structured chat's composer with the decision answers panel above it (the dock
-// footer's one-word slot: it renders this in place of NativeChatComposer). From the composer's
-// recall source it computes the chat's open decisions once, numbered across messages, and publishes
-// them for the cards; its send puts the answers in front of the typed text.
+// footer's one-word slot: it renders this in place of NativeChatComposer). Three or more decisions
+// fold into a button that opens the panel in a popover. From the composer's recall source it
+// computes the chat's open decisions once, numbered across messages, and publishes them for the
+// cards; its send puts the answers in front of the typed text.
 import { forwardRef, useLayoutEffect, useMemo } from 'react'
 import { NativeChatComposer } from '../../native-chat/composer/NativeChatComposer'
 import type {
@@ -26,10 +27,8 @@ import {
 import { publishOpenDecisions, readOpenDecisions } from './decision-session-store'
 import { sendDecisionAnswersAlone, withDecisionAnswersSend } from './decision-answers-send'
 import { useLocalDecisionCount } from '../decision-alerts/use-local-decision-count'
-import {
-  OverhedgeDecisionAnswersColumn,
-  OverhedgeDecisionAnswersView
-} from './OverhedgeDecisionAnswers'
+import { OverhedgeDecisionAnswersColumn } from './OverhedgeDecisionAnswers'
+import { OverhedgeDecisionAnswersDock } from './OverhedgeDecisionsPopover'
 
 const NO_MESSAGES: readonly NativeChatMessage[] = []
 const wordsOf = (message: NativeChatMessage): string => nativeChatAgentRowWords(message)
@@ -69,7 +68,7 @@ export const OverhedgeDecisionComposer = forwardRef<
     <>
       {scope && open.length > 0 ? (
         <OverhedgeDecisionAnswersColumn>
-          <OverhedgeDecisionAnswersView
+          <OverhedgeDecisionAnswersDock
             decisions={open}
             answers={answers}
             onChange={(id, answer) => setDecisionAnswer(scope, id, answer)}

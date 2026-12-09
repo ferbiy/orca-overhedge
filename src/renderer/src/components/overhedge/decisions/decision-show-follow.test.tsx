@@ -69,7 +69,7 @@ afterEach(() => {
 })
 
 describe('Show where this was asked, while the transcript follows a running turn', () => {
-  it('ends following before scrolling to a mounted card, so the turn does not pull it back', async () => {
+  it('stops following the end before scrolling to a mounted card', async () => {
     const transcript = followingTranscript()
     const view = render(
       <div>

@@ -17,10 +17,8 @@ import {
   setDecisionAnswer,
   useDecisionAnswers
 } from './decision-answers-store'
-import {
-  OverhedgeDecisionAnswersColumn,
-  OverhedgeDecisionAnswersView
-} from './OverhedgeDecisionAnswers'
+import { OverhedgeDecisionAnswersColumn } from './OverhedgeDecisionAnswers'
+import { OverhedgeDecisionAnswersDock } from './OverhedgeDecisionsPopover'
 
 export const TWO = [
   'I finished the migration script. Tests pass on staging, and the `users` table copied in 4 min.',
@@ -67,6 +65,69 @@ export const LONG = [
   '> - Shift it two hours later',
   '> - Leave it'
 ].join('\n')
+
+/** Two decisions with long questions and long answers: still inline, everything wraps. */
+export const TWO_LONG = [
+  'Two things before I roll out the billing change:',
+  '',
+  '> [!DECISION]',
+  '> The old invoices table still has about 1.2 million rows from the previous provider, and the new reports never read them; should I archive them to cold storage before the migration, delete them outright, or keep them in place until finance has signed off on the year-end close?',
+  '> - Archive them to cold storage first, then drop the table once the copy is verified',
+  '> - Delete them outright',
+  '> - Keep them until finance signs off',
+  '',
+  '> [!DECISION]',
+  '> Customers on the legacy annual plan would see a price change on their next renewal; should I email them thirty days ahead with the new price, or keep them on the old price for one more year and notify them later?',
+  '> - Email them thirty days ahead with the new price and a link to the plan comparison page',
+  '> - Keep the old price for one more year'
+].join('\n')
+
+/** Seven open decisions across three messages, some with long answers: the founder's case. */
+export const SEVEN = [
+  [
+    'The staging run is green. Before production:',
+    '',
+    '> [!DECISION]',
+    '> Run the database migration during business hours, or wait for the weekend window?',
+    '> - Business hours',
+    '> - Weekend window',
+    '',
+    '> [!DECISION]',
+    '> The retry queue holds about four thousand failed webhook deliveries from last week; should I replay all of them after the deploy, replay only the ones younger than 48 hours, or drop them and tell the affected customers?',
+    '> - Replay all of them after the deploy, throttled to fifty per second so the partner API is not overloaded',
+    '> - Replay only the last 48 hours',
+    '> - Drop them and notify customers',
+    '',
+    '> [!DECISION]',
+    '> Keep the feature flag for the new checkout on for staff only?',
+    '> - Yes, staff only',
+    '> - Everyone'
+  ].join('\n'),
+  [
+    'Worker 2 finished the API review.',
+    '',
+    '> [!DECISION]',
+    '> Version the public API as v2, or keep v1 and add the new fields as optional?',
+    '> - Ship it as v2 with a six-month deprecation window for v1 and a migration guide',
+    '> - Keep v1 with optional fields',
+    '',
+    '> [!DECISION]',
+    '> What should the new rate limit be for free accounts?'
+  ].join('\n'),
+  [
+    'Worker 3 has the docs ready.',
+    '',
+    '> [!DECISION]',
+    '> Publish the changelog to the public site now, or hold it until the deploy is done?',
+    '> - Publish now',
+    '> - Hold until the deploy is done and the status page is green again',
+    '',
+    '> [!DECISION]',
+    '> Who should review the security notes before they go out?',
+    '> - The platform team',
+    '> - An outside reviewer, even if it delays the release by a week'
+  ].join('\n')
+]
 
 export const PLAIN = [
   'Here is what changed:',
@@ -144,7 +205,14 @@ export function Reply({
 }
 
 /** The real panel, wired to the stores as the composer wires it (sending is a no-op here). */
-export function Panel({ scopeKey }: { scopeKey: string }): React.JSX.Element | null {
+export function Panel({
+  scopeKey,
+  defaultOpen
+}: {
+  scopeKey: string
+  /** With three or more decisions: the popover starts open. */
+  defaultOpen?: boolean
+}): React.JSX.Element | null {
   const open = useOpenDecisions(scopeKey)
   const answers = useDecisionAnswers(scopeKey)
   if (open.length === 0) {
@@ -152,7 +220,8 @@ export function Panel({ scopeKey }: { scopeKey: string }): React.JSX.Element | n
   }
   return (
     <OverhedgeDecisionAnswersColumn>
-      <OverhedgeDecisionAnswersView
+      <OverhedgeDecisionAnswersDock
+        defaultOpen={defaultOpen}
         decisions={open}
         answers={answers}
         onChange={(id, answer) => setDecisionAnswer(scopeKey, id, answer)}
@@ -190,11 +259,13 @@ export function ComposerStandIn(): React.JSX.Element {
 export function Chat({
   replies,
   scopeKey,
-  className
+  className,
+  defaultOpen
 }: {
   replies: readonly FixtureReply[]
   scopeKey: string
   className?: string
+  defaultOpen?: boolean
 }): React.JSX.Element {
   return (
     <div className={className ?? 'native-chat-appearance flex flex-col bg-chat-pane'}>
@@ -205,7 +276,7 @@ export function Chat({
           ))}
         </div>
       </div>
-      <Panel scopeKey={scopeKey} />
+      <Panel scopeKey={scopeKey} defaultOpen={defaultOpen} />
       <ComposerStandIn />
     </div>
   )

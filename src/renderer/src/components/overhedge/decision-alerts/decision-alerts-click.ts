@@ -6,6 +6,7 @@ import { chatPaneKeySessionId } from '../../../../../shared/agent-session/view/s
 import { structuredAgentSessionDraftScopeKey } from '../../native-chat/drafts/native-chat-draft-scope'
 import { readOpenDecisions } from '../decisions/decision-session-store'
 import { attributeValue } from '../decisions/decision-pane-dom'
+import { showDecisionInChat } from '../decisions/decision-show'
 
 const PENDING_MS = 60 * 60 * 1000
 const WAIT_MS = 8000
@@ -30,18 +31,42 @@ export function takeNotifiedSession(paneKey: string | undefined, now = Date.now(
 
 export type ShowFirstDeps = {
   firstOpenId: (sessionId: string) => string | null
-  findShowButton: (decisionId: string) => { click: () => void } | null
+  findShowButton: (decisionId: string, sessionId: string) => { click: () => void } | null
   wait: (ms: number) => Promise<void>
 }
 
 const browserDeps: ShowFirstDeps = {
   firstOpenId: (sessionId) =>
     readOpenDecisions(structuredAgentSessionDraftScopeKey(sessionId))[0]?.id ?? null,
-  findShowButton: (decisionId) =>
+  findShowButton: (decisionId, sessionId) =>
     document.querySelector<HTMLElement>(
       `[data-overhedge-decision-show="${attributeValue(decisionId)}"]`
-    ),
+    ) ?? foldedShowButton(decisionId, sessionId),
   wait: (ms) => new Promise((resolve) => window.setTimeout(resolve, ms))
+}
+
+/** Three or more decisions fold into a button whose popover is closed, so no row arrow is drawn:
+ *  the show runs from that button, which sits in the chat's own pane. */
+function foldedShowButton(decisionId: string, sessionId: string): { click: () => void } | null {
+  const button = document.querySelector<HTMLElement>(
+    `[data-overhedge-decisions-first="${attributeValue(decisionId)}"]`
+  )
+  const decision = readOpenDecisions(structuredAgentSessionDraftScopeKey(sessionId)).find(
+    (open) => open.id === decisionId
+  )
+  if (!button || !decision) {
+    return null
+  }
+  return {
+    click: () => {
+      void showDecisionInChat({
+        from: button,
+        decisionId,
+        messageId: decision.messageId,
+        sessionId
+      })
+    }
+  }
 }
 
 /** Waits for the opened chat's panel, then shows its first open decision. */
@@ -51,7 +76,7 @@ export async function showFirstOpenDecision(
 ): Promise<boolean> {
   for (let waited = 0; waited <= WAIT_MS; waited += STEP_MS) {
     const id = deps.firstOpenId(sessionId)
-    const button = id ? deps.findShowButton(id) : null
+    const button = id ? deps.findShowButton(id, sessionId) : null
     if (button) {
       button.click()
       return true

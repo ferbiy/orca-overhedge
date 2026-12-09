@@ -1,6 +1,7 @@
 // Overhedge: decision cards in agent replies and the answers panel above a stand-in composer, with
-// synthetic text, at a narrow (320), a mid (720) and a wide (1240) pane. Each fixture has its own
-// chat scope, so their answers never mix.
+// synthetic text, at a narrow (320), a mid (720/800) and a wide (1240) pane. One or two decisions
+// show inline; three or more fold into a button with a popover. Each fixture has its own chat
+// scope, so their answers never mix.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import {
   Chat,
@@ -8,7 +9,9 @@ import {
   LONG,
   NO_OPTIONS,
   PLAIN,
+  SEVEN,
   TWO,
+  TWO_LONG,
   seedChat,
   type FixtureReply
 } from './decisions-fixture-parts.test-fixture'
@@ -21,18 +24,25 @@ function chat(
   width: number,
   replies: readonly FixtureReply[],
   answers: Readonly<Record<string, string>> = {},
-  queued: Readonly<Record<string, string>> = {}
+  queued: Readonly<Record<string, string>> = {},
+  popoverOpen = false
 ) {
   const scopeKey = `fixture-decisions-${name}-${width}`
   return defineFixture({
     width,
     setup: seedChat(scopeKey, replies, answers, queued),
-    render: () => <Chat replies={replies} scopeKey={scopeKey} />
+    render: () => <Chat replies={replies} scopeKey={scopeKey} defaultOpen={popoverOpen} />,
+    // The open popover's entrance animation settles before the capture.
+    interact: popoverOpen
+      ? async () => {
+          await new Promise((resolve) => setTimeout(resolve, 250))
+        }
+      : undefined
   })
 }
 
-// The founder's case: message A asks 1 and 2, message B asks its own first question. Numbering runs
-// across messages (1, 2, 3) and all three answers stay distinct.
+// Message A asks 1 and 2, message B asks its own first question. Numbering runs across messages
+// (1, 2, 3) and all three answers stay distinct; three decisions fold into the button.
 const ACROSS = [A, B]
 const ACROSS_ANSWERS = { 'msg-a#0': 'Keep 30 days', 'msg-a#1': 'Monday', 'msg-b#0': 'Publish now' }
 export const acrossMessages320 = chat('across', 320, ACROSS, ACROSS_ANSWERS)
@@ -59,7 +69,7 @@ export const panelEdited320 = chat('edited', 320, ACROSS, EDITED)
 export const panelEdited720 = chat('edited', 720, ACROSS, EDITED)
 export const panelEdited1240 = chat('edited', 1240, ACROSS, EDITED)
 
-/** A long question and long answers: the card wraps, the panel row shortens the question. */
+/** A long question and long answers: the card and the panel row wrap. */
 const LONG_REPLY: FixtureReply = { id: 'msg-long', content: LONG }
 const LONG_ANSWER = { 'msg-long#0': 'Shift it two hours later' }
 export const longQuestion320 = chat('long', 320, [LONG_REPLY], LONG_ANSWER)
@@ -78,3 +88,22 @@ export const noOptions = chat('none', 720, [{ id: 'msg-none', content: NO_OPTION
 
 /** A reply without decisions draws as before, and no panel shows. */
 export const plainMessage = chat('plain', 720, [{ id: 'msg-plain', content: PLAIN }])
+
+/** Two decisions with long questions and answers stay inline; question and answers wrap. */
+const INLINE_LONG = [{ id: 'msg-two-long', content: TWO_LONG }]
+const INLINE_LONG_ANSWER = { 'msg-two-long#1': 'Keep the old price for one more year' }
+export const inlineLong800 = chat('inline-long', 800, INLINE_LONG, INLINE_LONG_ANSWER)
+export const inlineLong1240 = chat('inline-long', 1240, INLINE_LONG, INLINE_LONG_ANSWER)
+
+/** The founder's case: seven open decisions fold into one compact button above the composer. */
+const SEVEN_REPLIES = SEVEN.map((content, index) => ({ id: `msg-seven-${index}`, content }))
+const SEVEN_ANSWERS = {
+  'msg-seven-0#0': 'Weekend window',
+  'msg-seven-1#0': 'Ship it as v2 with a six-month deprecation window for v1 and a migration guide'
+}
+export const sevenButton800 = chat('seven', 800, SEVEN_REPLIES, SEVEN_ANSWERS)
+export const sevenButton1240 = chat('seven', 1240, SEVEN_REPLIES, SEVEN_ANSWERS)
+
+/** The button's popover open: the full list with quick answers, long ones wrapping. */
+export const sevenPopover800 = chat('seven-open', 800, SEVEN_REPLIES, SEVEN_ANSWERS, {}, true)
+export const sevenPopover1240 = chat('seven-open', 1240, SEVEN_REPLIES, SEVEN_ANSWERS, {}, true)

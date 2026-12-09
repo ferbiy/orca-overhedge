@@ -378,6 +378,7 @@
       "cardLabelClosed": "Earlier decision:",
       "other": "Other…",
       "otherLabel": "Other answer to \"{{value0}}\"",
+      "popoverButton": "{{value0}} decisions · {{value1}} answered",
       "queued": "Answer queued. It goes when the current turn ends.",
       "queuedOther": "Answer queued: \"{{value0}}\". It goes when the current turn ends.",
       "removeAnswer": "Remove the answer to \"{{value0}}\"",
