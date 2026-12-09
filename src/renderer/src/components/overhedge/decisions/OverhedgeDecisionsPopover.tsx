@@ -105,8 +105,7 @@ function OverhedgeDecisionsPopover({
         wheelScroll
         aria-label={label}
         data-overhedge-decisions-popover=""
-        className="w-(--radix-popover-trigger-width) scrollbar-sleek overflow-y-auto overscroll-contain"
-        style={{ maxHeight: maxHeight ?? popoverMaxHeight(null) }}
+        className="w-(--radix-popover-trigger-width)"
         onCloseAutoFocus={(event) => {
           if (closingToShow.current) {
             closingToShow.current = false
@@ -114,27 +113,33 @@ function OverhedgeDecisionsPopover({
           }
         }}
       >
-        <OverhedgeDecisionAnswersView
-          {...rest}
-          decisions={decisions}
-          answers={answers}
-          withOptions
-          className="rounded-[10px] border-0"
-          onSend={
-            onSend
-              ? () => {
-                  onSend()
-                  setOpen(false)
-                }
-              : undefined
-          }
-          onShow={(decision) => {
-            closingToShow.current = true
-            setOpen(false)
-            // The popover is portaled: the trigger is what sits in this chat's pane.
-            onShow?.(decision, trigger.current)
-          }}
-        />
+        {/* The list scrolls inside; the popover itself keeps upstream's surface. */}
+        <div
+          className="scrollbar-sleek overflow-y-auto overscroll-contain"
+          style={{ maxHeight: maxHeight ?? popoverMaxHeight(null) }}
+        >
+          <OverhedgeDecisionAnswersView
+            {...rest}
+            decisions={decisions}
+            answers={answers}
+            withOptions
+            className="rounded-[10px] border-0"
+            onSend={
+              onSend
+                ? () => {
+                    onSend()
+                    setOpen(false)
+                  }
+                : undefined
+            }
+            onShow={(decision) => {
+              closingToShow.current = true
+              setOpen(false)
+              // The popover is portaled: the trigger is what sits in this chat's pane.
+              onShow?.(decision, trigger.current)
+            }}
+          />
+        </div>
       </PopoverContent>
     </Popover>
   )
