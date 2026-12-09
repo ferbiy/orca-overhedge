@@ -199,7 +199,7 @@ function DecisionQuickAnswers({
           variant={chosen === option ? 'secondary' : 'outline'}
           size="pill"
           aria-pressed={chosen === option}
-          className="h-auto min-h-6 min-w-0 max-w-full whitespace-normal py-0.5 text-left"
+          className="h-auto min-h-6 min-w-0 max-w-full whitespace-normal text-left"
           onClick={() => onPick(option)}
         >
           {chosen === option ? <Check aria-hidden className="text-status-warning-text" /> : null}

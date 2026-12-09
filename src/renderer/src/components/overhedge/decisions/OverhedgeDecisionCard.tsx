@@ -32,7 +32,7 @@ export type OverhedgeDecisionCardProps = {
 }
 
 // Chips keep upstream's pill shape; only layout is ours. A long answer wraps, never shortens.
-const CHIP = 'h-auto min-h-7 min-w-0 max-w-full whitespace-normal py-1 text-left'
+const CHIP = 'h-auto min-h-7 min-w-0 max-w-full whitespace-normal text-left'
 
 /** "Show where this was asked" scrolls to this card: the transcript stops following its end first,
  *  or a running turn's next growth pins the view back to the bottom. */

@@ -125,6 +125,14 @@ function view(
   }
 }
 
+/** The element, or a failed test when it is missing. */
+function must<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) {
+    throw new Error('expected element is missing')
+  }
+  return value
+}
+
 beforeEach(() => {
   localStorage.clear()
   resetDecisionAnswersForTests()
@@ -148,25 +156,25 @@ describe('decisions dock above the composer', () => {
 
   it('opens the full list with quick answers, and keeps typed answers across closing', () => {
     const dock = view(SEVEN)
-    fireEvent.click(dock.button() as HTMLButtonElement)
+    fireEvent.click(must(dock.button()))
     expect(dock.button()?.getAttribute('aria-expanded')).toBe('true')
     expect(dock.dialog()?.querySelectorAll('[data-overhedge-answer-row]')).toHaveLength(7)
     expect(dock.dialog()?.querySelector('[data-overhedge-answer-options="a#0"]')).not.toBeNull()
-    fireEvent.change(dock.input('b#1') as HTMLInputElement, { target: { value: '100 per minute' } })
-    fireEvent.click(dock.button() as HTMLButtonElement)
+    fireEvent.change(must(dock.input('b#1')), { target: { value: '100 per minute' } })
+    fireEvent.click(must(dock.button()))
     expect(dock.dialog()).toBeNull()
     expect(dock.button()?.textContent).toContain('7 decisions · 1 answered')
-    fireEvent.click(dock.button() as HTMLButtonElement)
+    fireEvent.click(must(dock.button()))
     expect(dock.input('b#1')?.value).toBe('100 per minute')
   })
 
   it('picks a quick answer in the popover', () => {
     const dock = view(SEVEN)
-    fireEvent.click(dock.button() as HTMLButtonElement)
+    fireEvent.click(must(dock.button()))
     const chip = Array.from(
       dock.root.querySelectorAll<HTMLButtonElement>('[data-overhedge-answer-options="a#0"] button')
     ).find((item) => item.textContent === LONG_OPTION)
-    fireEvent.click(chip as HTMLButtonElement)
+    fireEvent.click(must(chip))
     expect(dock.input('a#0')?.value).toBe(LONG_OPTION)
   })
 
@@ -174,11 +182,11 @@ describe('decisions dock above the composer', () => {
     const onSend = vi.fn()
     setDecisionAnswer(SCOPE, 'a#1', 'Yes')
     const dock = view(SEVEN, { onSend })
-    fireEvent.click(dock.button() as HTMLButtonElement)
+    fireEvent.click(must(dock.button()))
     const send = Array.from(dock.root.querySelectorAll('button')).find(
       (item) => item.textContent === 'Send answers'
     )
-    fireEvent.click(send as HTMLButtonElement)
+    fireEvent.click(must(send))
     expect(onSend).toHaveBeenCalledTimes(1)
     expect(dock.dialog()).toBeNull()
     expect(dock.button()?.getAttribute('aria-expanded')).toBe('false')
@@ -212,11 +220,9 @@ describe('decisions dock above the composer', () => {
       },
       card
     )
-    fireEvent.click(dock.button() as HTMLButtonElement)
+    fireEvent.click(must(dock.button()))
     fireEvent.click(
-      dock.root.querySelector<HTMLButtonElement>(
-        '[data-overhedge-decision-show="b#0"]'
-      ) as HTMLButtonElement
+      must(dock.root.querySelector<HTMLButtonElement>('[data-overhedge-decision-show="b#0"]'))
     )
     expect(dock.dialog()).toBeNull()
     expect(shown).toEqual([dock.button()])
@@ -234,7 +240,7 @@ describe('decisions dock above the composer', () => {
     expect(question?.className).toContain('break-words')
     cleanup()
     const popover = view(SEVEN)
-    fireEvent.click(popover.button() as HTMLButtonElement)
-    expect(cutOff(popover.dialog() as HTMLElement)).toEqual([])
+    fireEvent.click(must(popover.button()))
+    expect(cutOff(must(popover.dialog()))).toEqual([])
   })
 })

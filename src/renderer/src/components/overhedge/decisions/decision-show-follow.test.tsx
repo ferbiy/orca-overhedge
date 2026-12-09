@@ -54,13 +54,14 @@ function Card({ id }: { id: string }): React.JSX.Element {
   )
 }
 
-let scrollIntoView: ReturnType<typeof vi.fn>
+type ScrollIntoView = (arg?: boolean | ScrollIntoViewOptions) => void
+let scrollIntoView: ReturnType<typeof vi.fn<ScrollIntoView>>
 const originalScrollIntoView = Element.prototype.scrollIntoView
 
 beforeEach(() => {
   resetDecisionAnswersForTests()
   useBotLinkItemTarget.setState({ target: null, prompt: null })
-  scrollIntoView = vi.fn()
+  scrollIntoView = vi.fn<ScrollIntoView>()
   Element.prototype.scrollIntoView = scrollIntoView
 })
 afterEach(() => {

@@ -105,7 +105,7 @@ function OverhedgeDecisionsPopover({
         wheelScroll
         aria-label={label}
         data-overhedge-decisions-popover=""
-        className="w-(--radix-popover-trigger-width) overflow-y-auto overscroll-contain"
+        className="w-(--radix-popover-trigger-width) scrollbar-sleek overflow-y-auto overscroll-contain"
         style={{ maxHeight: maxHeight ?? popoverMaxHeight(null) }}
         onCloseAutoFocus={(event) => {
           if (closingToShow.current) {
