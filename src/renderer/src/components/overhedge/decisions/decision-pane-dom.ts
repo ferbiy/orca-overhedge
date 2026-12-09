@@ -2,6 +2,11 @@
 // panel. Walks up from the starting element so a second pane of the same chat is never picked.
 const FLASH_MS = 1200
 
+/** Fired on a card just before it is scrolled to. The card answers by ending the transcript's
+ *  follow-the-end mode: a programmatic scroll never does, so while a turn runs the next growth
+ *  would pin the view back to the bottom and the arrow would seem to do nothing. */
+export const DECISION_REVEAL_EVENT = 'overhedge-decision-reveal'
+
 export function attributeValue(value: string): string {
   return typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
     ? CSS.escape(value)
@@ -24,6 +29,7 @@ export function decisionCardSelector(decisionId: string): string {
 
 /** Scrolls a mounted card into view and pulses its border once. */
 export function revealDecisionCard(card: HTMLElement): void {
+  card.dispatchEvent(new Event(DECISION_REVEAL_EVENT))
   card.scrollIntoView({ block: 'center', behavior: 'smooth' })
   card.focus({ preventScroll: true })
   card.removeAttribute('data-flash')

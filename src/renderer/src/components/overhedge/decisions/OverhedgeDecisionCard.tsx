@@ -4,7 +4,7 @@
 // "Other…" opens that decision's row in the panel for typing. A decision that is no longer open
 // (the person replied since) keeps its card, read-only and without a number; while that reply waits
 // in a queued card, the card shows the answer and says it is queued.
-import { useId, type ReactNode } from 'react'
+import { useContext, useEffect, useId, useRef, type ReactNode } from 'react'
 import { Check, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -13,7 +13,8 @@ import {
   useDecisionAnswers,
   useQueuedDecisionAnswers
 } from './decision-answers-store'
-import { focusDecisionAnswer } from './decision-pane-dom'
+import { NativeChatTranscriptScrollContext } from '../../native-chat/viewport/scroll/native-chat-transcript-scroll-context'
+import { DECISION_REVEAL_EVENT, focusDecisionAnswer } from './decision-pane-dom'
 
 export type OverhedgeDecisionCardProps = {
   /** Stable: `<messageId>#<index>`. */
@@ -30,8 +31,26 @@ export type OverhedgeDecisionCardProps = {
   draftScopeKey: string
 }
 
-// Chips keep upstream's pill shape; only layout is ours. A long answer shortens, its title whole.
-const CHIP = 'min-w-0 max-w-full'
+// Chips keep upstream's pill shape; only layout is ours. A long answer wraps, never shortens.
+const CHIP = 'h-auto min-h-7 min-w-0 max-w-full whitespace-normal py-1 text-left'
+
+/** "Show where this was asked" scrolls to this card: the transcript stops following its end first,
+ *  or a running turn's next growth pins the view back to the bottom. */
+function useLeaveEndOnReveal(): React.RefObject<HTMLDivElement | null> {
+  const ref = useRef<HTMLDivElement | null>(null)
+  const transcriptScroll = useContext(NativeChatTranscriptScrollContext)
+  useEffect(() => {
+    const element = ref.current
+    const leaveEnd = transcriptScroll?.readerLeavesEnd
+    if (!element || !leaveEnd) {
+      return undefined
+    }
+    const onReveal = (): void => leaveEnd()
+    element.addEventListener(DECISION_REVEAL_EVENT, onReveal)
+    return () => element.removeEventListener(DECISION_REVEAL_EVENT, onReveal)
+  }, [transcriptScroll])
+  return ref
+}
 
 export function OverhedgeDecisionCard({
   decisionId,
@@ -44,6 +63,7 @@ export function OverhedgeDecisionCard({
 }: OverhedgeDecisionCardProps): React.JSX.Element {
   const t = useTranslate()
   const questionId = useId()
+  const rootRef = useLeaveEndOnReveal()
   const answers = useDecisionAnswers(draftScopeKey)
   const queuedAnswers = useQueuedDecisionAnswers(draftScopeKey)
   const open = number !== null
@@ -52,6 +72,7 @@ export function OverhedgeDecisionCard({
   const otherChosen = chosen !== '' && !options.includes(chosen)
   return (
     <div
+      ref={rootRef}
       role="group"
       aria-labelledby={questionId}
       tabIndex={-1}
@@ -122,12 +143,11 @@ export function OverhedgeDecisionCard({
             size="pill"
             disabled={!open}
             aria-pressed={chosen === option}
-            title={option}
             className={CHIP}
             onClick={() => setDecisionAnswer(draftScopeKey, decisionId, option)}
           >
             {chosen === option ? <Check aria-hidden className="text-status-warning-text" /> : null}
-            <span className="truncate">{option}</span>
+            <span className="min-w-0 break-words">{option}</span>
           </Button>
         ))}
         {open ? (
