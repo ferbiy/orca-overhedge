@@ -53,7 +53,13 @@ export function OverhedgeDecisionAnswersView({
         className
       )}
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+      {/* In the popover the list scrolls; the header with "Send answers" stays on top. */}
+      <div
+        className={cn(
+          'flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1',
+          withOptions && 'sticky top-0 z-10 bg-status-warning-background py-1'
+        )}
+      >
         <span className="rounded-full bg-status-warning px-1.5 text-[11px] font-semibold leading-4 text-background">
           {decisions.length}
         </span>
