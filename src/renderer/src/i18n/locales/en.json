@@ -378,6 +378,8 @@
       "cardLabelClosed": "Earlier decision:",
       "other": "Other…",
       "otherLabel": "Other answer to \"{{value0}}\"",
+      "queued": "Answer queued. It goes when the current turn ends.",
+      "queuedOther": "Answer queued: \"{{value0}}\". It goes when the current turn ends.",
       "removeAnswer": "Remove the answer to \"{{value0}}\"",
       "sendAnswers": "Send answers",
       "showLabel": "Show where decision {{value0}} was asked",
@@ -482,6 +484,26 @@
         "daily": "Tokens per day",
         "label": "Token activity in this period"
       }
+    },
+    "decisionAlerts": {
+      "badgeMany": "{{count}} decisions waiting for you",
+      "badgeOne": "Waiting for your decision",
+      "bodyMany": "Decision: {{question}} (+{{count}} more)",
+      "bodyOne": "Decision: {{question}}",
+      "onlyDescription": "Chats stay quiet when they just finish a turn. Decisions, permission requests and questions still notify.",
+      "onlyLabel": "Only decisions from chats",
+      "soundChange": "Change own file",
+      "soundChoose": "Choose own file",
+      "soundCustom": "Own file",
+      "soundCustomPath": "Own file:",
+      "soundDescription": "Its own sound, so a decision is easy to tell from other alerts.",
+      "soundFailed": "The decision sound could not be played",
+      "soundLabel": "Decision sound",
+      "soundOff": "Off",
+      "soundSame": "Same as notifications",
+      "test": "Test",
+      "toggleDescription": "A chat asks you to decide something (a decision card). Once per new decision; clicking it opens the chat at the first open decision.",
+      "toggleLabel": "Decisions"
     }
   },
   "agentLaunch": {

@@ -12,7 +12,12 @@ import {
 import { withOverhedgeDecisions } from './decision-markdown-extension'
 import { DecisionMessageScopeContext, type DecisionMessageScope } from './decision-message-context'
 import { publishOpenDecisions, resetOpenDecisionsForTests } from './decision-session-store'
-import { readDecisionAnswers, resetDecisionAnswersForTests } from './decision-answers-store'
+import {
+  markDecisionAnswersSent,
+  pruneSentDecisionIds,
+  readDecisionAnswers,
+  resetDecisionAnswersForTests
+} from './decision-answers-store'
 
 const SCOPE_KEY = 'test-chat-scope'
 const A = [
@@ -169,6 +174,44 @@ describe('decision cards', () => {
     expect(cards(view.container)).toEqual(['a#0=', 'a#1='])
     expect(button(view.container, 'a#0', 'Drop now').hasAttribute('disabled')).toBe(true)
     expect(view.container.textContent).not.toContain('Other…')
+  })
+
+  it('shows a queued answer on its card until the message is delivered', () => {
+    publish([agent('a', A)])
+    const view = render(<Message id="a" content={A} />)
+    act(() => {
+      markDecisionAnswersSent(
+        SCOPE_KEY,
+        new Map([
+          ['a#0', 'Keep 30 days'],
+          ['a#1', 'billing-api']
+        ]),
+        true
+      )
+    })
+    publish([])
+    const queued = (id: string): Element | null =>
+      view.container.querySelector(
+        `[data-overhedge-decision="${id}"][data-overhedge-decision-queued]`
+      )
+    expect(queued('a#0')).not.toBeNull()
+    expect(button(view.container, 'a#0', 'Keep 30 days').getAttribute('aria-pressed')).toBe('true')
+    expect(button(view.container, 'a#0', 'Keep 30 days').hasAttribute('disabled')).toBe(true)
+    expect(queued('a#0')?.textContent).toContain(
+      'Answer queued. It goes when the current turn ends.'
+    )
+    expect(queued('a#1')?.textContent).toContain('Answer queued: "billing-api".')
+    act(() => pruneSentDecisionIds(SCOPE_KEY, new Set()))
+    expect(view.container.querySelector('[data-overhedge-decision-queued]')).toBeNull()
+    expect(button(view.container, 'a#0', 'Keep 30 days').getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('does not mark an answer sent at once as queued', () => {
+    publish([agent('a', A)])
+    const view = render(<Message id="a" content={A} />)
+    act(() => markDecisionAnswersSent(SCOPE_KEY, new Map([['a#0', 'Drop now']])))
+    publish([])
+    expect(view.container.querySelector('[data-overhedge-decision-queued]')).toBeNull()
   })
 
   it('leaves blocks as plain quotes outside an assistant message scope', () => {

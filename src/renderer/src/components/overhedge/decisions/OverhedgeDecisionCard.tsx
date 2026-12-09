@@ -2,12 +2,17 @@
 // and the suggested answers as chips plus "Other…". A chip records the answer under the decision's
 // stable id in the answers panel above the composer; nothing is sent and focus stays where it is.
 // "Other…" opens that decision's row in the panel for typing. A decision that is no longer open
-// (the person replied since) keeps its card, read-only and without a number.
+// (the person replied since) keeps its card, read-only and without a number; while that reply waits
+// in a queued card, the card shows the answer and says it is queued.
 import { useId, type ReactNode } from 'react'
-import { Check } from 'lucide-react'
+import { Check, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { useDecisionAnswers, setDecisionAnswer } from './decision-answers-store'
+import {
+  setDecisionAnswer,
+  useDecisionAnswers,
+  useQueuedDecisionAnswers
+} from './decision-answers-store'
 import { focusDecisionAnswer } from './decision-pane-dom'
 
 export type OverhedgeDecisionCardProps = {
@@ -40,8 +45,10 @@ export function OverhedgeDecisionCard({
   const t = useTranslate()
   const questionId = useId()
   const answers = useDecisionAnswers(draftScopeKey)
+  const queuedAnswers = useQueuedDecisionAnswers(draftScopeKey)
   const open = number !== null
-  const chosen = open ? (answers.get(decisionId)?.trim() ?? '') : ''
+  const queued = open ? undefined : queuedAnswers.get(decisionId)
+  const chosen = open ? (answers.get(decisionId)?.trim() ?? '') : (queued ?? '')
   const otherChosen = chosen !== '' && !options.includes(chosen)
   return (
     <div
@@ -50,6 +57,7 @@ export function OverhedgeDecisionCard({
       tabIndex={-1}
       data-overhedge-decision={decisionId}
       data-overhedge-decision-open={open ? '' : undefined}
+      data-overhedge-decision-queued={queued !== undefined ? '' : undefined}
       className="@container my-3 overflow-hidden rounded-lg border border-status-warning-border outline-none first:mt-0 last:mb-0 transition-[box-shadow,border-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring/50 data-[flash]:border-status-warning data-[flash]:ring-4 data-[flash]:ring-status-warning/35"
     >
       <div className="flex items-start gap-2 bg-status-warning-background px-3 py-2">
@@ -76,6 +84,23 @@ export function OverhedgeDecisionCard({
           {askedAgain ? (
             <p className="mt-1 text-xs font-normal text-muted-foreground">
               {t('overhedge.decisions.askedAgain', 'Asked again below')}
+            </p>
+          ) : null}
+          {queued !== undefined ? (
+            <p className="mt-1 flex min-w-0 items-start gap-1 text-xs font-normal text-muted-foreground">
+              <Clock aria-hidden className="mt-0.5 size-3 shrink-0" />
+              <span className="min-w-0 break-words">
+                {otherChosen
+                  ? t(
+                      'overhedge.decisions.queuedOther',
+                      'Answer queued: "{{value0}}". It goes when the current turn ends.',
+                      { value0: queued }
+                    )
+                  : t(
+                      'overhedge.decisions.queued',
+                      'Answer queued. It goes when the current turn ends.'
+                    )}
+              </span>
             </p>
           ) : null}
         </div>

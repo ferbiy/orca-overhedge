@@ -465,6 +465,7 @@ const NOT_LAYOUT_WRITES = new Set([
   'agentSession.claudeHooks', // overhedge: Claude Code panel
   'agentSession.claudeMemory', // overhedge: Claude Code panel
   'agentSession.claudeStatus', // overhedge: Claude Code panel
+  'agentSession.overhedgeOpenDecisions', // overhedge: decision alerts
   'agentSession.respondToApproval',
   'agentSession.respondToQuestion',
   'agentSession.restartLaunchSettled',

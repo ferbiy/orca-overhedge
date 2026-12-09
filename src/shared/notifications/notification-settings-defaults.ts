@@ -1,4 +1,5 @@
 import type { NotificationSettings } from './notification-settings-types'
+import { overhedgeDecisionNotificationDefaults } from '../overhedge-decisions/decision-notification-settings'
 
 export function getDefaultNotificationSettings(): NotificationSettings {
   return {
@@ -12,6 +13,7 @@ export function getDefaultNotificationSettings(): NotificationSettings {
     customSoundVolume: 100,
     mutedNotificationSourceIds: [],
     notifyHiddenWorkspaces: false,
-    dockUnreadBadge: false
+    dockUnreadBadge: false,
+    ...overhedgeDecisionNotificationDefaults()
   }
 }

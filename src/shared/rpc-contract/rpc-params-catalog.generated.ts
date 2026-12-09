@@ -842,6 +842,10 @@ import { OverhedgeClaudeFoldersParams } from './overhedge-claude-folders-params'
 import { OverhedgeClaudeHooksParams } from './overhedge-claude-hooks-params'
 import { OverhedgeClaudeMemoryParams } from './overhedge-claude-memory-params'
 import { OverhedgeClaudeStatusParams } from './overhedge-claude-status-params'
+import {
+  OverhedgeDecisionSoundParams,
+  OverhedgeOpenDecisionsParams
+} from './overhedge-open-decisions-params'
 import { OverhedgeRemoteControlParams } from './overhedge-remote-control-params'
 import { OverhedgeUsageRangeParams } from './overhedge-usage-range-params'
 import {
@@ -1363,6 +1367,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.mcp': AgentSessionMcpParams,
   'agentSession.modelCatalog': ModelCatalogParams,
   'agentSession.options': OptionsParams,
+  'agentSession.overhedgeOpenDecisions': OverhedgeOpenDecisionsParams,
   'agentSession.queuedMessageDelete': QueuedMessageActionParams,
   'agentSession.queuedMessageEditHold': QueuedMessageEditHoldParams,
   'agentSession.queuedMessageMove': QueuedMessageMoveParams,
@@ -2245,6 +2250,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerStop': WorkerDispatchParamsOfOrchestrationWorkerStopParams,
   'orchestration.workerTerminalUserInput': OrchestrationWorkerSubjectParams,
   'orchestration.workerTranscript': WorkerTranscriptParams,
+  'overhedge.decisionSound': OverhedgeDecisionSoundParams,
   'overhedge.usage.range': OverhedgeUsageRangeParams,
   'pairedServerAsks.decide': PairedServerAskDecideParams,
   'pairedServerAsks.list': PairedServerAskListParams,

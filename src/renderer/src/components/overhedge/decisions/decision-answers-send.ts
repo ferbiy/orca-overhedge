@@ -1,5 +1,6 @@
 // Overhedge: puts the chat's decision answers in front of the next message the person sends, and
-// drops them once the host admitted that message (sent or queued). A slash command goes as typed.
+// drops them once the host admitted that message (sent or queued; a queued one keeps its answers
+// shown as queued on the cards until it is delivered). A slash command goes as typed.
 import type { NativeChatStructuredComposerTransport } from '../../native-chat/composer/submit/native-chat-structured-composer-transport'
 import {
   decisionAnswersBlock,
@@ -22,13 +23,16 @@ export function withDecisionAnswersSend(
     if (!block) {
       return send(text, attachments, request)
     }
-    const answered = open
-      .filter((decision) => answers.get(decision.id)?.trim())
-      .map((decision) => decision.id)
+    const answered = new Map(
+      open.flatMap((decision) => {
+        const answer = answers.get(decision.id)?.trim()
+        return answer ? [[decision.id, answer] as const] : []
+      })
+    )
     const admission = send(withDecisionAnswers(text, block), attachments, request)
     const settle = (admitted: boolean | 'queued'): void => {
       if (admitted !== false) {
-        markDecisionAnswersSent(scope, answered)
+        markDecisionAnswersSent(scope, answered, admitted === 'queued')
       }
     }
     if (admission instanceof Promise) {
@@ -38,4 +42,11 @@ export function withDecisionAnswersSend(
     }
     return admission
   }
+}
+
+/** "Send answers": the answers alone, as the composer's plain send (Enter) sends a message. A busy
+ *  chat that queues follow-ups holds it as a queued card until the turn ends; it never takes the
+ *  alternate (steer, which may interrupt the turn). */
+export function sendDecisionAnswersAlone(send: Send): ReturnType<Send> {
+  return send('', [], { callerKeepsText: true })
 }

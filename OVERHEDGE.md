@@ -1397,6 +1397,16 @@ draw differently in a native (structured) chat:
   (`OverhedgeDecisionComposer` wraps `structuredTransport.send`). They are dropped once the host
   admits the message (sent or queued) and kept when it refuses it. A slash command goes as typed.
   Answers not yet sent live per chat in memory and in localStorage (`overhedge.decisionAnswers.*`).
+- **"Send answers" queues like Enter** (branch `overhedge/decisions-send-queue`, 2026-12-07): it
+  sends the answers alone with the composer's plain send (`sendDecisionAnswersAlone`: no
+  `alternate`), so while the agent works a chat whose follow-ups queue (upstream's default) holds
+  them as an ordinary queued card in the queue, delivered when the turn ends. It used to borrow
+  upstream's `nativeChatAnswerSendIntent`, which is meant for answers to the agent's own mid-turn
+  question and takes the alternate (steer; on Claude, "Interrupt & send"), so it cut into the
+  running turn. While the answers wait in that queued card, their cards stay read-only with the
+  answer picked and "Answer queued. It goes when the current turn ends." (the answer quoted when it
+  is typed); the state goes once the message is delivered. An idle chat sends at once, as before.
+  No "send now" action in the panel: Cmd/Ctrl+Enter in the composer still steers.
 
 **Marker grammar** (`src/shared/overhedge-decisions/decision-grammar.ts`):
 
@@ -1440,7 +1450,7 @@ founder's case: A asks 1 and 2, B asks 1, three distinct answers);
 decisions published by the composer, read by the cards), `decision-answers-store.ts`,
 `decision-answers-send.ts` (+ test), `decision-pane-dom.ts`, `OverhedgeDecisionAnswers.tsx`
 (+ test), `OverhedgeDecisionComposer.tsx`, fixtures `OverhedgeDecisions.fixture.tsx` (across
-messages, panel empty / partly / edited / long question at 320, 720 and 1240px) and
+messages, panel empty / partly / edited / long question / queued answers at 320, 720 and 1240px) and
 `OverhedgeDecisionsPane.fixture.tsx` (with the header, 320 to 1240px).
 
 Upstream files touched: `NativeChatMarkdown.tsx` (import + `return withOverhedgeDecisions({…})`,
@@ -1452,8 +1462,113 @@ type-only, `OverhedgeDecisionComposer` in place of `NativeChatComposer`; 3 lines
 (`overhedge.decisions` keys). v2 adds no upstream touch.
 
 Limits: mobile shows the quote; a queued card deleted
-after sending does not bring its decisions back until the next reload of the chat. No RPC, so
+after sending does not bring its decisions back (and their cards keep "Answer queued") until the
+next reload of the chat. No RPC, so
 nothing to hide on `method_not_found`. Not verified live in a real chat (fixtures and unit tests).
+
+## Decision alerts: notify and highlight chats that wait for a decision (branch `overhedge/decision-alerts`)
+
+Built 2026-12-07 (the founder's ask: a notification only when a chat sends a decision, its own
+sound, and chats with open decisions standing out in the sidebar; design and choices A-E in
+`decisions/decision-alerts/` in the founder's workspace).
+
+**What it does.**
+
+- **Open decisions for every chat, not only the open one.** A chat's own host (this computer or a
+  paired server) answers `agentSession.overhedgeOpenDecisions {sessionId}` from its journal with
+  the same rules as the answers panel (`openSessionDecisions` over the whole chat, words as the row
+  draws them): `{ sessionId, open: [{ id, messageId, question }] }`, questions cut to 300 chars. The
+  host caches the answer per chat by journal cursor and pending sends, so a chat that has not moved
+  is not read again.
+- **Kept current in the window** (`OverhedgeDecisionAlertsBridge`, mounted beside upstream's
+  attention bridge): every chat the sidebar lists, the same list upstream's status and attention
+  bridges follow: each chat tab in every workspace (this Mac and paired servers, focused or not)
+  plus a bot's thread and run sessions that have no tab yet. Per chat, one read when it appears, then a read after every turn its host
+  finishes (upstream's turn-completion feed) and whenever its status or newest prompt changes
+  (upstream's status feed: the person answered, from any window or the phone). Reads of one chat
+  never overlap. An open chat's composer publishes its own live count, which wins while it is
+  mounted (an answer leaving clears the badge at once).
+- **Notification, once per new decision.** A read that finds decisions it has not seen announces
+  them in one notification: "<project / workspace> - Claude needs input", body "Decision: <first new
+  question> (+N more)". The first read of a chat in a window only records what is open (no burst
+  after a start or reload); announced ids are kept in localStorage
+  (`overhedge.decisionAlerts.seen.v1`, newest 300 chats x 64 ids), so a reload or restart never
+  repeats one. It goes through upstream's delivery: macOS permission, per-server and per-workspace
+  mutes, hidden-workspace mute and "Suppress while focused" (founder's B: no banner and no sound
+  when that chat is on screen in a focused window). Its attention key starts with
+  `overhedge-decision:`. Clicking it opens the chat (upstream's click routing) and then presses the
+  first open decision's "Show where this was asked" arrow, which scrolls to and pulses its card.
+- **Settings -> Notifications**, under "Agent needs input": **Decisions** (on by default; a decision
+  follows this switch, not "Agent needs input"), **Only decisions from chats** (founder's C: a chat
+  finishing a turn stays quiet; decisions, permission requests and questions still notify; terminals
+  untouched), **Decision sound** (founder's A: Same as notifications, Off, the nine built-in sounds,
+  or an own file) with **Test**. A decision with its own sound (or Off) gets a silent banner and the
+  window plays the sound itself, read from this computer's Orca (`overhedge.decisionSound`, the file
+  named in this computer's settings, never one the caller names; quiet under macOS Focus except for
+  Test). Volume is upstream's notification volume. Stored in `settings.notifications`
+  (`overhedgeDecisionAlerts`, `overhedgeOnlyDecisions`, `overhedgeDecisionSoundId`,
+  `overhedgeDecisionSoundPath`), normalized field by field.
+- **Sidebar** (founder's D): a chat row with open decisions shows a count badge in the decision
+  cards' warning colour and a subtle tint (an inset wash and a 2px left stripe in
+  `--status-warning-background` / `--status-warning`, drawn as box-shadows so the row's own hover
+  and selected backgrounds stay underneath). Compact rows (default) and full rows. It clears when
+  every decision is answered or asked again, and stays hidden for a server whose Orca predates the
+  read (`method_not_found`, remembered per host). A collapsed workspace card's agent pill shows a
+  warning dot while any chat under it (workers included) waits for a decision
+  (`OverhedgeDecisionPillDot.tsx`). No Dock bounce or count (founder's E).
+
+**Files.** `src/shared/rpc-contract/overhedge-open-decisions-params.ts`,
+`src/shared/overhedge-decisions/decision-words.ts`, `decision-notification-settings.ts` (+ test:
+defaults, normalizing, the Decisions / Only-decisions gate, the silent banner);
+`src/main/chat-routing/open-decisions-rpc.ts` (+ test: ids, clear on answer, cache, long questions,
+unknown chat), `decision-sound-rpc.ts` (+ test);
+`src/renderer/src/components/overhedge/decision-alerts/`: `decision-alerts-tracker.ts` (+ test:
+seed, dedupe, restart, clear on answer, remote target, old server, no overlap, closed tab),
+`decision-alerts-seen.ts`, `decision-alerts-read.ts` (+ test: remote target, method_not_found),
+`decision-alerts-client.ts`, `decision-alerts-store.ts`, `decision-alerts-notify.ts`,
+`decision-alerts-click.ts` (+ test), `decision-sound.ts`, `use-local-decision-count.ts`,
+`OverhedgeDecisionAlertsBridge.tsx`, `OverhedgeDecisionRowBadge.tsx`, `OverhedgeDecisionPillDot.tsx`,
+`OverhedgeDecisionSettings.tsx`, `OverhedgeDecisionAlerts.test.tsx` (settings toggles, the badge, the
+pill dot), fixtures `OverhedgeDecisionPill.fixture.tsx` (collapsed pill with and without the dot),
+`OverhedgeDecisionAlertsSidebar.fixture.tsx` (compact and full rows: plain, selected, hovered, with
+and without decisions, 240 and 420px) and `OverhedgeDecisionSettings.fixture.tsx` (defaults, own
+file + Only decisions, alerts off, the sound menu). `OverhedgeDecisionComposer.tsx` (fork file)
+publishes the open chat's count.
+
+Upstream files touched:
+- `src/shared/notifications/notification-settings-types.ts`: import + `NotificationSettings` is
+  `OverhedgeDecisionNotificationSettings & {...}` (2 lines).
+- `src/shared/notifications/notification-settings-defaults.ts`: import + spread of the defaults (3).
+- `src/main/persistence/applying-settings/onboarding-normalization.ts`: import + spread of the
+  normalized fields (3).
+- `src/main/notifications/notification-delivery-service.ts`: import + `desktopAllowed` wrapped in
+  `overhedgeNotificationAllowed` (4).
+- `src/main/ipc/notifications/native-notification-delivery.ts`: import + `||
+  overhedgeDecisionBannerSilent(args, settings)` in the silent check (5).
+- `src/renderer/src/app-shell/AppBackgroundServices.tsx`: import + `<OverhedgeDecisionAlertsBridge />` (2).
+- `src/renderer/src/components/settings/notifications/NotificationsPane.tsx`: import + the section (5).
+- `src/renderer/src/components/sidebar/workspace-card/activity/worktree-card-compact-agent-row.tsx`:
+  import (4) + the badge in `rowBadges` + the tint class (6 in all).
+- `src/renderer/src/components/sidebar/workspace-card/activity/worktree-card-compact-agents.tsx`:
+  an `overhedgeDecisionDot` prop on the pill, rendered while collapsed (3).
+- `src/renderer/src/components/sidebar/workspace-card/activity/worktree-card-agent-keyed-summary.tsx`:
+  import + the dot passed to the pill (2).
+- `src/renderer/src/components/dashboard/DashboardAgentRow.tsx`: import (4) + the badge in both
+  title layouts + the tint class (7 in all).
+- `src/main/runtime/rpc/callers/teammate-method-classes.json` (the two methods classified),
+  `src/main/runtime/rpc/layout-write-reply-contract.test.ts` (1), `en.json`
+  (`overhedge.decisionAlerts` keys). `agentSession.overhedgeOpenDecisions` rides on the fork's
+  `CLAUDE_CHAT_STATUS_METHODS` list (the `agentSession.` lazy group).
+- `src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts`: an exact-name group for
+  `overhedge.decisionSound` (5), and `rpc-method-registry.ts`: import + spread (2). It cannot ride
+  on the `agentSession.` group: the lazy loader routes by name, and teammates may not be refused an
+  `agentSession.` method.
+
+**Limits.** Not verified on a real Mac: the banner, its click, the macOS permission and the sound
+(fixtures, unit tests and the server build only). Phones are not sent decision alerts (the desktop
+sends them with `mobileDeliveredByHost`; a server's own phone pushes are unchanged). A decision
+that arrives while the window is closed is counted on the sidebar after the start but not
+announced.
 
 ## Stats & Usage: period, all computers, accounts (branch `overhedge/stats-usage`)
 

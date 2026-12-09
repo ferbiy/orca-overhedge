@@ -548,7 +548,8 @@
     "agentSession.claudeFolders",
     "agentSession.claudeHooks",
     "agentSession.claudeMemory",
-    "agentSession.claudeStatus"
+    "agentSession.claudeStatus",
+    "agentSession.overhedgeOpenDecisions"
   ],
   "filtered": [
     "agent.list",
@@ -1298,7 +1299,8 @@
     "agent.sendToChat",
     "agent.serverChatMail",
     "agent.setServerChatMail",
-    "overhedge.usage.range"
+    "overhedge.usage.range",
+    "overhedge.decisionSound"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
@@ -1935,7 +1937,8 @@
       "agentSession.claudeFolders",
       "agentSession.claudeHooks",
       "agentSession.claudeMemory",
-      "agentSession.claudeStatus"
+      "agentSession.claudeStatus",
+      "agentSession.overhedgeOpenDecisions"
     ]
   },
   "homeTabs": {

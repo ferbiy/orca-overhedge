@@ -1,5 +1,5 @@
 // Overhedge: one external inbox per host process. Runtime construction calls installExternalInbox
-// (a one-line slot); it reopens an existing inbox file shortly after start, so input accepted before
+// (a one-line slot); it reopens an existing inbox file right after start, so input accepted before
 // a restart is delivered without waiting for the helper to call again. See OVERHEDGE.md,
 // "External inbox".
 import { existsSync } from 'node:fs'
@@ -57,25 +57,23 @@ export function resetExternalInboxForTests(next: ExternalInboxService | null = n
 
 export function installExternalInbox(owner: InboxRuntime): { dispose(): void } {
   runtime = owner
-  let timer: ReturnType<typeof setTimeout> | null = null
+  // Reopens an existing inbox once an async check finds its file; no file means nothing to reopen
+  // (the helper's first call makes one). No timer, so a runtime built in a test leaves nothing
+  // pending.
   let disposed = false
-  // Why async: the reopen timer is armed only when a file exists, so a runtime that never had an
-  // inbox leaves no timer behind, and construction makes no synchronous fs call.
   const path = inboxPath()
   if (path) {
     void access(path).then(
       () => {
-        if (!disposed) {
-          timer = setTimeout(() => {
-            try {
-              getExternalInboxService({ create: false })
-            } catch (error) {
-              log(
-                `[overhedge:external-inbox] could not reopen the inbox: ${error instanceof Error ? error.name : 'unknown'}`
-              )
-            }
-          }, 1_000)
-          timer.unref?.()
+        if (disposed) {
+          return
+        }
+        try {
+          getExternalInboxService({ create: false })
+        } catch (error) {
+          log(
+            `[overhedge:external-inbox] could not reopen the inbox: ${error instanceof Error ? error.name : 'unknown'}`
+          )
         }
       },
       () => {}
@@ -84,9 +82,6 @@ export function installExternalInbox(owner: InboxRuntime): { dispose(): void } {
   return {
     dispose: () => {
       disposed = true
-      if (timer) {
-        clearTimeout(timer)
-      }
     }
   }
 }
