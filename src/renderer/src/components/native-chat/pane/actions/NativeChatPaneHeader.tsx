@@ -22,6 +22,7 @@ import { useBotHomeRuleApplies } from '@/lib/bot-host-status'
 import { NativeChatSettingsButton } from '../../appearance/NativeChatSettingsButton'
 import type { NativeChatStructuredViewProps } from '../../native-chat-view-types'
 import type { NativeChatHandOff } from './use-native-chat-hand-off'
+import { OverhedgeChatHeaderControls } from '../../../overhedge/chat-header/OverhedgeChatHeaderControls'
 
 const HEADER_STYLE: React.CSSProperties & Record<'--orca-pane-title-bg', string> = {
   '--orca-pane-title-bg': 'var(--chat-canvas)'
@@ -164,6 +165,12 @@ export function NativeChatPaneHeader({
             </span>
           </TooltipContent>
         </Tooltip>
+        <OverhedgeChatHeaderControls
+          tabId={tabId}
+          worktreeId={worktreeId}
+          nativeChat={nativeChat}
+          focused={focused}
+        />
         <NativeChatSettingsButton />
       </div>
     </div>

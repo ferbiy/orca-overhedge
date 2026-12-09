@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { OptionalFiniteNumber, OptionalString, requiredString } from '../rpc-param-primitives'
+import { ClientChatRosterWire } from '../../chat-routing/client-chat-roster-contract' // overhedge
 
 export const PeerMailMessageType = lazyZodSchema(() =>
   z.enum(['status', 'handoff', 'question', 'dispatch', 'merge_ready'])
@@ -72,6 +73,8 @@ export const PeerMailClientAsksPull = lazyZodSchema(() =>
       .catch(undefined),
     /** It allows more agents than `bots` could name. */
     moreBots: z.boolean().optional().catch(undefined),
+    /** Overhedge: its open chats, for server -> Mac chat mail (OVERHEDGE.md). */
+    chats: ClientChatRosterWire.optional().catch(undefined),
     /** Ends the session now; the pull answers at once. */
     leave: z.boolean().optional()
   })

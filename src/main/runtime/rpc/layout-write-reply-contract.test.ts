@@ -459,6 +459,13 @@ const NOT_LAYOUT_WRITES = new Set([
   'agentSession.readVisual',
   'agentSession.readVisualImage',
   'agentSession.release',
+  'agentSession.remoteControl', // overhedge: Remote Control button
+  'agentSession.claudeExport', // overhedge: Claude Code panel
+  'agentSession.claudeFolders', // overhedge: Claude Code panel
+  'agentSession.claudeHooks', // overhedge: Claude Code panel
+  'agentSession.claudeMemory', // overhedge: Claude Code panel
+  'agentSession.claudeStatus', // overhedge: Claude Code panel
+  'agentSession.overhedgeOpenDecisions', // overhedge: decision alerts
   'agentSession.respondToApproval',
   'agentSession.respondToQuestion',
   'agentSession.restartLaunchSettled',

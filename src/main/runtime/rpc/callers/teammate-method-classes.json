@@ -546,7 +546,14 @@
     "worktree.set",
     "worktree.show",
     "worktree.sleep",
-    "worktree.teardownMissingTerminals"
+    "worktree.teardownMissingTerminals",
+    "agentSession.remoteControl",
+    "agentSession.claudeExport",
+    "agentSession.claudeFolders",
+    "agentSession.claudeHooks",
+    "agentSession.claudeMemory",
+    "agentSession.claudeStatus",
+    "agentSession.overhedgeOpenDecisions"
   ],
   "filtered": [
     "agent.list",
@@ -1285,7 +1292,29 @@
     "workspacePorts.probePage",
     "worktree.persistSortOrder",
     "worktree.releaseBotHome",
-    "worktree.resolveCallerParent"
+    "worktree.resolveCallerParent",
+    "accounts.claudeChatAccounts",
+    "accounts.migrateClaudeChats",
+    "agent.chatDirectory",
+    "agent.chatSendLimit",
+    "agent.decideHubRelayCard",
+    "agent.hubRelayCards",
+    "agent.hubRelayComputers",
+    "externalInbox.capabilities",
+    "externalInbox.enqueue",
+    "externalInbox.principalAdd",
+    "externalInbox.principalRotate",
+    "externalInbox.routeAdd",
+    "externalInbox.routeList",
+    "externalInbox.routeRebind",
+    "externalInbox.routeRemove",
+    "externalInbox.status",
+    "agent.listOpenChats",
+    "agent.sendToChat",
+    "agent.serverChatMail",
+    "agent.setServerChatMail",
+    "overhedge.usage.range",
+    "overhedge.decisionSound"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
@@ -1922,7 +1951,14 @@
       "worktree.set",
       "worktree.show",
       "worktree.sleep",
-      "worktree.teardownMissingTerminals"
+      "worktree.teardownMissingTerminals",
+      "agentSession.remoteControl",
+      "agentSession.claudeExport",
+      "agentSession.claudeFolders",
+      "agentSession.claudeHooks",
+      "agentSession.claudeMemory",
+      "agentSession.claudeStatus",
+      "agentSession.overhedgeOpenDecisions"
     ]
   },
   "homeTabs": {

@@ -6,6 +6,11 @@ import { resolveStructuredClaudeAccountHomePath } from '../../../runtime/agent-s
 import { CLAUDE_PROFILE_POINTER_ENV } from '../../../../shared/agent-accounts/claude/claude-profile-routing'
 import { ORCAD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
 import { isWslGuestProcessAsync } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
+import { pinnedClaudeAccountForChat } from '../../../claude-accounts/chat-pins/claude-chat-account-pins'
+import { claudeAccountPreparation } from '../../../claude-accounts/chat-pins/claude-chat-account-preparation'
+import { pinnedClaudeLaunchAccountHome } from '../../../claude-accounts/chat-pins/claude-chat-account-pin-home'
+import { requireLegacyAgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 
 /** A WSL host has no local router; its desktop sends the profile pointer for every account choice. */
 export async function followsDesktopClaudeSelection(
@@ -20,20 +25,57 @@ export async function followsDesktopClaudeSelection(
   )
 }
 
+/** Overhedge: a launch passes the chat id (or the record), so a pinned chat launches (and is
+ *  probed) under its pin; without one the launch follows the current selection. */
+type ClaudeLaunchHome = string | Pick<AgentSessionRecord, 'sessionId' | 'accountHome'>
+
+function launchHomeParts(
+  launchHome: ClaudeLaunchHome,
+  orcaSessionId: string | undefined
+): { recordHome: string; orcaSessionId: string | undefined } {
+  return typeof launchHome === 'string'
+    ? { recordHome: launchHome, orcaSessionId }
+    : {
+        recordHome: requireLegacyAgentSessionAccountHome(launchHome.accountHome).path,
+        orcaSessionId: launchHome.sessionId
+      }
+}
+
 /** The account a launch runs under is the current selection; the receipt records what it used. */
 export async function prepareClaudeLaunchAccount(
-  router: ClaudeProfileRouter | undefined,
+  router:
+    | Pick<
+        ClaudeProfileRouter,
+        | 'prepareLaunch'
+        | 'prepareLaunchForAccount'
+        | 'systemDefaultHome'
+        | 'pointerPath'
+        | 'listAccounts'
+        | 'coveredBySystemDefault'
+        | 'accountHome'
+      >
+    | undefined,
   env: Record<string, string>,
-  recordHome: string,
-  followDesktopSelection = false
+  launchHome: ClaudeLaunchHome,
+  followDesktopSelection = false,
+  chatId?: string
 ): Promise<ClaudeAccountRecipe> {
+  const { recordHome, orcaSessionId } = launchHomeParts(launchHome, chatId)
   if (!router) {
     const home = followDesktopSelection ? defaultClaudeConfigDir(env) : recordHome
     return { route: 'system', home, configDir: env.CLAUDE_CONFIG_DIR ?? null }
   }
-  const preparation = await router.prepareLaunch()
-  const home =
-    preparation.provenance === 'system'
+  const pin = pinnedClaudeAccountForChat(router, orcaSessionId)
+  const preparation = pin
+    ? await router
+        .prepareLaunchForAccount(pin.accountId)
+        .then(() => claudeAccountPreparation(router, pin.accountId))
+    : await router.prepareLaunch()
+  // A pin names its account's own folder (the System default login's for a covered account);
+  // resolving the home again would read the global selection and launch under that instead.
+  const home = pin
+    ? preparation.configDir
+    : preparation.provenance === 'system'
       ? await resolveStructuredClaudeAccountHomePath({
           launchEnv: env,
           wslDistro: null,
@@ -51,18 +93,24 @@ export async function prepareClaudeLaunchAccount(
 export async function withClaudeLaunchAccountPin(
   router: ClaudeProfileRouter | undefined,
   env: Record<string, string>,
-  recordHome: string,
-  followDesktopSelection = false
+  launchHome: ClaudeLaunchHome,
+  followDesktopSelection = false,
+  chatId?: string
 ): Promise<Record<string, string>> {
-  const home = router
-    ? await resolveStructuredClaudeAccountHomePath({
-        launchEnv: env,
-        wslDistro: null,
-        purpose: 'identity',
-        getClaudeConfigDirectory: () => router.systemDefaultHome()
-      })
-    : followDesktopSelection
-      ? defaultClaudeConfigDir(env)
-      : recordHome
+  const { recordHome, orcaSessionId } = launchHomeParts(launchHome, chatId)
+  const pinned =
+    router && orcaSessionId ? pinnedClaudeLaunchAccountHome(orcaSessionId, router) : null
+  const home = pinned
+    ? pinned.path
+    : router
+      ? await resolveStructuredClaudeAccountHomePath({
+          launchEnv: env,
+          wslDistro: null,
+          purpose: 'identity',
+          getClaudeConfigDirectory: () => router.systemDefaultHome()
+        })
+      : followDesktopSelection
+        ? defaultClaudeConfigDir(env)
+        : recordHome
   return { ...env, ...claudeConfigDirEnvPatch(home, { env }) }
 }

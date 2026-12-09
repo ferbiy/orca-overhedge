@@ -36,12 +36,21 @@ import {
 import { useNativeChatMentionChatDrill } from './composer/pickers/use-native-chat-mention-chat-drill'
 import { nativeChatMentionChatOptions } from './composer/pickers/NativeChatMentionChatList'
 import type { NativeChatMentionToken } from './composer/editor/native-chat-composer-input'
+// Overhedge: the "Open chats" group of `@` (OVERHEDGE.md).
+import {
+  useWithOpenChatMentions,
+  type OpenChatComposerSelf
+} from './open-chat-mentions/use-open-chat-mentions'
+import { rankAgentAndOpenChatMentions } from './open-chat-mentions/open-chat-mention-rows'
+import { NO_AGENT_MENTIONS } from './open-chat-mentions/open-chat-agent-mentions'
 
 const memberOf = (room: NativeChatComposerRoom | undefined, value: string) =>
   room?.mentions.find((mention) => nativeChatMentionValue(mention) === value)
 
 const NO_MATCHES: NativeChatMentionFiles = { files: [], loading: false, failed: false }
 const NO_NOTICES: readonly NativeChatComposerNotice[] = []
+const NO_VALUES: readonly string[] = []
+const NO_MEMBERS: NativeChatComposerRoom['mentions'] = []
 
 /** While a pickable member's name matches, an `@` query may hold spaces (`@eng n`). */
 export function useNativeChatMentionNameMatches(
@@ -67,13 +76,18 @@ export function useNativeChatComposerMentions(
   {
     caret: caretAt,
     notices = NO_NOTICES,
+    openChatSelf,
+    // Overhedge: a structured composer passes its transport as `openChatSelf` instead.
+    structuredWorktreeId = openChatSelf?.worktreeId,
     ...files
   }: {
     terminalTabId: string
-    structuredWorktreeId: string | undefined
+    structuredWorktreeId?: string | undefined
     caret?: number
     /** The composer's own notices; a picked chat that can't go adds its own. */
     notices?: readonly NativeChatComposerNotice[]
+    /** Overhedge: the structured chat this composer writes in; it lists the app's open chats. */
+    openChatSelf?: OpenChatComposerSelf & { worktreeId?: string }
   }
 ) {
   const t = useTranslate()
@@ -110,8 +124,17 @@ export function useNativeChatComposerMentions(
   const fileQuery = query !== null && /\s/.test(query) ? null : query
   const workspaceFiles = useNativeChatMentionFiles({
     ...files,
+    structuredWorktreeId,
     query: room && !room.withFiles ? null : fileQuery
   })
+  // Overhedge: the app's open chats as the `@` menu's agent rows, read only while `@` is open
+  // (upstream's crew rows that used to lead them went with the Crew UI in 1.4.287).
+  const menuOpen = query !== null
+  const openChats = useWithOpenChatMentions(NO_AGENT_MENTIONS, menuOpen, openChatSelf)
+  const agents = useMemo(
+    () => (query !== null ? rankAgentAndOpenChatMentions(openChats.mentions, query) : NO_VALUES),
+    [openChats, query]
+  )
   const ranked = useMemo(
     () => (room && query !== null ? rankNativeChatRoomMembers(room.mentions, query, recent) : null),
     [room, query, recent]
@@ -121,19 +144,29 @@ export function useNativeChatComposerMentions(
     [ranked]
   )
   const mentionFiles = useMemo<NativeChatMentionFiles>(() => {
+    // The room's bots lead the list, above the open chats.
     if (!room) {
-      return workspaceFiles
+      return agents.length > 0
+        ? { ...workspaceFiles, files: [...agents, ...workspaceFiles.files] }
+        : workspaceFiles
     }
     if (room.withFiles) {
       return fileQuery === null
-        ? { files: pickable, loading: false, failed: false }
-        : { ...workspaceFiles, files: [...pickable, ...workspaceFiles.files] }
+        ? { files: [...pickable, ...agents], loading: false, failed: false }
+        : { ...workspaceFiles, files: [...pickable, ...agents, ...workspaceFiles.files] }
     }
-    return query === null ? NO_MATCHES : { files: pickable, loading: false, failed: false }
-  }, [room, query, fileQuery, pickable, workspaceFiles])
+    return query === null
+      ? NO_MATCHES
+      : { files: [...pickable, ...agents], loading: false, failed: false }
+  }, [room, query, fileQuery, agents, pickable, workspaceFiles])
   const botIdOf = useCallback((value: string) => memberOf(room, value)?.id ?? null, [room])
   const chooseMention = useCallback(
     (value: string) => {
+      const agent = openChats.references.get(value)
+      if (agent) {
+        completeMention(value, agent, drill.parent?.from)
+        return
+      }
       const id = botIdOf(value)
       // The chat's own bot alone is this chat's bot: its row opens its other chats instead.
       if (id !== null && drillPicker && id === drillPicker.selfId) {
@@ -154,7 +187,7 @@ export function useNativeChatComposerMentions(
         completeMention(value, picked)
       }
     },
-    [botIdOf, drillPicker, drill, completeMention, room, ownRoom, botChatRoom]
+    [botIdOf, drillPicker, drill, completeMention, room, ownRoom, botChatRoom, openChats]
   )
 
   const chosen = useBotChatPillChecks(draft, chatPicker)
@@ -171,10 +204,19 @@ export function useNativeChatComposerMentions(
             matches: ranked?.matches,
             recentCount: ranked?.recentCount ?? 0,
             query: query ?? '',
+            agents: openChats.mentions,
             ...(drillPicker ? { chats: { picker: drillPicker, drill } } : {})
           }
-        : null,
-    [room, draft, ranked, query, drillPicker, drill]
+        : openChats.mentions.length > 0
+          ? {
+              replies: null,
+              mentions: NO_MEMBERS,
+              withFiles: true,
+              unavailable: NO_VALUES,
+              agents: openChats.mentions
+            }
+          : null,
+    [room, draft, ranked, query, drillPicker, drill, openChats]
   )
 
   const handleKey = useCallback(

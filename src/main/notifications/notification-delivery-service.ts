@@ -14,6 +14,7 @@ import { translateMain } from '../i18n/main-i18n'
 import { reserveNotificationCooldown } from '../../shared/notifications/notification-burst-cooldown'
 import { toHostSessionPaneKey } from '../../shared/workspace-layout/terminal-surface-id'
 import { isNotificationSourceEnabled } from '../../shared/notifications/notification-source-gate'
+import { overhedgeNotificationAllowed } from '../../shared/overhedge-decisions/decision-notification-settings'
 import { notificationDeliveryId } from '../../shared/notifications/notification-delivery-id'
 import { unscopeSharedFolderWorkspaceKey } from '../../shared/workspace/identity/shared-folder-workspace-id'
 
@@ -111,10 +112,10 @@ export function createNotificationDeliveryService(
         request.notificationSourceId !== undefined &&
         settings.mutedNotificationSourceIds.includes(request.notificationSourceId)
       // Machine mutes leave mobile eligibility and its cooldown unchanged.
-      const desktopAllowed = isNotificationSourceEnabled(
+      const desktopAllowed = overhedgeNotificationAllowed(
         settings,
-        request.source,
-        request.agentState
+        request,
+        isNotificationSourceEnabled(settings, request.source, request.agentState)
       )
 
       let notificationOptions: ReturnType<typeof buildNotificationOptions> | undefined

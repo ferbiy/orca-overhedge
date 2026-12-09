@@ -158,16 +158,26 @@
 1 src/main/browser/site-settings/browser-profile-site-store.ts
 1 src/main/browser/site-settings/display/browser-site-display-store.ts
 1 src/main/browser/site-settings/permissions/browser-site-permission-store.ts
+3 src/main/chat-routing/external-inbox/external-inbox-batches.ts # overhedge fork: external inbox (OVERHEDGE.md "External inbox"): own small SQLite file, WAL, short transactions per enqueue or delivery step, same pattern as the orchestration DB
+2 src/main/chat-routing/external-inbox/external-inbox-db.ts # overhedge fork: external inbox: opens and hardens its SQLite file once per process
+3 src/main/chat-routing/external-inbox/external-inbox-delivery.ts # overhedge fork: external inbox (OVERHEDGE.md "External inbox"): own small SQLite file, WAL, short transactions per enqueue or delivery step, same pattern as the orchestration DB
+1 src/main/chat-routing/external-inbox/external-inbox-install.ts # overhedge fork: external inbox: opens an existing inbox file once at startup
+1 src/main/chat-routing/external-inbox/external-inbox-intake.ts # overhedge fork: external inbox (OVERHEDGE.md "External inbox"): own small SQLite file, WAL, short transactions per enqueue or delivery step, same pattern as the orchestration DB
+3 src/main/chat-routing/external-inbox/external-inbox-routes.ts # overhedge fork: external inbox (OVERHEDGE.md "External inbox"): own small SQLite file, WAL, short transactions per enqueue or delivery step, same pattern as the orchestration DB
+5 src/main/chat-routing/external-inbox/external-inbox-service.ts # overhedge fork: external inbox (OVERHEDGE.md "External inbox"): own small SQLite file, WAL, short transactions per enqueue or delivery step, same pattern as the orchestration DB
+2 src/main/claude-accounts/chat-pins/claude-chat-account-pin-store.ts # overhedge fork: per-chat Claude account pin file (small JSON, ids only), read on Claude launch and written on /orca-account or account migrate
+1 src/main/claude-accounts/chat-pins/claude-chat-account-router-members.ts # overhedge fork: prepareLaunchForAccount prepares a pinned account folder exactly as the router's prepareLaunch does for the selection (moved out of claude-profile-router.ts in 1.4.287)
 1 src/main/claude-accounts/profiles/claude-profile-homes.ts
 11 src/main/claude-accounts/profiles/claude-profile-paths.ts
 3 src/main/claude-accounts/profiles/routing/claude-observed-config-dirs.ts
 1 src/main/claude-accounts/profiles/routing/claude-profile-installed-router.ts
 1 src/main/claude-accounts/profiles/routing/claude-profile-launch-preparation.ts
 11 src/main/claude-accounts/profiles/routing/claude-profile-router.ts
-3 src/main/claude-accounts/profiles/setup/claude-profile-history.ts
+1 src/main/claude-accounts/profiles/setup/claude-profile-history.ts
 14 src/main/claude-accounts/profiles/setup/claude-profile-prompt-history.ts
 10 src/main/claude-accounts/profiles/setup/claude-profile-provisioning.ts
-6 src/main/claude-accounts/profiles/setup/claude-profile-settings.ts
+8 src/main/claude-accounts/profiles/setup/claude-profile-settings.ts # Overhedge +2: keepProfileOwnHooks and recordProfileSyncedHooks read and write one small hook record per profile settings sync, inside the sync that already reads and writes settings.json synchronously
+4 src/main/claude-accounts/profiles/setup/overhedge-profile-hooks.ts # Overhedge: the hook record (<profile>/settings-sync-hooks.json, a few hundred bytes) read and written once per profile settings sync, beside upstream's settings-sync.json
 1 src/main/claude-accounts/profiles/setup/claude-profile-setup-worker.ts
 3 src/main/claude-accounts/profiles/setup/claude-profile-setup.ts
 1 src/main/claude-accounts/profiles/setup/claude-profile-sharing.ts
@@ -1084,6 +1094,7 @@
 2 src/main/runtime/browser/commands/browser-profiles.ts
 1 src/main/runtime/client/settings/runtime-client-settings.ts
 3 src/main/runtime/construction/desktop-workspace-services.ts
+1 src/main/runtime/construction/orca-runtime-agent-transitions.ts # overhedge fork: one-shot startup slot installExternalInbox (a 1 s timer that reopens an existing inbox file)
 2 src/main/runtime/files/chat-scratch-file-root.ts
 4 src/main/runtime/files/file-mutations.ts
 4 src/main/runtime/files/file-reads.ts
@@ -1182,6 +1193,7 @@
 1 src/main/runtime/repositories/runtime-repository-settings-controller.ts
 2 src/main/runtime/rpc/dispatcher.ts
 3 src/main/runtime/rpc/methods/accounts/usage-credentials.ts
+9 src/main/runtime/rpc/methods/agent-conversations/external-inbox-methods.ts # overhedge fork: external inbox (OVERHEDGE.md "External inbox"): own small SQLite file, WAL, short transactions per enqueue or delivery step, same pattern as the orchestration DB
 1 src/main/runtime/rpc/methods/bots-tools-owned-sign-in.ts
 7 src/main/runtime/rpc/methods/bots-tools.ts # +1 botOwnTool now reads the credential store in its own file; it always did, through botToolSignInState
 1 src/main/runtime/rpc/methods/browser/browser-identity-rpc.ts
