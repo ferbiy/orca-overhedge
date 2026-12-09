@@ -457,6 +457,7 @@ const NOT_LAYOUT_WRITES = new Set([
   'agentSession.queuedMessagesResume',
   'agentSession.queuedMessagesSendAll',
   'agentSession.readVisual',
+  'agentSession.readVisualImage',
   'agentSession.release',
   'agentSession.remoteControl', // overhedge: Remote Control button
   'agentSession.claudeExport', // overhedge: Claude Code panel
@@ -472,9 +473,11 @@ const NOT_LAYOUT_WRITES = new Set([
   'agentSession.restartResumableDismiss',
   'agentSession.restartResume',
   'agentSession.rewind',
+  'agentSession.rewindCheckpoint',
   'agentSession.send',
   'agentSession.sendRecorded',
   'agentSession.setOption',
+  'agentSession.signInEnv',
   'agentSession.skipAsyncQuestions',
   'agentSession.switchProvider',
   'agentSession.threadGoal',

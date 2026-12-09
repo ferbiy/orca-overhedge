@@ -151,7 +151,7 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     exactNames: ['agent.launch', 'agent.launchReplay']
   }),
   group(
-    // Overhedge: the external inbox's methods load with the agent conversation group.
+    // Overhedge: the external inbox's methods ship in this module (OVERHEDGE.md "External inbox").
     ['agent.', 'externalInbox.'],
     async () =>
       (await import('./agent-conversations/agent-conversation-methods')).AGENT_CONVERSATION_METHODS
@@ -238,7 +238,7 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     async () =>
       (await import('./structured-sessions/attachments/structured-agent-session-visual'))
         .STRUCTURED_AGENT_SESSION_VISUAL_METHODS,
-    { exactNames: ['agentSession.readVisual'] }
+    { exactNames: ['agentSession.readVisual', 'agentSession.readVisualImage'] }
   ),
   group(
     ['agentSession.'],

@@ -77,15 +77,17 @@ export function useNativeChatComposerMentions(
     caret: caretAt,
     notices = NO_NOTICES,
     openChatSelf,
+    // Overhedge: a structured composer passes its transport as `openChatSelf` instead.
+    structuredWorktreeId = openChatSelf?.worktreeId,
     ...files
   }: {
     terminalTabId: string
-    structuredWorktreeId: string | undefined
+    structuredWorktreeId?: string | undefined
     caret?: number
     /** The composer's own notices; a picked chat that can't go adds its own. */
     notices?: readonly NativeChatComposerNotice[]
     /** Overhedge: the structured chat this composer writes in; it lists the app's open chats. */
-    openChatSelf?: OpenChatComposerSelf
+    openChatSelf?: OpenChatComposerSelf & { worktreeId?: string }
   }
 ) {
   const t = useTranslate()
@@ -122,6 +124,7 @@ export function useNativeChatComposerMentions(
   const fileQuery = query !== null && /\s/.test(query) ? null : query
   const workspaceFiles = useNativeChatMentionFiles({
     ...files,
+    structuredWorktreeId,
     query: room && !room.withFiles ? null : fileQuery
   })
   // Overhedge: the app's open chats as the `@` menu's agent rows, read only while `@` is open

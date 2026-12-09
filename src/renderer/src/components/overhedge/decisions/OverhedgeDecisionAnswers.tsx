@@ -1,9 +1,11 @@
 // Overhedge: the answers panel above a structured chat's composer. It lists the chat's open
 // decisions (numbered across messages) with the person's answer to each: picked on a card, or typed
 // here, editable and removable. The answers go out with the next message, quoted above whatever
-// was typed, or alone through "Send answers". It sits in the composer's own column.
+// was typed, or alone through "Send answers". It sits in the composer's own column, or, with three
+// or more decisions, in a popover (OverhedgeDecisionsPopover) that also offers the quick answers.
+// Questions and answers wrap; nothing is cut off.
 import { useRef } from 'react'
-import { ArrowUp, X } from 'lucide-react'
+import { ArrowUp, Check, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/class-names'
@@ -23,6 +25,8 @@ export type OverhedgeDecisionAnswersViewProps = {
   onSend?: () => void
   /** Brings the transcript to where the decision was asked; `from` is the panel. */
   onShow?: (decision: SessionDecision, from: HTMLElement | null) => void
+  /** Draws each decision's suggested answers under its question (the popover: no card in view). */
+  withOptions?: boolean
   className?: string
 }
 
@@ -33,6 +37,7 @@ export function OverhedgeDecisionAnswersView({
   onRemove,
   onSend,
   onShow,
+  withOptions = false,
   className
 }: OverhedgeDecisionAnswersViewProps): React.JSX.Element {
   const t = useTranslate()
@@ -48,7 +53,13 @@ export function OverhedgeDecisionAnswersView({
         className
       )}
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+      {/* In the popover the list scrolls; the header with "Send answers" stays on top. */}
+      <div
+        className={cn(
+          'flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1',
+          withOptions && 'sticky top-0 z-10 bg-status-warning-background py-1'
+        )}
+      >
         <span className="rounded-full bg-status-warning px-1.5 text-[11px] font-semibold leading-4 text-background">
           {decisions.length}
         </span>
@@ -79,22 +90,28 @@ export function OverhedgeDecisionAnswersView({
           ) : null}
         </span>
       </div>
-      <ul className="flex min-w-0 flex-col gap-1">
+      {/* Each question with its answers reads as its own block: more room and a faint rule
+          between rows, more where the quick answers make each row taller. */}
+      <ul
+        className={cn(
+          'flex min-w-0 flex-col divide-y divide-status-warning-border/40',
+          withOptions ? '[&>li]:py-2.5' : '[&>li]:py-1.5'
+        )}
+      >
         {decisions.map((decision) => {
           const answer = answers.get(decision.id)
           return (
             <li
               key={decision.id}
               data-overhedge-answer-row={decision.id}
-              className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
+              className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-1"
             >
-              <span className="flex min-w-0 grow basis-[16rem] items-center gap-1.5">
-                <span className="shrink-0 tabular-nums text-muted-foreground">
+              {/* The question and the answer field sit side by side, and stack when narrow. */}
+              <span className="flex min-w-0 grow basis-[16rem] items-start gap-1.5">
+                <span className="shrink-0 pt-0.5 tabular-nums text-muted-foreground">
                   {decision.number}.
                 </span>
-                <span className="min-w-0 truncate" title={decision.question}>
-                  {decision.question}
-                </span>
+                <span className="min-w-0 flex-1 pt-0.5 break-words">{decision.question}</span>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
@@ -117,6 +134,13 @@ export function OverhedgeDecisionAnswersView({
                   </TooltipContent>
                 </Tooltip>
               </span>
+              {withOptions && decision.options.length > 0 ? (
+                <DecisionQuickAnswers
+                  decision={decision}
+                  chosen={answer?.trim() ?? ''}
+                  onPick={(option) => onChange(decision.id, option)}
+                />
+              ) : null}
               <div className="relative flex min-w-0 grow basis-[12rem] items-center">
                 <Input
                   data-overhedge-answer-input={decision.id}
@@ -152,6 +176,44 @@ export function OverhedgeDecisionAnswersView({
         })}
       </ul>
     </section>
+  )
+}
+
+/** A decision's suggested answers as pills, as on its card; a long answer wraps. */
+function DecisionQuickAnswers({
+  decision,
+  chosen,
+  onPick
+}: {
+  decision: SessionDecision
+  chosen: string
+  onPick: (option: string) => void
+}): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <div
+      role="toolbar"
+      data-overhedge-answer-options={decision.id}
+      aria-label={t('overhedge.decisions.answersLabel', 'Answers to "{{value0}}"', {
+        value0: decision.question
+      })}
+      className="order-last flex w-full min-w-0 flex-wrap gap-1.5 pl-[18px]"
+    >
+      {decision.options.map((option) => (
+        <Button
+          key={option}
+          type="button"
+          variant={chosen === option ? 'secondary' : 'outline'}
+          size="pill"
+          aria-pressed={chosen === option}
+          className="h-auto min-h-6 min-w-0 max-w-full whitespace-normal text-left"
+          onClick={() => onPick(option)}
+        >
+          {chosen === option ? <Check aria-hidden className="text-status-warning-text" /> : null}
+          <span className="min-w-0 break-words">{option}</span>
+        </Button>
+      ))}
+    </div>
   )
 }
 
