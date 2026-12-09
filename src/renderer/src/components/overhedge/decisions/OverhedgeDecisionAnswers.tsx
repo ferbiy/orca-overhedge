@@ -90,7 +90,14 @@ export function OverhedgeDecisionAnswersView({
           ) : null}
         </span>
       </div>
-      <ul className="flex min-w-0 flex-col gap-1">
+      {/* Each question with its answers reads as its own block: more room and a faint rule
+          between rows, more where the quick answers make each row taller. */}
+      <ul
+        className={cn(
+          'flex min-w-0 flex-col divide-y divide-status-warning-border/40',
+          withOptions ? '[&>li]:py-2.5' : '[&>li]:py-1.5'
+        )}
+      >
         {decisions.map((decision) => {
           const answer = answers.get(decision.id)
           return (
