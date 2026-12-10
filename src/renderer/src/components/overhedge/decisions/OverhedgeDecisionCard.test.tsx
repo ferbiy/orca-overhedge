@@ -232,4 +232,26 @@ describe('decision cards', () => {
     const upstream = render(<CommentMarkdown content={'Hello\n\n> a quote'} variant="document" />)
     expect(plain).toBe(upstream.container.innerHTML)
   })
+
+  it('turns Other… into a field in the card, keeps the typed answer there, and a chip replaces it', () => {
+    publish([agent('b', B)])
+    const view = render(<Message id="b" content={B} />)
+    const field = (): HTMLInputElement | null =>
+      view.container.querySelector<HTMLInputElement>('[data-overhedge-card-answer-input="b#0"]')
+    expect(field()).toBeNull()
+    fireEvent.click(button(view.container, 'b#0', 'Other…'))
+    const input = field()
+    expect(input).not.toBeNull()
+    expect(document.activeElement).toBe(input)
+    if (input) {
+      fireEvent.change(input, { target: { value: 'Tomorrow morning' } })
+      fireEvent.blur(input)
+    }
+    expect(readDecisionAnswers(SCOPE_KEY).get('b#0')).toBe('Tomorrow morning')
+    // Still shown in the card after leaving the field.
+    expect(field()?.value).toBe('Tomorrow morning')
+    fireEvent.click(button(view.container, 'b#0', 'Publish now'))
+    expect(readDecisionAnswers(SCOPE_KEY).get('b#0')).toBe('Publish now')
+    expect(field()).toBeNull()
+  })
 })

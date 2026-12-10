@@ -38,37 +38,3 @@ export function revealDecisionCard(card: HTMLElement): void {
   card.setAttribute('data-flash', '')
   window.setTimeout(() => card.removeAttribute('data-flash'), FLASH_MS)
 }
-
-/** Focuses the decision's answer field in the panel once it has drawn. With three or more open
- *  decisions the panel is folded into a button: open its popover first, then focus the row there. */
-export function focusDecisionAnswer(from: Element | null, decisionId: string): void {
-  const selector = `[data-overhedge-answer-input="${attributeValue(decisionId)}"]`
-  const focusInput = (input: HTMLInputElement): void => {
-    input.focus()
-    input.setSelectionRange(input.value.length, input.value.length)
-  }
-  requestAnimationFrame(() => {
-    const input = findNear(from, selector)
-    if (input instanceof HTMLInputElement) {
-      focusInput(input)
-      return
-    }
-    const button = findNear(from, '[data-overhedge-decisions-button]')
-    if (!button) {
-      return
-    }
-    button.click()
-    // The popover mounts (portaled) over the next frames and moves focus into itself; focus the
-    // row's field once it is there.
-    let frames = 0
-    const wait = (): void => {
-      const opened = document.querySelector(`[data-overhedge-decisions-popover] ${selector}`)
-      if (opened instanceof HTMLInputElement) {
-        requestAnimationFrame(() => focusInput(opened))
-      } else if (++frames < 30) {
-        requestAnimationFrame(wait)
-      }
-    }
-    requestAnimationFrame(wait)
-  })
-}

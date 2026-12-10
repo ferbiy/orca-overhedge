@@ -385,7 +385,8 @@
       "sendAnswers": "Send answers",
       "showLabel": "Show where decision {{value0}} was asked",
       "showMissing": "Couldn't find where this was asked.",
-      "showTooltip": "Show where this was asked"
+      "showTooltip": "Show where this was asked",
+      "typeAnswer": "Type your answer"
     },
     "stats": {
       "computers": {

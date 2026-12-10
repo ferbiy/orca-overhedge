@@ -1,12 +1,14 @@
 // Overhedge: one `[!DECISION]` block drawn as a card: its number across the chat, the question,
 // and the suggested answers as chips plus "Other…". A chip records the answer under the decision's
 // stable id in the answers panel above the composer; nothing is sent and focus stays where it is.
-// "Other…" opens that decision's row in the panel for typing. A decision that is no longer open
+// "Other…" turns into a text field right in the card; what is typed there is the same answer the
+// panel shows. A decision that is no longer open
 // (the person replied since) keeps its card, read-only and without a number; while that reply waits
 // in a queued card, the card shows the answer and says it is queued.
-import { useContext, useEffect, useId, useRef, type ReactNode } from 'react'
+import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Check, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   setDecisionAnswer,
@@ -14,7 +16,7 @@ import {
   useQueuedDecisionAnswers
 } from './decision-answers-store'
 import { NativeChatTranscriptScrollContext } from '../../native-chat/viewport/scroll/native-chat-transcript-scroll-context'
-import { DECISION_REVEAL_EVENT, focusDecisionAnswer } from './decision-pane-dom'
+import { DECISION_REVEAL_EVENT } from './decision-pane-dom'
 
 export type OverhedgeDecisionCardProps = {
   /** Stable: `<messageId>#<index>`. */
@@ -70,6 +72,17 @@ export function OverhedgeDecisionCard({
   const queued = open ? undefined : queuedAnswers.get(decisionId)
   const chosen = open ? (answers.get(decisionId)?.trim() ?? '') : (queued ?? '')
   const otherChosen = chosen !== '' && !options.includes(chosen)
+  // "Other…" was clicked: the field stays while it is being typed in, and whenever the answer is
+  // a typed one, so the card always shows it.
+  const [typing, setTyping] = useState(false)
+  const field = useRef<HTMLInputElement | null>(null)
+  useEffect(() => {
+    if (typing) {
+      field.current?.focus()
+    }
+  }, [typing])
+  const typed = open ? (answers.get(decisionId) ?? '') : ''
+  const showField = open && (typing || (typed !== '' && !options.includes(typed.trim())))
   return (
     <div
       ref={rootRef}
@@ -150,7 +163,31 @@ export function OverhedgeDecisionCard({
             <span className="min-w-0 break-words">{option}</span>
           </Button>
         ))}
-        {open ? (
+        {showField ? (
+          <div className="flex min-w-0 grow basis-[14rem] items-center">
+            <Input
+              ref={field}
+              data-overhedge-card-answer-input={decisionId}
+              density="compact"
+              surface="background"
+              value={options.includes(typed.trim()) ? '' : typed}
+              placeholder={t('overhedge.decisions.typeAnswer', 'Type your answer')}
+              aria-label={t('overhedge.decisions.otherLabel', 'Other answer to "{{value0}}"', {
+                value0: questionText
+              })}
+              onChange={(event) =>
+                setDecisionAnswer(draftScopeKey, decisionId, event.currentTarget.value)
+              }
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === 'Escape') {
+                  event.preventDefault()
+                  event.currentTarget.blur()
+                }
+              }}
+              onBlur={() => setTyping(false)}
+            />
+          </div>
+        ) : open ? (
           <Button
             type="button"
             // Quiet beside suggested answers; the one action when there are none.
@@ -161,14 +198,14 @@ export function OverhedgeDecisionCard({
               value0: questionText
             })}
             className={CHIP}
-            onClick={(event) => {
-              if (!answers.has(decisionId)) {
+            onClick={() => {
+              // A picked chip is replaced by what gets typed; start the field empty.
+              if (options.includes(chosen)) {
                 setDecisionAnswer(draftScopeKey, decisionId, '')
               }
-              focusDecisionAnswer(event.currentTarget, decisionId)
+              setTyping(true)
             }}
           >
-            {otherChosen ? <Check aria-hidden className="text-status-warning-text" /> : null}
             {options.length > 0
               ? t('overhedge.decisions.other', 'Other…')
               : t('overhedge.decisions.answer', 'Answer…')}
