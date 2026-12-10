@@ -133,13 +133,12 @@ describe('decision cards', () => {
     )
     act(() => fireEvent.click(button(view.container, 'a#0', 'Keep 30 days')))
     act(() => fireEvent.click(button(view.container, 'b#0', 'Publish now')))
-    // "Answer…" on a#1 opens its row; the typed answer is set the way the panel sets it.
+    // "Answer…" on a#1 opens a field in its card; nothing is recorded until something is typed.
     act(() => fireEvent.click(button(view.container, 'a#1', 'Answer…')))
     const answers = readDecisionAnswers(SCOPE_KEY)
     expect([...answers.entries()]).toEqual([
       ['a#0', 'Keep 30 days'],
-      ['b#0', 'Publish now'],
-      ['a#1', '']
+      ['b#0', 'Publish now']
     ])
     expect(button(view.container, 'a#0', 'Keep 30 days').getAttribute('aria-pressed')).toBe('true')
     expect(button(view.container, 'b#0', 'Publish now').getAttribute('aria-pressed')).toBe('true')
