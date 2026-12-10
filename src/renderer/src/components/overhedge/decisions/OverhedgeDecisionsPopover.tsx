@@ -4,7 +4,8 @@
 // them; "Send answers" sends and closes; the arrow closes and then scrolls to the card.
 import { useRef, useState } from 'react'
 import { ChevronUp } from 'lucide-react'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Button } from '@/components/ui/button'
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
 import { answeredCount } from '../../../../../shared/overhedge-decisions/decision-session'
 import { findNear } from './decision-pane-dom'
@@ -67,36 +68,61 @@ function OverhedgeDecisionsPopover({
   }
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger asChild>
-        <button
-          ref={trigger}
-          type="button"
-          data-overhedge-decisions-button=""
-          // A decision alert's click shows the first open decision from here (no row is drawn).
-          data-overhedge-decisions-first={decisions[0]?.id}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          className="flex h-7 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-status-warning-border bg-status-warning-background px-2.5 text-left text-xs text-foreground outline-none transition-colors hover:border-status-warning focus-visible:ring-2 focus-visible:ring-ring/50"
-        >
-          <span className="rounded-full bg-status-warning px-1.5 text-[11px] font-semibold leading-4 text-background">
-            {decisions.length}
-          </span>
-          <span className="min-w-0 font-medium whitespace-nowrap tabular-nums">
-            {t('overhedge.decisions.popoverButton', '{{value0}} decisions · {{value1}} answered', {
-              value0: decisions.length,
-              value1: done
-            })}
-          </span>
-          <ChevronUp
-            aria-hidden
-            className={
-              open
-                ? 'ml-auto size-3.5 shrink-0 rotate-180 text-muted-foreground transition-transform'
-                : 'ml-auto size-3.5 shrink-0 text-muted-foreground transition-transform'
-            }
-          />
-        </button>
-      </PopoverTrigger>
+      {/* The bar: the list opens from its left part; "Send answers" sits on the bar itself, so
+          answers picked on the cards go without opening the list. The popover lines up with the
+          whole bar. */}
+      <PopoverAnchor asChild>
+        <div className="flex h-7 w-full min-w-0 items-center rounded-lg border border-status-warning-border bg-status-warning-background pr-0.5 transition-colors hover:border-status-warning">
+          <PopoverTrigger asChild>
+            <button
+              ref={trigger}
+              type="button"
+              data-overhedge-decisions-button=""
+              // A decision alert's click shows the first open decision from here (no row is drawn).
+              data-overhedge-decisions-first={decisions[0]?.id}
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              <span className="rounded-full bg-status-warning px-1.5 text-[11px] font-semibold leading-4 text-background">
+                {decisions.length}
+              </span>
+              <span className="min-w-0 font-medium whitespace-nowrap tabular-nums">
+                {t(
+                  'overhedge.decisions.popoverButton',
+                  '{{value0}} decisions · {{value1}} answered',
+                  {
+                    value0: decisions.length,
+                    value1: done
+                  }
+                )}
+              </span>
+              <ChevronUp
+                aria-hidden
+                className={
+                  open
+                    ? 'ml-auto size-3.5 shrink-0 rotate-180 text-muted-foreground transition-transform'
+                    : 'ml-auto size-3.5 shrink-0 text-muted-foreground transition-transform'
+                }
+              />
+            </button>
+          </PopoverTrigger>
+          {onSend && done > 0 ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              data-overhedge-decisions-send=""
+              onClick={() => {
+                onSend()
+                setOpen(false)
+              }}
+            >
+              {t('overhedge.decisions.sendAnswers', 'Send answers')}
+            </Button>
+          ) : null}
+        </div>
+      </PopoverAnchor>
       <PopoverContent
         side="top"
         align="start"

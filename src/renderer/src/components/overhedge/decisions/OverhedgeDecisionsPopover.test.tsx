@@ -33,6 +33,7 @@ vi.mock('@/components/ui/popover', async () => {
         { value: { open: open === true, change: (next: boolean) => onOpenChange?.(next) } },
         children
       ),
+    PopoverAnchor: ({ children }: { children: React.ReactNode }) => children,
     PopoverTrigger: ({ children }: { children: React.ReactElement<{ onClick?: () => void }> }) => {
       const { open, change } = useContext(OpenContext)
       return cloneElement(children, { onClick: () => change(!open) })
@@ -190,6 +191,18 @@ describe('decisions dock above the composer', () => {
     expect(onSend).toHaveBeenCalledTimes(1)
     expect(dock.dialog()).toBeNull()
     expect(dock.button()?.getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('sends answers picked on the cards from the folded bar, without opening the list', () => {
+    const onSend = vi.fn()
+    const empty = view(SEVEN, { onSend })
+    expect(empty.root.querySelector('[data-overhedge-decisions-send]')).toBeNull()
+    cleanup()
+    setDecisionAnswer(SCOPE, 'a#0', 'Weekend window')
+    const dock = view(SEVEN, { onSend })
+    fireEvent.click(must(dock.root.querySelector('[data-overhedge-decisions-send]')))
+    expect(onSend).toHaveBeenCalledTimes(1)
+    expect(dock.dialog()).toBeNull()
   })
 
   it('closes on the arrow, then scrolls the transcript to the card from the button', async () => {
