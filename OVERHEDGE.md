@@ -53,6 +53,15 @@ Control button and /status reads). No behavior change. Upstream's own
 `pnpm lint` the same way); upstream split it on main right after (#63415, a pure move), and that
 commit is cherry-picked (`-x`) onto the port.
 
+Found by the CI build: upstream 304 (#61558) puts every module the usage service reaches into its
+own `packed-backend-usage` chunk, and upstream's main build sits exactly at its budget of 23 chunks
+loaded before `whenReady` (`main-chunk-budget-guard`). Our account ledger module
+(`claude-account-ledger.ts`) is read by the usage service and written by the hook server, so the
+recorder's static import pulled that chunk (and through it `packed-workers`) into startup: 25 > 23,
+the build failed. `claude-account-ledger-recorder.ts` now loads the ledger module on the first
+Claude hook (`import()`); records are applied once it is loaded, as hooks seen before the ledger
+file was read always were. No behavior change; the build is back at 23.
+
 Upstream 302 moves running Claude terminals on an automatic account switch (#59801), and switches
 when a terminal hits its usage limit, moving busy panes at turn end (#61080; Codex and Antigravity
 in 304). It is part of the opt-in automatic switching (Settings, Beta) and restarts a pane through
