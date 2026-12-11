@@ -39,6 +39,20 @@ unchanged in 302-305. Resolved anew for 302-305:
   `notification-click-route.ts` (#63207, bot notices open their chat); our decision-banner silent
   check is unchanged.
 
+Found by the checks: upstream 304 renamed `isNotificationFocusActive` to `isOrcaSilencedByFocus`
+(#61793: a macOS Focus that lets Orca through no longer mutes its sounds); the decision alert's
+sound (`decision-sound-rpc.ts`) follows it, so it plays exactly when upstream's own notification
+sound would. Two upstream files reached the 300-line cap: `accounts.ts` no longer lists our
+`accounts.claudeChatAccounts` / `accounts.migrateClaudeChats`; `claude-chat-account-rpc.ts` exports
+them with the same `requires: ['accounts']` readiness upstream gives its account methods, and they
+are registered beside `ACCOUNT_METHODS` in the `accounts.` lazy group and in
+`rpc-method-registry.ts`. `structured-agent-session.ts` spreads one fork list,
+`OVERHEDGE_STRUCTURED_SESSION_METHODS` (`overhedge-structured-session-methods.ts`: the Remote
+Control button and /status reads). No behavior change. Upstream's own
+`structured-agent-session-child-exit.ts` is over the cap at the tag (pristine 1.4.305 fails
+`pnpm lint` the same way); upstream split it on main right after (#63415, a pure move), and that
+commit is cherry-picked (`-x`) onto the port.
+
 Upstream 302 moves running Claude terminals on an automatic account switch (#59801), and switches
 when a terminal hits its usage limit, moving busy panes at turn end (#61080; Codex and Antigravity
 in 304). It is part of the opt-in automatic switching (Settings, Beta) and restarts a pane through
@@ -1630,6 +1644,7 @@ file + Only decisions, alerts off, the sound menu). `OverhedgeDecisionComposer.t
 publishes the open chat's count.
 
 Upstream files touched:
+
 - `src/shared/notifications/notification-settings-types.ts`: import + `NotificationSettings` is
   `OverhedgeDecisionNotificationSettings & {...}` (2 lines).
 - `src/shared/notifications/notification-settings-defaults.ts`: import + spread of the defaults (3).
