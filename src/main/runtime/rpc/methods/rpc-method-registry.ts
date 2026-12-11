@@ -66,6 +66,7 @@ import { USAGE_ANALYTICS_METHODS } from './host-management/usage-analytics'
 import { OVERHEDGE_USAGE_METHODS } from './host-management/overhedge-usage-range'
 import { DECISION_SOUND_METHODS } from '../../../chat-routing/decision-sound-rpc'
 import { ACCOUNT_METHODS } from './accounts/accounts'
+import { CLAUDE_CHAT_ACCOUNT_METHODS } from './accounts/claude-chat-account-rpc'
 import { ANTIGRAVITY_ACCOUNT_METHODS } from './accounts/antigravity-accounts'
 import { ORCA_ACCOUNT_METHODS } from './orca-account'
 import { USAGE_CREDENTIAL_METHODS } from './accounts/usage-credentials'
@@ -183,6 +184,7 @@ const SERVICE_RPC_METHODS = [
   ...OVERHEDGE_USAGE_METHODS,
   ...DECISION_SOUND_METHODS,
   ...ACCOUNT_METHODS,
+  ...CLAUDE_CHAT_ACCOUNT_METHODS,
   ...ANTIGRAVITY_ACCOUNT_METHODS,
   ...ORCA_ACCOUNT_METHODS,
   ...USAGE_CREDENTIAL_METHODS,
