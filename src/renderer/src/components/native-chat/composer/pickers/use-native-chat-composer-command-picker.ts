@@ -15,6 +15,9 @@ import { useNativeChatMentionNameMatches } from '../../native-chat-composer-room
 import type { NativeChatComposerRoom } from '../native-chat-composer-types'
 import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
 import { isNativeChatSideChatCommand } from '../../../../../../shared/native-chat/input/commands/native-chat-side-chat-command'
+import { orcaSlashCommandNeedsArgument } from '../../../../../../shared/native-chat/input/composer/orca-command-arguments'
+import { useOverhedgeClaudeChatAliases } from '@/components/overhedge/slash-commands/use-overhedge-claude-chat-aliases'
+import { overhedgeClaudePanelOpener } from '@/components/overhedge/claude-panels/claude-panel-opener'
 
 type PickerArgs = Parameters<typeof useNativeChatPickerState>[0]
 type ResumeArgs = Parameters<typeof useNativeChatResumeCommand>[0]
@@ -114,13 +117,40 @@ export function useNativeChatComposerCommandPicker(
     matchesDraft: resumeMatches,
     interceptPick: resumeIntercept
   } = resume
+  // overhedge: `/branch` forks and `/rewind` opens the latest message's rewind (Claude chats).
+  const aliases = useOverhedgeClaudeChatAliases({
+    agent,
+    structured: mode === undefined && structuredTransport !== undefined,
+    runFork: resumeConsume,
+    forkAvailable: structuredTransport?.fork !== undefined,
+    editor,
+    setNotice,
+    openPanel: overhedgeClaudePanelOpener(structuredTransport)
+  })
   const orcaCommands = useMemo(
     (): NativeChatResumeCommand => ({
-      matchesDraft: (draft) => sideMatches(draft) || resumeMatches(draft),
-      consume: (draft) => sideConsume(draft) || resumeConsume(draft),
-      interceptPick: (pick) => sideIntercept(resumeIntercept(pick))
+      matchesDraft: (draft) =>
+        sideMatches(draft) || resumeMatches(draft) || aliases.matchesDraft(draft),
+      consume: (draft) => sideConsume(draft) || resumeConsume(draft) || aliases.consume(draft),
+      // overhedge: Enter on a row whose command needs an argument completes it (`/orca-migrate `).
+      interceptPick: <TItem extends NativeChatPickerItem>(pick: (item: TItem) => void) =>
+        sideIntercept(
+          resumeIntercept((item: TItem) =>
+            orcaSlashCommandNeedsArgument(agentCommands, item) ? completeItem(item) : pick(item)
+          )
+        )
     }),
-    [resumeConsume, resumeIntercept, resumeMatches, sideConsume, sideIntercept, sideMatches]
+    [
+      agentCommands,
+      aliases,
+      completeItem,
+      resumeConsume,
+      resumeIntercept,
+      resumeMatches,
+      sideConsume,
+      sideIntercept,
+      sideMatches
+    ]
   )
   return {
     picker,

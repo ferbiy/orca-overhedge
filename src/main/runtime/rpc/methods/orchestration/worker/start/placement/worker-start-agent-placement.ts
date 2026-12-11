@@ -1,4 +1,5 @@
 import type { RuntimeTerminalCreate } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-create-contract'
+import { pinNewClaudeWorker } from '../../../../../../../claude-accounts/chat-pins/claude-chat-account-launch'
 /** Use the shared executor for new workers; structured worktrees omit startup agent, then resolve host support before chat creation.
  * Keep worker lineage/effects and background presentation in factories; caller passes the pre-decided mode.
  * Structured create refusals fail start through the worker error contract instead of silently downgrading. */
@@ -66,6 +67,8 @@ type WorkerAgentPlacementArgs = {
   launch: {
     preferences: AgentLaunchPreferences | undefined
     receipt: OrchestrationWorkerLaunchReceipt
+    /** Overhedge: the managed Claude account the new worker is pinned to before it starts. */
+    claudeAccountId?: string | null
   }
   effects: WorkerEffect[]
   /** Attributes a throw to the step that was running, the way the caller's own stages do. */
@@ -140,6 +143,7 @@ async function launchWorkerAgent(
   startupPrompt: string | undefined
 ): Promise<WorkerAgentPlacement> {
   const agent = requireAgent(args.agent)
+  const claudePin = pinNewClaudeWorker(args.launch.claudeAccountId)
   let created: Awaited<ReturnType<typeof createWorkerWorktree>> | undefined
   let structuredSession: WorkerStructuredSession | null = null
   let terminalCreation: RuntimeTerminalCreate | undefined
@@ -197,6 +201,7 @@ async function launchWorkerAgent(
             ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
             ...(startupPrompt ? { startupPrompt } : {}),
             ...(onStartupPromptCarry ? { onStartupPromptCarry } : {}),
+            ...(claudePin ? { startupPaneKey: claudePin.keys.paneKey } : {}),
             effects: args.effects
           })
           return {
@@ -216,7 +221,8 @@ async function launchWorkerAgent(
           structuredSession = session
         },
         startupPrompt,
-        onStartupPromptCarry
+        onStartupPromptCarry,
+        claudePin?.keys
       )
     })
   } catch (error) {
@@ -229,6 +235,7 @@ async function launchWorkerAgent(
     })
     throw error
   }
+  claudePin?.settle(launched.outcome.kind)
   const warning = joinWorkerStartWarnings(created?.warning, launched.warning)
   return {
     mode: launched.receipt,

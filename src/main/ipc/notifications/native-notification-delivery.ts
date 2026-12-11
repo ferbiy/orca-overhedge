@@ -22,6 +22,7 @@ import {
   openNotificationClickRoute,
   resolveNotificationClickRoute
 } from './notification-click-route'
+import { overhedgeDecisionBannerSilent } from '../../../shared/overhedge-decisions/decision-notification-settings'
 import {
   cancelPendingDesktopNotification,
   closeDesktopNotification,
@@ -33,7 +34,10 @@ export function deliverNativeNotification(
   notificationOptions: ReturnType<typeof buildNotificationOptions>,
   settings: NotificationSettings
 ): NotificationDispatchResult | Promise<NotificationDispatchResult> {
-  if (getEffectiveNotificationSoundId(settings) !== 'system') {
+  if (
+    getEffectiveNotificationSoundId(settings) !== 'system' ||
+    overhedgeDecisionBannerSilent(args, settings)
+  ) {
     notificationOptions.silent = true
   }
   const notification = new Notification({

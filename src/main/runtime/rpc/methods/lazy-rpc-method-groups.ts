@@ -114,6 +114,16 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     async () => (await import('./host-management/usage-analytics')).USAGE_ANALYTICS_METHODS
   ),
   group(
+    ['overhedge.usage.'],
+    async () => (await import('./host-management/overhedge-usage-range')).OVERHEDGE_USAGE_METHODS
+  ),
+  // Overhedge: the decision alerts' sound, read from this computer's own Orca (OVERHEDGE.md).
+  group(
+    [],
+    async () => (await import('../../../chat-routing/decision-sound-rpc')).DECISION_SOUND_METHODS,
+    { exactNames: ['overhedge.decisionSound'] }
+  ),
+  group(
     ['pairedServerAsks.'],
     async () =>
       (await import('./paired-server-asks/paired-server-asks-methods')).PAIRED_SERVER_ASKS_METHODS
@@ -142,7 +152,8 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     exactNames: ['agent.launch', 'agent.launchReplay']
   }),
   group(
-    ['agent.'],
+    // Overhedge: the external inbox's methods ship in this module (OVERHEDGE.md "External inbox").
+    ['agent.', 'externalInbox.'],
     async () =>
       (await import('./agent-conversations/agent-conversation-methods')).AGENT_CONVERSATION_METHODS
   ),

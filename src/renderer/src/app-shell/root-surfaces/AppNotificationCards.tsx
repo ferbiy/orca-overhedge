@@ -6,6 +6,7 @@ import { NotificationCardStack } from '../../components/notifications/Notificati
 import { StarNagCard } from '../../components/star-nag/StarNagCard'
 import { WorkspaceCleanupRunCard } from '../../components/workspace-cleanup/removal/run/WorkspaceCleanupRunCard'
 import { OverlayBoundary } from './app-root-surface-boundaries'
+import { OverhedgeSendToChatDialogHost } from '../../components/overhedge/send-to-chat/OverhedgeSendToChatDialogHost'
 
 const AgentCliUpdateCard = lazy(() =>
   import('../../components/agent-cli-update/AgentCliUpdateCard').then((module) => ({
@@ -81,6 +82,7 @@ export function AppNotificationCards({
       <OverlayBoundary boundaryId="overlay.codex-shared-settings-notice" resetKey={activeView}>
         <CodexSharedSettingsNoticeCard />
       </OverlayBoundary>
+      <OverhedgeSendToChatDialogHost />
     </NotificationCardStack>
   )
 }

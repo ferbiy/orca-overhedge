@@ -8,6 +8,7 @@ import {
   providerDiagnostic,
   withProviderDiagnostic
 } from '../../../shared/agent-session/failures/agent-session-failure'
+import * as overhedgeRc from '../remote-control/claude-remote-control'
 
 export class ClaudeControlRequestError extends Error {
   constructor(
@@ -225,7 +226,8 @@ function createClaudeMcpControls(run: RunControl): ClaudeMcpControls {
   }
 }
 
-export type ClaudeControlSurface = {
+// overhedge: `remoteControl`, absent when this SDK has no enableRemoteControl.
+export type ClaudeControlSurface = overhedgeRc.ClaudeRemoteControlSurface & {
   interrupt: (
     options?: ClaudeControlOptions & { cancelQueued?: boolean }
   ) => Promise<SDKControlInterruptResponse | undefined>
@@ -272,6 +274,7 @@ export function createClaudeControlSurface(query: ClaudeControlQuery): ClaudeCon
   }
   return {
     mcp: createClaudeMcpControls(run),
+    ...overhedgeRc.claudeRemoteControlControls(query, run),
     interrupt: (options) =>
       run(
         'interrupt',

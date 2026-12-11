@@ -17,6 +17,7 @@ import type { ConnectorCloudFeature } from '../../../shared/connectors/connector
 import { cloudTriggerPeopleSearch } from '../../automations/bot-trigger-people'
 import type { ExternalConversationSeam } from '../../external-conversations/external-conversation-seam'
 import { installExternalConversations } from '../../external-conversations/external-conversations-install'
+import { installExternalInbox } from '../../chat-routing/external-inbox/external-inbox-install'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
@@ -116,6 +117,8 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
   })
 
   private readonly externalConversations = installExternalConversations(this.store, this)
+  // Overhedge: reopens the external inbox's pending deliveries after a restart (OVERHEDGE.md).
+  protected readonly overhedgeExternalInbox = installExternalInbox(this)
 
   // The sidebar feed's activity facts already announce row changes when it is on.
   private readonly worktreeRowsChanges = ORCA_SIDEBAR_INPUTS_IS_MAIN

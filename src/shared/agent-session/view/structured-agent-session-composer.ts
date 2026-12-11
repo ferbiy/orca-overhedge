@@ -19,6 +19,7 @@ import {
   type StructuredComposerFailureCode,
   type StructuredComposerFailureParams
 } from '../failures/structured-agent-session-composer-failure'
+import { overhedgeClaudeComposerCommand } from '../../chat-routing/claude-chat-commands'
 
 export type StructuredAgentSessionComposerOptions = {
   agent?: AgentType
@@ -189,6 +190,13 @@ export async function dispatchStructuredAgentSessionComposerCommand(
   /** A conversation command left for the host, so the composer can release its draft. */
   onSent?: () => void
 ): Promise<StructuredAgentSessionCommandOutcome> {
+  // overhedge: Claude CLI spellings mapped onto Orca's (`/clear <name>`, `/effort status`).
+  const mapped = overhedgeClaudeComposerCommand(text, controller.agent, (next) =>
+    dispatchStructuredAgentSessionComposerCommand(next, controller, onSent)
+  )
+  if (mapped) {
+    return mapped
+  }
   const interaction = agentSessionInteractionCommand(controller.agent ?? '', text)
   if (interaction !== null && controller.snapshot.some((entry) => entry.id === 'interactionMode')) {
     return {

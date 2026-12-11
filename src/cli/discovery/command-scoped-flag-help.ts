@@ -4,6 +4,10 @@ import { COMPUTER_WAIT_DEFAULT_TIMEOUT_MS } from '../../shared/computer/computer
 const FILE_OPEN_FOCUS_HELP =
   "--focus                Bring the user to the file (switches Orca's window to its worktree)"
 
+// Overhedge: --account on the commands that start a Claude agent.
+const CLAUDE_LAUNCH_ACCOUNT_HELP =
+  '--account <id|email>   Start Claude under this Orca-managed Claude account (pinned before it starts)'
+
 const BOT_ITEM_TITLE_HELP = "--title <text>         The item's title"
 
 const BOT_ITEM_FORCE_HELP =
@@ -16,6 +20,7 @@ const SKILLS_FORCE_FLAG_HELP =
   '--force                Replace skipped copies where possible, moving each to ~/.agents/.orca-skill-backups first.'
 
 const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
+  'agent launch': { account: CLAUDE_LAUNCH_ACCOUNT_HELP },
   'bot item add': {
     title: BOT_ITEM_TITLE_HELP,
     for: '--for bot:<name>       Make the item for another bot'
@@ -97,7 +102,8 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     'reference-site': '--reference-site <id> Jira site for bare keys; see orca jira connection',
     pr: '--pr <number>          Linked GitHub pull request number',
     'gitlab-issue': '--gitlab-issue <number|url> Linked GitLab issue in the source project',
-    'gitlab-mr': '--gitlab-mr <number|url> Linked GitLab merge request in the source project'
+    'gitlab-mr': '--gitlab-mr <number|url> Linked GitLab merge request in the source project',
+    account: CLAUDE_LAUNCH_ACCOUNT_HELP
   },
   'skills get': {
     full: '--full                 Print the full guide with bundled references',
@@ -192,7 +198,8 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'orchestration worker-start': {
     for: '--for <message_id>     Link the worker to a question you are starting it to answer',
     'retry-of':
-      '--retry-of <dispatch_id> Retry a failed Dispatch in its workspace unless --worktree or --terminal is set'
+      '--retry-of <dispatch_id> Retry a failed Dispatch in its workspace unless --worktree or --terminal is set',
+    account: CLAUDE_LAUNCH_ACCOUNT_HELP
   },
   'orchestration run-show': {
     removed: '--removed              List the Tasks, Dispatches and workers removed from this Run',

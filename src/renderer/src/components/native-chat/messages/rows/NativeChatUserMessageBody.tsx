@@ -4,6 +4,7 @@ import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
 import { NativeChatCodeBlock } from '../../markdown/code/NativeChatCodeBlock'
 import { NativeChatTextAttachments } from '../../media/text/NativeChatTextAttachments'
 import { NativeChatUserMessageFold } from './NativeChatUserMessageFold'
+import { openChatMentionMarkdown } from '../../open-chat-mentions/open-chat-mention-text' // Overhedge: chips
 
 export function NativeChatUserMessageBody({
   messageId,
@@ -30,7 +31,7 @@ export function NativeChatUserMessageBody({
       className="-mx-3.5 px-3.5"
     >
       <NativeChatTextAttachments
-        content={drawnMarkdown ?? markdown}
+        content={openChatMentionMarkdown(drawnMarkdown ?? markdown, runtimeContext?.target)}
         structured={structuredAttachments}
         runtimeContext={runtimeContext}
         renderText={(text) => (
