@@ -48,6 +48,25 @@ conflicts, none generated, no behavior change of the patch.
   paired-server ask stack and now hands it the controller as `session` (#63830: held asks are
   pinned from journal rows).
 
+Found by the checks (one fix round, no behavior change): upstream #65801 removed
+`formatUsageTokens`, so our Stats & Usage period view uses upstream's shared `formatTokens` (which
+now prints 999,960 as "1.0M", not "1000.0k"); `formatWorkerTranscriptMessage` returns `null` for
+wordless provider frames, which `/export` now skips like upstream's callers. 309's new
+`app-store-performance` lint rules: our components read store actions through `appStoreActions`
+and take `useShallow` from `@/store/shallow`. Three upstream files sit exactly at the 300-line cap
+(code lines) in 309, so our lines moved out of them:
+`structured-agent-session.ts` no longer spreads `OVERHEDGE_STRUCTURED_SESSION_METHODS` (Remote
+Control button, /status); they are registered beside `STRUCTURED_AGENT_SESSION_METHODS` in
+`rpc-method-registry.ts` and in the `agentSession.` lazy group. `claude-agent-sdk-control-requests.ts`
+is upstream's file again; `remote-control/claude-remote-control-surface.ts`
+(`createOverhedgeClaudeControlSurface`) adds `remoteControl` to upstream's surface with the same
+deadline wrapper, and the stream-json and kept-agent connections call it.
+`paired-server-ask-import.ts` replaces its `decideAsk` line with `chatOrDecide`
+(`pairedServerChatOrDecide` in `client-chat-import.ts`, re-exported through
+`paired-server-card-notices.ts`): mail for a chat here is imported as chat mail as before, any other
+ask goes to `decideAsk` unchanged. Our worker-placement test's fake runtime gained `requireStore()`,
+which upstream's worker placement now reads.
+
 The orcad standalone updater is still unwired in 1.4.309 (`configureOrcadRemoteUpdaterForLaunch`
 / `setOrcadBeforeStartHook` are called only by the test harness). 306-309 add AppImage relaunch for
 a supervised serve, team update policies on remote updates (#64447) and proxy-aware update checks,
