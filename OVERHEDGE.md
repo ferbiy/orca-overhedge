@@ -67,6 +67,17 @@ deadline wrapper, and the stream-json and kept-agent connections call it.
 ask goes to `decideAsk` unchanged. Our worker-placement test's fake runtime gained `requireStore()`,
 which upstream's worker placement now reads.
 
+Found by the CI build (round 1 of 2): upstream's chunk budget guard failed on the
+`orca-profiles/profile-index-store` worker (static closure 3,081,887 bytes, budget 3,072,000;
+pristine 1.4.309 is at 3,052,796). Measured with a local build: our `/rc` catalog wrapper
+(`claudeReadCommands` in `claude-structured-options.ts`) imported upstream's
+`claude-mcp-skill-session` statically, and that options module is reachable from the CLI entries,
+so the MCP skills client and the MCP SDK (`types.js`, ~44 KB) moved into `node-cli-startup`, which
+the worker loads. The adapter now passes `claudeSessionCommands` into `claudeReadCommands` (the
+adapter's import is upstream's again); same catalog. The decision-alert defaults also moved to
+`decision-notification-defaults.ts`, so upstream's notification defaults no longer pull the
+decision helpers and the mobile push modules. Closure after the fix: 3,055,568 bytes.
+
 The orcad standalone updater is still unwired in 1.4.309 (`configureOrcadRemoteUpdaterForLaunch`
 / `setOrcadBeforeStartHook` are called only by the test harness). 306-309 add AppImage relaunch for
 a supervised serve, team update policies on remote updates (#64447) and proxy-aware update checks,
