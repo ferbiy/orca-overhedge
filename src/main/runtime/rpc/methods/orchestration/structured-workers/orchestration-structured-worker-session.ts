@@ -140,6 +140,8 @@ export async function createStructuredWorkerSession(args: {
   /** The dispatch's model, effort and inherited chat permission seeds. */
   options?: Readonly<Record<string, string>>
   person: NewChatTabPerson
+  /** Overhedge: a caller-reserved session id, already pinned to a Claude account. */
+  sessionId?: string
 }): Promise<{
   identity: StructuredWorkerIdentity
   host: StructuredAgentSessionHost
@@ -148,7 +150,7 @@ export async function createStructuredWorkerSession(args: {
   /** The provider options the session launches with: the dispatch's model seed and explicit overrides replacing any other model's saved selection, or the host's new-chat seed when no model is named. */
   options?: Readonly<Record<string, string>>
 }> {
-  const sessionId = randomUUID()
+  const sessionId = args.sessionId ?? randomUUID()
   // Register before attach builds child env or missing ORCA_TERMINAL_HANDLE can misroute orchestration to the coordinator.
   // Assert the provisional local scope against the created record; discard non-local sessions.
   const identity = structuredWorkerIdentities.register({

@@ -16,6 +16,12 @@ import { isAgentSessionProviderSwitchReleased } from '../../../../../../shared/a
 import { readsQueuedImageCards } from '../attachments/structured-agent-session-queued-image-capability'
 import { recordMobileChatSend } from '../../../../../telemetry/mobile-client-telemetry'
 import { typedByOf } from '../../../callers/rpc-caller-typed-by'
+import {
+  interceptRemoteControlSend,
+  orcaCommandHost
+} from '../../../../../native-chat/agent-session-wire/orca-commands/structured-agent-session-remote-control'
+import { interceptClaudeAccountSlashCommand } from '../../accounts/claude-chat-account-rpc'
+import { interceptClaudeChatCommandSend } from '../../../../../chat-routing/claude-chat-command-send'
 
 /** Older clients wait past acceptance until handoff/rejection because they cannot show later failure.
  * Command-queued replies avoid request timeout; clients predating pending replies still wait for provider response. */
@@ -32,6 +38,14 @@ export async function sendStructuredAgentSessionForClient(
   // A pick names the agent the chat will run next, so this client must be able to use it.
   if (params.targetSelection && isAgentSessionProviderSwitchReleased()) {
     requireStructuredAgentAudience(context, params.targetSelection.agent)
+  }
+  // overhedge: chat commands answered by Orca (disjoint names); null means a normal send.
+  const intercepted =
+    (await interceptRemoteControlSend(orcaCommandHost(host), params)) ??
+    (await interceptClaudeAccountSlashCommand(params, context, host)) ??
+    (await interceptClaudeChatCommandSend(params, context, host))
+  if (intercepted) {
+    return intercepted
   }
   // Person provenance lets undelivered text recover as an ordinary queued card.
   const typedBy = typedByOf(context)

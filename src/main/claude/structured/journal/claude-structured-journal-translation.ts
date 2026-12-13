@@ -207,14 +207,7 @@ export function createClaudeJournalTranslator(
       messageContext.assistantFailures.observe(event.message)
       messageContext.assistantFailures.authRetry(event.message, turn.command ? null : turn.id)
       if (
-        !journalClaudeMessage(
-          messageContext,
-          event.message,
-          event.startsTurn === true,
-          at,
-          event.requestedAt,
-          event.clientMessageId
-        )
+        !journalClaudeMessage(messageContext, event.message, event.startsTurn === true, at, event)
       ) {
         providerFallback.append(
           claudeProviderFrameKind(event.message),

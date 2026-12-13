@@ -24,6 +24,7 @@ import {
   isSkillPickerTriggered,
   type ComposerAutocomplete
 } from '../../../../../../shared/native-chat/input/composer/native-chat-composer-autocomplete'
+import { deriveOrcaSlashArgumentAutocomplete } from '../../../../../../shared/native-chat/input/composer/orca-command-arguments'
 import type {
   NativeChatSendClassification,
   NativeChatSessionSkill,
@@ -134,37 +135,46 @@ export function useNativeChatPickerState(args: {
     skillOriginRef.current = null
   })
   const lastOpenKeyRef = useRef<string | null>(null)
-  const derivedAutocomplete = useMemo<ComposerAutocomplete>(
-    () =>
-      recalledFromHistory || disabled
-        ? { mode: 'none' }
-        : deriveComposerAutocomplete(
-            draft,
-            caret,
-            pickerCommands,
-            discovery.skills,
-            profile,
-            discovery,
-            dismissed?.context === dismissalContext ? dismissed.triggerKey : null,
-            sessionSkills,
-            commandAvailable,
-            mentionNameMatches
-          ),
-    [
-      caret,
-      commandAvailable,
-      disabled,
-      discovery,
-      dismissalContext,
-      dismissed,
-      draft,
-      mentionNameMatches,
-      pickerCommands,
-      profile,
-      recalledFromHistory,
-      sessionSkills
-    ]
-  )
+  const derivedAutocomplete = useMemo<ComposerAutocomplete>(() => {
+    if (recalledFromHistory || disabled) {
+      return { mode: 'none' }
+    }
+    const dismissedTriggerKey =
+      dismissed?.context === dismissalContext ? dismissed.triggerKey : null
+    return (
+      // overhedge: argument values of Orca's own commands (`/orca-account <account>`).
+      deriveOrcaSlashArgumentAutocomplete(
+        draft.slice(0, caret),
+        pickerCommands,
+        dismissedTriggerKey
+      ) ??
+      deriveComposerAutocomplete(
+        draft,
+        caret,
+        pickerCommands,
+        discovery.skills,
+        profile,
+        discovery,
+        dismissedTriggerKey,
+        sessionSkills,
+        commandAvailable,
+        mentionNameMatches
+      )
+    )
+  }, [
+    caret,
+    commandAvailable,
+    disabled,
+    discovery,
+    dismissalContext,
+    dismissed,
+    draft,
+    mentionNameMatches,
+    pickerCommands,
+    profile,
+    recalledFromHistory,
+    sessionSkills
+  ])
   const autocomplete = useMemo(
     () =>
       skillsChecking && derivedAutocomplete.mode === 'slash'
@@ -231,18 +241,20 @@ export function useNativeChatPickerState(args: {
         clearDismissed()
         return
       }
-      const next = deriveComposerAutocomplete(
-        value,
-        nextCaret,
-        pickerCommands,
-        discovery.skills,
-        profile,
-        discovery,
-        null,
-        sessionSkills,
-        commandAvailable,
-        mentionNameMatches
-      )
+      const next =
+        deriveOrcaSlashArgumentAutocomplete(value.slice(0, nextCaret), pickerCommands, null) ??
+        deriveComposerAutocomplete(
+          value,
+          nextCaret,
+          pickerCommands,
+          discovery.skills,
+          profile,
+          discovery,
+          null,
+          sessionSkills,
+          commandAvailable,
+          mentionNameMatches
+        )
       if (next.mode === 'none' || next.triggerKey !== dismissed.triggerKey) {
         clearDismissed()
       }

@@ -35,6 +35,7 @@ type CompactAgentSummaryButtonProps = {
   expanded: boolean
   onToggle: () => void
   unreadByPaneKey?: Readonly<Record<string, boolean>>
+  overhedgeDecisionDot?: React.ReactNode // Overhedge: decision alerts (OVERHEDGE.md)
 }
 
 type CompactAgentExpansionProps = {
@@ -89,7 +90,8 @@ export function CompactAgentSummaryButton({
   subjectLabel,
   expanded,
   onToggle,
-  unreadByPaneKey
+  unreadByPaneKey,
+  overhedgeDecisionDot
 }: CompactAgentSummaryButtonProps): React.JSX.Element {
   const t = useTranslate()
   const isUnread = unreadByPaneKey
@@ -227,6 +229,7 @@ export function CompactAgentSummaryButton({
           )}
         </>
       )}
+      {!expanded && overhedgeDecisionDot}
       <ChevronDown
         className={cn(
           'size-3 shrink-0 transition-transform duration-150',
