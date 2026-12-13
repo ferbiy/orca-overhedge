@@ -3,6 +3,7 @@
 // upstream's as `fallback`, which shows instead when the shown host's Orca lacks the method.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '../../../store'
+import { appStoreActions } from '@/store/actions'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUsageObservation } from '../../../store/slices/usage/use-usage-observation'
 import { callRuntimeRpc } from '../../../runtime/rpc/calls/runtime-rpc-call'
@@ -59,10 +60,10 @@ export function OverhedgeUsageOverview({
   const view = useOverhedgeUsageView()
   const epoch = useAppStore((state) => state.statsHostEpoch)
   // Upstream's own observation keeps the shown host's scans running, as its overview does.
-  useUsageObservation(useAppStore((state) => state.observeClaudeUsage))
-  useUsageObservation(useAppStore((state) => state.observeCodexUsage))
-  useUsageObservation(useAppStore((state) => state.observeOpenCodeUsage))
-  useUsageObservation(useAppStore((state) => state.observeMuseUsage))
+  useUsageObservation(appStoreActions.observeClaudeUsage)
+  useUsageObservation(appStoreActions.observeCodexUsage)
+  useUsageObservation(appStoreActions.observeOpenCodeUsage)
+  useUsageObservation(appStoreActions.observeMuseUsage)
   const scanMarks = useAppStore((state) =>
     [
       state.claudeUsageScanState?.lastScanCompletedAt,

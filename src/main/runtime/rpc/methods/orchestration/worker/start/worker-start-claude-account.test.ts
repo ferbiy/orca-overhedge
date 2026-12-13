@@ -142,6 +142,8 @@ function fakes(router: ReturnType<typeof fixtureRouter>) {
     }),
     getStructuredAgentSessionCreateSupport: vi.fn(async () => ({ supported: true })),
     getClientSettings: vi.fn(() => ({})),
+    // Upstream 309 reads the saved settings when it places a chat-UI worker.
+    requireStore: () => ({ getSettings: () => ({}) }),
     ensureStructuredAgentSessionHost: async () => {},
     bots: { list: () => [] },
     getOrchestrationDb: () => ({ getDispatchContextById: () => undefined })

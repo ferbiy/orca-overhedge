@@ -54,7 +54,6 @@ import { STRUCTURED_AGENT_SESSION_BACKGROUND_COMMAND_METHODS } from './history/s
 import { STRUCTURED_AGENT_SESSION_TOOL_CALLER_METHODS } from './identity/structured-agent-session-tool-caller'
 import { STRUCTURED_AGENT_SESSION_SEND_RECORDED_METHODS } from './history/structured-agent-session-send-recorded'
 import { STRUCTURED_AGENT_SESSION_OPTIONS_READ_METHODS } from './catalog/structured-agent-session-options-read'
-import { OVERHEDGE_STRUCTURED_SESSION_METHODS } from './overhedge-structured-session-methods'
 import {
   AttachParams,
   ConversationCommandParams,
@@ -299,7 +298,5 @@ export const STRUCTURED_AGENT_SESSION_METHODS = [
   ...STRUCTURED_AGENT_SESSION_MCP_METHODS,
   ...STRUCTURED_AGENT_SESSION_MCP_APP_METHODS,
   ...STRUCTURED_AGENT_SESSION_AUTO_REVIEW_METHODS,
-  ...STRUCTURED_AGENT_SESSION_OPTIONS_READ_METHODS,
-  // overhedge: the chat header's Remote Control button and /status (OVERHEDGE.md).
-  ...OVERHEDGE_STRUCTURED_SESSION_METHODS
+  ...STRUCTURED_AGENT_SESSION_OPTIONS_READ_METHODS
 ]

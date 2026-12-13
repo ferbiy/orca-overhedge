@@ -27,10 +27,9 @@ import {
   type PairedServerAskRow
 } from '../../db/federation/paired-server-asks-store'
 import type { PairedServerAsks } from './paired-server-asks-pull'
-import { notifyPairedServerCardsChanged } from './paired-server-card-notices'
+import { notifyPairedServerCardsChanged, chatOrDecide } from './paired-server-card-notices'
 import { replySubject } from '../../../../../shared/orchestration/mailbox/reply-subject'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
-import { importPairedServerChatItem as chatItem } from '../../../../chat-routing/client-chat-import' // overhedge
 
 const Withdrawn = lazyZodSchema(() => z.object({ requestId: z.string().min(1) }))
 
@@ -317,11 +316,9 @@ export async function importPairedServerItem(
     return { card: false }
   }
   openReversedConversation(db, asks, item.conversationId)
-  // overhedge: mail for a chat here, not a bot (OVERHEDGE.md "Server → Mac chat delivery").
-  if (await chatItem(runtime, db, asks, item, plain(ask.data), declinePairedServerAsk)) {
-    return { card: false }
-  }
-  decideAsk(runtime, db, asks, item, plain(ask.data))
+  // overhedge: mail for a chat here goes to the chat, any other ask to decideAsk (OVERHEDGE.md
+  // "Server -> Mac chat delivery"; through card-notices because this file is at its line cap).
+  await chatOrDecide(runtime, db, asks, item, plain(ask.data), declinePairedServerAsk, decideAsk)
   return { card: isHeld(db, item.messageId, 'card') }
 }
 

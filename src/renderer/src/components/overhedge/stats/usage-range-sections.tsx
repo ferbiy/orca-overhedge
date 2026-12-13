@@ -5,7 +5,8 @@ import { Badge } from '../../ui/badge'
 import { Button } from '../../ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { formatUsageCost, formatUsageTokens } from '../../stats/usage-overview-model'
+import { formatUsageCost } from '../../stats/usage-overview-model'
+import { formatTokens } from '../../stats/usage-formatters'
 import { shiftUsageDay } from '../../../../../shared/overhedge-usage/usage-range-contract'
 import type { OverhedgeUsageProviderId } from '../../../../../shared/overhedge-usage/usage-range-contract'
 import { formatShare, type UsageRangeView } from './usage-range-model'
@@ -61,7 +62,7 @@ export function UsageSummaryCards({
       <SummaryCard
         icon={<Sparkles className="size-4" />}
         label={t('overhedge.stats.cards.tokens', 'Total tokens')}
-        value={formatUsageTokens(view.totalTokens, intlLocale)}
+        value={formatTokens(view.totalTokens, intlLocale)}
         hint={t('overhedge.stats.cards.sessions', '{{value}} sessions', {
           value: view.sessions.toLocaleString(intlLocale)
         })}
@@ -109,7 +110,7 @@ export function UsageNotes({
   if (view.unpriced.length > 0) {
     const shown = view.unpriced
       .slice(0, 4)
-      .map((item) => `${item.model} (${formatUsageTokens(item.tokens, intlLocale)})`)
+      .map((item) => `${item.model} (${formatTokens(item.tokens, intlLocale)})`)
       .join(', ')
     const more = view.unpriced.length > 4 ? ` +${view.unpriced.length - 4}` : ''
     lines.push(
@@ -271,7 +272,7 @@ export function UsageProviderRows({
             ) : null}
           </div>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-            <span>{formatUsageTokens(provider.totalTokens, intlLocale)}</span>
+            <span>{formatTokens(provider.totalTokens, intlLocale)}</span>
             <span>
               {t('overhedge.stats.provider.sessions', '{{value}} sessions', {
                 value: provider.sessions.toLocaleString(intlLocale)

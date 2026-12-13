@@ -61,7 +61,9 @@ export function claudeExportText(facts: ClaudeExportFacts): string {
       ? [`${facts.shortened} long tool output(s) are shortened to their start and end.`]
       : [])
   ]
-  const body = facts.messages.map(formatWorkerTranscriptMessage).filter((text) => text.trim())
+  const body = facts.messages
+    .flatMap((message) => formatWorkerTranscriptMessage(message) ?? [])
+    .filter((text) => text.trim())
   return `${[header.join('\n'), ...body].join('\n\n')}\n`
 }
 

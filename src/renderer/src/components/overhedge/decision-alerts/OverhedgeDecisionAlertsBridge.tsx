@@ -6,7 +6,7 @@
 // person answered, from this window or any other). Mounted once beside upstream's attention bridge.
 // See OVERHEDGE.md, "Decision alerts".
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
-import { useShallow } from 'zustand/react/shallow'
+import { useShallow } from '@/store/shallow'
 import { useAppStore } from '@/store'
 import {
   structuredAgentSessionOwnerForTab,

@@ -1,7 +1,8 @@
 // Overhedge: the "Computers" and "Claude accounts" parts of the Stats & Usage overview.
 import { Badge } from '../../ui/badge'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
-import { formatUsageCost, formatUsageTokens } from '../../stats/usage-overview-model'
+import { formatUsageCost } from '../../stats/usage-overview-model'
+import { formatTokens } from '../../stats/usage-formatters'
 import type { UsageRangeNotCounted, UsageRangeView } from './usage-range-model'
 import { UsageSectionHeading } from './usage-range-sections'
 import { boundHostList } from '../../host-picker/bounded-host-list'
@@ -56,7 +57,7 @@ export function UsageHostRows({ view }: { view: UsageRangeView }): React.JSX.Ele
                     {t('overhedge.stats.provider.scanning', 'Scanning')}
                   </Badge>
                 ) : null}
-                <span>{formatUsageTokens(host.totalTokens, intlLocale)}</span>
+                <span>{formatTokens(host.totalTokens, intlLocale)}</span>
                 <span className="w-16 text-right">{formatUsageCost(host.estimatedCostUsd)}</span>
               </span>
             </div>
@@ -148,7 +149,7 @@ export function UsageAccountRows({
                       value: row.sessions.toLocaleString(intlLocale)
                     })}
                   </span>
-                  <span>{formatUsageTokens(row.totalTokens, intlLocale)}</span>
+                  <span>{formatTokens(row.totalTokens, intlLocale)}</span>
                   <span className="w-16 text-right">{formatUsageCost(row.estimatedCostUsd)}</span>
                 </span>
               </div>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo } from 'react'
 import type React from 'react'
 import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
 import {
   accountOwnerFor,
   wslHostDistroForTarget
@@ -62,18 +63,17 @@ export function useClaudeChatAccountUsage(
     localRoster,
     EMPTY_CLAUDE_ACCOUNTS
   )
-  const fetchInactive = useAppStore((s) => s.fetchInactiveClaudeAccountUsage)
   useEffect(() => {
     if (!open) {
       return
     }
     if (local) {
-      void fetchInactive()
+      void appStoreActions.fetchInactiveClaudeAccountUsage()
     }
     void loadAccounts().catch((error: unknown) => {
       console.error('Failed to load Claude accounts for the chat account menu:', error)
     })
-  }, [open, local, fetchInactive, loadAccounts])
+  }, [open, local, loadAccounts])
   const live = ownerUsage.rateLimits.claude
   const activeId = rosterKnown ? roster.activeAccountId : undefined
   const limitsFor = useCallback(

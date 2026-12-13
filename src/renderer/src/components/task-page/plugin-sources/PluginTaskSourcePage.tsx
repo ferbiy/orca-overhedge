@@ -13,7 +13,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
 import { PluginTaskDetailPane } from './PluginTaskDetailPane'
 import { PluginTaskSourceButtons } from './PluginTaskSourceButtons'
 import { PluginTaskStatusPill } from './PluginTaskStatusPill'
@@ -36,7 +36,7 @@ export function PluginTaskSourcePage({
   source: ActivePluginTaskSource
 }): React.JSX.Element {
   const t = useTranslate()
-  const closeTaskPage = useAppStore((state) => state.closeTaskPage)
+  const closeTaskPage = appStoreActions.closeTaskPage
   const select = usePluginTaskSourceSelection((state) => state.select)
   const target = useMemo(
     () => ({ pluginKey: source.pluginKey, sourceId: source.sourceId }),

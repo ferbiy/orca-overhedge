@@ -255,9 +255,15 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   ),
   group(
     ['agentSession.'],
-    async () =>
-      (await import('./structured-sessions/structured-agent-session'))
-        .STRUCTURED_AGENT_SESSION_METHODS,
+    async () => {
+      const [{ STRUCTURED_AGENT_SESSION_METHODS }, { OVERHEDGE_STRUCTURED_SESSION_METHODS }] =
+        await Promise.all([
+          import('./structured-sessions/structured-agent-session'),
+          // Overhedge: Remote Control button and /status (outside the upstream file's line cap).
+          import('./structured-sessions/overhedge-structured-session-methods')
+        ])
+      return [...STRUCTURED_AGENT_SESSION_METHODS, ...OVERHEDGE_STRUCTURED_SESSION_METHODS]
+    },
     {
       streamingNames: [
         'agentSession.subscribe',
