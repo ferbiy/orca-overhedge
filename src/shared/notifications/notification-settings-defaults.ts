@@ -1,5 +1,5 @@
 import type { NotificationSettings } from './notification-settings-types'
-import { overhedgeDecisionNotificationDefaults } from '../overhedge-decisions/decision-notification-settings'
+import { overhedgeDecisionNotificationDefaults } from '../overhedge-decisions/decision-notification-defaults'
 
 export function getDefaultNotificationSettings(): NotificationSettings {
   return {

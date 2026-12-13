@@ -1,6 +1,7 @@
 // Overhedge: the decision-alert settings, kept with upstream's notification settings (Settings ->
 // Notifications -> Decisions). See OVERHEDGE.md, "Decision alerts".
 import { isAgentNeedsInputAlert } from '../notifications/mobile-push-alert'
+import { overhedgeDecisionNotificationDefaults } from './decision-notification-defaults'
 
 export const OVERHEDGE_DECISION_BUILT_IN_SOUNDS = [
   'two-tone',
@@ -28,14 +29,7 @@ export type OverhedgeDecisionNotificationSettings = {
   overhedgeDecisionSoundPath: string | null
 }
 
-export function overhedgeDecisionNotificationDefaults(): OverhedgeDecisionNotificationSettings {
-  return {
-    overhedgeDecisionAlerts: true,
-    overhedgeOnlyDecisions: false,
-    overhedgeDecisionSoundId: 'same',
-    overhedgeDecisionSoundPath: null
-  }
-}
+export { overhedgeDecisionNotificationDefaults }
 
 export function isOverhedgeDecisionBuiltInSound(
   value: unknown
