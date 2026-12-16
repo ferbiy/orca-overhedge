@@ -2026,7 +2026,7 @@ Upstream files touched:
 - `src/main/runtime/rpc/mobile/mobile-device-auth-resolvers.ts`: import + the team key fallback (4).
 - `src/main/runtime/rpc/mobile/mobile-socket-device-key.ts`: import + the per-message recheck (4).
 - `src/main/runtime/rpc/server/runtime-rpc-websocket-dispatch.ts`: import + the team branch (6).
-- `src/main/runtime/rpc/server/runtime-rpc-lifecycle.ts`: a team socket is no desktop client (1).
+- `src/main/runtime/rpc/server/runtime-rpc-lifecycle.ts`: a team socket is no desktop client (2).
 - `src/main/runtime/rpc/methods/rpc-method-registry.ts` (2), `lazy-rpc-method-groups.ts` (6),
   `teammate-method-classes.json` (nine names refused), `rpc-params-catalog.generated.ts`
   (regenerated), `App.tsx` (2), `AppBackgroundServices.tsx` (2), `en.json` (`overhedge.team` keys).

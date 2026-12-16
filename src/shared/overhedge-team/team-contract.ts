@@ -28,6 +28,9 @@ export function teamPersonOf(principal: string): string | null {
     : null
 }
 
+/** Who a team key signed in as; carried on the socket's authenticated device. */
+export type TeamAccessGrant = { principal: string; person: string }
+
 export const TEAM_LIMITS = {
   maxMessageChars: 8_000,
   /** Messages one person may send per minute, across all orchestrators. */

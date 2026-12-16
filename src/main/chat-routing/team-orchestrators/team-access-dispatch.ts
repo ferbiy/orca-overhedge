@@ -11,7 +11,11 @@ import {
 } from '../../../shared/overhedge-team/team-contract'
 import { getExternalInboxService } from '../external-inbox/external-inbox-install'
 import type { ExternalInboxService } from '../external-inbox/external-inbox-service'
-import { teamAccessStillValid, type TeamAccessGrant } from './team-access-auth'
+import {
+  registerTeamAccessInbox,
+  teamAccessStillValid,
+  type TeamAccessGrant
+} from './team-access-auth'
 import { buildTeamStatus, type TeamStatusPorts } from './team-status'
 import {
   readTeamThread,
@@ -20,6 +24,8 @@ import {
   type TeamReplyPort
 } from './team-messages'
 import { teamHostPorts } from './team-host-port'
+
+registerTeamAccessInbox(() => getExternalInboxService({ create: false })?.db ?? null)
 
 type TeamRequest = { id: string; method: string; params?: unknown }
 type TeamDevice = { deviceToken?: string; overhedgeTeam?: TeamAccessGrant }

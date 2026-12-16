@@ -294,11 +294,8 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
         }
         // Update capabilities once per socket; only phones send their own later update. A
         // teammate's window never changes how this host raises its own unread flags.
-        if (
-          socket.device.scope === 'runtime' &&
-          !socket.device.botShare &&
-          !socket.device.overhedgeTeam
-        ) {
+        const sharedOrTeam = Boolean(socket.device.botShare ?? socket.device.overhedgeTeam)
+        if (socket.device.scope === 'runtime' && !sharedOrTeam) {
           this.noteRemoteRuntimeClientReady(socket)
           this.runtime.sidebarFacts?.noteRuntimeClient(
             socket.connectionId,

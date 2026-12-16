@@ -2,7 +2,7 @@ import type { DevicePrincipal } from './pairing/device-principal'
 import type { BotShareGrant } from './pairing/bot-share-device-store'
 import type { TeammateViewAuth } from '../../../../shared/remote-runtime/pairing/teammate-view-auth'
 import type { DeviceEntry } from './pairing/device-entry'
-import type { TeamAccessGrant } from '../../../chat-routing/team-orchestrators/team-access-auth'
+import type { TeamAccessGrant } from '../../../../shared/overhedge-team/team-contract'
 
 export type E2EEAuthenticatedDevice = DevicePrincipal & {
   pairingReach?: DeviceEntry['pairingReach']
