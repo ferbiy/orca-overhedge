@@ -2265,8 +2265,8 @@ How it works:
 - **Team panel** (Cmd+J "Team orchestrators..."): add a team access file (paste), pick a server, one
   row per orchestrator (project, chat and owner, the work line, last activity, open decisions),
   quiet rows (no activity for 24 h, unknown, or unavailable) dimmed and sorted last; opening a row
-  shows the status card and the thread with replies (they scroll), and a message box that stays in view below them. It refreshes every 30 s while
-  open. This computer keeps the entries in `overhedge-team-servers.json` (userData, 0600); the key
+  shows the status card and the thread with replies (they scroll), and a message box that stays in
+  view below them. It refreshes every 30 s while open. This computer keeps the entries in `overhedge-team-servers.json` (userData, 0600); the key
   never reaches the window. `overhedge.team.*` (this computer's own Orca only) keeps the entries and
   relays the three calls over a `RemoteRuntimeRequestConnection`.
 
@@ -2298,8 +2298,10 @@ Upstream files touched:
 - `src/main/runtime/rpc/server/mobile-e2ee-authenticated-device.ts`: import + `overhedgeTeam?` (3).
 - `src/main/runtime/rpc/mobile/mobile-device-auth-resolvers.ts`: import + the team key fallback (4).
 - `src/main/runtime/rpc/mobile/mobile-socket-device-key.ts`: import + the per-message recheck (4).
-- `src/main/runtime/rpc/server/runtime-rpc-websocket-dispatch.ts`: import + the team branch (6).
-- `src/main/runtime/rpc/server/runtime-rpc-lifecycle.ts`: a team socket is no desktop client (2).
+- `src/main/runtime/rpc/server/runtime-rpc-lifecycle.ts`: extends the fork's
+  `OverhedgeTeamWebSocketDispatch` (`team-websocket-dispatch.ts`, which sends a team socket's requests
+  to the team handler and every other socket to upstream's dispatch) instead of
+  `RuntimeRpcWebSocketDispatch` (import + 1), and a team socket is no desktop client (2).
 - `src/main/runtime/rpc/methods/rpc-method-registry.ts` (2), `lazy-rpc-method-groups.ts` (6),
   `teammate-method-classes.json` (nine names refused), `rpc-params-catalog.generated.ts`
   (regenerated), `App.tsx` (2), `AppBackgroundServices.tsx` (2), `en.json` (`overhedge.team` keys).
