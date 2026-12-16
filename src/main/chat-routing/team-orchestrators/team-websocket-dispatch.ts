@@ -9,7 +9,9 @@ import type { WebSocketTransport } from '../../runtime/rpc/transports/websocket/
 import { RuntimeRpcWebSocketDispatch } from '../../runtime/rpc/server/runtime-rpc-websocket-dispatch'
 import { answerTeamAccessRequest } from './team-access-dispatch'
 
-function teamRequestOf(rawMessage: string): { id: string; method: string; params?: unknown } | null {
+function teamRequestOf(
+  rawMessage: string
+): { id: string; method: string; params?: unknown } | null {
   try {
     const parsed: unknown = JSON.parse(rawMessage)
     if (typeof parsed !== 'object' || parsed === null) {

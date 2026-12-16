@@ -285,37 +285,37 @@ function Composer(props: OverhedgeTeamPanelViewProps & { row: TeamRow }): React.
   const { row } = props
   return (
     <div className="flex shrink-0 flex-col gap-1.5 border-t border-border pt-2">
-        <Textarea
-          value={props.draft}
-          onChange={(event) => props.onDraft(event.target.value)}
-          placeholder={t('overhedge.team.placeholder', 'Message {{chat}}…', { chat: row.chat })}
-          disabled={row.activity === 'unavailable' || props.sending}
-          className="min-h-16"
-          aria-label={t('overhedge.team.messageLabel', 'Message to {{chat}}', { chat: row.chat })}
-        />
-        <div className="flex items-start gap-2">
-          <span className="min-w-0 flex-1 text-2xs text-muted-foreground">
-            {props.sendError ? (
-              <span className="text-destructive">{props.sendError}</span>
-            ) : (
-              t(
-                'overhedge.team.sendNote',
-                'Arrives as from {{you}} via team access. It answers; changes need its owner’s approval.',
-                { you: props.load.kind === 'ready' ? props.load.status.you : props.server.person }
-              )
-            )}
-          </span>
-          <Button
-            size="sm"
-            onClick={props.onSend}
-            disabled={!props.draft.trim() || props.sending || row.activity === 'unavailable'}
-          >
-            <Send />
-            {props.sending
-              ? t('overhedge.team.sending', 'Sending…')
-              : t('overhedge.team.send', 'Send')}
-          </Button>
-        </div>
+      <Textarea
+        value={props.draft}
+        onChange={(event) => props.onDraft(event.target.value)}
+        placeholder={t('overhedge.team.placeholder', 'Message {{chat}}…', { chat: row.chat })}
+        disabled={row.activity === 'unavailable' || props.sending}
+        className="min-h-16"
+        aria-label={t('overhedge.team.messageLabel', 'Message to {{chat}}', { chat: row.chat })}
+      />
+      <div className="flex items-start gap-2">
+        <span className="min-w-0 flex-1 text-2xs text-muted-foreground">
+          {props.sendError ? (
+            <span className="text-destructive">{props.sendError}</span>
+          ) : (
+            t(
+              'overhedge.team.sendNote',
+              'Arrives as from {{you}} via team access. It answers; changes need its owner’s approval.',
+              { you: props.load.kind === 'ready' ? props.load.status.you : props.server.person }
+            )
+          )}
+        </span>
+        <Button
+          size="sm"
+          onClick={props.onSend}
+          disabled={!props.draft.trim() || props.sending || row.activity === 'unavailable'}
+        >
+          <Send />
+          {props.sending
+            ? t('overhedge.team.sending', 'Sending…')
+            : t('overhedge.team.send', 'Send')}
+        </Button>
+      </div>
     </div>
   )
 }
