@@ -2,6 +2,7 @@
 // OVERHEDGE.md, "External inbox" and decisions/external-inbox/api.md.
 import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
+import { TEAM_ACCESS_COMMAND_SPECS } from './team-access-specs'
 
 const HOST_ONLY =
   'Runs as this host user outside Orca chats: calls from an agent session, a paired device, a phone or a teammate are refused.'
@@ -94,7 +95,9 @@ export const EXTERNAL_INBOX_COMMAND_SPECS: CommandSpec[] = [
       'States: accepted_pending, held, submitted, turn_started, turn_finished, refused, fenced, outcome_unknown. A finished turn is no proof that what a message asked for was done.',
       HOST_ONLY
     ]
-  }
+  },
+  // Team orchestrators (OVERHEDGE.md): the host user's setup of team access.
+  ...TEAM_ACCESS_COMMAND_SPECS
 ]
 
 export const EXTERNAL_INBOX_HANDLER_KEYS = EXTERNAL_INBOX_COMMAND_SPECS.map((spec) =>

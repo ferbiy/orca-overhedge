@@ -58,6 +58,7 @@ import { isManagedAuthBlocked } from '../../shared/orca-profiles/orca-managed-au
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { OverhedgeMoveChatsDialogHost } from './components/overhedge/move-chats/OverhedgeMoveChatsDialog'
 import { OverhedgeClaudePanelsHost } from './components/overhedge/claude-panels/OverhedgeClaudePanelsHost'
+import { OverhedgeTeamPanelHost } from './components/overhedge/team/OverhedgeTeamPanel'
 
 const ManagedSignInGate = lazy(
   () =>
@@ -213,6 +214,7 @@ function App(): React.JSX.Element {
           <AccountSwitchDialog agent="antigravity" />
           <OverhedgeMoveChatsDialogHost />
           <OverhedgeClaudePanelsHost />
+          <OverhedgeTeamPanelHost />
           <PinnedTabCloseDialog />
           <RunningTerminalCloseDialog />
           {/* Mount last: key owners run in registration order, and the global handler must follow them. */}

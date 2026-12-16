@@ -12,7 +12,7 @@ import {
 import { inTransaction, type ExternalInboxDb } from './external-inbox-db'
 import { newBatchId, newNonce } from './external-inbox-keys'
 import type { StoredRecordMeta } from './external-inbox-intake-plan'
-import { readRoute, type RouteRow } from './external-inbox-routes'
+import { readPrincipal, readRoute, type RouteRow } from './external-inbox-routes'
 
 export type BatchState = 'sealed' | 'admitted' | 'refused' | 'fenced' | 'unknown'
 export type BatchTurnState =
@@ -143,7 +143,8 @@ export function sealBatch(
     const prompt = renderExternalInboxBatch({
       batchId,
       batchSeq,
-      source: 'slack',
+      source: readPrincipal(db, route.principal)?.source ?? 'slack',
+      principal: route.principal,
       routeId: route.route_id,
       generation: route.generation,
       chatLabel: route.chat_label,

@@ -2213,6 +2213,103 @@ Upstream files touched:
 
 The inbox uses synchronous SQLite on the main process, as upstream's orchestration DB does: short transactions per enqueue or delivery step, on its own small file. The baseline rows make that visible to the ratchets; they need reviewer sign-off.
 
+## Team orchestrators
+
+Branch `overhedge/team-orchestrators-311`, on the 1.4.311 base (spec and founder's decisions:
+`decisions/team-orchestrators/spec.md` in the founder's workspace). Team members see the project
+orchestrators on the shared team server from their own Orca and message them, so people can cover
+for each other. Nobody can stop, restart, re-account or take over another person's orchestrator;
+maestro is excluded.
+
+How it works:
+
+- **Team access, not a pairing.** The host user gives each person an external inbox principal
+  `team-<person>` of the new source `team` (`orca chat team-access add`), whose key goes into a team
+  access file (owner-only JSON: server name, person, the server's WebSocket endpoint and E2EE public
+  key, the key). The host keeps only the key hash. Routes from every person to every project
+  orchestrator are ordinary inbox routes (`orca chat external-route add`); a team principal's route to
+  `maestro` is refused at add and rebind (`team_maestro_excluded`), and ignored by every team read and
+  send even if one existed.
+- **A limited kind of connection.** The teammate's Orca connects to the server's existing encrypted
+  WebSocket with the team key as its token (direct connections only, not Relay). When the key is no
+  paired device's token, the E2EE token auth asks `resolveTeamAccessDevice`, which signs it in as
+  `overhedge-team:team-<person>` with an `overhedgeTeam` grant and nothing else. Every request of that
+  socket goes to `answerTeamAccessRequest` (`src/main/chat-routing/team-orchestrators/
+  team-access-dispatch.ts`) and never to the RPC dispatcher: three methods (`overhedgeTeam.status`,
+  `.thread`, `.send`), each limited to that person's own routes; anything else is `forbidden`. The
+  key is checked again on every message, so a rotated key closes the socket at once.
+- **Status record** (`overhedgeTeam.status`), per routed orchestrator: chat name, project and owner
+  (set by the host user: `orca chat team-orchestrator set --chat X --owner P [--project Q]`), state,
+  last activity, whether a turn is running, the current work line, open `[!DECISION]` questions
+  (question text only, as the decision alerts read them) and what it published in `[!SCHEDULED]`
+  blocks. Current work comes from Orca's orchestration status when the chat coordinates an open run
+  (`<objective> (N/M tasks done, K running)`), else from its last summary line (the last plain line of
+  its last agent message). No new field was added: both already exist. Every line passes
+  `teamSafeLine` (one line, control and bidi characters removed, emails, tokens and long secrets
+  masked). Nothing else of the chat is sent: no transcript, tool output, files, keys or account.
+- **Messages** (`overhedgeTeam.send`) go through the external inbox (its key check, dedup by the
+  sender's client message id, 2 s window, queue delivery behind a running turn). The batch reads
+  `[Orca: team message - from: <person> via team access - ...]`, then the standing rule
+  (`src/shared/overhedge-team/team-standing-rule.ts`: teammates are not the owner; answer them; act on
+  anything that changes code, servers, money or releases only with the owner's approval, unless the
+  owner said otherwise; how to publish `[!SCHEDULED]`), then one escaped JSON line per message. At most
+  12 messages a minute per person, 8,000 characters each.
+- **Replies** (`overhedgeTeam.thread`): the person's own messages on that route with their state
+  (waiting, delivered, answered, not delivered) and, for an answered one, the last agent message of
+  the turn its batch started (read from the chat's journal by that batch's operation id).
+- **Owner notification** (founder's decision 2): the status record lists, only to an orchestrator's
+  owner, teammates' messages to it from the last 7 days. The owner's Orca reads its team servers every
+  minute while running and announces each new one once ("<person> via team access: ...") through
+  upstream's notification delivery; announced ids are kept in localStorage, and the first read ever
+  only records what is there.
+- **Team panel** (Cmd+J "Team orchestrators..."): add a team access file (paste), pick a server, one
+  row per orchestrator (project, chat and owner, the work line, last activity, open decisions),
+  quiet rows (no activity for 24 h, unknown, or unavailable) dimmed and sorted last; opening a row
+  shows the status card and the thread with replies (they scroll), and a message box that stays in view below them. It refreshes every 30 s while
+  open. This computer keeps the entries in `overhedge-team-servers.json` (userData, 0600); the key
+  never reaches the window. `overhedge.team.*` (this computer's own Orca only) keeps the entries and
+  relays the three calls over a `RemoteRuntimeRequestConnection`.
+
+Setup on the team server (host user, plain shell, never in a chat):
+`docs/overhedge/team-orchestrators/team-setup.sh --config <file> [--apply]` (dry run by default).
+The config names the server, its endpoint, an output folder, the people and the chats with
+owner/project; it creates the access files, owners and routes (person x chat), skips `maestro`, never
+overwrites, and writes `team-orchestrator-rule.md` for each orchestrator's own instructions.
+
+Fork-owned files:
+
+- `src/shared/overhedge-team/team-{contract,chat-facts,standing-rule}.ts`,
+  `src/shared/rpc-contract/overhedge-team-params.ts`
+- `src/main/chat-routing/team-orchestrators/*` (auth, dispatch, status, messages, host port, owner
+  methods, team chats store; tests `team-access.test.ts`, `team-status.test.ts`)
+- `src/main/overhedge-team/team-{servers-store,client-methods}.ts`
+- `src/cli/chat/team-access-{specs,commands}.ts`
+- `src/renderer/src/components/overhedge/team/*` (panel, view, model, client, open store, Cmd+J
+  entry, owner alerts; `OverhedgeTeamPanel.test.tsx`, fixtures `OverhedgeTeamPanel.fixture.tsx`:
+  rows, thread, dimmed row, refused send, empty, unreachable, add form, at 420 and 1000 px)
+- `docs/overhedge/team-orchestrators/team-setup.sh`
+
+Fork files extended: the external inbox (`team` source; the batch renders a team header and lines;
+`team_chats` table; `externalInbox.teamChatSet|teamChatRemove|teamHostKey`; the maestro refusal in
+route add/rebind; the CLI specs and handlers spread the team ones), `overhedge-quick-actions.ts`.
+
+Upstream files touched:
+
+- `src/main/runtime/rpc/server/mobile-e2ee-authenticated-device.ts`: import + `overhedgeTeam?` (3).
+- `src/main/runtime/rpc/mobile/mobile-device-auth-resolvers.ts`: import + the team key fallback (4).
+- `src/main/runtime/rpc/mobile/mobile-socket-device-key.ts`: import + the per-message recheck (4).
+- `src/main/runtime/rpc/server/runtime-rpc-websocket-dispatch.ts`: import + the team branch (6).
+- `src/main/runtime/rpc/server/runtime-rpc-lifecycle.ts`: a team socket is no desktop client (2).
+- `src/main/runtime/rpc/methods/rpc-method-registry.ts` (2), `lazy-rpc-method-groups.ts` (6),
+  `teammate-method-classes.json` (nine names refused), `rpc-params-catalog.generated.ts`
+  (regenerated), `App.tsx` (2), `AppBackgroundServices.tsx` (2), `en.json` (`overhedge.team` keys).
+
+Limits: direct connections only (a teammate must reach the server's WebSocket, e.g. over Tailscale);
+no Relay. One reply per batch: messages from several people in one 2 s window share one turn and
+see the same reply. The owner notification needs the owner's Orca running with a team access of its
+own. Not yet verified on a live server (unit tests and fixtures only); no keys or routes were created
+anywhere.
+
 ## Build a commit
 
 Workflow: `.github/workflows/overhedge-server-deb.yml` (Actions tab: "Overhedge server deb").

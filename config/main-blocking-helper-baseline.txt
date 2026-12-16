@@ -169,6 +169,7 @@
 1 src/main/chat-routing/external-inbox/external-inbox-intake.ts # overhedge fork: external inbox (OVERHEDGE.md "External inbox"): own small SQLite file, WAL, short transactions per enqueue or delivery step, same pattern as the orchestration DB
 3 src/main/chat-routing/external-inbox/external-inbox-routes.ts # overhedge fork: external inbox (OVERHEDGE.md "External inbox"): own small SQLite file, WAL, short transactions per enqueue or delivery step, same pattern as the orchestration DB
 5 src/main/chat-routing/external-inbox/external-inbox-service.ts # overhedge fork: external inbox (OVERHEDGE.md "External inbox"): own small SQLite file, WAL, short transactions per enqueue or delivery step, same pattern as the orchestration DB
+2 src/main/chat-routing/team-orchestrators/team-access-dispatch.ts # overhedge fork: team orchestrators (OVERHEDGE.md "Team orchestrators"): reads the external inbox's own small SQLite file (WAL, indexed single-row lookups and short transactions), same pattern as the external inbox
 2 src/main/claude-accounts/chat-pins/claude-chat-account-pin-store.ts # overhedge fork: per-chat Claude account pin file (small JSON, ids only), read on Claude launch and written on /orca-account or account migrate
 1 src/main/claude-accounts/chat-pins/claude-chat-account-router-members.ts # overhedge fork: prepareLaunchForAccount prepares a pinned account folder exactly as the router's prepareLaunch does for the selection (moved out of claude-profile-router.ts in 1.4.287)
 1 src/main/claude-accounts/profiles/claude-profile-homes.ts
@@ -1159,7 +1160,7 @@
 1 src/main/runtime/repositories/runtime-repository-settings-controller.ts
 2 src/main/runtime/rpc/dispatcher.ts
 3 src/main/runtime/rpc/methods/accounts/usage-credentials.ts
-9 src/main/runtime/rpc/methods/agent-conversations/external-inbox-methods.ts # overhedge fork: external inbox (OVERHEDGE.md "External inbox"): own small SQLite file, WAL, short transactions per enqueue or delivery step, same pattern as the orchestration DB
+14 src/main/runtime/rpc/methods/agent-conversations/external-inbox-methods.ts # overhedge fork: external inbox (OVERHEDGE.md "External inbox"): own small SQLite file, WAL, short transactions per enqueue or delivery step, same pattern as the orchestration DB
 1 src/main/runtime/rpc/methods/bots-tools-owned-sign-in.ts
 5 src/main/runtime/rpc/methods/bots-tools.ts # +1 botOwnTool now reads the credential store in its own file; it always did, through botToolSignInState
 1 src/main/runtime/rpc/methods/browser/browser-identity-rpc.ts
@@ -1188,6 +1189,7 @@
 8 src/main/runtime/rpc/server/runtime-rpc-lifecycle.ts
 1 src/main/runtime/rpc/server/runtime-rpc-network-exposure.ts
 1 src/main/runtime/rpc/server/runtime-rpc-request-admission.ts
+1 src/main/runtime/rpc/server/runtime-rpc-websocket-dispatch.ts # overhedge fork: team orchestrators (OVERHEDGE.md "Team orchestrators"): reads the external inbox's own small SQLite file (WAL, indexed single-row lookups and short transactions), same pattern as the external inbox
 1 src/main/runtime/rpc/server/serve-network-source-policy.ts
 1 src/main/runtime/rpc/transports/websocket/static-web-client-handler.ts
 1 src/main/runtime/rpc/transports/websocket/ws-transport.ts
