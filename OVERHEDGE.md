@@ -53,9 +53,10 @@ auto-switch). Nine conflicts, none generated, no behavior change of the patch:
 Found by the checks (one fix round, no behavior change): 311 makes key-scoped store subscriptions
 the default (#69453: `prefer-key-scoped-selector`, and the whole-hot-map ratchet counts every
 wildcard `useAppStore` selector). Our components now read through `useAppStoreKey`,
-`useAppStoreFields` and `useAppStoreEntry`; a chat tab's owner is read from
-`OVERHEDGE_TAB_OWNER_FIELDS` (`components/overhedge/store/`: the tab map plus upstream's
-`workspaceOwnerKeys`). The Remote Control QR loads `qrcode` lazily (`no-eager-qrcode-import`); the
+`useAppStoreFields` and `useAppStoreEntry`; a chat tab's owner is read from upstream's
+`ownerInputs` (`structured-agent-session-tab-owner-cache.ts`: the tab map plus
+`workspaceOwnerKeys`), and the decision alerts bridge keeps its list of chat tabs as one array
+while no tab changes. The Remote Control QR loads `qrcode` lazily (`no-eager-qrcode-import`); the
 decision alert Test button no longer restyles its gap (`no-restyle`; the icon keeps the spacing
 with a margin). Upstream's new args test requires a switch shown bare in a usage line to refuse a
 value, so `--queue` (`orca chat send`) joined `CLI_BOOLEAN_FLAGS`. Upstream's paired-server asks

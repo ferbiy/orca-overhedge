@@ -3,7 +3,7 @@
 // chat when this window can reach its open tab. See OVERHEDGE.md, "Open-chat mention chips".
 import { MessageSquare, SquareTerminal } from 'lucide-react'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
-import { OVERHEDGE_TAB_OWNER_FIELDS } from '@/components/overhedge/store/overhedge-tab-owner-fields'
+import { ownerInputs as TAB_OWNER_FIELDS } from '@/components/native-chat/session/status/structured-agent-session-tab-owner-cache'
 import { useTranslate } from '@/i18n/use-translate'
 import { isMac } from '@/app-shell/chrome/app-window-chrome'
 import { cn } from '@/lib/class-names'
@@ -34,7 +34,7 @@ const CHIP =
 /** The open tab of the mentioned chat as `worktreeId\0tabId`, or null; a string keeps the store
  *  selector stable. */
 function useOpenTab(sessionId: string | null, target: RuntimeClientTarget | null): string | null {
-  return useAppStoreFields(OVERHEDGE_TAB_OWNER_FIELDS, (state) => {
+  return useAppStoreFields(TAB_OWNER_FIELDS, (state) => {
     if (!sessionId || !target) {
       return null
     }
