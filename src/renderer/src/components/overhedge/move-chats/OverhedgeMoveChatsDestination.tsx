@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { ClaudeMigrationAccountChoice } from '../../../../../shared/claude-accounts/claude-chat-migration-plan'
@@ -27,16 +27,16 @@ function AccountGauge({
   accountId: string
   selected: boolean
 }): React.JSX.Element | null {
-  const limits = useAppStore((state) =>
+  const limits = useAppStoreKey('rateLimits', (rateLimits) =>
     selected
-      ? state.rateLimits.claude
-      : (state.rateLimits.inactiveClaudeAccounts.find((entry) => entry.accountId === accountId)
+      ? rateLimits.claude
+      : (rateLimits.inactiveClaudeAccounts.find((entry) => entry.accountId === accountId)
           ?.rateLimits ?? null)
   )
-  const fetching = useAppStore((state) =>
+  const fetching = useAppStoreKey('rateLimits', (rateLimits) =>
     selected
-      ? state.rateLimits.claude?.status === 'fetching'
-      : (state.rateLimits.inactiveClaudeAccounts.find((entry) => entry.accountId === accountId)
+      ? rateLimits.claude?.status === 'fetching'
+      : (rateLimits.inactiveClaudeAccounts.find((entry) => entry.accountId === accountId)
           ?.isFetching ?? false)
   )
   return limits ? <AccountUsageGauge limits={limits} isFetching={fetching} /> : null

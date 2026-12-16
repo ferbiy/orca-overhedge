@@ -6,8 +6,8 @@
 // person answered, from this window or any other). Mounted once beside upstream's attention bridge.
 // See OVERHEDGE.md, "Decision alerts".
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
-import { useShallow } from '@/store/shallow'
-import { useAppStore } from '@/store'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { OVERHEDGE_TAB_OWNER_FIELDS } from '../store/overhedge-tab-owner-fields'
 import {
   structuredAgentSessionOwnerForTab,
   structuredAgentSessionTargetForHost
@@ -27,7 +27,9 @@ import { decisionAlertsTracker } from './decision-alerts-client'
 import { showFirstOpenDecision, takeNotifiedSession } from './decision-alerts-click'
 
 function ChatDecisions({ tab }: { tab: StructuredTab }): React.JSX.Element | null {
-  const owner = useAppStore((state) => structuredAgentSessionOwnerForTab(state, tab))
+  const owner = useAppStoreFields(OVERHEDGE_TAB_OWNER_FIELDS, (state) =>
+    structuredAgentSessionOwnerForTab(state, tab)
+  )
   const target = useMemo(() => structuredAgentSessionTargetForHost(owner), [owner])
   return target ? <OwnedChatDecisions tab={tab} target={target} /> : null
 }
@@ -79,9 +81,8 @@ function OwnedChatDecisions({
 }
 
 export function OverhedgeDecisionAlertsBridge(): React.JSX.Element {
-  const tabs = useAppStore(
-    useShallow((state) => getStructuredAgentSessionTabs(state.unifiedTabsByWorktree))
-  )
+  const tabsByWorktree = useAppStoreKey('unifiedTabsByWorktree')
+  const tabs = useMemo(() => getStructuredAgentSessionTabs(tabsByWorktree), [tabsByWorktree])
   const background = useSyncExternalStore(
     subscribeBotBackgroundSessionTabs,
     readBotBackgroundSessionTabs,

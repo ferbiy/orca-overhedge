@@ -55,6 +55,8 @@ export const CLI_BOOLEAN_FLAGS = new Set([
   'pin-only',
   // Overhedge: `orca chat external-route rebind --carry`.
   'carry',
+  // Overhedge: `orca chat send --queue` (hub relay).
+  'queue',
   'restart',
   'screen',
   'parent-current',

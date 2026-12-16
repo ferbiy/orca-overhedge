@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useEffect } from 'react'
 import { LoaderCircle } from 'lucide-react'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { TaskPageData } from '@/store/slices/ui/ui-slice-contract-core'
 import { PluginTaskSourcePage } from './PluginTaskSourcePage'
 import { usePluginTaskSourceSelection, usePluginTaskSources } from './plugin-task-source-state'
@@ -22,7 +22,7 @@ export function withPluginTaskSources(Builtin: React.ComponentType): React.Compo
     const { sources, ready } = usePluginTaskSources()
     const activeKey = usePluginTaskSourceSelection((state) => state.activeKey)
     const select = usePluginTaskSourceSelection((state) => state.select)
-    const builtinItem = useAppStore((state) => opensBuiltinTaskItem(state.taskPageData))
+    const builtinItem = useAppStoreKey('taskPageData', opensBuiltinTaskItem)
 
     useEffect(() => {
       if (builtinItem) {

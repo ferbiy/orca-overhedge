@@ -2,7 +2,7 @@
 // account switcher reads them (the same owner observation, inactive readings and gauge).
 import { useCallback, useEffect, useMemo } from 'react'
 import type React from 'react'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import {
   accountOwnerFor,
@@ -40,16 +40,17 @@ export function useClaudeChatAccountUsage(
   target: RuntimeClientTarget,
   open: boolean
 ): ClaudeChatAccountUsage {
-  const distro = useAppStore((s) => wslHostDistroForTarget(target, s.runtimeEnvironments))
-  const owner = useMemo(() => accountOwnerFor(target, distro), [target, distro])
-  const ownerUsage = useAccountOwnerUsage(
-    owner,
-    useAppStore((s) => s.rateLimits)
+  const distro = useAppStoreKey('runtimeEnvironments', (environments) =>
+    wslHostDistroForTarget(target, environments)
   )
+  const owner = useMemo(() => accountOwnerFor(target, distro), [target, distro])
+  const ownerUsage = useAccountOwnerUsage(owner, useAppStoreKey('rateLimits'))
   // A WSL host's accounts are this desktop's for its distro, as in the status bar.
   const runtimeTarget = owner.wslHostDistro ? owner.target : target
   const local = runtimeTarget.kind === 'local'
-  const syncKey = useAppStore((s) => (local ? getClaudeAccountRosterSyncKey(s.settings) : ''))
+  const syncKey = useAppStoreKey('settings', (settings) =>
+    local ? getClaudeAccountRosterSyncKey(settings) : ''
+  )
   const { accounts: localRoster, loadAccounts } = useProviderAccountList(
     'claude',
     runtimeTarget,

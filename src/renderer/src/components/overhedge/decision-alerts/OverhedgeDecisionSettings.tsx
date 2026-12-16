@@ -203,11 +203,10 @@ export function OverhedgeDecisionSettings({
           <Button
             variant="outline"
             size="sm"
-            className="gap-2"
             disabled={!alertsOn || soundId === 'none'}
             onClick={() => void test()}
           >
-            <Play className="size-3.5" />
+            <Play className="mr-0.5 size-3.5" />
             {t('overhedge.decisionAlerts.test', 'Test')}
           </Button>
         </div>

@@ -121,6 +121,11 @@ export async function pairedServerChatOrDecide<
     ask: z.infer<typeof ClientAskPayload>
   ) => void
 ): Promise<void> {
+  // Any other ask is decided in the same tick, as upstream does, so asks queue in arrival order.
+  if (!isClientChatTarget(ask.to)) {
+    decideAsk(runtime, db, asks, item, ask)
+    return
+  }
   if (!(await importPairedServerChatItem(runtime, db, asks, item, ask, decline))) {
     decideAsk(runtime, db, asks, item, ask)
   }
