@@ -14,7 +14,7 @@ export const TEAM_ACCESS_COMMAND_SPECS: CommandSpec[] = [
       'orca chat team-access add --person <name> --endpoint <ws://host:port> --server <name> --out <file> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'person', 'endpoint', 'server', 'out'],
     notes: [
-      'The access file (owner-only, 0600, must not exist) holds the team key, this server’s endpoint and E2EE key; hand it to that person only. The host keeps only the key hash.',
+      'The access file (owner-only, 0600, must not exist) holds the team key, the endpoint of this server and E2EE key; hand it to that person only. The host keeps only the key hash.',
       'A team key can read the status of the orchestrators routed to that person and message them; nothing else. Approve routes with `orca chat external-route add --principal team-<person>`; maestro is always refused.',
       HOST_ONLY
     ]
