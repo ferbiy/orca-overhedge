@@ -54,6 +54,7 @@ import { ManagedSignInGate } from './components/orca-profiles/ManagedSignInGate'
 import { useAppStore } from './store'
 import { OverhedgeMoveChatsDialogHost } from './components/overhedge/move-chats/OverhedgeMoveChatsDialog'
 import { OverhedgeClaudePanelsHost } from './components/overhedge/claude-panels/OverhedgeClaudePanelsHost'
+import { OverhedgeTeamPanelHost } from './components/overhedge/team/OverhedgeTeamPanel'
 
 // Only the macOS desktop app has a Dock badge.
 const showsDockBadge = isMac && !isWebClientLocation()
@@ -175,6 +176,7 @@ function App(): React.JSX.Element {
           <AccountSwitchDialog agent="antigravity" />
           <OverhedgeMoveChatsDialogHost />
           <OverhedgeClaudePanelsHost />
+          <OverhedgeTeamPanelHost />
           <PinnedTabCloseDialog />
           <RunningTerminalCloseDialog />
           {/* Mount last: key owners run in registration order, and the global handler must follow them. */}

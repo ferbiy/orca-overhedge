@@ -1295,12 +1295,21 @@
     "externalInbox.routeRebind",
     "externalInbox.routeRemove",
     "externalInbox.status",
+    "externalInbox.teamChatRemove",
+    "externalInbox.teamChatSet",
+    "externalInbox.teamHostKey",
     "agent.listOpenChats",
     "agent.sendToChat",
     "agent.serverChatMail",
     "agent.setServerChatMail",
     "overhedge.usage.range",
-    "overhedge.decisionSound"
+    "overhedge.decisionSound",
+    "overhedge.team.servers",
+    "overhedge.team.addServer",
+    "overhedge.team.removeServer",
+    "overhedge.team.status",
+    "overhedge.team.thread",
+    "overhedge.team.send"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],

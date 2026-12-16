@@ -25,6 +25,7 @@ import {
   routeOwnerDeviceViewRequest,
   routePeerViewRequest
 } from '../../../bots/team-share/teammate-peer-view-request'
+import { answerTeamAccessRequest } from '../../../chat-routing/team-orchestrators/team-access-dispatch'
 
 export class RuntimeRpcWebSocketDispatch extends RuntimeRpcDeviceDispatch {
   // Relay only to configured execution hosts; unreachable targets fail, never run locally. Return null after relay/reply.
@@ -132,6 +133,11 @@ export class RuntimeRpcWebSocketDispatch extends RuntimeRpcDeviceDispatch {
       : authenticatedDeviceToken
     if (requestToken && (authenticatedSocket || boundToken) && requestToken !== boundToken) {
       reply(JSON.stringify(this.buildError(request.id, 'unauthorized', 'Device token mismatch')))
+      return
+    }
+    // Overhedge: a team access key reaches only its own two things (OVERHEDGE.md).
+    if (authenticatedSocket?.device.overhedgeTeam) {
+      reply(await answerTeamAccessRequest(request, authenticatedSocket.device, this.runtime))
       return
     }
     const share = authenticatedSocket?.device.botShare

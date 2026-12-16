@@ -103,6 +103,15 @@ CREATE TABLE IF NOT EXISTS batches (
   UNIQUE (route_id, batch_seq)
 );
 CREATE INDEX IF NOT EXISTS batches_route ON batches (route_id, state);
+-- Team orchestrators (OVERHEDGE.md): who owns a routed chat and its project, set by the host user.
+CREATE TABLE IF NOT EXISTS team_chats (
+  orca_session_id TEXT PRIMARY KEY,
+  chat_label TEXT NOT NULL,
+  owner TEXT NOT NULL,
+  project TEXT,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS records_principal ON records (principal, accepted_at);
 `
 
 /** Opens (and creates) the inbox file; owner-only on POSIX. ':memory:' for tests. */

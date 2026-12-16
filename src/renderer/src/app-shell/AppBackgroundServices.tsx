@@ -11,6 +11,7 @@ import { useAppStore } from '../store/index'
 import { ActiveWorkspaceSyncGate } from './ActiveWorkspaceSyncGate'
 import { StructuredAgentSessionAttentionBridge } from '../components/native-chat/session/attention/StructuredAgentSessionAttentionBridge'
 import { OverhedgeDecisionAlertsBridge } from '../components/overhedge/decision-alerts/OverhedgeDecisionAlertsBridge'
+import { OverhedgeTeamOwnerAlerts } from '../components/overhedge/team/OverhedgeTeamOwnerAlerts'
 import { StructuredAgentSessionStatusBridge } from '../components/native-chat/session/status/StructuredAgentSessionStatusBridge'
 import { NativeChatVisualGuestThemePublisher } from '../components/native-chat/media/visuals/NativeChatVisualGuestThemePublisher'
 import { usePairedMobileDevices } from '../components/mobile/paired-mobile-devices'
@@ -63,6 +64,7 @@ export function AppBackgroundServices(): React.JSX.Element {
       {/* Background chats have no mounted pane but still need completion attention. */}
       <StructuredAgentSessionAttentionBridge />
       <OverhedgeDecisionAlertsBridge />
+      <OverhedgeTeamOwnerAlerts />
     </>
   )
 }

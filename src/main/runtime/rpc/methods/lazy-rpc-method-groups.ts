@@ -122,6 +122,12 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     async () => (await import('../../../chat-routing/decision-sound-rpc')).DECISION_SOUND_METHODS,
     { exactNames: ['overhedge.decisionSound'] }
   ),
+  // Overhedge: this computer's team servers (OVERHEDGE.md "Team orchestrators").
+  group(
+    ['overhedge.team.'],
+    async () =>
+      (await import('../../../overhedge-team/team-client-methods')).OVERHEDGE_TEAM_CLIENT_METHODS
+  ),
   group(
     ['pairedServerAsks.'],
     async () =>

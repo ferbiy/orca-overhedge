@@ -17,7 +17,10 @@ import {
   ExternalInboxRouteListParams,
   ExternalInboxRouteRebindParams,
   ExternalInboxRouteRemoveParams,
-  ExternalInboxStatusParams
+  ExternalInboxStatusParams,
+  ExternalInboxTeamChatRemoveParams,
+  ExternalInboxTeamChatSetParams,
+  ExternalInboxTeamHostKeyParams
 } from '../../../../../shared/rpc-contract/external-inbox-params'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { localHostLabel } from '../../../../chat-routing/chat-directory'
@@ -27,6 +30,12 @@ import { refusal } from '../../../../chat-routing/external-inbox/external-inbox-
 import { ExternalInboxRouteError } from '../../../../chat-routing/external-inbox/external-inbox-routes'
 import { resolveRouteChat } from '../../../../chat-routing/external-inbox/external-inbox-route-resolve'
 import { readLocalOpenChats } from './open-chat-list-method'
+import {
+  readTeamHostKey,
+  removeTeamOrchestrator,
+  setTeamOrchestrator,
+  teamRouteRefusal
+} from '../../../../chat-routing/team-orchestrators/team-owner-methods'
 
 type Failure = { ok: false; code: string; message: string; candidates?: unknown }
 
@@ -129,6 +138,10 @@ export const EXTERNAL_INBOX_RPC_METHODS = [
         if (!resolved.ok) {
           return resolved
         }
+        const team = teamRouteRefusal(service().db, params.principal, resolved.binding.chatLabel)
+        if (team) {
+          return team
+        }
         const route = service().addRoute({
           routeId: params.route_id,
           principal: params.principal,
@@ -146,6 +159,13 @@ export const EXTERNAL_INBOX_RPC_METHODS = [
         const resolved = await resolveChat(ctx, params.chat)
         if (!resolved.ok) {
           return resolved
+        }
+        const principal = service().listRoutes().find((route) => route.route_id === params.route_id)
+        const team = principal
+          ? teamRouteRefusal(service().db, principal.principal, resolved.binding.chatLabel)
+          : null
+        if (team) {
+          return team
         }
         const rebound = service().rebindRoute({
           routeId: params.route_id,
@@ -224,5 +244,55 @@ export const EXTERNAL_INBOX_RPC_METHODS = [
             message: 'This key does not open that route.'
           }
     }
+  }),
+  defineMethod({
+    name: M.teamChatSet,
+    ...base,
+    params: ExternalInboxTeamChatSetParams,
+    handler: (params, ctx) =>
+      admin(ctx, async () => {
+        const resolved = await resolveChat(ctx, params.chat)
+        if (!resolved.ok) {
+          return resolved
+        }
+        const { orcaSessionId, chatLabel } = resolved.binding
+        const project = params.project ?? resolved.binding.workspace
+        const answer = setTeamOrchestrator(
+          service().db,
+          { orcaSessionId, chatLabel, owner: params.owner, project },
+          Date.now()
+        )
+        return answer.ok ? { ok: true as const, chat: chatLabel, owner: params.owner, project } : answer
+      })
+  }),
+  defineMethod({
+    name: M.teamChatRemove,
+    ...base,
+    params: ExternalInboxTeamChatRemoveParams,
+    handler: (params, ctx) =>
+      admin(ctx, async () => {
+        const resolved = await resolveChat(ctx, params.chat)
+        if (!resolved.ok) {
+          return resolved
+        }
+        const removed = removeTeamOrchestrator(service().db, resolved.binding.orcaSessionId)
+        return { ok: true as const, removed }
+      })
+  }),
+  defineMethod({
+    name: M.teamHostKey,
+    ...base,
+    params: ExternalInboxTeamHostKeyParams,
+    handler: (_params, ctx) =>
+      admin(ctx, async () => {
+        const hostPublicKeyB64 = await readTeamHostKey()
+        return hostPublicKeyB64
+          ? { ok: true as const, hostPublicKeyB64, hostLabel: localHostLabel() }
+          : {
+              ok: false as const,
+              code: 'host_key_unavailable',
+              message: 'This Orca has no E2EE key yet; start `orca serve` once, then retry.'
+            }
+      })
   })
 ]

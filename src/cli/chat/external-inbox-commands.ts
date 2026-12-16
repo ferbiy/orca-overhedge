@@ -16,6 +16,7 @@ import {
   type ExternalInboxEnqueueResult
 } from '../../shared/chat-routing/external-inbox-contract'
 import { newPrincipalKey, principalKeyHash } from '../../shared/chat-routing/external-inbox-key'
+import { TEAM_ACCESS_HANDLERS } from './team-access-commands'
 
 type Answer = { ok?: boolean; code?: string; message?: string; [key: string]: unknown }
 
@@ -91,6 +92,7 @@ function enqueueText(result: ExternalInboxEnqueueResult): string {
 }
 
 export const EXTERNAL_INBOX_HANDLERS: Record<string, CommandHandler> = {
+  ...TEAM_ACCESS_HANDLERS,
   'chat external-capabilities': async (ctx) => {
     const result = await call<unknown>(ctx, M.capabilities, {})
     print(ctx, result, JSON.stringify(result, null, 2))

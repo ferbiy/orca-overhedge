@@ -73,3 +73,18 @@ export const ExternalInboxStatusParams = lazyZodSchema(() =>
       message: 'route_id is required with external_ids alone'
     })
 )
+
+// Team orchestrators (OVERHEDGE.md): the host user names each routed chat's owner and project.
+export const ExternalInboxTeamChatSetParams = lazyZodSchema(() =>
+  z.object({
+    chat: z.string().min(1).max(512),
+    owner: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,57}$/),
+    project: z.string().min(1).max(128).optional()
+  })
+)
+
+export const ExternalInboxTeamChatRemoveParams = lazyZodSchema(() =>
+  z.object({ chat: z.string().min(1).max(512) })
+)
+
+export const ExternalInboxTeamHostKeyParams = lazyZodSchema(() => z.object({}))
