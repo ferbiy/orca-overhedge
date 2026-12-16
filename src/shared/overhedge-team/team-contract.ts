@@ -22,7 +22,8 @@ export function isExcludedTeamChat(label: string | null | undefined): boolean {
 
 /** `team-alice` -> `alice`; null for a principal that is not a team member's. */
 export function teamPersonOf(principal: string): string | null {
-  return principal.startsWith(TEAM_PRINCIPAL_PREFIX) && principal.length > TEAM_PRINCIPAL_PREFIX.length
+  return principal.startsWith(TEAM_PRINCIPAL_PREFIX) &&
+    principal.length > TEAM_PRINCIPAL_PREFIX.length
     ? principal.slice(TEAM_PRINCIPAL_PREFIX.length)
     : null
 }
@@ -124,7 +125,10 @@ export const TeamThreadParams = lazyZodSchema(() =>
 export const TeamSendParams = lazyZodSchema(() =>
   z.object({
     routeId: z.string().min(1).max(64),
-    text: z.string().min(1).max(TEAM_LIMITS.maxMessageChars * 2),
+    text: z
+      .string()
+      .min(1)
+      .max(TEAM_LIMITS.maxMessageChars * 2),
     /** The sender's idempotency key: the same id is one message, however often it is retried. */
     clientMessageId: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/)
   })

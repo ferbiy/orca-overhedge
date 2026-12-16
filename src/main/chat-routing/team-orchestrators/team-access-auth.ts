@@ -14,7 +14,10 @@ export type TeamAccessGrant = { principal: string; person: string }
 const KEY_SHAPE = /^oxk_[A-Za-z0-9_-]{20,}$/
 
 /** The team principal this key belongs to, or null (no inbox, not a team key, unknown key). */
-export function teamPrincipalOfKey(db: ExternalInboxDb | null, key: string): TeamAccessGrant | null {
+export function teamPrincipalOfKey(
+  db: ExternalInboxDb | null,
+  key: string
+): TeamAccessGrant | null {
   if (!db || !KEY_SHAPE.test(key)) {
     return null
   }

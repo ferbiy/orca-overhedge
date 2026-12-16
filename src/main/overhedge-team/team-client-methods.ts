@@ -48,7 +48,9 @@ function dropConnection(id: string): void {
 
 /** This computer's own window or CLI; a paired device, teammate, phone or agent session is refused. */
 function ownerOnly(ctx: Pick<RpcContext, 'callerScope' | 'orchestrationCaller'>): boolean {
-  return (!ctx.callerScope || ctx.callerScope.kind === 'owner') && ctx.orchestrationCaller === undefined
+  return (
+    (!ctx.callerScope || ctx.callerScope.kind === 'owner') && ctx.orchestrationCaller === undefined
+  )
 }
 
 const REFUSED = {
@@ -57,7 +59,11 @@ const REFUSED = {
   message: "Only this computer's own Orca may use its team servers."
 }
 
-async function relay<T>(id: string, method: string, params: unknown): Promise<OverhedgeTeamCall<T>> {
+async function relay<T>(
+  id: string,
+  method: string,
+  params: unknown
+): Promise<OverhedgeTeamCall<T>> {
   const entry = await servers().get(id)
   if (!entry) {
     return { ok: false, code: 'not_found', message: 'No such team server here.' }

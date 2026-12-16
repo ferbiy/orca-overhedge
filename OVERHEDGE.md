@@ -1536,6 +1536,7 @@ file + Only decisions, alerts off, the sound menu). `OverhedgeDecisionComposer.t
 publishes the open chat's count.
 
 Upstream files touched:
+
 - `src/shared/notifications/notification-settings-types.ts`: import + `NotificationSettings` is
   `OverhedgeDecisionNotificationSettings & {...}` (2 lines).
 - `src/shared/notifications/notification-settings-defaults.ts`: import + spread of the defaults (3).

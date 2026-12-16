@@ -481,7 +481,10 @@ import {
   ExternalInboxRouteListParams,
   ExternalInboxRouteRebindParams,
   ExternalInboxRouteRemoveParams,
-  ExternalInboxStatusParams
+  ExternalInboxStatusParams,
+  ExternalInboxTeamChatRemoveParams,
+  ExternalInboxTeamChatSetParams,
+  ExternalInboxTeamHostKeyParams
 } from './external-inbox-params'
 import {
   FileCommitUpload,
@@ -847,6 +850,14 @@ import {
   OverhedgeOpenDecisionsParams
 } from './overhedge-open-decisions-params'
 import { OverhedgeRemoteControlParams } from './overhedge-remote-control-params'
+import {
+  OverhedgeTeamAddServerParams,
+  OverhedgeTeamRemoveServerParams,
+  OverhedgeTeamSendParams,
+  OverhedgeTeamServersParams,
+  OverhedgeTeamStatusParams,
+  OverhedgeTeamThreadParams
+} from './overhedge-team-params'
 import { OverhedgeUsageRangeParams } from './overhedge-usage-range-params'
 import {
   PairedServerAskDecideParams,
@@ -1798,6 +1809,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'externalInbox.routeRebind': ExternalInboxRouteRebindParams,
   'externalInbox.routeRemove': ExternalInboxRouteRemoveParams,
   'externalInbox.status': ExternalInboxStatusParams,
+  'externalInbox.teamChatRemove': ExternalInboxTeamChatRemoveParams,
+  'externalInbox.teamChatSet': ExternalInboxTeamChatSetParams,
+  'externalInbox.teamHostKey': ExternalInboxTeamHostKeyParams,
   'files.browseServerDir': ServerDirectoryBrowse,
   'files.commitUpload': FileCommitUpload,
   'files.copy': FileCopy,
@@ -2251,6 +2265,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerTerminalUserInput': OrchestrationWorkerSubjectParams,
   'orchestration.workerTranscript': WorkerTranscriptParams,
   'overhedge.decisionSound': OverhedgeDecisionSoundParams,
+  'overhedge.team.addServer': OverhedgeTeamAddServerParams,
+  'overhedge.team.removeServer': OverhedgeTeamRemoveServerParams,
+  'overhedge.team.send': OverhedgeTeamSendParams,
+  'overhedge.team.servers': OverhedgeTeamServersParams,
+  'overhedge.team.status': OverhedgeTeamStatusParams,
+  'overhedge.team.thread': OverhedgeTeamThreadParams,
   'overhedge.usage.range': OverhedgeUsageRangeParams,
   'pairedServerAsks.decide': PairedServerAskDecideParams,
   'pairedServerAsks.list': PairedServerAskListParams,

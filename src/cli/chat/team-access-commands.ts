@@ -39,7 +39,9 @@ function print(ctx: HandlerContext, value: unknown, text: string): void {
 }
 
 /** Checks the flags, then fetches this server's key, before any principal changes. */
-async function accessDraft(ctx: HandlerContext): Promise<{ draft: Omit<TeamAccessFile, 'key'>; out: string }> {
+async function accessDraft(
+  ctx: HandlerContext
+): Promise<{ draft: Omit<TeamAccessFile, 'key'>; out: string }> {
   const person = getRequiredStringFlag(ctx.flags, 'person')
   const out = resolveCallerFilePath(getRequiredStringFlag(ctx.flags, 'out'), ctx.cwd)
   const host = await call(ctx, M.teamHostKey, {})
@@ -114,7 +116,13 @@ export const TEAM_ACCESS_HANDLERS: Record<string, CommandHandler> = {
     )
   },
   'chat team-orchestrator remove': async (ctx) => {
-    const answer = await call(ctx, M.teamChatRemove, { chat: getRequiredStringFlag(ctx.flags, 'chat') })
-    print(ctx, answer, answer.removed ? 'Owner and project forgotten.' : 'Nothing was set for that chat.')
+    const answer = await call(ctx, M.teamChatRemove, {
+      chat: getRequiredStringFlag(ctx.flags, 'chat')
+    })
+    print(
+      ctx,
+      answer,
+      answer.removed ? 'Owner and project forgotten.' : 'Nothing was set for that chat.'
+    )
   }
 }

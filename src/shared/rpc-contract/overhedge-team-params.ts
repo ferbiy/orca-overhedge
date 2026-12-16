@@ -36,7 +36,10 @@ export const OverhedgeTeamSendParams = lazyZodSchema(() =>
   z.object({
     id: serverId(),
     routeId: z.string().min(1).max(64),
-    text: z.string().min(1).max(TEAM_LIMITS.maxMessageChars * 2),
+    text: z
+      .string()
+      .min(1)
+      .max(TEAM_LIMITS.maxMessageChars * 2),
     clientMessageId: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/)
   })
 )

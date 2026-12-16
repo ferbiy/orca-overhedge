@@ -5,7 +5,12 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { newPrincipalKey, principalKeyHash } from '../../../shared/chat-routing/external-inbox-key'
 import type { NativeChatMessage } from '../../../shared/native-chat/native-chat-types'
 import { teamChatMessageFacts } from '../../../shared/overhedge-team/team-chat-facts'
-import { BINDING, createInboxRig, T0, type Rig } from '../external-inbox/external-inbox.test-fixture'
+import {
+  BINDING,
+  createInboxRig,
+  T0,
+  type Rig
+} from '../external-inbox/external-inbox.test-fixture'
 import { setTeamChat } from './team-chats-store'
 import { buildTeamStatus, type TeamStatusPorts } from './team-status'
 import { sendTeamMessage, TeamSendLimiter } from './team-messages'
@@ -74,9 +79,19 @@ function team() {
   const service = rig.service
   const keys = { alice: newPrincipalKey(), bob: newPrincipalKey() }
   for (const [person, key] of Object.entries(keys)) {
-    service.addPrincipal({ principal: `team-${person}`, source: 'team', keyHash: principalKeyHash(key) })
+    service.addPrincipal({
+      principal: `team-${person}`,
+      source: 'team',
+      keyHash: principalKeyHash(key)
+    })
   }
-  const atlas = { ...BINDING, chatLabel: 'atlas-orch', orcaSessionId: 'orca-atlas', sessionId: 's-atlas', workspace: 'atlas-ws' }
+  const atlas = {
+    ...BINDING,
+    chatLabel: 'atlas-orch',
+    orcaSessionId: 'orca-atlas',
+    sessionId: 's-atlas',
+    workspace: 'atlas-ws'
+  }
   service.addRoute({ routeId: 'team-alice--atlas', principal: 'team-alice', binding: atlas })
   service.addRoute({ routeId: 'team-bob--atlas', principal: 'team-bob', binding: atlas })
   setTeamChat(

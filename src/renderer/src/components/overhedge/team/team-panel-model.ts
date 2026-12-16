@@ -69,9 +69,7 @@ export function teamRows(status: TeamStatus, now: number): TeamRow[] {
   })
 }
 
-export type TeamAge =
-  | { unit: 'now' }
-  | { unit: 'minutes' | 'hours' | 'days'; count: number }
+export type TeamAge = { unit: 'now' } | { unit: 'minutes' | 'hours' | 'days'; count: number }
 
 export function teamAge(at: number, now: number): TeamAge {
   const minutes = Math.floor(Math.max(0, now - at) / 60_000)
@@ -82,7 +80,9 @@ export function teamAge(at: number, now: number): TeamAge {
     return { unit: 'minutes', count: minutes }
   }
   const hours = Math.floor(minutes / 60)
-  return hours < 48 ? { unit: 'hours', count: hours } : { unit: 'days', count: Math.floor(hours / 24) }
+  return hours < 48
+    ? { unit: 'hours', count: hours }
+    : { unit: 'days', count: Math.floor(hours / 24) }
 }
 
 /** Teammate messages to your own orchestrators that this window has not announced yet. */

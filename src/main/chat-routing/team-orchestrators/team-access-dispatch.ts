@@ -13,7 +13,12 @@ import { getExternalInboxService } from '../external-inbox/external-inbox-instal
 import type { ExternalInboxService } from '../external-inbox/external-inbox-service'
 import { teamAccessStillValid, type TeamAccessGrant } from './team-access-auth'
 import { buildTeamStatus, type TeamStatusPorts } from './team-status'
-import { readTeamThread, sendTeamMessage, TeamSendLimiter, type TeamReplyPort } from './team-messages'
+import {
+  readTeamThread,
+  sendTeamMessage,
+  TeamSendLimiter,
+  type TeamReplyPort
+} from './team-messages'
 import { teamHostPorts } from './team-host-port'
 
 type TeamRequest = { id: string; method: string; params?: unknown }
@@ -89,7 +94,10 @@ export async function answerTeamAccess(input: {
       }
     }
     default:
-      return refused('forbidden', 'Team access can read orchestrator status and send messages only.')
+      return refused(
+        'forbidden',
+        'Team access can read orchestrator status and send messages only.'
+      )
   }
 }
 

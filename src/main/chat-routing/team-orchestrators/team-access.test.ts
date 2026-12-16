@@ -7,7 +7,12 @@ import { newPrincipalKey, principalKeyHash } from '../../../shared/chat-routing/
 import { TEAM_ACCESS_METHODS } from '../../../shared/overhedge-team/team-contract'
 import { TEAM_STANDING_RULE } from '../../../shared/overhedge-team/team-standing-rule'
 import { sealBatch } from '../external-inbox/external-inbox-batches'
-import { BINDING, createInboxRig, T0, type Rig } from '../external-inbox/external-inbox.test-fixture'
+import {
+  BINDING,
+  createInboxRig,
+  T0,
+  type Rig
+} from '../external-inbox/external-inbox.test-fixture'
 import { resolveTeamAccessDevice, teamPrincipalOfKey } from './team-access-auth'
 import { answerTeamAccess } from './team-access-dispatch'
 import { TeamSendLimiter } from './team-messages'
@@ -40,9 +45,18 @@ function team() {
   const service = rig.service
   const alice = newPrincipalKey()
   const bob = newPrincipalKey()
-  service.addPrincipal({ principal: 'team-alice', source: 'team', keyHash: principalKeyHash(alice) })
+  service.addPrincipal({
+    principal: 'team-alice',
+    source: 'team',
+    keyHash: principalKeyHash(alice)
+  })
   service.addPrincipal({ principal: 'team-bob', source: 'team', keyHash: principalKeyHash(bob) })
-  const atlas = { ...BINDING, chatLabel: 'atlas-orch', orcaSessionId: 'orca-atlas', sessionId: 's-atlas' }
+  const atlas = {
+    ...BINDING,
+    chatLabel: 'atlas-orch',
+    orcaSessionId: 'orca-atlas',
+    sessionId: 's-atlas'
+  }
   service.addRoute({ routeId: 'team-alice--atlas', principal: 'team-alice', binding: atlas })
   service.addRoute({ routeId: 'team-bob--atlas', principal: 'team-bob', binding: atlas })
   // Written straight into the store, as if someone bypassed the host's own route refusal.
@@ -76,7 +90,10 @@ describe('team access auth boundary', () => {
       person: 'alice'
     })
     const device = resolveTeamAccessDevice(t.alice, t.service.db)
-    expect(device).toMatchObject({ overhedgeTeam: { principal: 'team-alice' }, deviceToken: t.alice })
+    expect(device).toMatchObject({
+      overhedgeTeam: { principal: 'team-alice' },
+      deviceToken: t.alice
+    })
     // An integration's key (source slack), a wrong key, no inbox: nothing.
     expect(resolveTeamAccessDevice(t.slackKey, t.service.db)).toBeNull()
     expect(resolveTeamAccessDevice(newPrincipalKey(), t.service.db)).toBeNull()
@@ -117,7 +134,9 @@ describe('team access auth boundary', () => {
     expect(
       await ask(t, t.alice, TEAM_ACCESS_METHODS.thread, { routeId: 'team-alice--maestro' })
     ).toMatchObject({ ok: false, code: 'not_found' })
-    expect(t.service.listRoutes().find((r) => r.route_id === 'team-alice--maestro')?.pending).toBe(0)
+    expect(t.service.listRoutes().find((r) => r.route_id === 'team-alice--maestro')?.pending).toBe(
+      0
+    )
     // And the host refuses to add such a route at all.
     expect(teamRouteRefusal(t.service.db, 'team-alice', 'Maestro')).toMatchObject({
       code: 'team_maestro_excluded'
@@ -142,7 +161,10 @@ describe('team access auth boundary', () => {
   it('stops at once when the key is rotated', async () => {
     const t = team()
     const device = resolveTeamAccessDevice(t.alice, t.service.db)!
-    t.service.rotatePrincipal({ principal: 'team-alice', keyHash: principalKeyHash(newPrincipalKey()) })
+    t.service.rotatePrincipal({
+      principal: 'team-alice',
+      keyHash: principalKeyHash(newPrincipalKey())
+    })
     const answer = await answerTeamAccess({
       request: { id: 'r', method: TEAM_ACCESS_METHODS.status, params: {} },
       device,
@@ -166,7 +188,11 @@ describe('team access auth boundary', () => {
     expect(first).toMatchObject({ ok: true, result: { ok: true, duplicate: false } })
     const again = await ask(t, t.alice, TEAM_ACCESS_METHODS.send, params, limiter)
     expect(again).toMatchObject({ ok: true, result: { ok: true, duplicate: true } })
-    const batch = sealBatch(t.service.db, { routeId: 'team-alice--atlas', now: T0 + 5000, epoch: 'e1' })
+    const batch = sealBatch(t.service.db, {
+      routeId: 'team-alice--atlas',
+      now: T0 + 5000,
+      epoch: 'e1'
+    })
     const prompt = batch!.prompt
     expect(prompt.split('\n')[0]).toContain('from: alice via team access')
     expect(prompt).toContain(TEAM_STANDING_RULE)

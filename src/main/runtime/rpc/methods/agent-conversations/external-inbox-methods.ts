@@ -160,7 +160,9 @@ export const EXTERNAL_INBOX_RPC_METHODS = [
         if (!resolved.ok) {
           return resolved
         }
-        const principal = service().listRoutes().find((route) => route.route_id === params.route_id)
+        const principal = service()
+          .listRoutes()
+          .find((route) => route.route_id === params.route_id)
         const team = principal
           ? teamRouteRefusal(service().db, principal.principal, resolved.binding.chatLabel)
           : null
@@ -262,7 +264,9 @@ export const EXTERNAL_INBOX_RPC_METHODS = [
           { orcaSessionId, chatLabel, owner: params.owner, project },
           Date.now()
         )
-        return answer.ok ? { ok: true as const, chat: chatLabel, owner: params.owner, project } : answer
+        return answer.ok
+          ? { ok: true as const, chat: chatLabel, owner: params.owner, project }
+          : answer
       })
   }),
   defineMethod({

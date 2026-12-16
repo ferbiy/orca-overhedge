@@ -85,7 +85,10 @@ export function teamEnqueueRequest(input: {
         receiving_app_id: 'orca',
         channel_id: input.route.route_id,
         message_ts: tsOf(input.now),
-        author: { user_id: input.grant.person, display_label: `${input.grant.person} via team access` },
+        author: {
+          user_id: input.grant.person,
+          display_label: `${input.grant.person} via team access`
+        },
         text: input.text
       }
     ]
@@ -125,7 +128,13 @@ export function sendTeamMessage(input: {
     return { ok: false, code: 'rate_limited', message: 'Too many messages; wait a minute.' }
   }
   const result = input.enqueue(
-    teamEnqueueRequest({ route, grant: input.grant, text, clientMessageId: input.clientMessageId, now: input.now })
+    teamEnqueueRequest({
+      route,
+      grant: input.grant,
+      text,
+      clientMessageId: input.clientMessageId,
+      now: input.now
+    })
   )
   if (result.status !== 'accepted') {
     return { ok: false, code: result.code, message: result.message }
@@ -192,7 +201,11 @@ export async function readTeamThread(input: {
     const reply =
       state === 'answered' && row.batch_id && row.session_id && row.operation_id
         ? await input.replies
-            .replyOf({ sessionId: row.session_id, operationId: row.operation_id, batchId: row.batch_id })
+            .replyOf({
+              sessionId: row.session_id,
+              operationId: row.operation_id,
+              batchId: row.batch_id
+            })
             .catch(() => null)
         : null
     messages.push({

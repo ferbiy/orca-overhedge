@@ -69,7 +69,9 @@ function ActivityDot({ row }: { row: TeamRow }): React.JSX.Element {
         'mt-1.5 size-2 shrink-0 rounded-full',
         row.activity === 'running' && 'bg-(--status-success)',
         row.activity === 'recent' && 'bg-muted-foreground/60',
-        row.activity !== 'running' && row.activity !== 'recent' && 'border border-muted-foreground/50'
+        row.activity !== 'running' &&
+          row.activity !== 'recent' &&
+          'border border-muted-foreground/50'
       )}
     />
   )
@@ -79,7 +81,9 @@ function ownerText(row: TeamRow, t: Translate): string {
   if (!row.owner) {
     return t('overhedge.team.noOwner', 'no owner set')
   }
-  return row.ownedByYou ? t('overhedge.team.ownerYou', '{{owner}} (you)', { owner: row.owner }) : row.owner
+  return row.ownedByYou
+    ? t('overhedge.team.ownerYou', '{{owner}} (you)', { owner: row.owner })
+    : row.owner
 }
 
 function DecisionCount({ count }: { count: number }): React.JSX.Element | null {
@@ -177,7 +181,11 @@ function ThreadView(props: { thread: TeamThreadLoad | null; now: number }): Reac
   const t = useTranslate()
   const { thread } = props
   if (!thread || thread.kind === 'loading') {
-    return <p className="text-xs text-muted-foreground">{t('overhedge.team.threadLoading', 'Loading your messages…')}</p>
+    return (
+      <p className="text-xs text-muted-foreground">
+        {t('overhedge.team.threadLoading', 'Loading your messages…')}
+      </p>
+    )
   }
   if (thread.kind === 'error') {
     return <p className="text-xs text-destructive">{thread.message}</p>
@@ -294,7 +302,9 @@ function DetailCard(props: OverhedgeTeamPanelViewProps & { row: TeamRow }): Reac
             disabled={!props.draft.trim() || props.sending || row.activity === 'unavailable'}
           >
             <Send />
-            {props.sending ? t('overhedge.team.sending', 'Sending…') : t('overhedge.team.send', 'Send')}
+            {props.sending
+              ? t('overhedge.team.sending', 'Sending…')
+              : t('overhedge.team.send', 'Send')}
           </Button>
         </div>
       </div>

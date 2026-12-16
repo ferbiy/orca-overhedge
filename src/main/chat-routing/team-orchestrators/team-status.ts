@@ -128,5 +128,10 @@ export async function buildTeamStatus(input: {
   const owned = new Set(
     [...team.values()].filter((row) => row.owner === grant.person).map((row) => row.orca_session_id)
   )
-  return { you: grant.person, generatedAt: now, orchestrators, forYou: forYou(db, grant, owned, now) }
+  return {
+    you: grant.person,
+    generatedAt: now,
+    orchestrators,
+    forYou: forYou(db, grant, owned, now)
+  }
 }

@@ -47,7 +47,10 @@ export function readTeamStatus(id: string): Promise<OverhedgeTeamCall<TeamStatus
   return local<OverhedgeTeamCall<TeamStatus>>(M.status, { id })
 }
 
-export function readTeamThread(id: string, routeId: string): Promise<OverhedgeTeamCall<TeamThread>> {
+export function readTeamThread(
+  id: string,
+  routeId: string
+): Promise<OverhedgeTeamCall<TeamThread>> {
   return local<OverhedgeTeamCall<TeamThread>>(M.thread, { id, routeId })
 }
 

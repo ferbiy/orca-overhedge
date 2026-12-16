@@ -34,7 +34,11 @@ export function setTeamOrchestrator(
   now: number
 ): { ok: true } | TeamOwnerRefusal {
   if (isExcludedTeamChat(input.chatLabel)) {
-    return { ok: false, code: 'team_maestro_excluded', message: 'maestro is excluded from team access.' }
+    return {
+      ok: false,
+      code: 'team_maestro_excluded',
+      message: 'maestro is excluded from team access.'
+    }
   }
   setTeamChat(
     db,
@@ -58,7 +62,9 @@ export async function readTeamHostKey(
   userData: string = getAppEnvironment().getPath('userData')
 ): Promise<string | null> {
   try {
-    const parsed: unknown = JSON.parse(await readFile(join(userData, E2EE_KEYPAIR_FILENAME), 'utf8'))
+    const parsed: unknown = JSON.parse(
+      await readFile(join(userData, E2EE_KEYPAIR_FILENAME), 'utf8')
+    )
     if (parsed && typeof parsed === 'object' && 'publicKeyB64' in parsed) {
       const key = parsed.publicKeyB64
       return typeof key === 'string' && /^[A-Za-z0-9+/]{43}=$/.test(key) ? key : null

@@ -112,7 +112,9 @@ function TeamPanelBody({ request }: { request: TeamPanelRequest }): React.JSX.El
     const answer = await readTeamStatus(server.id)
     setNow(Date.now())
     setLoad(
-      answer.ok ? { kind: 'ready', status: answer.result } : { kind: 'error', message: answer.message }
+      answer.ok
+        ? { kind: 'ready', status: answer.result }
+        : { kind: 'error', message: answer.message }
     )
   }, [server])
 
@@ -122,7 +124,9 @@ function TeamPanelBody({ request }: { request: TeamPanelRequest }): React.JSX.El
     }
     const answer = await readTeamThread(server.id, routeId)
     setThread(
-      answer.ok ? { kind: 'ready', thread: answer.result } : { kind: 'error', message: answer.message }
+      answer.ok
+        ? { kind: 'ready', thread: answer.result }
+        : { kind: 'error', message: answer.message }
     )
   }, [server, routeId])
 
@@ -177,7 +181,11 @@ function TeamPanelBody({ request }: { request: TeamPanelRequest }): React.JSX.El
   }
 
   if (servers === null) {
-    return <p className="py-6 text-center text-sm text-muted-foreground">{t('overhedge.team.loading', 'Reading the team server…')}</p>
+    return (
+      <p className="py-6 text-center text-sm text-muted-foreground">
+        {t('overhedge.team.loading', 'Reading the team server…')}
+      </p>
+    )
   }
   if (!server || adding) {
     return (

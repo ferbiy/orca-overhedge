@@ -10,11 +10,7 @@ export type TeamChatRow = {
   project: string | null
 }
 
-export function setTeamChat(
-  db: ExternalInboxDb,
-  row: TeamChatRow,
-  now: number
-): void {
+export function setTeamChat(db: ExternalInboxDb, row: TeamChatRow, now: number): void {
   db.prepare(
     `INSERT INTO team_chats (orca_session_id, chat_label, owner, project, updated_at)
      VALUES (?, ?, ?, ?, ?)
@@ -24,7 +20,9 @@ export function setTeamChat(
 }
 
 export function removeTeamChat(db: ExternalInboxDb, orcaSessionId: string): boolean {
-  return db.prepare('DELETE FROM team_chats WHERE orca_session_id = ?').run(orcaSessionId).changes > 0
+  return (
+    db.prepare('DELETE FROM team_chats WHERE orca_session_id = ?').run(orcaSessionId).changes > 0
+  )
 }
 
 export function readTeamChats(db: ExternalInboxDb): Map<string, TeamChatRow> {
