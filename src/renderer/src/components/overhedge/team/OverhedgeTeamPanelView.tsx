@@ -372,7 +372,7 @@ export function OverhedgeTeamPanelView(props: OverhedgeTeamPanelViewProps): Reac
       ) : (
         <div className="flex min-w-0 flex-col gap-3 @[640px]/team:flex-row">
           <ul
-            className="scrollbar-sleek flex max-h-[60vh] min-w-0 flex-col gap-0.5 overflow-y-auto @[640px]/team:w-[44%] @[640px]/team:shrink-0"
+            className="scrollbar-sleek flex max-h-[30vh] min-w-0 flex-col gap-0.5 overflow-y-auto @[640px]/team:max-h-[60vh] @[640px]/team:w-[44%] @[640px]/team:shrink-0"
             aria-label={t('overhedge.team.listLabel', 'Orchestrators')}
           >
             {rows.map((row) => (
@@ -386,7 +386,7 @@ export function OverhedgeTeamPanelView(props: OverhedgeTeamPanelViewProps): Reac
               </li>
             ))}
           </ul>
-          <div className="flex max-h-[60vh] min-w-0 flex-1 flex-col gap-2 border-t border-border pt-3 @[640px]/team:border-t-0 @[640px]/team:border-l @[640px]/team:pt-0 @[640px]/team:pl-4">
+          <div className="flex max-h-[50vh] min-w-0 flex-1 flex-col gap-2 border-t border-border pt-3 @[640px]/team:max-h-[60vh] @[640px]/team:border-t-0 @[640px]/team:border-l @[640px]/team:pt-0 @[640px]/team:pl-4">
             {selected ? (
               <>
                 <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto">
