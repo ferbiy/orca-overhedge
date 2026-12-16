@@ -3,7 +3,8 @@
 import { useEffect } from 'react'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { appStoreActions } from '@/store/actions'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { ClaudeMigrationAccountChoice } from '../../../../../shared/claude-accounts/claude-chat-migration-plan'
 import { AccountUsageGauge } from '../../status-bar/accounts/AccountUsageGauge'
@@ -26,16 +27,16 @@ function AccountGauge({
   accountId: string
   selected: boolean
 }): React.JSX.Element | null {
-  const limits = useAppStore((state) =>
+  const limits = useAppStoreKey('rateLimits', (rateLimits) =>
     selected
-      ? state.rateLimits.claude
-      : (state.rateLimits.inactiveClaudeAccounts.find((entry) => entry.accountId === accountId)
+      ? rateLimits.claude
+      : (rateLimits.inactiveClaudeAccounts.find((entry) => entry.accountId === accountId)
           ?.rateLimits ?? null)
   )
-  const fetching = useAppStore((state) =>
+  const fetching = useAppStoreKey('rateLimits', (rateLimits) =>
     selected
-      ? state.rateLimits.claude?.status === 'fetching'
-      : (state.rateLimits.inactiveClaudeAccounts.find((entry) => entry.accountId === accountId)
+      ? rateLimits.claude?.status === 'fetching'
+      : (rateLimits.inactiveClaudeAccounts.find((entry) => entry.accountId === accountId)
           ?.isFetching ?? false)
   )
   return limits ? <AccountUsageGauge limits={limits} isFetching={fetching} /> : null
@@ -56,13 +57,12 @@ export function OverhedgeMoveChatsDestination({
 }): React.JSX.Element {
   const t = useTranslate()
   const local = target.kind === 'local'
-  const fetchInactive = useAppStore((state) => state.fetchInactiveClaudeAccountUsage)
   useEffect(() => {
     // Readings of the other accounts on this computer; a server's are not ours to read here.
     if (local) {
-      void fetchInactive()
+      void appStoreActions.fetchInactiveClaudeAccountUsage()
     }
-  }, [local, fetchInactive])
+  }, [local])
   return (
     <div className="max-h-40 overflow-y-auto scrollbar-sleek rounded-md border border-border p-1">
       <RadioGroup

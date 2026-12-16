@@ -1,16 +1,32 @@
+import { defaultClaudeConfigDir, claudeConfigDirEnvPatch } from './claude-config-dir-pin'
 import type { ClaudeAccountRecipe } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-acquired-account'
 import type { ClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-router'
 import { applyClaudeEnvPatch } from '../../../claude-accounts/runtime-auth/environment'
-import { claudeConfigDirEnvPatch } from './claude-config-dir-pin'
 import { resolveStructuredClaudeAccountHomePath } from '../../../runtime/agent-session/environment/structured-agent-account-home'
+import { CLAUDE_PROFILE_POINTER_ENV } from '../../../../shared/agent-accounts/claude/claude-profile-routing'
+import { ORCAD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
+import { isWslGuestProcessAsync } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { pinnedClaudeAccountForChat } from '../../../claude-accounts/chat-pins/claude-chat-account-pins'
 import { claudeAccountPreparation } from '../../../claude-accounts/chat-pins/claude-chat-account-preparation'
 import { pinnedClaudeLaunchAccountHome } from '../../../claude-accounts/chat-pins/claude-chat-account-pin-home'
 import { requireLegacyAgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 
-/** Overhedge: a chat launch passes its record, so a pinned chat launches (and is probed) under its
- *  pin; other callers pass the record's home path, optionally with the chat id. */
+/** A WSL host has no local router; its desktop sends the profile pointer for every account choice. */
+export async function followsDesktopClaudeSelection(
+  overlay: Record<string, string> | undefined,
+  env: NodeJS.ProcessEnv = process.env,
+  platform: NodeJS.Platform = process.platform
+): Promise<boolean> {
+  return (
+    Boolean(overlay?.[CLAUDE_PROFILE_POINTER_ENV]) &&
+    env[ORCAD_WSL_HOST_ENV] === '1' &&
+    (await isWslGuestProcessAsync(env, platform))
+  )
+}
+
+/** Overhedge: a launch passes the chat id (or the record), so a pinned chat launches (and is
+ *  probed) under its pin; without one the launch follows the current selection. */
 type ClaudeLaunchHome = string | Pick<AgentSessionRecord, 'sessionId' | 'accountHome'>
 
 function launchHomeParts(
@@ -41,11 +57,13 @@ export async function prepareClaudeLaunchAccount(
     | undefined,
   env: Record<string, string>,
   launchHome: ClaudeLaunchHome,
+  followDesktopSelection = false,
   chatId?: string
 ): Promise<ClaudeAccountRecipe> {
   const { recordHome, orcaSessionId } = launchHomeParts(launchHome, chatId)
   if (!router) {
-    return { route: 'system', home: recordHome, configDir: env.CLAUDE_CONFIG_DIR ?? null }
+    const home = followDesktopSelection ? defaultClaudeConfigDir(env) : recordHome
+    return { route: 'system', home, configDir: env.CLAUDE_CONFIG_DIR ?? null }
   }
   const pin = pinnedClaudeAccountForChat(router, orcaSessionId)
   const preparation = pin
@@ -76,6 +94,7 @@ export async function withClaudeLaunchAccountPin(
   router: ClaudeProfileRouter | undefined,
   env: Record<string, string>,
   launchHome: ClaudeLaunchHome,
+  followDesktopSelection = false,
   chatId?: string
 ): Promise<Record<string, string>> {
   const { recordHome, orcaSessionId } = launchHomeParts(launchHome, chatId)
@@ -90,6 +109,8 @@ export async function withClaudeLaunchAccountPin(
           purpose: 'identity',
           getClaudeConfigDirectory: () => router.systemDefaultHome()
         })
-      : recordHome
+      : followDesktopSelection
+        ? defaultClaudeConfigDir(env)
+        : recordHome
   return { ...env, ...claudeConfigDirEnvPatch(home, { env }) }
 }

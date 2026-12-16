@@ -6,6 +6,8 @@ import { getClaudeProfileRouter } from '../../../claude-accounts/profiles/routin
 import type { AgentSessionSlashCommand } from '../../../../shared/agent-session/agent-session-wire'
 import { withClaudeChatCommandRows } from '../../../chat-routing/claude-chat-command-rows'
 
+const LIVE_COMMANDS_REFRESH_BUDGET_MS = 3_000
+
 export function createStructuredAgentSessionCommandReads(
   deps: () => Pick<StructuredAgentSessionHostDeps, 'adapter' | 'store'>
 ) {
@@ -45,8 +47,24 @@ export function createStructuredAgentSessionCommandReads(
     const live = adapter.readCommands?.(sessionId)
     const record = store.getRecord(sessionId)
     if (live !== undefined || !record) {
+      if (live !== undefined && adapter.refreshCommands) {
+        if (commandsOnRequest) {
+          // Desktop subscribes to publish updates, so refresh without blocking the `/` menu.
+          void adapter.refreshCommands(sessionId)
+        } else {
+          let timer: ReturnType<typeof setTimeout> | undefined
+          await Promise.race([
+            adapter.refreshCommands(sessionId),
+            new Promise<void>((resolve) => {
+              timer = setTimeout(resolve, LIVE_COMMANDS_REFRESH_BUDGET_MS)
+            })
+          ])
+          clearTimeout(timer)
+        }
+      }
+      const commands = adapter.readCommands?.(sessionId) ?? live
       return {
-        commands: withOrca(sessionId, live),
+        commands: withOrca(sessionId, commands),
         ...(commandsOnRequest ? { commandsPending: false } : {})
       }
     }

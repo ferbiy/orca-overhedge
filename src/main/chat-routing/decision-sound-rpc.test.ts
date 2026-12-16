@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../notifications/notification-focus-state', () => ({
-  isNotificationFocusActive: async () => false
+  isOrcaSilencedByFocus: async () => false
 }))
 
 import { getDefaultNotificationSettings } from '../../shared/notifications/notification-settings-defaults'

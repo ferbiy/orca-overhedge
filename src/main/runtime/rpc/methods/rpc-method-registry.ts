@@ -66,6 +66,7 @@ import { USAGE_ANALYTICS_METHODS } from './host-management/usage-analytics'
 import { OVERHEDGE_USAGE_METHODS } from './host-management/overhedge-usage-range'
 import { DECISION_SOUND_METHODS } from '../../../chat-routing/decision-sound-rpc'
 import { ACCOUNT_METHODS } from './accounts/accounts'
+import { CLAUDE_CHAT_ACCOUNT_METHODS } from './accounts/claude-chat-account-rpc'
 import { ANTIGRAVITY_ACCOUNT_METHODS } from './accounts/antigravity-accounts'
 import { ORCA_ACCOUNT_METHODS } from './orca-account'
 import { USAGE_CREDENTIAL_METHODS } from './accounts/usage-credentials'
@@ -90,9 +91,11 @@ import { STRUCTURED_AGENT_SESSION_ATTACHMENT_METHODS } from './structured-sessio
 import { STRUCTURED_AGENT_SESSION_VISUAL_METHODS } from './structured-sessions/attachments/structured-agent-session-visual'
 import { STRUCTURED_AGENT_SESSION_AGENTS_METHODS } from './structured-sessions/catalog/structured-agent-session-agents'
 import { STRUCTURED_AGENT_SESSION_METHODS } from './structured-sessions/structured-agent-session'
+import { OVERHEDGE_STRUCTURED_SESSION_METHODS } from './structured-sessions/overhedge-structured-session-methods'
 import { AGENT_ACTIVITY_METHODS } from './workspaces/agent-activity-methods'
 import { TERMINAL_DAEMON_METHODS } from './terminal/terminal-daemon'
 import { CLIENT_UI_METHODS } from './client-state/client-ui'
+import { WINDOW_OWNERSHIP_METHODS } from './window-ownership/window-ownership'
 import { AGENT_LAUNCH_METHODS } from './agent-launch/agent-launch'
 import { NATIVE_CHAT_METHODS } from './native-chat/native-chat'
 
@@ -124,6 +127,7 @@ const CORE_RPC_METHODS = [
   ...STRUCTURED_AGENT_SESSION_VISUAL_METHODS,
   ...STRUCTURED_AGENT_SESSION_AGENTS_METHODS,
   ...STRUCTURED_AGENT_SESSION_METHODS,
+  ...OVERHEDGE_STRUCTURED_SESSION_METHODS,
   ...AGENT_ACTIVITY_METHODS,
   ...AGENT_LAUNCH_METHODS
 ] as const
@@ -183,6 +187,7 @@ const SERVICE_RPC_METHODS = [
   ...OVERHEDGE_USAGE_METHODS,
   ...DECISION_SOUND_METHODS,
   ...ACCOUNT_METHODS,
+  ...CLAUDE_CHAT_ACCOUNT_METHODS,
   ...ANTIGRAVITY_ACCOUNT_METHODS,
   ...ORCA_ACCOUNT_METHODS,
   ...USAGE_CREDENTIAL_METHODS,
@@ -196,6 +201,7 @@ const SERVICE_RPC_METHODS = [
   ...TERMINAL_METHODS,
   ...TERMINAL_DAEMON_METHODS,
   ...CLIENT_UI_METHODS,
+  ...WINDOW_OWNERSHIP_METHODS,
   ...NATIVE_CHAT_METHODS
 ] as const
 

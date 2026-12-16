@@ -19,7 +19,7 @@ import {
 import { claudeStreamJsonExitError } from '../sdk-transport/claude-stream-json-exit-error'
 import { withLostProviderOutcome } from '../../provider-process/provider-process-exit-status'
 import { withObservedProviderExit } from '../../native-chat/agent-session-wire/startup/structured-agent-session-failure-text'
-import { createClaudeControlSurface } from '../sdk-transport/claude-agent-sdk-control-requests'
+import { createOverhedgeClaudeControlSurface } from '../remote-control/claude-remote-control-surface'
 import { relayedClaudeChildTree } from './claude-relayed-child-tree'
 import { claudeKeptLaunchOutgrown, feedClaudeKeptModeLines } from './claude-relay-kept-mode'
 import { createClaudeKeptLinePump } from './claude-kept-line-pump'
@@ -53,9 +53,9 @@ export function keptClaudeAgentRelay(
   return isKeptConnection(connection) ? connection.kept : null
 }
 
-/** The one note a chat shows when its kept agent couldn't take a message and a new one did; every
- *  message that agent turned away shares it. */
-export function noteKeptClaudeAgentReplaced(session: {
+/** The one note a chat shows when its agent (kept or faulted) couldn't take a message and a new one
+ *  did; every message that agent turned away shares it. */
+export function noteClaudeAgentReplaced(session: {
   events: StructuredAgentSessionEventSink | undefined
   acquisitionGeneration: string
 }): void {
@@ -293,7 +293,7 @@ export async function openKeptClaudeAgentConnection(
     })
 
   return {
-    ...createClaudeControlSurface(keptQuery),
+    ...createOverhedgeClaudeControlSurface(keptQuery),
     kept: {
       releaseOutput: () => child.releaseOutput(),
       taskIds: claudeRelayAttachTaskIds(child.attachResult),
@@ -316,7 +316,12 @@ export async function openKeptClaudeAgentConnection(
     executableMissing: false,
     get exitVerdict() {
       const verdict = managed.rootVerdict === 'exited' ? 'exited' : 'live'
-      return { root: verdict, tree: verdict } as const
+      const outcomeLost = Boolean(managed.exitStatus?.outcomeLost || child.outcomeLost)
+      return {
+        root: verdict,
+        tree: verdict,
+        ...(outcomeLost ? { outcomeLost: true as const } : {})
+      } as const
     },
     pauseReading: () => {
       if (!closing && !terminalError) {

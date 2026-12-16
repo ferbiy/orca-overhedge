@@ -4,7 +4,7 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { AppState } from '@/store/types'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { NativeChatPaneHeader } from '../../native-chat/pane/actions/NativeChatPaneHeader'
 import {
   makeGroup,
@@ -70,7 +70,7 @@ function setup(scopeKey: string): () => void {
 }
 
 function Pane({ scopeKey, height }: { scopeKey: string; height: number }): React.JSX.Element {
-  const light = useAppStore((state) => state.settings?.theme === 'light')
+  const light = useAppStoreKey('settings', (settings) => settings?.theme === 'light')
   return (
     <div
       className="relative overflow-hidden rounded-md border border-border bg-(--chat-canvas) [container-type:size]"

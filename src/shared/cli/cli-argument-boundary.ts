@@ -48,11 +48,15 @@ export const CLI_BOOLEAN_FLAGS = new Set([
   'me',
   'mobile',
   'mobile-pairing',
+  'new-window',
   'no-pairing',
+  'no-screenshot',
   // Overhedge: `orca account migrate`.
   'pin-only',
   // Overhedge: `orca chat external-route rebind --carry`.
   'carry',
+  // Overhedge: `orca chat send --queue` (hub relay).
+  'queue',
   'restart',
   'screen',
   'parent-current',

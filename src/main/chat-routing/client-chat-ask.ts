@@ -114,7 +114,8 @@ export function requireClientForAsk(
     bots: [],
     seenAt: 0,
     powerGeneration: -1,
-    pullId: -1
+    pullId: -1,
+    inFlight: false
   }
   awayClients.add(away)
   armExpiryForNewMail(runtime)

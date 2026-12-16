@@ -6,8 +6,8 @@
 // person answered, from this window or any other). Mounted once beside upstream's attention bridge.
 // See OVERHEDGE.md, "Decision alerts".
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
-import { useShallow } from 'zustand/react/shallow'
-import { useAppStore } from '@/store'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { ownerInputs as TAB_OWNER_FIELDS } from '@/components/native-chat/session/status/structured-agent-session-tab-owner-cache'
 import {
   structuredAgentSessionOwnerForTab,
   structuredAgentSessionTargetForHost
@@ -26,8 +26,22 @@ import {
 import { decisionAlertsTracker } from './decision-alerts-client'
 import { showFirstOpenDecision, takeNotifiedSession } from './decision-alerts-click'
 
+// The chat tabs, kept as the same array while no tab changed (mounted once, so one cache).
+let lastTabs: readonly StructuredTab[] = []
+function sameStructuredTabs(
+  unifiedTabsByWorktree: Parameters<typeof getStructuredAgentSessionTabs>[0]
+): readonly StructuredTab[] {
+  const next = getStructuredAgentSessionTabs(unifiedTabsByWorktree)
+  if (next.length !== lastTabs.length || next.some((tab, index) => tab !== lastTabs[index])) {
+    lastTabs = next
+  }
+  return lastTabs
+}
+
 function ChatDecisions({ tab }: { tab: StructuredTab }): React.JSX.Element | null {
-  const owner = useAppStore((state) => structuredAgentSessionOwnerForTab(state, tab))
+  const owner = useAppStoreFields(TAB_OWNER_FIELDS, (state) =>
+    structuredAgentSessionOwnerForTab(state, tab)
+  )
   const target = useMemo(() => structuredAgentSessionTargetForHost(owner), [owner])
   return target ? <OwnedChatDecisions tab={tab} target={target} /> : null
 }
@@ -79,9 +93,7 @@ function OwnedChatDecisions({
 }
 
 export function OverhedgeDecisionAlertsBridge(): React.JSX.Element {
-  const tabs = useAppStore(
-    useShallow((state) => getStructuredAgentSessionTabs(state.unifiedTabsByWorktree))
-  )
+  const tabs = useAppStoreKey('unifiedTabsByWorktree', sameStructuredTabs)
   const background = useSyncExternalStore(
     subscribeBotBackgroundSessionTabs,
     readBotBackgroundSessionTabs,

@@ -23,6 +23,7 @@ import {
 } from '../../../../native-chat/agent-session-wire/orca-commands/structured-agent-session-orca-notice'
 import { refuseUnclassified } from '../../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import { defineMethod, type RpcContext } from '../../core'
+import type { OrcadFeature } from '../../startup/orcad-readiness'
 import { runClaudeChatMigrationWithRestarts } from '../../../../claude-accounts/terminal-restart/claude-terminal-migration'
 import { agentStatusRows, terminalRestartPort } from './claude-terminal-restart-port'
 import { denyRpcMethodForCaller, OWNER_RPC_CALLER_SCOPE } from '../../callers/rpc-caller-scope'
@@ -213,7 +214,7 @@ const MigrateParams = lazyZodSchema(() =>
     .strict()
 )
 
-export const CLAUDE_CHAT_ACCOUNT_METHODS = [
+const CLAUDE_CHAT_ACCOUNT_METHOD_DEFINITIONS = [
   // Read-only: the chat header's Account pill. `canChange` says whether this caller may move them.
   defineMethod({
     name: 'accounts.claudeChatAccounts',
@@ -255,3 +256,10 @@ export const CLAUDE_CHAT_ACCOUNT_METHODS = [
     }
   })
 ]
+
+/** Registered beside upstream's ACCOUNT_METHODS (accounts.ts is at its line cap), with the same
+ *  `accounts` readiness upstream gives its own account methods. */
+export const CLAUDE_CHAT_ACCOUNT_METHODS = CLAUDE_CHAT_ACCOUNT_METHOD_DEFINITIONS.map((method) => ({
+  ...method,
+  requires: ['accounts'] satisfies OrcadFeature[]
+}))

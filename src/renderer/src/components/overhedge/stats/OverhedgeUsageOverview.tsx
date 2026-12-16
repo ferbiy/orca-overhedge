@@ -3,6 +3,8 @@
 // upstream's as `fallback`, which shows instead when the shown host's Orca lacks the method.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '../../../store'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { appStoreActions } from '@/store/actions'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUsageObservation } from '../../../store/slices/usage/use-usage-observation'
 import { callRuntimeRpc } from '../../../runtime/rpc/calls/runtime-rpc-call'
@@ -22,8 +24,8 @@ function useShownHosts(allComputers: boolean): {
   computerCount: number
 } {
   const t = useTranslate()
-  const statsHost = useAppStore((state) => state.statsHost)
-  const environments = useAppStore((state) => state.runtimeEnvironments)
+  const statsHost = useAppStoreKey('statsHost')
+  const environments = useAppStoreKey('runtimeEnvironments')
   return useMemo(() => {
     const local: UsageRangeHost = {
       key: 'local',
@@ -57,21 +59,22 @@ export function OverhedgeUsageOverview({
   fallback: React.ReactNode
 }): React.JSX.Element {
   const view = useOverhedgeUsageView()
-  const epoch = useAppStore((state) => state.statsHostEpoch)
+  const epoch = useAppStoreKey('statsHostEpoch')
   // Upstream's own observation keeps the shown host's scans running, as its overview does.
-  useUsageObservation(useAppStore((state) => state.observeClaudeUsage))
-  useUsageObservation(useAppStore((state) => state.observeCodexUsage))
-  useUsageObservation(useAppStore((state) => state.observeOpenCodeUsage))
-  useUsageObservation(useAppStore((state) => state.observeMuseUsage))
-  const scanMarks = useAppStore((state) =>
-    [
-      state.claudeUsageScanState?.lastScanCompletedAt,
-      state.codexUsageScanState?.lastScanCompletedAt,
-      state.openCodeUsageScanState?.lastScanCompletedAt,
-      state.museUsageScanState?.lastScanCompletedAt
-    ].join(',')
+  useUsageObservation(appStoreActions.observeClaudeUsage)
+  useUsageObservation(appStoreActions.observeCodexUsage)
+  useUsageObservation(appStoreActions.observeOpenCodeUsage)
+  useUsageObservation(appStoreActions.observeMuseUsage)
+  const scanMarks = useAppStoreFields(
+    ['claudeUsageScanState', 'codexUsageScanState', 'openCodeUsageScanState', 'museUsageScanState'],
+    (state) =>
+      [
+        state.claudeUsageScanState?.lastScanCompletedAt,
+        state.codexUsageScanState?.lastScanCompletedAt,
+        state.openCodeUsageScanState?.lastScanCompletedAt,
+        state.museUsageScanState?.lastScanCompletedAt
+      ].join(',')
   )
-  const store = useAppStore
   const { hosts, hostName, computerCount } = useShownHosts(view.allComputers)
   const today = todayUsageDay()
   const period = resolveUsagePeriod(view.selection, today)
@@ -123,7 +126,7 @@ export function OverhedgeUsageOverview({
     return <>{fallback}</>
   }
   const enable = (id: OverhedgeUsageProviderId): void => {
-    const state = store.getState()
+    const state = useAppStore.getState()
     const action =
       id === 'claude'
         ? state.enableClaudeUsage
@@ -152,7 +155,7 @@ export function OverhedgeUsageOverview({
         onAllComputers: view.setAllComputers
       }}
       onRefresh={() => {
-        const state = store.getState()
+        const state = useAppStore.getState()
         refreshNext.current = true
         polls.current = 0
         void Promise.allSettled([

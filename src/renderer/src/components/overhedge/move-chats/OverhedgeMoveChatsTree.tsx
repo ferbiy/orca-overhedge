@@ -7,7 +7,8 @@ import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { selectKnownWorktreeById } from '@/store/workspaces/selection/known-worktree-selection'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { resolveWorktreeDisplayName } from '@/lib/workspace/display/worktree-default-display-name'
 import type { ClaudeMigrationPlanRow } from '../../../../../shared/claude-accounts/claude-chat-migration-plan'
@@ -23,6 +24,18 @@ import {
   type MoveChatEffect,
   type MoveChatsGroup
 } from './move-chats-view-model'
+
+// The store fields a workspace row's catalog lookup reads (selectKnownWorktreeById).
+const KNOWN_WORKTREE_FIELDS = [
+  'activeWorktreeId',
+  'activeWorkspaceExecutionHostId',
+  'worktreesByRepo',
+  'folderWorkspaces',
+  'repos',
+  'projectGroups',
+  'detectedWorktreesByRepo',
+  'floatingWorkspacePath'
+] as const
 
 type TreeProps = {
   groups: readonly MoveChatsGroup[]
@@ -75,8 +88,8 @@ function WorkspaceRow({
   onToggle
 }: TreeProps & { group: MoveChatsGroup }): React.JSX.Element {
   const t = useTranslate()
-  const worktree = useAppStore((state) =>
-    group.workspaceId ? state.getKnownWorktreeById(group.workspaceId) : undefined
+  const worktree = useAppStoreFields(KNOWN_WORKTREE_FIELDS, (state) =>
+    selectKnownWorktreeById(state, group.workspaceId ?? null)
   )
   const name =
     (worktree && resolveWorktreeDisplayName(worktree)) ||

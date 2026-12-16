@@ -3,6 +3,7 @@ import { ACCOUNT_STREAMING_METHOD_NAMES } from './accounts/account-streaming-met
 import { AUTO_NAME_RPC_METHODS } from '../../../../shared/worktree/branch-auto-rename-attempt'
 import { AGENT_SESSION_AGENTS_METHOD } from '../../../../shared/agent-session/agent-discovery/agent-session-registered-agents'
 import { AGENT_SESSION_AVAILABILITY_METHOD } from '../../../../shared/agent-session/agent-discovery/agent-session-agent-availability'
+import { AGENT_SESSION_ATTACHMENT_STREAM_METHOD } from '../../../../shared/agent-session/agent-session-attachment-upload-stream'
 import { prefixRpcMethodGroup as group, type LazyRpcMethodGroup } from '../lazy-rpc-method-group'
 import { LAZY_BROWSER_RPC_METHOD_GROUPS } from './lazy-browser-rpc-method-groups'
 import { LAZY_HOST_RPC_METHOD_GROUPS } from './lazy-host-rpc-method-groups'
@@ -93,13 +94,24 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   group(
     ['accounts.'],
     async () => {
-      const [{ ACCOUNT_METHODS }, { ANTIGRAVITY_ACCOUNT_METHODS }, { USAGE_CREDENTIAL_METHODS }] =
-        await Promise.all([
-          import('./accounts/accounts'),
-          import('./accounts/antigravity-accounts'),
-          import('./accounts/usage-credentials')
-        ])
-      return [...ACCOUNT_METHODS, ...ANTIGRAVITY_ACCOUNT_METHODS, ...USAGE_CREDENTIAL_METHODS]
+      const [
+        { ACCOUNT_METHODS },
+        { ANTIGRAVITY_ACCOUNT_METHODS },
+        { USAGE_CREDENTIAL_METHODS },
+        // Overhedge: per-chat Claude account migration (orca account migrate), see OVERHEDGE.md.
+        { CLAUDE_CHAT_ACCOUNT_METHODS }
+      ] = await Promise.all([
+        import('./accounts/accounts'),
+        import('./accounts/antigravity-accounts'),
+        import('./accounts/usage-credentials'),
+        import('./accounts/claude-chat-account-rpc')
+      ])
+      return [
+        ...ACCOUNT_METHODS,
+        ...CLAUDE_CHAT_ACCOUNT_METHODS,
+        ...ANTIGRAVITY_ACCOUNT_METHODS,
+        ...USAGE_CREDENTIAL_METHODS
+      ]
     },
     { streamingNames: ACCOUNT_STREAMING_METHOD_NAMES }
   ),
@@ -231,7 +243,8 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     ['agentSessionAttachment.'],
     async () =>
       (await import('./structured-sessions/attachments/structured-agent-session-attachments'))
-        .STRUCTURED_AGENT_SESSION_ATTACHMENT_METHODS
+        .STRUCTURED_AGENT_SESSION_ATTACHMENT_METHODS,
+    { streamingNames: [AGENT_SESSION_ATTACHMENT_STREAM_METHOD] }
   ),
   group(
     [],
@@ -242,9 +255,15 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   ),
   group(
     ['agentSession.'],
-    async () =>
-      (await import('./structured-sessions/structured-agent-session'))
-        .STRUCTURED_AGENT_SESSION_METHODS,
+    async () => {
+      const [{ STRUCTURED_AGENT_SESSION_METHODS }, { OVERHEDGE_STRUCTURED_SESSION_METHODS }] =
+        await Promise.all([
+          import('./structured-sessions/structured-agent-session'),
+          // Overhedge: Remote Control button and /status (outside the upstream file's line cap).
+          import('./structured-sessions/overhedge-structured-session-methods')
+        ])
+      return [...STRUCTURED_AGENT_SESSION_METHODS, ...OVERHEDGE_STRUCTURED_SESSION_METHODS]
+    },
     {
       streamingNames: [
         'agentSession.subscribe',
@@ -260,6 +279,10 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   group(
     ['agentActivity.'],
     async () => (await import('./workspaces/agent-activity-methods')).AGENT_ACTIVITY_METHODS
+  ),
+  group(
+    ['window.'],
+    async () => (await import('./window-ownership/window-ownership')).WINDOW_OWNERSHIP_METHODS
   ),
   group(
     ['ui.', 'settings.'],

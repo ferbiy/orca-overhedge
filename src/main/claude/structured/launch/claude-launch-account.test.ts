@@ -1,83 +1,73 @@
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ClaudeManagedAccount } from '../../../../shared/agent-accounts/managed-account-types'
-import { agentSessionAccountHomesEqual } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import { claudeChatAccountPinsFor } from '../../../claude-accounts/chat-pins/claude-chat-account-pin-store'
-import { claudeAccountPreparation } from '../../../claude-accounts/chat-pins/claude-chat-account-preparation'
-import { pinnedClaudeLaunchAccountHome } from '../../../claude-accounts/chat-pins/claude-chat-account-pin-home'
-import { prepareClaudeLaunchAccount } from './claude-launch-account'
+import { describe, expect, it } from 'vitest'
+import { CLAUDE_PROFILE_POINTER_ENV } from '../../../../shared/agent-accounts/claude/claude-profile-routing'
+import { ORCAD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
+import {
+  followsDesktopClaudeSelection,
+  prepareClaudeLaunchAccount,
+  withClaudeLaunchAccountPin
+} from './claude-launch-account'
+import { claudeLaunchResumesTranscript } from './claude-structured-launch-home'
 
-// The upstream resolver follows the global selection; here the global selection is account B.
-vi.mock('../../../runtime/agent-session/environment/structured-agent-account-home', () => ({
-  resolveStructuredClaudeAccountHomePath: async () => '/profiles/b'
-}))
+describe('Claude chat resume on a desktop-managed WSL host', () => {
+  const savedHome = '/home/wsl/.local/share/orca/claude-profiles/previous/home'
+  const managedHome = '/home/wsl/.local/share/orca/claude-profiles/selected/home'
+  const systemHome = join(homedir(), '.claude')
 
-function account(id: string, email: string): ClaudeManagedAccount {
-  return {
-    id,
-    email,
-    managedAuthPath: `/profiles/${id}`,
-    authMethod: 'subscription-oauth',
-    createdAt: 0,
-    updatedAt: 0,
-    lastAuthenticatedAt: 0
-  }
-}
+  it('uses the desktop selection for both the probe and the restart', async () => {
+    const managed = { CLAUDE_CONFIG_DIR: managedHome }
+    expect((await prepareClaudeLaunchAccount(undefined, managed, savedHome, true)).home).toBe(
+      managedHome
+    )
 
-// X was never signed in separately, so the System default login covers it.
-const X = account('x', 'x@example.com')
-const B = account('b', 'b@example.com')
-
-let dir: string | undefined
-afterEach(() => {
-  if (dir) {
-    rmSync(dir, { recursive: true, force: true })
-    dir = undefined
-  }
-})
-
-function routerFixture() {
-  dir = mkdtempSync(join(tmpdir(), 'launch-pin-'))
-  const reads = {
-    pointerPath: join(dir, 'claude-profiles', 'selected-host'),
-    coveredBySystemDefault: (id: string) => id === X.id,
-    accountHome: (id: string) => `/profiles/${id}`,
-    systemDefaultHome: () => '/home/u/.claude'
-  }
-  return {
-    ...reads,
-    listAccounts: () => [X, B],
-    prepareLaunch: async () => claudeAccountPreparation(reads, B.id),
-    prepareLaunchForAccount: async () => {}
-  }
-}
-
-describe('a chat pinned to the account the System default login covers', () => {
-  it('launches under that login while the global selection is another account', async () => {
-    const router = routerFixture()
-    claudeChatAccountPinsFor(router).set('chat-1', X.id)
-    const recipe = await prepareClaudeLaunchAccount(router, {}, '/record/home', 'chat-1')
-    expect(recipe).toEqual({ route: 'system', home: '/home/u/.claude', configDir: null })
+    expect((await prepareClaudeLaunchAccount(undefined, {}, savedHome, true)).home).toBe(systemHome)
+    expect(await withClaudeLaunchAccountPin(undefined, {}, savedHome, true)).toEqual({})
+    expect((await prepareClaudeLaunchAccount(undefined, {}, savedHome)).home).toBe(savedHome)
   })
 
-  it('compares equal to its pin, so the wrong-account check does not restart it on every send', async () => {
-    const router = routerFixture()
-    claudeChatAccountPinsFor(router).set('chat-1', X.id)
-    const recipe = await prepareClaudeLaunchAccount(router, {}, '/record/home', 'chat-1')
-    const pinned = pinnedClaudeLaunchAccountHome('chat-1', router)
-    expect(pinned).not.toBeNull()
-    expect(
-      pinned &&
-        agentSessionAccountHomesEqual(pinned, { variable: 'CLAUDE_CONFIG_DIR', path: recipe.home })
-    ).toBe(true)
+  it('keeps the saved account unless a WSL host received the desktop selection', async () => {
+    const pointer = { [CLAUDE_PROFILE_POINTER_ENV]: '~/.orca/claude-profile' }
+    const wslHost = { [ORCAD_WSL_HOST_ENV]: '1', WSL_DISTRO_NAME: 'Ubuntu' }
+    const launchHome = async (...gate: Parameters<typeof followsDesktopClaudeSelection>) =>
+      (
+        await prepareClaudeLaunchAccount(
+          undefined,
+          {},
+          savedHome,
+          await followsDesktopClaudeSelection(...gate)
+        )
+      ).home
+
+    expect(await launchHome(pointer, wslHost, 'linux')).toBe(systemHome)
+    expect(await launchHome(undefined, wslHost, 'linux')).toBe(savedHome)
+    expect(await launchHome(pointer, { WSL_DISTRO_NAME: 'Ubuntu' }, 'linux')).toBe(savedHome)
+    expect(await launchHome(pointer, wslHost, 'win32')).toBe(savedHome)
   })
 
-  it('keeps upstream routing for an unpinned chat', async () => {
-    const router = routerFixture()
-    const recipe = await prepareClaudeLaunchAccount(router, {}, '/record/home', 'chat-2')
-    expect(recipe).toEqual({ route: 'managed', accountId: B.id, home: '/profiles/b' })
-    expect(pinnedClaudeLaunchAccountHome('chat-2', router)).toBeNull()
-  })
+  it.each(['last-message', null])(
+    'resumes shared history and refuses history available only under the previous account (leaf %s)',
+    async (leafUuid) => {
+      const input = {
+        router: undefined,
+        leafUuid,
+        providerSessionId: 'existing-chat',
+        claudeConfigDir: systemHome,
+        recordHome: savedHome,
+        followDesktopSelection: true
+      }
+      await expect(
+        claudeLaunchResumesTranscript({
+          ...input,
+          hasTranscript: async ({ claudeConfigDir }) => claudeConfigDir === systemHome
+        })
+      ).resolves.toBe(true)
+      await expect(
+        claudeLaunchResumesTranscript({
+          ...input,
+          hasTranscript: async ({ claudeConfigDir }) => claudeConfigDir === savedHome
+        })
+      ).rejects.toThrow('claude transcript is not in the selected account')
+    }
+  )
 })

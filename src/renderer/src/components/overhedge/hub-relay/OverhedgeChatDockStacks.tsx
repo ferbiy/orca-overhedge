@@ -15,12 +15,15 @@ export function OverhedgeChatDockStacks({
 }: {
   pane: Pick<NativeChatStructuredViewProps, 'sessionId' | 'target'>
   bot: Bot | null
-  controller: { journalItems: readonly AgentJournalRenderItem[] | undefined }
+  controller: {
+    journalItems: readonly AgentJournalRenderItem[]
+    liveJournalItems: readonly AgentJournalRenderItem[]
+  }
 }): React.JSX.Element {
   useOverhedgeRemoteControlRowWatch(pane.sessionId, controller.journalItems)
   return (
     <>
-      <NativeChatPairedServerAskStack bot={bot} sessionId={pane.sessionId} />
+      <NativeChatPairedServerAskStack bot={bot} sessionId={pane.sessionId} session={controller} />
       <OverhedgeHubRelayCardStack target={pane.target} sessionId={pane.sessionId} />
     </>
   )

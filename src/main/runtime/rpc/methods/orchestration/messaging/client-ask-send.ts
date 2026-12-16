@@ -28,7 +28,10 @@ import {
   type requireListeningClient
 } from '../../../../orchestration/federation/client-asks/client-ask-listeners'
 import { queueClientItem } from '../../../../orchestration/federation/client-asks/client-ask-queue'
-import { clientAskRootSession } from '../../../../orchestration/federation/client-asks/client-ask-root-session'
+import {
+  clientAskCallerBotId,
+  clientAskRootSession
+} from '../../../../orchestration/federation/client-asks/client-ask-root-session'
 import {
   type ClientAskPayload,
   PeerMailMessageType
@@ -39,8 +42,6 @@ import type { SendRecipientWarning } from './recipient-routing'
 import { peerMailLocalCaller } from './peer-mail-local-caller'
 import { peerMailSendingAskers } from './peer-mail-sending-askers'
 import { clientAskCard } from './client-ask-card'
-import { botOfSession } from '../../../../../bots/bot-session-tabs'
-import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/orca-session-address'
 import {
   clientChatQueuedReceipt,
   requireClientForAsk
@@ -109,16 +110,13 @@ export async function sendClientAsk(args: {
     })
   let client: ReturnType<typeof requireListeningClient>
   try {
-    const asking = parseOrcaSessionAddress(
-      clientAskRootSession(runtime.getOrchestrationDb(), caller.address)
-    )
     // overhedge: chats too (requireListeningClient for a bot address).
     client = requireClientForAsk(
       runtime,
       params.onClient,
       to,
       'Nothing was sent.',
-      (asking && botOfSession(runtime.bots, asking)?.id) ?? null
+      clientAskCallerBotId(runtime, caller.address)
     )
   } catch (error) {
     // Offline: the asking chat's card says it wasn't sent, naming the computer if it pulled here before.

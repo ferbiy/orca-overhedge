@@ -8,7 +8,7 @@ import {
   providerDiagnostic,
   withProviderDiagnostic
 } from '../../../shared/agent-session/failures/agent-session-failure'
-import * as overhedgeRc from '../remote-control/claude-remote-control'
+import * as appControls from './claude-agent-sdk-mcp-app-controls'
 
 export class ClaudeControlRequestError extends Error {
   constructor(
@@ -141,7 +141,7 @@ export type ClaudeMcpAuthentication = {
   callbackExpected?: boolean
 }
 
-export type ClaudeMcpControls = {
+export type ClaudeMcpControls = appControls.ClaudeMcpAppControls & {
   status: () => Promise<McpServerStatus[]>
   /** Waits for the server to connect. */
   reconnect: (name: string) => Promise<void>
@@ -196,6 +196,7 @@ type RunControl = <T>(
 
 function createClaudeMcpControls(run: RunControl): ClaudeMcpControls {
   return {
+    ...appControls.createClaudeMcpAppControls(run, missingClaudeControl),
     status: () => run('mcp_status', (query) => query.mcpServerStatus(), 15_000),
     reconnect: (name) => run('mcp_reconnect', (query) => query.reconnectMcpServer(name), 30_000),
     toggle: (name, enabled) =>
@@ -226,8 +227,7 @@ function createClaudeMcpControls(run: RunControl): ClaudeMcpControls {
   }
 }
 
-// overhedge: `remoteControl`, absent when this SDK has no enableRemoteControl.
-export type ClaudeControlSurface = overhedgeRc.ClaudeRemoteControlSurface & {
+export type ClaudeControlSurface = {
   interrupt: (
     options?: ClaudeControlOptions & { cancelQueued?: boolean }
   ) => Promise<SDKControlInterruptResponse | undefined>
@@ -274,7 +274,6 @@ export function createClaudeControlSurface(query: ClaudeControlQuery): ClaudeCon
   }
   return {
     mcp: createClaudeMcpControls(run),
-    ...overhedgeRc.claudeRemoteControlControls(query, run),
     interrupt: (options) =>
       run(
         'interrupt',

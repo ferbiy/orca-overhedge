@@ -10,7 +10,10 @@ import { claudeBotSessionOptions } from '../claude/structured/launch/claude-bot-
 import { SessionMcpTools } from '../mcp-servers/session-mcp-tools'
 import { CLAUDE_DECISION_INSTRUCTIONS } from './claude-decision-instructions'
 
-const NOT_REFUSED = { mcpConfig: false }
+const NOT_REFUSED = {
+  refused: { envToDelete: [], mcpConfig: false },
+  mcpServersDelivery: 'argv' as const
+}
 
 function appended(options: Awaited<ReturnType<typeof claudeBotSessionOptions>>): string | null {
   const prompt = options.systemPrompt
@@ -49,7 +52,7 @@ describe('decision guidance in structured Claude launches', () => {
     )
     // Spread into the launch options without any condition around it.
     expect(resolution).toMatch(
-      /\n {10}\.\.\.\(await claudeBotSessionOptions\(basis, linked\.projects, delivered, refused\)\),\n/
+      /\n {10}\.\.\.\(await claudeBotSessionOptions\(basis, linked\.projects, delivered, flags\)\),\n/
     )
     const registrations = readFileSync(
       join(

@@ -3,7 +3,8 @@
 // merge as one-line additions. See OVERHEDGE.md, "Account pill", "Remote Control button" and
 // "Send to chat".
 import { useMemo } from 'react'
-import { useAppStore } from '@/store'
+import { useAppStoreEntry, useAppStoreFields } from '@/store/use-app-store-keys'
+import { ownerInputs as TAB_OWNER_FIELDS } from '@/components/native-chat/session/status/structured-agent-session-tab-owner-cache'
 import {
   structuredAgentSessionOwnerForTab,
   structuredAgentSessionTargetForHost
@@ -26,12 +27,12 @@ export function OverhedgeChatHeaderControls({
   focused: boolean
 }): React.JSX.Element | null {
   // The chat's own host, resolved like its pane: a server chat's controls call the server.
-  const owner = useAppStore((state) => {
+  const owner = useAppStoreFields(TAB_OWNER_FIELDS, (state) => {
     const tab = state.unifiedTabsByWorktree[worktreeId]?.find((entry) => entry.id === tabId)
     return tab ? structuredAgentSessionOwnerForTab(state, tab) : null
   })
-  const title = useAppStore((state) => {
-    const tab = state.unifiedTabsByWorktree[worktreeId]?.find((entry) => entry.id === tabId)
+  const title = useAppStoreEntry('unifiedTabsByWorktree', worktreeId, (tabs) => {
+    const tab = tabs?.find((entry) => entry.id === tabId)
     return tab ? tab.customLabel?.trim() || tab.label : null
   })
   const target = useMemo(() => structuredAgentSessionTargetForHost(owner), [owner])

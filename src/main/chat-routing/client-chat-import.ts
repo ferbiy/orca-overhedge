@@ -100,3 +100,33 @@ export async function importPairedServerChatItem(
       )
   })
 }
+
+/** `importPairedServerItem`'s decision step: mail for a chat here is imported as chat mail, any
+ *  other ask goes to upstream's `decideAsk` unchanged. */
+export async function pairedServerChatOrDecide<
+  A extends { serverKey: string; environmentId: string; pairing: string },
+  I extends { conversationId: string; messageId: string }
+>(
+  runtime: OrcaRuntimeService,
+  db: OrchestrationDb,
+  asks: A,
+  item: I,
+  ask: z.infer<typeof ClientAskPayload>,
+  decline: Parameters<typeof importPairedServerChatItem>[5],
+  decideAsk: (
+    runtime: OrcaRuntimeService,
+    db: OrchestrationDb,
+    asks: A,
+    item: I,
+    ask: z.infer<typeof ClientAskPayload>
+  ) => void
+): Promise<void> {
+  // Any other ask is decided in the same tick, as upstream does, so asks queue in arrival order.
+  if (!isClientChatTarget(ask.to)) {
+    decideAsk(runtime, db, asks, item, ask)
+    return
+  }
+  if (!(await importPairedServerChatItem(runtime, db, asks, item, ask, decline))) {
+    decideAsk(runtime, db, asks, item, ask)
+  }
+}

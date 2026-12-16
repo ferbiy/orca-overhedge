@@ -10,7 +10,7 @@ import {
   ClaudeRemoteControlRegistry,
   type ClaudeRemoteControlConnection
 } from './claude-remote-control-registry'
-import { createClaudeControlSurface } from '../sdk-transport/claude-agent-sdk-control-requests'
+import { createOverhedgeClaudeControlSurface as createClaudeControlSurface } from './claude-remote-control-surface'
 import type { AgentSessionSlashCommand } from '../../../shared/agent-session/agent-session-wire'
 
 describe('parseClaudeRemoteControlCommand', () => {

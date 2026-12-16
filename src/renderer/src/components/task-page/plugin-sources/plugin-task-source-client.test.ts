@@ -23,7 +23,7 @@ function mountDemo(): {
       return await handler(args)
     } catch (error) {
       throw new Error(
-        `Error invoking remote method 'plugins:invokeCommand': Error: ${(error as Error).message}`
+        `Error invoking remote method 'plugins:invokeCommand': Error: ${error instanceof Error ? error.message : String(error)}`
       )
     }
   }
