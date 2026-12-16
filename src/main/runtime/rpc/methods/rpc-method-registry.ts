@@ -63,7 +63,10 @@ import { BROWSER_CLIENT_FILE_CHANNEL_METHODS } from './browser/browser-client-fi
 import { BROWSER_NETWORK_TUNNEL_METHODS } from './browser/browser-network-tunnel'
 import { STATS_METHODS } from './host-management/stats'
 import { USAGE_ANALYTICS_METHODS } from './host-management/usage-analytics'
+import { OVERHEDGE_USAGE_METHODS } from './host-management/overhedge-usage-range'
+import { DECISION_SOUND_METHODS } from '../../../chat-routing/decision-sound-rpc'
 import { ACCOUNT_METHODS } from './accounts/accounts'
+import { CLAUDE_CHAT_ACCOUNT_METHODS } from './accounts/claude-chat-account-rpc'
 import { ANTIGRAVITY_ACCOUNT_METHODS } from './accounts/antigravity-accounts'
 import { ORCA_ACCOUNT_METHODS } from './orca-account'
 import { USAGE_CREDENTIAL_METHODS } from './accounts/usage-credentials'
@@ -88,6 +91,7 @@ import { STRUCTURED_AGENT_SESSION_ATTACHMENT_METHODS } from './structured-sessio
 import { STRUCTURED_AGENT_SESSION_VISUAL_METHODS } from './structured-sessions/attachments/structured-agent-session-visual'
 import { STRUCTURED_AGENT_SESSION_AGENTS_METHODS } from './structured-sessions/catalog/structured-agent-session-agents'
 import { STRUCTURED_AGENT_SESSION_METHODS } from './structured-sessions/structured-agent-session'
+import { OVERHEDGE_STRUCTURED_SESSION_METHODS } from './structured-sessions/overhedge-structured-session-methods'
 import { AGENT_ACTIVITY_METHODS } from './workspaces/agent-activity-methods'
 import { TERMINAL_DAEMON_METHODS } from './terminal/terminal-daemon'
 import { CLIENT_UI_METHODS } from './client-state/client-ui'
@@ -123,6 +127,7 @@ const CORE_RPC_METHODS = [
   ...STRUCTURED_AGENT_SESSION_VISUAL_METHODS,
   ...STRUCTURED_AGENT_SESSION_AGENTS_METHODS,
   ...STRUCTURED_AGENT_SESSION_METHODS,
+  ...OVERHEDGE_STRUCTURED_SESSION_METHODS,
   ...AGENT_ACTIVITY_METHODS,
   ...AGENT_LAUNCH_METHODS
 ] as const
@@ -179,7 +184,10 @@ const SERVICE_RPC_METHODS = [
   ...BROWSER_NETWORK_TUNNEL_METHODS,
   ...STATS_METHODS,
   ...USAGE_ANALYTICS_METHODS,
+  ...OVERHEDGE_USAGE_METHODS,
+  ...DECISION_SOUND_METHODS,
   ...ACCOUNT_METHODS,
+  ...CLAUDE_CHAT_ACCOUNT_METHODS,
   ...ANTIGRAVITY_ACCOUNT_METHODS,
   ...ORCA_ACCOUNT_METHODS,
   ...USAGE_CREDENTIAL_METHODS,

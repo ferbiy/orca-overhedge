@@ -15,6 +15,7 @@ import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import { OverlayBoundary } from './app-root-surface-boundaries'
 import { useAppStore } from '../../store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { OverhedgeSendToChatDialogHost } from '../../components/overhedge/send-to-chat/OverhedgeSendToChatDialogHost'
 
 const AgentCliUpdateCard = lazy(() =>
   import('../../components/agent-cli-update/AgentCliUpdateCard').then((module) => ({
@@ -151,6 +152,7 @@ export function AppNotificationCards({
           <CodexSharedSettingsNoticeCard />
         </OverlayBoundary>
       ) : null}
+      <OverhedgeSendToChatDialogHost />
     </NotificationCardStack>
   )
 }

@@ -5,6 +5,7 @@
 @import '@xterm/xterm/css/xterm.css';
 @import './terminal.css';
 @import './text-shimmer.css';
+@import './overhedge.css';
 @import '../../../shared/styles/scrollbar-sleek.css';
 
 @font-face {

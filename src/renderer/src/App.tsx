@@ -56,6 +56,8 @@ import { AddToChatPointMenuHost } from './components/native-chat/selection-quote
 import { installActiveWorktreeRemovalSuccessor } from './lib/workspace/activation/active-worktree-removal-successor'
 import { isManagedAuthBlocked } from '../../shared/orca-profiles/orca-managed-auth-gate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { OverhedgeMoveChatsDialogHost } from './components/overhedge/move-chats/OverhedgeMoveChatsDialog'
+import { OverhedgeClaudePanelsHost } from './components/overhedge/claude-panels/OverhedgeClaudePanelsHost'
 
 const ManagedSignInGate = lazy(
   () =>
@@ -209,6 +211,8 @@ function App(): React.JSX.Element {
           <BotFollowUpsChangeDialog />
           <AccountSwitchDialog agent="claude" />
           <AccountSwitchDialog agent="antigravity" />
+          <OverhedgeMoveChatsDialogHost />
+          <OverhedgeClaudePanelsHost />
           <PinnedTabCloseDialog />
           <RunningTerminalCloseDialog />
           {/* Mount last: key owners run in registration order, and the global handler must follow them. */}

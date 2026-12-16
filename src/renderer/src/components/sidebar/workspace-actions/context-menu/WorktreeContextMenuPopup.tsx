@@ -31,6 +31,7 @@ import {
   WorktreeLineageSubMenu,
   WorktreeProjectGroupSubMenu
 } from './WorktreeContextMenuSubMenus'
+import { OverhedgeMoveChatsMenuItem } from '../../../overhedge/move-chats/OverhedgeMoveChatsMenuItem'
 import { shouldRevealWorktreeDeveloperMenu } from './worktree-context-menu-policy'
 import { WorktreeHandToBotMenuItem } from '@/components/bots/hand-to-bot/WorktreeHandToBotMenuItem'
 import {
@@ -221,6 +222,10 @@ export function WorktreeContextMenuPopup({
           {!isMultiContext && (
             <WorktreeHandToBotMenuItem worktree={worktree} disabled={isDeleting} />
           )}
+          <OverhedgeMoveChatsMenuItem
+            worktrees={model.activeContextWorktrees}
+            disabled={deletingContext}
+          />
           {!isMultiContext && (
             <>
               <DropdownMenuSeparator />

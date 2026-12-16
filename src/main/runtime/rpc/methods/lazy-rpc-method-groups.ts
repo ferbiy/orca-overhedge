@@ -94,13 +94,24 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   group(
     ['accounts.'],
     async () => {
-      const [{ ACCOUNT_METHODS }, { ANTIGRAVITY_ACCOUNT_METHODS }, { USAGE_CREDENTIAL_METHODS }] =
-        await Promise.all([
-          import('./accounts/accounts'),
-          import('./accounts/antigravity-accounts'),
-          import('./accounts/usage-credentials')
-        ])
-      return [...ACCOUNT_METHODS, ...ANTIGRAVITY_ACCOUNT_METHODS, ...USAGE_CREDENTIAL_METHODS]
+      const [
+        { ACCOUNT_METHODS },
+        { ANTIGRAVITY_ACCOUNT_METHODS },
+        { USAGE_CREDENTIAL_METHODS },
+        // Overhedge: per-chat Claude account migration (orca account migrate), see OVERHEDGE.md.
+        { CLAUDE_CHAT_ACCOUNT_METHODS }
+      ] = await Promise.all([
+        import('./accounts/accounts'),
+        import('./accounts/antigravity-accounts'),
+        import('./accounts/usage-credentials'),
+        import('./accounts/claude-chat-account-rpc')
+      ])
+      return [
+        ...ACCOUNT_METHODS,
+        ...CLAUDE_CHAT_ACCOUNT_METHODS,
+        ...ANTIGRAVITY_ACCOUNT_METHODS,
+        ...USAGE_CREDENTIAL_METHODS
+      ]
     },
     { streamingNames: ACCOUNT_STREAMING_METHOD_NAMES }
   ),
@@ -112,6 +123,16 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   group(
     ['usage.'],
     async () => (await import('./host-management/usage-analytics')).USAGE_ANALYTICS_METHODS
+  ),
+  group(
+    ['overhedge.usage.'],
+    async () => (await import('./host-management/overhedge-usage-range')).OVERHEDGE_USAGE_METHODS
+  ),
+  // Overhedge: the decision alerts' sound, read from this computer's own Orca (OVERHEDGE.md).
+  group(
+    [],
+    async () => (await import('../../../chat-routing/decision-sound-rpc')).DECISION_SOUND_METHODS,
+    { exactNames: ['overhedge.decisionSound'] }
   ),
   group(
     ['pairedServerAsks.'],
@@ -142,7 +163,8 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     exactNames: ['agent.launch', 'agent.launchReplay']
   }),
   group(
-    ['agent.'],
+    // Overhedge: the external inbox's methods ship in this module (OVERHEDGE.md "External inbox").
+    ['agent.', 'externalInbox.'],
     async () =>
       (await import('./agent-conversations/agent-conversation-methods')).AGENT_CONVERSATION_METHODS
   ),
@@ -233,9 +255,15 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   ),
   group(
     ['agentSession.'],
-    async () =>
-      (await import('./structured-sessions/structured-agent-session'))
-        .STRUCTURED_AGENT_SESSION_METHODS,
+    async () => {
+      const [{ STRUCTURED_AGENT_SESSION_METHODS }, { OVERHEDGE_STRUCTURED_SESSION_METHODS }] =
+        await Promise.all([
+          import('./structured-sessions/structured-agent-session'),
+          // Overhedge: Remote Control button and /status (outside the upstream file's line cap).
+          import('./structured-sessions/overhedge-structured-session-methods')
+        ])
+      return [...STRUCTURED_AGENT_SESSION_METHODS, ...OVERHEDGE_STRUCTURED_SESSION_METHODS]
+    },
     {
       streamingNames: [
         'agentSession.subscribe',

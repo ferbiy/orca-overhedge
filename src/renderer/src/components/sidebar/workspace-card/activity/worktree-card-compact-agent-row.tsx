@@ -30,6 +30,10 @@ import type { ProgramStatusPresentation } from '../../../../../../shared/program
 import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presentation'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAgentRowMenuTrigger } from '../../workspace-actions/context-menu/agent-row-menu-target'
+import {
+  OVERHEDGE_DECISION_ROW_TINT,
+  OverhedgeDecisionRowBadge
+} from '@/components/overhedge/decision-alerts/OverhedgeDecisionRowBadge'
 
 function getCompactAgentPrimary(
   agent: DashboardAgentRowData,
@@ -253,6 +257,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
         </span>
       )}
       {cacheTimer && <CacheTimer startedAt={cacheTimer.startedAt} ttlMs={cacheTimer.ttlMs} />}
+      <OverhedgeDecisionRowBadge paneKey={agent.paneKey} />
     </>
   )
 
@@ -328,6 +333,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
         isLineageChild && 'worktree-agent-lineage-child-row',
         'flex h-6 items-center gap-1',
         highlighted && 'bg-worktree-sidebar-accent',
+        OVERHEDGE_DECISION_ROW_TINT,
         sendTargetStatus === 'sending' && 'cursor-progress opacity-75',
         sendTargetStatus === 'disabled' && 'cursor-default opacity-60'
       )}
