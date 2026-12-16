@@ -20,7 +20,10 @@ const SECRET_PATTERNS: readonly RegExp[] = [
   /\b[A-Fa-f0-9]{32,}\b/g,
   /\b[A-Za-z0-9+/_-]{40,}={0,2}/g
 ]
-const CONTROL = new RegExp(String.raw`[\u0000-\u001F\u007F-\u009F\u200E\u200F\u2028-\u202E\u2066-\u2069\uFEFF]`, 'g')
+const CONTROL = new RegExp(
+  String.raw`[\u0000-\u001F\u007F-\u009F\u200E\u200F\u2028-\u202E\u2066-\u2069\uFEFF]`,
+  'g'
+)
 
 /** One line, control and bidi characters gone, secrets masked, at most `max` characters. */
 export function teamSafeLine(text: string, max: number = TEAM_LIMITS.maxLineChars): string {
