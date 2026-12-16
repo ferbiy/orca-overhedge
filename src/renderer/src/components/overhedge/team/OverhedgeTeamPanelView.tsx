@@ -273,7 +273,7 @@ function DetailCard(props: OverhedgeTeamPanelViewProps & { row: TeamRow }): Reac
           onChange={(event) => props.onDraft(event.target.value)}
           placeholder={t('overhedge.team.placeholder', 'Message {{chat}}…', { chat: row.chat })}
           disabled={row.activity === 'unavailable' || props.sending}
-          className="min-h-16 text-sm"
+          className="min-h-16"
           aria-label={t('overhedge.team.messageLabel', 'Message to {{chat}}', { chat: row.chat })}
         />
         <div className="flex items-start gap-2">

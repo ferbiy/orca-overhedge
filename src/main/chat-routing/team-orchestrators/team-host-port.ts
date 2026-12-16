@@ -116,7 +116,7 @@ async function replyOf(target: {
       message.role === 'user' &&
       message.blocks.some((block) => block.type === 'text' && block.text.includes(target.batchId))
   )
-  if (start < 0) {
+  if (start === -1) {
     return null
   }
   let reply: NativeChatMessage | null = null

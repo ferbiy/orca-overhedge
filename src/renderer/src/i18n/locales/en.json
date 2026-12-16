@@ -509,6 +509,7 @@
     },
     "team": {
       "accessFile": "Team access file",
+      "accessFilePlaceholder": "Paste the file’s text here",
       "addConfirm": "Add team server",
       "addHelp": "Paste the team access file the team server’s host gave you. It lets this Orca read the status of the project orchestrators shared with you and message them; nothing else.",
       "addServer": "Add team server",

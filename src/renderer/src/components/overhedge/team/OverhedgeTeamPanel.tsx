@@ -13,6 +13,8 @@ import {
 } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { useTranslate } from '@/i18n/use-translate'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
+import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import type { OverhedgeTeamServer } from '../../../../../shared/rpc-contract/overhedge-team-params'
 import {
   addTeamServer,
@@ -38,7 +40,7 @@ import {
 const REFRESH_MS = 30_000
 
 function newClientMessageId(): string {
-  return crypto.randomUUID().replace(/-/g, '')
+  return createNonSecureContextUuid().replace(/-/g, '')
 }
 
 export function OverhedgeTeamAddServerForm(props: {
@@ -61,8 +63,9 @@ export function OverhedgeTeamAddServerForm(props: {
       <Textarea
         value={props.text}
         onChange={(event) => props.onText(event.target.value)}
-        placeholder='{ "v": 1, "kind": "orca-team-access", … }'
-        className="min-h-24 font-mono text-xs"
+        placeholder={t('overhedge.team.accessFilePlaceholder', 'Paste the file’s text here')}
+        variant="code"
+        className="min-h-24"
         aria-label={t('overhedge.team.accessFile', 'Team access file')}
       />
       {props.error ? <p className="text-xs text-destructive">{props.error}</p> : null}
@@ -126,15 +129,16 @@ function TeamPanelBody({ request }: { request: TeamPanelRequest }): React.JSX.El
   useEffect(() => {
     setLoad({ kind: 'loading' })
     void refresh()
-    const timer = setInterval(() => void refresh(), REFRESH_MS)
-    return () => clearInterval(timer)
+    return installWindowVisibilityInterval({ run: () => void refresh(), intervalMs: REFRESH_MS })
   }, [refresh])
 
   useEffect(() => {
     setThread(routeId ? { kind: 'loading' } : null)
     void refreshThread()
-    const timer = setInterval(() => void refreshThread(), REFRESH_MS / 2)
-    return () => clearInterval(timer)
+    return installWindowVisibilityInterval({
+      run: () => void refreshThread(),
+      intervalMs: REFRESH_MS / 2
+    })
   }, [refreshThread, routeId])
 
   const submitAdd = async (): Promise<void> => {

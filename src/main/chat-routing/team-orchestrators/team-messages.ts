@@ -187,7 +187,7 @@ export async function readTeamThread(input: {
     )
     .all(route.route_id, input.grant.principal, TEAM_LIMITS.maxThreadMessages) as ThreadRow[]
   const messages: TeamThreadMessage[] = []
-  for (const row of rows.reverse()) {
+  for (const row of rows.toReversed()) {
     const state = stateOf(row)
     const reply =
       state === 'answered' && row.batch_id && row.session_id && row.operation_id

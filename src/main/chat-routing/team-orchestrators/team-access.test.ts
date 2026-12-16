@@ -178,7 +178,7 @@ describe('team access auth boundary', () => {
   it('limits how fast one person can send', async () => {
     const t = team()
     const limiter = new TeamSendLimiter()
-    const answers = []
+    const answers: unknown[] = []
     for (let n = 0; n < 14; n += 1) {
       answers.push(
         await ask(

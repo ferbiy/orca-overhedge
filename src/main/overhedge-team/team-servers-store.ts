@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto'
 import { chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import * as z from 'zod'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import {
   TeamAccessFileSchema,
   type TeamAccessFile
@@ -16,10 +17,12 @@ export const TEAM_SERVERS_FILE = 'overhedge-team-servers.json'
 
 export type TeamServerEntry = TeamAccessFile & { id: string; addedAt: number }
 
-const StoredSchema = z.object({
-  v: z.literal(1),
-  servers: z.array(z.unknown())
-})
+const StoredSchema = lazyZodSchema(() =>
+  z.object({
+    v: z.literal(1),
+    servers: z.array(z.unknown())
+  })
+)
 
 function entryOf(value: unknown): TeamServerEntry | null {
   const access = TeamAccessFileSchema.safeParse(value)
