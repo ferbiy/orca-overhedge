@@ -52,7 +52,7 @@ function depsFor(
   return {
     router: {
       pointerPath: join(dir, 'claude-profiles', 'selected-host'),
-      listAccounts: () => options.accounts ?? [TEAM, PERSONAL],
+      savedAccounts: () => options.accounts ?? [TEAM, PERSONAL],
       selectedProfile: () => (selected ? { accountId: selected } : null),
       coveredBySystemDefault: (id: string) => (options.covered ?? []).includes(id),
       accountHome: (id: string) => `/profiles/${id}/home`,

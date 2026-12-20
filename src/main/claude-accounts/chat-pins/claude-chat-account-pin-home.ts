@@ -7,7 +7,7 @@ import type { ClaudeProfileRouter } from '../profiles/routing/claude-profile-rou
 
 type PinHomeRouter = Pick<
   ClaudeProfileRouter,
-  'pointerPath' | 'listAccounts' | 'coveredBySystemDefault' | 'accountHome' | 'systemDefaultHome'
+  'pointerPath' | 'savedAccounts' | 'coveredBySystemDefault' | 'accountHome' | 'systemDefaultHome'
 >
 
 /** Null when the chat has no usable pin, so callers keep upstream's follow-the-selection path.

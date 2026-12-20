@@ -11,7 +11,7 @@ import type { ClaudeAccountSelectionTarget } from '../selection/runtime-selectio
 type PinRouter = Pick<
   ClaudeProfileRouter,
   'pointerPath' | 'coveredBySystemDefault' | 'accountHome' | 'systemDefaultHome'
-> & { listAccounts(): readonly ClaudeManagedAccount[] }
+> & { savedAccounts(): readonly ClaudeManagedAccount[] }
 
 /** The pinned account home for a terminal pane, or null to keep upstream's global routing. */
 export function pinnedClaudeTerminalHome(

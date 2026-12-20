@@ -22,7 +22,7 @@ export type ClaudeChatAccountDeps = {
     ClaudeProfileRouter,
     'pointerPath' | 'coveredBySystemDefault' | 'accountHome' | 'systemDefaultHome'
   > & {
-    listAccounts(): readonly ClaudeManagedAccount[]
+    savedAccounts(): readonly ClaudeManagedAccount[]
     selectedProfile(): { accountId: string } | null
   }
   records: () => readonly ClaudeChatRecordLike[]

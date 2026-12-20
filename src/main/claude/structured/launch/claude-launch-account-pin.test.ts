@@ -48,7 +48,7 @@ function routerFixture() {
   }
   return {
     ...reads,
-    listAccounts: () => [X, B],
+    savedAccounts: () => [X, B],
     prepareLaunch: async () => claudeAccountPreparation(reads, B.id),
     prepareLaunchForAccount: async () => {}
   }

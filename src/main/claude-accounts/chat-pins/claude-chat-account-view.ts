@@ -72,7 +72,7 @@ function terminalEntry(deps: ClaudeChatAccountDeps, chatId: string): ClaudeChatA
   }
   const pinned = pinnedClaudeAccountForTerminal(deps.router, paneKey)
   const raw = claudeChatAccountPinsFor(deps.router).get(terminalChatPinKey(paneKey))
-  const known = deps.router.listAccounts().some((account) => account.id === raw)
+  const known = deps.router.savedAccounts().some((account) => account.id === raw)
   // An unpinned pane followed the selection at its launch, which Orca does not record: unknown.
   const entry: ClaudeChatAccountsChat = pinned
     ? { chatId, accountId: pinned.accountId, source: pinned.source }
@@ -88,7 +88,7 @@ function chatEntry(
   record: ClaudeChatRecordLike,
   chatId: string
 ): ClaudeChatAccountsChat {
-  const accounts = deps.router.listAccounts()
+  const accounts = deps.router.savedAccounts()
   const current = claudeChatAccount(deps, record)
   const raw = readClaudeChatPin(claudeChatAccountPinsFor(deps.router), record.sessionId)
   const entry: ClaudeChatAccountsChat = {
@@ -116,7 +116,7 @@ export function claudeChatAccountsView(
   deps: ClaudeChatAccountDeps,
   chatIds: readonly string[]
 ): ClaudeChatAccountsResult {
-  const accounts = deps.router.listAccounts().map((account) => ({
+  const accounts = deps.router.savedAccounts().map((account) => ({
     id: account.id,
     label: claudeAccountLabel(account),
     shortId: account.id.slice(0, CLAUDE_CHAT_ACCOUNT_SHORT_ID_LENGTH)

@@ -170,7 +170,7 @@ describe('remoteControlAccountLabel', () => {
   })
   const router = (selected: string | null, accounts = [account('a'), account('b')]) => ({
     pointerPath: '/nonexistent/pointer',
-    listAccounts: () => accounts,
+    savedAccounts: () => accounts,
     selectedProfile: () => (selected ? { accountId: selected } : null)
   })
   const record = (acquired?: string) => ({

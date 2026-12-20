@@ -50,7 +50,7 @@ export async function prepareClaudeLaunchAccount(
         | 'prepareLaunchForAccount'
         | 'systemDefaultHome'
         | 'pointerPath'
-        | 'listAccounts'
+        | 'savedAccounts'
         | 'coveredBySystemDefault'
         | 'accountHome'
       >
