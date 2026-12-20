@@ -7,6 +7,8 @@ import { SavedHostScopeWidenGate } from '../components/sidebar/worktree-list/lis
 import { RemoteHostBrowserControlNoticeHost } from '../components/browser-pane/remote-host-control/RemoteHostBrowserControlNoticeHost'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ActiveWorkspaceSyncGate } from './ActiveWorkspaceSyncGate'
+import { OverhedgeDecisionAlertsBridge } from '../components/overhedge/decision-alerts/OverhedgeDecisionAlertsBridge'
+import { OverhedgeTeamOwnerAlerts } from '../components/overhedge/team/OverhedgeTeamOwnerAlerts'
 import { usePairedMobileDevices } from '../components/mobile/paired-mobile-devices'
 import { useBotsEnabled, useHasListedBot, useHasSyncedConnectorBot } from '../lib/bot-catalog'
 import { isPairedWebClientWindow } from './chrome/desktop-window-chrome'
@@ -136,6 +138,8 @@ export function AppBackgroundServices(): React.JSX.Element {
       <LazyBackgroundService boundaryId="app.background.structured-session-attention">
         <StructuredAgentSessionAttentionBridge />
       </LazyBackgroundService>
+      <OverhedgeDecisionAlertsBridge />
+      <OverhedgeTeamOwnerAlerts />
     </>
   )
 }

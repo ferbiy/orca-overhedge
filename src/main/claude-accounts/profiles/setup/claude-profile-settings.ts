@@ -8,6 +8,7 @@ import {
   type ClaudeProfileSurfaceOutcome
 } from '../claude-profile-report'
 import { CLAUDE_AUTH_ENV_VARS, isAuthLikeCustomHeaders } from '../../runtime-auth/environment'
+import { keepProfileOwnHooks, recordProfileSyncedHooks } from './overhedge-profile-hooks' // Overhedge slot
 
 // Auth settings stay per account so one login never answers for another.
 const PRIVATE_SETTINGS_KEYS = new Set([
@@ -188,7 +189,11 @@ export function syncClaudeProfileSettings(
       outcome = 'synced'
       continue
     }
-    const settings = mergeSettings(defaults, digests, current, lastSync, legacyEnvDigest)
+    const settings = keepProfileOwnHooks(
+      mergeSettings(defaults, digests, current, lastSync, legacyEnvDigest),
+      current,
+      record
+    ) // Overhedge slot
     const unchanged =
       current.kind === 'present'
         ? JSON.stringify(settings) === read
@@ -201,6 +206,7 @@ export function syncClaudeProfileSettings(
   if (!outcome) {
     throw new ClaudeProfileSurfaceError('locked', 'Profile Claude settings kept changing')
   }
+  recordProfileSyncedHooks(record, defaults) // Overhedge slot
   if (
     JSON.stringify(digests) !== JSON.stringify(lastSync.kind === 'present' ? lastSync.value : null)
   ) {

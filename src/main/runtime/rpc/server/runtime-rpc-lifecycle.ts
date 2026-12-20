@@ -20,7 +20,7 @@ import type { E2EEKeypair } from './pairing/e2ee-keypair'
 import { UnpairedDeviceAuthThrottle } from '../mobile/unpaired-device-auth-throttle'
 import { MobileSocketWiring } from '../mobile/mobile-socket-wiring'
 import { createServeNetworkSourceGuard } from './serve-network-source-policy'
-import { RuntimeRpcWebSocketDispatch } from './runtime-rpc-websocket-dispatch'
+import { OverhedgeTeamWebSocketDispatch } from '../../../chat-routing/team-orchestrators/team-websocket-dispatch'
 import {
   formatWsEndpoint,
   WS_BIND_HOST_ALL_INTERFACES,
@@ -42,7 +42,7 @@ import {
   publishHostDescriptor
 } from '../../hosts/platform-probe/host-descriptor'
 
-export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
+export class RuntimeRpcLifecycle extends OverhedgeTeamWebSocketDispatch {
   async start(): Promise<void> {
     if (this.activeTransports.length > 0) {
       return
@@ -279,7 +279,8 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
 
         // Update capabilities once per socket; only phones send their own later update. A
         // teammate's window never changes how this host raises its own unread flags.
-        if (socket.device.scope === 'runtime' && !socket.device.botShare) {
+        const sharedOrTeam = Boolean(socket.device.botShare ?? socket.device.overhedgeTeam)
+        if (socket.device.scope === 'runtime' && !sharedOrTeam) {
           this.noteRemoteRuntimeClientReady(socket)
           this.runtime.sidebarFacts?.noteRuntimeClient(
             socket.connectionId,

@@ -208,7 +208,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
     })
   backgroundTaskStops = controlActions.claudeBackgroundTaskStops(this.sessions)
   relayOpenWork = controlActions.claudeRelayOpenWorkOf(this.sessions)
-  readCommands = (id: string) => mcpSkills.claudeSessionCommands(this.sessions.get(id))
+  readCommands = claudeOptions.claudeReadCommands(this.sessions, mcpSkills.claudeSessionCommands)
   refreshCommands = (id: string) => mcpSkills.refreshClaudeMcpSkills(this.sessions.get(id))
   manageMcp: NonNullable<StructuredAgentSessionAdapter['manageMcp']> = (record, operation) =>
     mcpSkills.manageClaudeMcpWithSkills(this.sessions, record.sessionId, operation)
