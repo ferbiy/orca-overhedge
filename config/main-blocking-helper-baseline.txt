@@ -1051,6 +1051,7 @@
 1 src/main/runtime/client/settings/runtime-client-settings.ts
 1 src/main/runtime/construction/deferred-external-conversations.ts # overhedge fork: one-shot startup slot installExternalInbox (a 1 s timer that reopens an existing inbox file)
 3 src/main/runtime/construction/desktop-workspace-services.ts
+1 src/main/runtime/construction/orca-runtime-agent-transitions.ts # overhedge fork: one-shot startup call deferredExternalConversations, charged for its installExternalInbox slot (reopens an existing inbox file)
 1 src/main/runtime/files/paths/orca-runtime-read-kitty-file.ts
 1 src/main/runtime/files/staged-file-saves.ts
 16 src/main/runtime/host-instance-identity.ts
