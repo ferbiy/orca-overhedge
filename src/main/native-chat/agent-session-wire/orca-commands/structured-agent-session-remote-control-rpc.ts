@@ -99,12 +99,12 @@ export async function answerRemoteControlRequest(
 export function remoteControlAccountLabel(
   router: {
     pointerPath: string
-    listAccounts(): readonly ClaudeManagedAccount[]
+    savedAccounts(): readonly ClaudeManagedAccount[]
     selectedProfile(): { accountId: string } | null
   },
   record: { sessionId: string; provider: string; acquiredAccount?: unknown }
 ): string | undefined {
-  const accounts = router.listAccounts()
+  const accounts = router.savedAccounts()
   if (accounts.length === 0) {
     return undefined
   }

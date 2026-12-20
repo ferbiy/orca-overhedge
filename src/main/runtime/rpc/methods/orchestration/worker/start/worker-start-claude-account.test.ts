@@ -1,3 +1,4 @@
+// @orca-isolated-worker: the structured session host and pin files are process-wide.
 // Overhedge: worker-start pins a new Claude worker (explicit --account, else its coordinator's
 // effective account) before its first process starts, for terminal and chat-UI workers.
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -26,7 +27,9 @@ import type { WorkerEffect } from './placement/worker-placement-topology'
 
 const state = vi.hoisted(
   (): {
-    router: { pointerPath: string; listAccounts: () => readonly ClaudeManagedAccount[] } | undefined
+    router:
+      | { pointerPath: string; savedAccounts: () => readonly ClaudeManagedAccount[] }
+      | undefined
     sessionCreates: { sessionId: string; pinned: string | null }[]
   } => ({ router: undefined, sessionCreates: [] })
 )
@@ -71,7 +74,7 @@ const TEAM = account('aaaa1111-team', 'team@example.com')
 const PERSONAL = account('bbbb2222-personal', 'me@example.com')
 
 function fixtureRouter(router: { pointerPath: string }) {
-  return { pointerPath: router.pointerPath, listAccounts: () => [TEAM, PERSONAL] }
+  return { pointerPath: router.pointerPath, savedAccounts: () => [TEAM, PERSONAL] }
 }
 
 let dir: string | undefined
@@ -371,7 +374,7 @@ describe('explicit worker-start --account validation', () => {
     expect(() =>
       resolveWorkerStartClaudeAccount({ account: TEAM.id }, owner, {
         pointerPath: '/nowhere/selected-host',
-        listAccounts: () => []
+        savedAccounts: () => []
       })
     ).toThrow(/no Orca-managed Claude accounts/)
   })

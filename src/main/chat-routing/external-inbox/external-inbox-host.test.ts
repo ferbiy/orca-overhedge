@@ -208,8 +208,11 @@ describe('external inbox on a real chat: busy, finished turns and restarts', () 
       attempt: 1
     })
     // What the record shows now is the chat's own verdict after its restart, as `orca agent wait`
-    // reads it; whatever it is, the batch is never sent again.
-    expect(['submitted', 'outcome_unknown:unattributed']).toContain((await t.states(receipt))[0])
+    // reads it (since 1.4.316 a send the restart cut reads as unsent: `removed`); whatever it is,
+    // the batch is never sent again.
+    expect(['submitted', 'outcome_unknown:unattributed', 'outcome_unknown:removed']).toContain(
+      (await t.states(receipt))[0]
+    )
     await t.deliver()
     expect(t.operationIds()).toEqual([operationId])
   })

@@ -29,7 +29,7 @@ function router(accounts: ClaudeManagedAccount[], selected: string | null = TEAM
   dir = mkdtempSync(join(tmpdir(), 'slash-choices-'))
   return {
     pointerPath: join(dir, 'claude-profiles', 'selected-host'),
-    listAccounts: () => accounts,
+    savedAccounts: () => accounts,
     selectedProfile: () => (selected ? { accountId: selected } : null)
   }
 }

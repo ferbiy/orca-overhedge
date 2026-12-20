@@ -140,7 +140,7 @@ export function runClaudeChatMigration(
   /** `restartTerminals`: the caller restarts terminal panes in place (plan rows say `auto`). */
   options: { terminalLines?: boolean; restartTerminals?: boolean } = {}
 ): ClaudeChatMigrationResult {
-  const accounts = deps.router.listAccounts()
+  const accounts = deps.router.savedAccounts()
   if (accounts.length === 0) {
     return { ok: false, lines: [NO_MANAGED_ACCOUNTS], moved: [] }
   }

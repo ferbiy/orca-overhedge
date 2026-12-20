@@ -27,7 +27,7 @@ import {
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
 import { isStructuredAttentionRead } from '../../../shared/agent-session/view/agent-session-attention'
 import { registerStructuredPromptSettleHandlers } from './structured-prompt-settle-ipc'
-import { provideDecisionSoundSelection } from '../../chat-routing/decision-sound-selection'
+import { isOwnerWorkPane } from '../../bots/team-share/work-person'
 
 const NOTIFICATION_PERMISSION_IPC_CHANNELS = [
   'notifications:openSystemSettings',
@@ -39,7 +39,6 @@ let stopRuntimeAttentionEvents: (() => void) | undefined
 let stopSettledPromptEvents: (() => void) | undefined
 
 export function registerNotificationHandlers(store: Store, runtime?: OrcaRuntimeService): void {
-  provideDecisionSoundSelection(() => import('./notification-sound-selection'))
   ipcMain.removeHandler('notifications:getDesktopAwayState')
   ipcMain.handle('notifications:getDesktopAwayState', () => readDesktopAwayState(powerMonitor))
 
@@ -290,6 +289,14 @@ export function registerNotificationHandlers(store: Store, runtime?: OrcaRuntime
   ipcMain.handle(
     'notifications:dispatch',
     async (event, args: NotificationDispatchRequest): Promise<NotificationDispatchResult> => {
+      if (
+        runtime &&
+        !args.executionHost &&
+        args.paneKey &&
+        !isOwnerWorkPane(runtime, args.paneKey, args.worktreeId)
+      ) {
+        return { delivered: false, reason: 'host-muted' }
+      }
       const deliveryService = await getDeliveryService()
       return deliveryService.dispatch(scopeNotificationRequestToOwner(event.sender, args, runtime))
     }

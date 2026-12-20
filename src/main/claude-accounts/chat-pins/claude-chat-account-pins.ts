@@ -150,7 +150,7 @@ export function resolveClaudeChatAccount(input: {
 
 /** The pinned account a chat launches under; null follows the global selection unchanged. */
 export function pinnedClaudeAccountForChat(
-  router: { pointerPath: string; listAccounts(): readonly ClaudeManagedAccount[] },
+  router: { pointerPath: string; savedAccounts(): readonly ClaudeManagedAccount[] },
   orcaSessionId: string | null | undefined
 ): { accountId: string; source: Exclude<ClaudeChatAccountSource, 'global'> } | null {
   if (!orcaSessionId) {
@@ -162,7 +162,7 @@ export function pinnedClaudeAccountForChat(
     return null
   }
   normalizeLegacyClaudeChatPins(pins)
-  const knownAccountIds = router.listAccounts().map((account) => account.id)
+  const knownAccountIds = router.savedAccounts().map((account) => account.id)
   const pinned = readClaudeChatPin(pins, orcaSessionId)
   // A stale own pin (removed account) still lets a coordinator's pin apply.
   const coordinatorPinned =
@@ -212,14 +212,14 @@ function inheritedCoordinatorPin(
 /** The account a terminal pane's Claude launches under: the pane's own pin, else its coordinator's
  *  (orchestration worker panes), else null for the global selection. */
 export function pinnedClaudeAccountForTerminal(
-  router: { pointerPath: string; listAccounts(): readonly ClaudeManagedAccount[] },
+  router: { pointerPath: string; savedAccounts(): readonly ClaudeManagedAccount[] },
   paneKey: string
 ): { accountId: string; source: Exclude<ClaudeChatAccountSource, 'global'> } | null {
   const pins = claudeChatAccountPinsFor(router)
   if (!pins.hasAny()) {
     return null
   }
-  const knownAccountIds = router.listAccounts().map((account) => account.id)
+  const knownAccountIds = router.savedAccounts().map((account) => account.id)
   const key = terminalChatPinKey(paneKey)
   const pinned = pins.get(key)
   const coordinatorPinned =

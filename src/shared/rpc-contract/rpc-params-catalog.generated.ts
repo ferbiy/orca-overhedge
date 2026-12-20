@@ -51,7 +51,8 @@ import {
 import {
   DesktopBrowserBridgeAttachParams,
   DesktopBrowserBridgeResultChunkParams,
-  DesktopBrowserBridgeResultParams
+  DesktopBrowserBridgeResultParams,
+  DesktopBrowserBridgeSetUnroutedStatusParams
 } from '../browser/client-hosting/desktop-browser-bridge-protocol'
 import { SendToChatParams } from '../chat-mentions/send-to-chat-contract'
 import {
@@ -126,6 +127,7 @@ import {
 } from './accounts/accounts-params'
 import { PrepareCodexForWslPaneParams } from './accounts/agent-hooks-params'
 import {
+  AntigravityAccountListParams,
   AntigravityAccountMutationParams,
   AntigravityAccountRenameParams,
   AntigravityAccountReorderParams,
@@ -171,6 +173,7 @@ import {
 import {
   ArtifactsDeleteParams,
   ListOptions,
+  MobileArtifactListParams,
   SourceRequest,
   WriteRequest
 } from './artifacts/artifacts-params'
@@ -382,6 +385,7 @@ import {
   ProfileImportSitesFromBrowser,
   ProfileListSourceSites,
   ProfileRefreshCookies,
+  ProfileSetDefault,
   Scroll,
   Select,
   SelectorPath,
@@ -442,6 +446,7 @@ import {
   PRBotAuthorOverrideUpdate,
   SettingsUpdate
 } from './client-ui/client-settings-params'
+import { UiMutateOrcaHookTrust } from './client-ui/client-ui-hook-trust-params'
 import { UiSetWorkspaceNotificationMuted } from './client-ui/client-ui-notification-mute-params'
 import { FeatureInteractionIdParam, UiUpdate } from './client-ui/client-ui-params'
 import { ClientWorkspaceViewParams } from './client-ui/client-workspace-view-params'
@@ -476,6 +481,7 @@ import {
 import {
   ConnectorAct,
   ConnectorLeaveThread,
+  ConnectorPostOwner,
   ConnectorReact,
   ConnectorReply,
   ConnectorSlackMirrorPost,
@@ -607,6 +613,7 @@ import {
 import {
   GitHubRepoIssueSource,
   RepoIssueCommandRead,
+  RepoLabelsParams,
   RepoSelector,
   RepoWithGitHubAccountExpectation,
   RepoWithHost,
@@ -818,7 +825,8 @@ import {
   FederationDispatchParams,
   FederationFleetSnapshotParams,
   FederationOutputReadParams,
-  FederationReadParams
+  FederationReadParams,
+  FederationReleaseParams
 } from './orchestration/orchestration-federation-control-params'
 import {
   FederationAckParams,
@@ -1178,7 +1186,10 @@ import {
 import { CancelUsageLimitContinueParams } from './structured-agent-session/usage-limit-continue-params'
 import { CreateAgentSessionParams, EnsureAgentSessionParams } from './terminal/agent-session-params'
 import { TerminalInferCodexQuestionSkip } from './terminal/terminal-codex-question-params'
-import { TerminalDaemonRestartSeveredParams } from './terminal/terminal-daemon-params'
+import {
+  AutomaticWorkResumeParams,
+  TerminalDaemonRestartSeveredParams
+} from './terminal/terminal-daemon-params'
 import {
   TerminalAgentId,
   TerminalFocus,
@@ -1262,6 +1273,10 @@ import {
   LayoutUnsubscribeParams
 } from './workspace-layout/workspace-layout-params'
 import {
+  WorkspaceSpaceAnalysisPageParams,
+  WorkspaceSpaceScanParams
+} from './workspace-space/workspace-space-params'
+import {
   FolderWorkspaceCreate,
   FolderWorkspaceDelete,
   FolderWorkspacePathStatus,
@@ -1340,7 +1355,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.antigravityChatSignInComplete': AntigravityChatSignInCompleteParams,
   'accounts.antigravityChatSignInStart': AntigravityChatSignInStartParams,
   'accounts.antigravityChatSignInSubscribe': null,
-  'accounts.antigravityList': AntigravityAccountTargetParams,
+  'accounts.antigravityList': AntigravityAccountListParams,
   'accounts.antigravityLoginSubscribe': null,
   'accounts.antigravityLoginUnsubscribe': AntigravityLoginUnsubscribeParams,
   'accounts.antigravityMoveUnheldTerminals': AntigravityUnheldTerminalsParams,
@@ -1416,6 +1431,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentCliUpdate.subscribe': null,
   'agentHooks.getClaudeSideloadPolicy': null,
   'agentHooks.prepareCodexForWslPane': PrepareCodexForWslPaneParams,
+  'agentHooks.status': null,
   'agentSession.accountUsage': OptionsParams,
   'agentSession.acknowledgeAttention': AcknowledgeAttentionParams,
   'agentSession.agents': AgentsParams,
@@ -1513,6 +1529,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'artifacts.delete': ArtifactsDeleteParams,
   'artifacts.getPublishedLink': SourceRequest,
   'artifacts.list': ListOptions,
+  'artifacts.mobileAvailability': null,
+  'artifacts.mobileList': MobileArtifactListParams,
   'artifacts.publish': WriteRequest,
   'artifacts.share': WriteRequest,
   'artifacts.unshare': SourceRequest,
@@ -1809,6 +1827,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'browser.profileList': null,
   'browser.profileListSourceSites': ProfileListSourceSites,
   'browser.profileRefreshCookies': ProfileRefreshCookies,
+  'browser.profileSetDefault': ProfileSetDefault,
   'browser.readImage': ReadImage,
   'browser.readPrintPdf': ReadPrintPdf,
   'browser.releaseDownloadCopy': ReleaseDownloadCopy,
@@ -1881,6 +1900,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'computer.typeText': TypeText,
   'connector.act': ConnectorAct,
   'connector.leaveThread': ConnectorLeaveThread,
+  'connector.postOwner': ConnectorPostOwner,
   'connector.react': ConnectorReact,
   'connector.reply': ConnectorReply,
   'connector.slackMirror.post': ConnectorSlackMirrorPost,
@@ -1895,6 +1915,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'desktopBrowserBridge.fileRead': DesktopBrowserBridgeFileReadParams,
   'desktopBrowserBridge.result': DesktopBrowserBridgeResultParams,
   'desktopBrowserBridge.resultChunk': DesktopBrowserBridgeResultChunkParams,
+  'desktopBrowserBridge.setUnroutedStatus': DesktopBrowserBridgeSetUnroutedStatusParams,
   'diagnostics.memory': DiagnosticsMemoryParams,
   'emulator.attach': AttachParamsOfEmulatorParams,
   'emulator.availability': EmulatorAvailabilityParams,
@@ -2045,7 +2066,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'github.listAssignableUsers': RepoWithGitHubAccountExpectation,
   'github.listBindableAccounts': BindableAccounts,
   'github.listIssues': IssuesList,
-  'github.listLabels': RepoWithGitHubAccountExpectation,
+  'github.listLabels': RepoLabelsParams,
   'github.listWorkItems': WorkItemsList,
   'github.markPRDraft': MarkPrDraft,
   'github.markPRReadyForReview': MarkPrReadyForReview,
@@ -2249,6 +2270,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'linear.testConnection': WorkspaceSelection,
   'linear.updateIssue': IssueUpdateOfLinearParams,
   'linkPreview.get': LinkPreviewGetParams,
+  'linkPreview.image': LinkPreviewGetParams,
   'managedRuntime.cancel': ManagedRuntimeCancelParams,
   'managedRuntime.install': ManagedRuntimeAgentParams,
   'managedRuntime.remove': ManagedRuntimeAgentParams,
@@ -2338,7 +2360,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.federationPull': FederationPullParams,
   'orchestration.federationRead': FederationReadParams,
   'orchestration.federationReadOutput': FederationOutputReadParams,
-  'orchestration.federationRelease': FederationDispatchParams,
+  'orchestration.federationRelease': FederationReleaseParams,
   'orchestration.federationRetain': FederationDispatchParams,
   'orchestration.federationShow': FederationDispatchParams,
   'orchestration.federationStop': FederationDispatchParams,
@@ -2497,7 +2519,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'repo.show': RepoWithHost,
   'repo.sparsePresets': RepoSelector,
   'repo.update': RepoUpdate,
-  'runtime.automaticWork.resume': null,
+  'runtime.automaticWork.resume': AutomaticWorkResumeParams,
   'runtime.automaticWork.status': null,
   'runtime.clientCapabilities.update': ClientCapabilitiesUpdate,
   'runtime.clientEvents.claimLegacyJournalRetirement': ClaimLegacyJournalRetirementParams,
@@ -2641,6 +2663,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'ui.getJiraQuickFilters': null,
   'ui.getJiraSavedFilters': null,
   'ui.mutateJiraSavedFilters': JiraSavedFilterMutationParam,
+  'ui.mutateOrcaHookTrust': UiMutateOrcaHookTrust,
   'ui.recordFeatureInteraction': FeatureInteractionIdParam,
   'ui.set': UiUpdate,
   'ui.setCollapsed': SetCollapsedParams,
@@ -2688,6 +2711,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'workspacePorts.probePage': WorkspacePortProbePageParams,
   'workspacePorts.scan': WorkspacePortScanParams,
   'workspacePorts.scanHost': WorkspacePortScanHostParams,
+  'workspaceSpace.analyze': WorkspaceSpaceScanParams,
+  'workspaceSpace.analyzeStream': WorkspaceSpaceScanParams,
+  'workspaceSpace.cancel': WorkspaceSpaceScanParams,
+  'workspaceSpace.getAnalysisPage': WorkspaceSpaceAnalysisPageParams,
+  'workspaceSpace.getCachedAnalysis': null,
   'worktree.activate': WorktreeActivate,
   'worktree.adoptProvisionedRoot': WorktreeAdoptProvisionedRoot,
   'worktree.archive': WorktreeArchive,

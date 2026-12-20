@@ -42,7 +42,7 @@ function router() {
   dir = mkdtempSync(join(tmpdir(), 'launch-account-'))
   return {
     pointerPath: join(dir, 'claude-profiles', 'selected-host'),
-    listAccounts: () => [TEAM, PERSONAL]
+    savedAccounts: () => [TEAM, PERSONAL]
   }
 }
 
@@ -167,7 +167,7 @@ describe('agent.launch claudeAccount', () => {
   it('refuses an ambiguous account', () => {
     const r = {
       ...router(),
-      listAccounts: () => [TEAM, { ...PERSONAL, email: TEAM.email }]
+      savedAccounts: () => [TEAM, { ...PERSONAL, email: TEAM.email }]
     }
     expect(() =>
       reserveAgentLaunchClaudeAccount(launch({ claudeAccount: TEAM.email }), owner, r)

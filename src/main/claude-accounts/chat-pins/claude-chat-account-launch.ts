@@ -17,7 +17,7 @@ import { getClaudeProfileRouter } from '../profiles/routing/claude-profile-insta
 
 export type ClaudeLaunchAccountRouter = {
   pointerPath: string
-  listAccounts(): readonly ClaudeManagedAccount[]
+  savedAccounts(): readonly ClaudeManagedAccount[]
 }
 
 /** The keys a new chat is pinned under: `terminal:<paneKey>` and its Orca session id. */
@@ -31,7 +31,7 @@ export function resolveClaudeLaunchAccount(
   router: ClaudeLaunchAccountRouter | null | undefined,
   query: string
 ): { ok: true; account: ClaudeManagedAccount } | { ok: false; message: string } {
-  const accounts = router?.listAccounts() ?? []
+  const accounts = router?.savedAccounts() ?? []
   if (!router || accounts.length === 0) {
     return {
       ok: false,

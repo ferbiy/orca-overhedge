@@ -31,6 +31,7 @@ export function useNativeChatComposerCommandPicker(
     | 'onPickerOpened'
     | 'onPickerDemand'
     | 'skillsChecking'
+    | 'persistSkillOrigin'
     | 'launchWorktreeId'
     | 'mentionNameMatches'
     | keyof ResumeArgs['editor']
@@ -102,6 +103,7 @@ export function useNativeChatComposerCommandPicker(
     mentionNameMatches: useNativeChatMentionNameMatches(room),
     onPickerDemand,
     onPickerOpened: onPickerDemand ? undefined : structuredTransport?.refreshCommands,
+    persistSkillOrigin: mode !== 'edit',
     skillsChecking: pickedAgent
       ? pickedMenu.checking
       : structuredTransport?.commandsChecking === true

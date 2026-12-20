@@ -43,7 +43,7 @@ function routerFixture(selected: string | null = TEAM.id) {
   dir = mkdtempSync(join(tmpdir(), 'term-restart-'))
   return {
     pointerPath: join(dir, 'claude-profiles', 'selected-host'),
-    listAccounts: () => [TEAM, PERSONAL],
+    savedAccounts: () => [TEAM, PERSONAL],
     selectedProfile: () => (selected ? { accountId: selected } : null),
     coveredBySystemDefault: () => false,
     accountHome: (id: string) => `/profiles/${id}/home`,

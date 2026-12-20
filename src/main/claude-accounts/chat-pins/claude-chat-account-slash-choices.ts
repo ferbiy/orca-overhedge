@@ -6,7 +6,7 @@ import { claudeAccountLabel, pinnedClaudeAccountForChat } from './claude-chat-ac
 
 export type ClaudeAccountChoiceRouter = {
   pointerPath: string
-  listAccounts(): readonly ClaudeManagedAccount[]
+  savedAccounts(): readonly ClaudeManagedAccount[]
   selectedProfile(): { accountId: string } | null
 }
 
@@ -32,7 +32,7 @@ export function claudeChatAccountChoices(
   router: ClaudeAccountChoiceRouter,
   sessionId: string
 ): OrcaSlashArgumentChoice[] {
-  const accounts = router.listAccounts()
+  const accounts = router.savedAccounts()
   if (accounts.length === 0) {
     return []
   }

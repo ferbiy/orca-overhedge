@@ -43,6 +43,7 @@ import {
 } from './open-chat-mentions/use-open-chat-mentions'
 import { rankAgentAndOpenChatMentions } from './open-chat-mentions/open-chat-mention-rows'
 import { NO_AGENT_MENTIONS } from './open-chat-mentions/open-chat-agent-mentions'
+import { openChatsOnlyRoomContext } from './open-chat-mentions/open-chat-room-context'
 
 const memberOf = (room: NativeChatComposerRoom | undefined, value: string) =>
   room?.mentions.find((mention) => nativeChatMentionValue(mention) === value)
@@ -50,7 +51,6 @@ const memberOf = (room: NativeChatComposerRoom | undefined, value: string) =>
 const NO_MATCHES: NativeChatMentionFiles = { files: [], loading: false, failed: false }
 const NO_NOTICES: readonly NativeChatComposerNotice[] = []
 const NO_VALUES: readonly string[] = []
-const NO_MEMBERS: NativeChatComposerRoom['mentions'] = []
 
 /** While a pickable member's name matches, an `@` query may hold spaces (`@eng n`). */
 export function useNativeChatMentionNameMatches(
@@ -191,11 +191,22 @@ export function useNativeChatComposerMentions(
   )
 
   const chosen = useBotChatPillChecks(draft, chatPicker)
+  // Keep the toolbar stable while the audience label stays the same.
+  const replies = room?.replies
+  const label = useMemo(() => replies?.label(draft), [replies, draft])
+  const replyControl = useMemo(
+    () => (label === undefined ? null : replies?.render(label)),
+    [replies, label]
+  )
+  const chats = useMemo(
+    () => (drillPicker ? { picker: drillPicker, drill } : undefined),
+    [drillPicker, drill]
+  )
   const roomContext = useMemo<ContextType<typeof NativeChatRoomContext>>(
     () =>
       room
         ? {
-            replies: room.replies?.(draft) ?? null,
+            replies: replyControl,
             mentions: room.mentions,
             withFiles: room.withFiles === true,
             unavailable:
@@ -205,18 +216,10 @@ export function useNativeChatComposerMentions(
             recentCount: ranked?.recentCount ?? 0,
             query: query ?? '',
             agents: openChats.mentions,
-            ...(drillPicker ? { chats: { picker: drillPicker, drill } } : {})
+            ...(chats ? { chats } : {})
           }
-        : openChats.mentions.length > 0
-          ? {
-              replies: null,
-              mentions: NO_MEMBERS,
-              withFiles: true,
-              unavailable: NO_VALUES,
-              agents: openChats.mentions
-            }
-          : null,
-    [room, draft, ranked, query, drillPicker, drill, openChats]
+        : openChatsOnlyRoomContext(openChats.mentions),
+    [room, replyControl, ranked, query, chats, openChats]
   )
 
   const handleKey = useCallback(

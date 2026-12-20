@@ -52,7 +52,7 @@ function routerFixture(selected: string | null = TEAM.id) {
   dir = mkdtempSync(join(tmpdir(), 'pins-'))
   return {
     pointerPath: join(dir, 'claude-profiles', 'selected-host'),
-    listAccounts: () => [TEAM, PERSONAL],
+    savedAccounts: () => [TEAM, PERSONAL],
     selectedProfile: () => (selected ? { accountId: selected } : null),
     coveredBySystemDefault: () => false,
     accountHome: (id: string) => `/profiles/${id}/home`,
@@ -252,7 +252,7 @@ describe('slash parsing', () => {
     expect(claudeChatAccountPinsFor(router).all()).toEqual({})
   })
   it('explains instead of acting when the host has no managed accounts', () => {
-    const router = { ...routerFixture(), listAccounts: () => [] }
+    const router = { ...routerFixture(), savedAccounts: () => [] }
     const result = runClaudeChatMigration(
       { router, records: () => [], orchestrationDb: () => null },
       { to: 'x', chatIds: ['chat'] }

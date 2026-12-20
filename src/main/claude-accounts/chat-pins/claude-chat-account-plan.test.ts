@@ -212,7 +212,7 @@ describe('runClaudeChatMigration plan', () => {
     const me = account('bbbb2222-personal', 'me@example.com')
     const router = {
       pointerPath: join(dir, 'claude-profiles', 'selected-host'),
-      listAccounts: () => [team, me],
+      savedAccounts: () => [team, me],
       selectedProfile: () => ({ accountId: team.id }),
       coveredBySystemDefault: () => false,
       accountHome: (id: string) => `/profiles/${id}/home`,

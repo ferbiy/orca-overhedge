@@ -1,5 +1,5 @@
 // Overhedge: one external inbox per host process. Runtime construction calls installExternalInbox
-// (a one-line slot); it reopens an existing inbox file right after start, so input accepted before
+// (a slot in deferred-external-conversations.ts); it reopens an existing inbox file right after start, so input accepted before
 // a restart is delivered without waiting for the helper to call again. See OVERHEDGE.md,
 // "External inbox".
 import { existsSync } from 'node:fs'
@@ -13,7 +13,7 @@ import {
 } from './external-inbox-host-port'
 import { ExternalInboxService } from './external-inbox-service'
 
-type InboxRuntime = { ensureStructuredAgentSessionHost(): Promise<void> }
+type InboxRuntime = { ensureStructuredAgentSessionHost?: () => Promise<unknown> }
 
 let service: ExternalInboxService | null = null
 let runtime: InboxRuntime | null = null
@@ -39,7 +39,12 @@ export function getExternalInboxService(options: { create: boolean }): ExternalI
   if (!path || (!options.create && !existsSync(path))) {
     return null
   }
-  const ensure = runtime ? () => runtime!.ensureStructuredAgentSessionHost() : undefined
+  const owner = runtime
+  const ensure = owner?.ensureStructuredAgentSessionHost
+    ? async (): Promise<void> => {
+        await owner.ensureStructuredAgentSessionHost?.()
+      }
+    : undefined
   service = new ExternalInboxService(
     path,
     createExternalInboxHostPort(defaultExternalInboxHostSource(ensure)),
