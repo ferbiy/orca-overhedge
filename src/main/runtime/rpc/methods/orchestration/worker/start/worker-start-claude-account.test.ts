@@ -1,3 +1,4 @@
+// @orca-isolated-worker: the structured session host and pin files are process-wide.
 // Overhedge: worker-start pins a new Claude worker (explicit --account, else its coordinator's
 // effective account) before its first process starts, for terminal and chat-UI workers.
 import { mkdtempSync, rmSync } from 'node:fs'

@@ -56,7 +56,6 @@ so ours is gone and the pin, slash-choice, view, launch, Remote Control and usag
 upstream's member. `claude-chat-account-router-members.ts` keeps only `prepareLaunchForAccount`.
 
 Found by the checks (one fix round, no behavior change):
-
 - Seven upstream files went over the 300-code-line cap with our lines, so ours moved out:
   the external inbox slot into `deferred-external-conversations.ts` (called at the same moment with
   the same runtime; upstream's `orca-runtime-agent-transitions.ts` is at exactly 300); the Remote
@@ -82,12 +81,15 @@ Found by the checks (one fix round, no behavior change):
   rather than `submitted`.
 
 Account code (watch items for the account-switching work, decisions/account-switching/plan.md):
-
 - 313 moves each terminal pane only at its own usage limit (#69135) and records each pane's
   account (#69059, `terminal-pane-account-registry.ts`). A pinned Claude terminal that hits its
   limit with automatic switching on is restarted by upstream with `useSelectedAccount`; our
   spawn-preflight pin re-applies the pinned account, so it resumes on its pin, while upstream's
-  registry notes the target account for that pane (read in the code, not reproduced).
+  registry would note the target account for that pane (found in review; 316 persists that
+  registry, so later limits would cool down the target). Fixed in the port:
+  `automatic-pane-move.ts` records `claudeRestartLaunchAccount` (`chat-pins/
+  claude-terminal-restart-account.ts`): the pane's pin when pinned, else the target. The pane
+  still restarts on its pin at each limit; moving pinned chats on a limit is the next build's work.
   `keptOldAccount` (which would stop the move) is Codex-only.
 - 312 adds `/usage` in Claude and Antigravity chats (#69871, the chat's account and quota) and the
   phone's in-chat account drawer (#69188), which selects host-wide (`accounts.selectClaude`).

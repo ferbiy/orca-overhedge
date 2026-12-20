@@ -9,6 +9,7 @@ import type {
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import type { OrcaRuntimeWithRestartAgentPaneInPlace } from './restart-agent-pane-in-place'
 import { AutomaticPaneHolderStore } from './automatic-pane-holders'
+import { claudeRestartLaunchAccount } from '../../../claude-accounts/chat-pins/claude-terminal-restart-account'
 
 export type AutomaticPaneMoveDeps = {
   isSwitchingEnabled: () => boolean
@@ -160,7 +161,11 @@ export class AutomaticPaneMover {
       if (!result.ok || result.keptOldAccount) {
         return { moved: false, reason: result.ok ? 'kept_old_account' : result.reason }
       }
-      const launchAccount = sameAccount() ? target : undefined
+      const launchAccount = claudeRestartLaunchAccount(
+        provider,
+        pane.paneKey,
+        sameAccount() ? target : undefined
+      )
       if (launchAccount !== undefined || provider === 'claude') {
         terminal.noteRestarted?.(result.ptyId, launchAccount, {
           previousPtyId: pane.pty.ptyId,
