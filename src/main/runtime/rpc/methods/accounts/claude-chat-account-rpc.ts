@@ -121,7 +121,7 @@ function runAccountCommand(
     return ORCA_ACCOUNT_USAGE
   }
   const deps = depsFor(ctx, host)
-  const accounts = deps?.router.listAccounts() ?? []
+  const accounts = deps?.router.savedAccounts() ?? []
   const record = host.deps.store.getRecord(sessionId)
   if (!deps || accounts.length === 0 || !record) {
     return NO_MANAGED_ACCOUNTS

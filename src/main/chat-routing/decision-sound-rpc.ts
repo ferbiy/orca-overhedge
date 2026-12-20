@@ -7,7 +7,6 @@ import { extname } from 'node:path'
 import { defineMethod } from '../runtime/rpc/core'
 import type { NotificationSettings } from '../../shared/notifications/notification-settings-types'
 import { loadDecisionSoundSelection, type DecisionSoundSelection } from './decision-sound-selection'
-import { isOrcaSilencedByFocus } from '../notifications/notification-focus-state'
 import {
   OVERHEDGE_DECISION_SOUND_METHOD,
   OverhedgeDecisionSoundParams,
@@ -46,10 +45,11 @@ export async function readDecisionSound(
   if (!settings) {
     return { ok: false, reason: 'missing-path' }
   }
-  if (options.force !== true && (await (options.focusActive ?? isOrcaSilencedByFocus)())) {
+  const selection = options.selection ?? (await loadDecisionSoundSelection())
+  const focusActive = options.focusActive ?? selection?.isOrcaSilencedByFocus
+  if (options.force !== true && focusActive && (await focusActive())) {
     return { ok: false, reason: 'focus-active' }
   }
-  const selection = options.selection ?? (await loadDecisionSoundSelection())
   if (!selection) {
     return { ok: false, reason: 'missing-path' }
   }

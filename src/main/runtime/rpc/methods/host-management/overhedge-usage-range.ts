@@ -19,7 +19,7 @@ import { join } from 'node:path'
 function claudeAccountDirectory() {
   const router = getClaudeProfileRouter()
   return {
-    accounts: router?.listAccounts() ?? [],
+    accounts: router?.savedAccounts() ?? [],
     accountHome: (accountId: string): string | null => {
       try {
         return router?.accountHome(accountId) ?? null

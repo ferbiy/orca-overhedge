@@ -2,6 +2,7 @@ import type { installExternalConversations } from '../../external-conversations/
 import { markThreadSeen } from '../../external-conversations/external-conversation-link-writes'
 import { ownsHostReadMarks } from '../../bots/team-share/teammate-rules'
 import { whenBotSubsystemsLoaded } from './bot-subsystems-slot'
+import { installExternalInbox } from '../../chat-routing/external-inbox/external-inbox-install'
 
 type Install = typeof installExternalConversations
 type InstalledExternalConversations = ReturnType<Install>
@@ -11,6 +12,8 @@ export function deferredExternalConversations(
   ...args: Parameters<Install>
 ): InstalledExternalConversations {
   const [store, runtime] = args
+  // Overhedge: reopens the external inbox's pending deliveries after a restart (OVERHEDGE.md).
+  installExternalInbox(runtime)
   let installed: InstalledExternalConversations | null = null
   // A caller asked for the seam before it loaded: it is built on load, as that call would have.
   let wanted = false

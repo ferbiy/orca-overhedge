@@ -1,7 +1,6 @@
 // Overhedge: the profile router's per-chat-pin member. Upstream's ClaudeProfileRouter sits at its
 // 300-line cap (since 1.4.287), so it is declared here by interface merging and set on its
-// prototype. runtime-auth-service.ts, which builds the router, loads this module first. The saved
-// account list is upstream's `savedAccounts()` (1.4.316 replaced our `listAccounts`).
+// prototype. runtime-auth-service.ts, which builds the router, loads this module first.
 import { ClaudeProfileRouter } from '../profiles/routing/claude-profile-router'
 import { prepareClaudeProfileForLaunch } from '../profiles/routing/claude-profile-launch-preparation'
 

@@ -57,7 +57,7 @@ function install(records: { sessionId: string; provider: string }[]): void {
   dir = mkdtempSync(join(tmpdir(), 'chat-account-rpc-'))
   state.router = {
     pointerPath: join(dir, 'claude-profiles', 'selected-host'),
-    listAccounts: () => [TEAM],
+    savedAccounts: () => [TEAM],
     selectedProfile: () => ({ accountId: TEAM.id }),
     coveredBySystemDefault: () => false,
     accountHome: (id: string) => `/profiles/${id}/home`,

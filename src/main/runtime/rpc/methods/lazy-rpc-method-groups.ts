@@ -9,6 +9,7 @@ import { loadOrchestrationDbClass } from '../../orchestration/db/orchestration-d
 import { LAZY_BROWSER_RPC_METHOD_GROUPS } from './lazy-browser-rpc-method-groups'
 import { LAZY_HOST_RPC_METHOD_GROUPS } from './lazy-host-rpc-method-groups'
 import { LAZY_INTEGRATION_RPC_METHOD_GROUPS } from './lazy-integration-rpc-method-groups'
+import { OVERHEDGE_LAZY_RPC_METHOD_GROUPS } from './lazy-overhedge-rpc-method-groups'
 
 export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   ...LAZY_INTEGRATION_RPC_METHOD_GROUPS,
@@ -134,22 +135,7 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     ['usage.'],
     async () => (await import('./host-management/usage-analytics')).USAGE_ANALYTICS_METHODS
   ),
-  group(
-    ['overhedge.usage.'],
-    async () => (await import('./host-management/overhedge-usage-range')).OVERHEDGE_USAGE_METHODS
-  ),
-  // Overhedge: the decision alerts' sound, read from this computer's own Orca (OVERHEDGE.md).
-  group(
-    [],
-    async () => (await import('../../../chat-routing/decision-sound-rpc')).DECISION_SOUND_METHODS,
-    { exactNames: ['overhedge.decisionSound'] }
-  ),
-  // Overhedge: this computer's team servers (OVERHEDGE.md "Team orchestrators").
-  group(
-    ['overhedge.team.'],
-    async () =>
-      (await import('../../../overhedge-team/team-client-methods')).OVERHEDGE_TEAM_CLIENT_METHODS
-  ),
+  ...OVERHEDGE_LAZY_RPC_METHOD_GROUPS,
   group(['pairedServerAsks.'], async () => {
     const [{ PAIRED_SERVER_ASKS_METHODS }] = await Promise.all([
       import('./paired-server-asks/paired-server-asks-methods'),

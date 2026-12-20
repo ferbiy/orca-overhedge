@@ -43,6 +43,7 @@ import {
 } from './open-chat-mentions/use-open-chat-mentions'
 import { rankAgentAndOpenChatMentions } from './open-chat-mentions/open-chat-mention-rows'
 import { NO_AGENT_MENTIONS } from './open-chat-mentions/open-chat-agent-mentions'
+import { openChatsOnlyRoomContext } from './open-chat-mentions/open-chat-room-context'
 
 const memberOf = (room: NativeChatComposerRoom | undefined, value: string) =>
   room?.mentions.find((mention) => nativeChatMentionValue(mention) === value)
@@ -50,7 +51,6 @@ const memberOf = (room: NativeChatComposerRoom | undefined, value: string) =>
 const NO_MATCHES: NativeChatMentionFiles = { files: [], loading: false, failed: false }
 const NO_NOTICES: readonly NativeChatComposerNotice[] = []
 const NO_VALUES: readonly string[] = []
-const NO_MEMBERS: NativeChatComposerRoom['mentions'] = []
 
 /** While a pickable member's name matches, an `@` query may hold spaces (`@eng n`). */
 export function useNativeChatMentionNameMatches(
@@ -218,15 +218,7 @@ export function useNativeChatComposerMentions(
             agents: openChats.mentions,
             ...(chats ? { chats } : {})
           }
-        : openChats.mentions.length > 0
-          ? {
-              replies: null,
-              mentions: NO_MEMBERS,
-              withFiles: true,
-              unavailable: NO_VALUES,
-              agents: openChats.mentions
-            }
-          : null,
+        : openChatsOnlyRoomContext(openChats.mentions),
     [room, replyControl, ranked, query, chats, openChats]
   )
 

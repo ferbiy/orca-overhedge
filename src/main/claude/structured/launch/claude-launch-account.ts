@@ -41,20 +41,30 @@ function launchHomeParts(
       }
 }
 
+type ClaudePinRouter = Pick<
+  ClaudeProfileRouter,
+  | 'prepareLaunchForAccount'
+  | 'pointerPath'
+  | 'savedAccounts'
+  | 'coveredBySystemDefault'
+  | 'accountHome'
+>
+type ClaudeLaunchRouter = Pick<ClaudeProfileRouter, 'prepareLaunch' | 'systemDefaultHome'> &
+  Partial<ClaudePinRouter>
+
+function hasPinMembers(router: ClaudeLaunchRouter): router is ClaudeLaunchRouter & ClaudePinRouter {
+  return (
+    typeof router.prepareLaunchForAccount === 'function' &&
+    typeof router.pointerPath === 'string' &&
+    typeof router.savedAccounts === 'function' &&
+    typeof router.coveredBySystemDefault === 'function' &&
+    typeof router.accountHome === 'function'
+  )
+}
+
 /** The account a launch runs under is the current selection; the receipt records what it used. */
 export async function prepareClaudeLaunchAccount(
-  router:
-    | Pick<
-        ClaudeProfileRouter,
-        | 'prepareLaunch'
-        | 'prepareLaunchForAccount'
-        | 'systemDefaultHome'
-        | 'pointerPath'
-        | 'savedAccounts'
-        | 'coveredBySystemDefault'
-        | 'accountHome'
-      >
-    | undefined,
+  router: ClaudeLaunchRouter | undefined,
   env: Record<string, string>,
   launchHome: ClaudeLaunchHome,
   followDesktopSelection = false,
@@ -65,12 +75,14 @@ export async function prepareClaudeLaunchAccount(
     const home = followDesktopSelection ? defaultClaudeConfigDir(env) : recordHome
     return { route: 'system', home, configDir: env.CLAUDE_CONFIG_DIR ?? null }
   }
-  const pin = pinnedClaudeAccountForChat(router, orcaSessionId)
-  const preparation = pin
-    ? await router
-        .prepareLaunchForAccount(pin.accountId)
-        .then(() => claudeAccountPreparation(router, pin.accountId))
-    : await router.prepareLaunch()
+  const pinRouter = hasPinMembers(router) ? router : null
+  const pin = pinRouter && pinnedClaudeAccountForChat(pinRouter, orcaSessionId)
+  const preparation =
+    pinRouter && pin
+      ? await pinRouter
+          .prepareLaunchForAccount(pin.accountId)
+          .then(() => claudeAccountPreparation(pinRouter, pin.accountId))
+      : await router.prepareLaunch()
   // A pin names its account's own folder (the System default login's for a covered account);
   // resolving the home again would read the global selection and launch under that instead.
   const home = pin

@@ -47,7 +47,7 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
     const terminalFlag = getPresentStringFlag(flags, 'terminal')
     const model = getOptionalStringFlag(flags, 'model')
     const effort = getOptionalStringFlag(flags, 'effort')
-    const account = readWorkerClaudeAccount(flags, terminal)
+    const account = readWorkerClaudeAccount(flags, terminalFlag)
     if (account) {
       const status = await client.call<RuntimeStatus>('status.get')
       assertClaudeAccountSupported(account, status.result.capabilities)

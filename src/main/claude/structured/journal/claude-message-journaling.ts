@@ -49,7 +49,7 @@ import { journalClaudeCompaction } from './claude-journal-compactions'
 import type { ClaudeMcpAppCapture } from '../mcp-apps/claude-mcp-apps'
 import { writeMcpAppRow } from '../../../native-chat/mcp-apps/mcp-app-row-write'
 import { writeClaudeUnseenToolResult } from './claude-unseen-tool-result'
-import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import { journalRemoteControlUserBubble } from './claude-remote-control-user-bubble'
 
 export type ClaudeMessageJournalContext = {
   sink: StructuredAgentSessionEventSink
@@ -285,17 +285,10 @@ export function journalClaudeMessage(
   changed =
     appendUnmodeledContent(ctx.providerFallback, outputEnvelope, message, openOutputTurn, stamp) ||
     changed
-  const remoteBody =
-    remoteControlUser && envelope.role === 'user' ? claudeMessageBody(envelope) : null
-  if (remoteBody) {
-    // Written before its turn opens, like an Orca send's bubble, which the turn then anchors to.
-    ctx.sink.appendItem(identity, remoteBody, {
-      turnScope: AGENT_JOURNAL_THREAD_SCOPE,
-      observedAt,
-      lifecycle: true
-    })
-    changed = true
-  }
+  changed =
+    (remoteControlUser &&
+      journalRemoteControlUserBubble(ctx.sink, identity, envelope, observedAt)) ||
+    changed
   const sendEchoTurn = claudeTurnOpenedBySendEcho({
     envelope,
     frame: message,

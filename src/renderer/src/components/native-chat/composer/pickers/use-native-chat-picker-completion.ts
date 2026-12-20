@@ -7,6 +7,7 @@ import {
   isNativeChatCommandPosition,
   isNativeChatPickedSkillDraft
 } from '../../../../../../shared/native-chat/input/commands/native-chat-side-chat-command'
+import {
   applyOrcaSlashArgument,
   isOrcaSlashArgumentItem
 } from '../../../../../../shared/native-chat/input/composer/orca-command-arguments'
