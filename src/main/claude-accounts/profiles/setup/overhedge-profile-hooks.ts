@@ -50,6 +50,18 @@ function hookTable(settings: unknown): Record<string, unknown[]> {
   )
 }
 
+/** The hook entries a tool (not Orca) put in a profile's settings, per event, with their digests.
+ *  The account switch gate compares these between two profiles. */
+export function nonOrcaHookEntries(
+  settings: unknown
+): { event: string; digest: string; entry: unknown }[] {
+  return Object.entries(hookTable(settings)).flatMap(([event, entries]) =>
+    entries
+      .filter((entry) => !isOrcaManagedEntry(entry))
+      .map((entry) => ({ event, digest: digest(entry), entry }))
+  )
+}
+
 function entryDigests(settings: unknown): EntryDigests {
   return Object.fromEntries(
     Object.entries(hookTable(settings)).map(([event, entries]) => [event, entries.map(digest)])

@@ -1,13 +1,10 @@
 // Overhedge: wires the Claude per-chat account commands into the runtime RPC surface.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
-import { getClaudeProfileRouter } from '../../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import {
   describeChatAccount,
   NO_MANAGED_ACCOUNTS,
-  orchestrationDbOf,
-  runClaudeChatMigration,
-  type ClaudeChatAccountDeps
+  runClaudeChatMigration
 } from '../../../../claude-accounts/chat-pins/claude-chat-account-commands'
 import {
   ORCA_ACCOUNT_USAGE,
@@ -25,72 +22,16 @@ import { refuseUnclassified } from '../../../../../shared/agent-session/failures
 import { defineMethod, type RpcContext } from '../../core'
 import type { OrcadFeature } from '../../startup/orcad-readiness'
 import { runClaudeChatMigrationWithRestarts } from '../../../../claude-accounts/terminal-restart/claude-terminal-migration'
-import { agentStatusRows, terminalRestartPort } from './claude-terminal-restart-port'
+import { terminalRestartPort } from './claude-terminal-restart-port'
+import { claudeChatDirectory, depsFor } from './claude-chat-account-deps'
+import { CLAUDE_ACCOUNT_RULE_METHODS } from './claude-account-rules-rpc'
 import { denyRpcMethodForCaller, OWNER_RPC_CALLER_SCOPE } from '../../callers/rpc-caller-scope'
 import { claudeChatAccountsView } from '../../../../claude-accounts/chat-pins/claude-chat-account-view'
 import { ClaudeChatAccountsParams } from '../../../../../shared/rpc-contract/claude-chat-accounts-params'
 import type { ClaudeChatAccountsResult } from '../../../../../shared/claude-accounts/claude-chat-accounts-view'
-import { buildClaudeChatDirectory } from '../../../../claude-accounts/chat-pins/claude-chat-directory'
-import type { ClaudeChatDirectory } from '../../../../claude-accounts/chat-pins/claude-chat-account-plan'
+import { gateClaudeChatMigration } from '../../../../claude-accounts/account-rules/account-switch-manual-gate'
 
 const MIGRATE_METHOD = 'accounts.migrateClaudeChats'
-
-function orchestrationDb(ctx: RpcContext) {
-  try {
-    return orchestrationDbOf(ctx.runtime.getOrchestrationDb())
-  } catch {
-    return null
-  }
-}
-
-/** Claude terminal panes the agent-status hooks currently know about. */
-function claudeTerminalChats(ctx: RpcContext) {
-  return agentStatusRows(ctx)
-    .filter((row) => row.agentType === 'claude' && row.paneKey)
-    .map((row) => {
-      const id = row.providerSession?.id
-      return { paneKey: row.paneKey, claudeSessionId: typeof id === 'string' ? id : null }
-    })
-}
-
-function depsFor(ctx: RpcContext, host: StructuredAgentSessionHost): ClaudeChatAccountDeps | null {
-  const router = getClaudeProfileRouter()
-  if (!router) {
-    return null
-  }
-  return {
-    router,
-    records: () => host.deps.store.listRecords(),
-    terminals: () => claudeTerminalChats(ctx),
-    orchestrationDb: () => orchestrationDb(ctx),
-    chatExists: (id) =>
-      host.deps.store.getRecord(id) !== null || host.deps.store.isSessionUnreadable(id)
-  }
-}
-
-/** Where each chat lives and what its user named it, read once per request (Move dialog rows). */
-function claudeChatDirectory(
-  host: StructuredAgentSessionHost,
-  ctx: RpcContext
-): ClaudeChatDirectory {
-  const store = host.deps.store
-  let visibleSessionIds: ReadonlySet<string> | undefined
-  try {
-    const index = store.getVisibleSessionTabIndex()
-    visibleSessionIds = index.present ? new Set(index.sessionIds) : undefined
-  } catch {
-    visibleSessionIds = undefined
-  }
-  return buildClaudeChatDirectory({
-    records: store.listRecords(),
-    terminals: agentStatusRows(ctx).map((row) => ({
-      paneKey: row.paneKey,
-      agentType: row.agentType,
-      worktreeId: row.worktreeId
-    })),
-    visibleSessionIds
-  })
-}
 
 type SendParamsLike = {
   envelope: { sessionId: string; clientOperationId: string }
@@ -111,12 +52,12 @@ function moveDenial(ctx: RpcContext): string | null {
 }
 
 /** The reply text for a command, applying the pin change when it is one. */
-function runAccountCommand(
+async function runAccountCommand(
   command: AccountSlashCommand,
   sessionId: string,
   ctx: RpcContext,
   host: StructuredAgentSessionHost
-): string {
+): Promise<string> {
   if (command.kind === 'usage') {
     return ORCA_ACCOUNT_USAGE
   }
@@ -134,11 +75,9 @@ function runAccountCommand(
     return denial
   }
   const scope = command.withWorkers ? { withWorkersOf: [sessionId] } : { chatIds: [sessionId] }
-  const result = runClaudeChatMigration(
-    deps,
-    command.kind === 'unpin' ? { unpin: true, ...scope } : { to: command.to, ...scope }
-  )
-  return result.lines.join('\n')
+  const request = command.kind === 'unpin' ? { unpin: true, ...scope } : { to: command.to, ...scope }
+  const refused = await gateClaudeChatMigration(deps, request)
+  return (refused ?? runClaudeChatMigration(deps, request).lines).join('\n')
 }
 
 /** Handles `/orca-account` and `/orca-migrate` typed into a Claude chat before they reach Claude.
@@ -165,7 +104,7 @@ export async function interceptClaudeAccountSlashCommand(
     const changes = command.kind === 'move' || command.kind === 'unpin'
     const first = changes
       ? "Changing this chat's Claude account\u2026"
-      : runAccountCommand(command, sessionId, ctx, host)
+      : await runAccountCommand(command, sessionId, ctx, host)
     const notice = await writeNotice(sessionId, rowId, first).catch(() => null)
     if (!notice) {
       return {
@@ -181,7 +120,7 @@ export async function interceptClaudeAccountSlashCommand(
     }
     let text: string
     try {
-      text = runAccountCommand(command, sessionId, ctx, host)
+      text = await runAccountCommand(command, sessionId, ctx, host)
     } catch (error) {
       text = `Orca could not finish changing this chat's Claude account (${error instanceof Error ? error.message : String(error)}). Run /orca-account to see where it stands.`
     }
@@ -245,6 +184,10 @@ const CLAUDE_CHAT_ACCOUNT_METHOD_DEFINITIONS = [
           moved: []
         }
       }
+      const refused = await gateClaudeChatMigration(deps, params)
+      if (refused) {
+        return { ok: false, lines: refused, moved: [] }
+      }
       const { ok, lines, moved, plan, accounts } = await runClaudeChatMigrationWithRestarts(
         { ...deps, directory: claudeChatDirectory(host, ctx) },
         params,
@@ -259,7 +202,10 @@ const CLAUDE_CHAT_ACCOUNT_METHOD_DEFINITIONS = [
 
 /** Registered beside upstream's ACCOUNT_METHODS (accounts.ts is at its line cap), with the same
  *  `accounts` readiness upstream gives its own account methods. */
-export const CLAUDE_CHAT_ACCOUNT_METHODS = CLAUDE_CHAT_ACCOUNT_METHOD_DEFINITIONS.map((method) => ({
+export const CLAUDE_CHAT_ACCOUNT_METHODS = [
+  ...CLAUDE_CHAT_ACCOUNT_METHOD_DEFINITIONS,
+  ...CLAUDE_ACCOUNT_RULE_METHODS
+].map((method) => ({
   ...method,
   requires: ['accounts'] satisfies OrcadFeature[]
 }))
