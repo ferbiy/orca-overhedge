@@ -26,7 +26,7 @@ export type AccountRule = {
   trigger: AccountRuleTrigger
   target: AccountRuleTarget
   /** Accounts tried after the target, in this order. */
-  then?: string[]
+  fallbacks?: string[]
   createdAt: number
   /** Last time the rule moved its chat (or, for `default`, any chat). */
   lastFiredAt?: number
@@ -116,11 +116,11 @@ export function describeAccountRuleTrigger(trigger: AccountRuleTrigger): string 
 }
 
 export function describeAccountRule(
-  rule: Pick<AccountRule, 'trigger' | 'target' | 'then' | 'chatId'>,
+  rule: Pick<AccountRule, 'trigger' | 'target' | 'fallbacks' | 'chatId'>,
   labelOf: (accountId: string) => string
 ): string {
   const target = rule.target.kind === 'next' ? 'the next account' : labelOf(rule.target.accountId)
-  const then = rule.then?.length ? `, then ${rule.then.map(labelOf).join(', ')}` : ''
+  const then = rule.fallbacks?.length ? `, then ${rule.fallbacks.map(labelOf).join(', ')}` : ''
   const scope = rule.chatId === ACCOUNT_RULE_DEFAULT_CHAT ? 'Every chat: ' : ''
   return `${scope}${describeAccountRuleTrigger(rule.trigger)}, move to ${target}${then}`
 }

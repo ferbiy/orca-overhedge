@@ -124,12 +124,12 @@ async function addRule(ctx: HandlerContext): Promise<void> {
     },
     Date.now()
   )
-  const then = list(ctx, 'then')
+  const fallbacks = list(ctx, 'then')
   const result = await ctx.client.call<Lines>('accounts.claudeAccountRuleAdd', {
     chatId,
     trigger,
     to,
-    ...(then?.length ? { then } : {}),
+    ...(fallbacks?.length ? { fallbacks } : {}),
     ...(trigger.kind === 'limit' || trigger.kind === 'usage' ? { replace: true } : {})
   })
   printResult(result, ctx.json, (v) => v.lines.join('\n'))

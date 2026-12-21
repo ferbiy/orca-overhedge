@@ -9,6 +9,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ActiveWorkspaceSyncGate } from './ActiveWorkspaceSyncGate'
 import { OverhedgeDecisionAlertsBridge } from '../components/overhedge/decision-alerts/OverhedgeDecisionAlertsBridge'
 import { OverhedgeTeamOwnerAlerts } from '../components/overhedge/team/OverhedgeTeamOwnerAlerts'
+import { OverhedgeAccountSwitchAlerts } from '../components/overhedge/chat-account/OverhedgeAccountSwitchAlerts'
 import { usePairedMobileDevices } from '../components/mobile/paired-mobile-devices'
 import { useBotsEnabled, useHasListedBot, useHasSyncedConnectorBot } from '../lib/bot-catalog'
 import { isPairedWebClientWindow } from './chrome/desktop-window-chrome'
@@ -140,6 +141,7 @@ export function AppBackgroundServices(): React.JSX.Element {
       </LazyBackgroundService>
       <OverhedgeDecisionAlertsBridge />
       <OverhedgeTeamOwnerAlerts />
+      <OverhedgeAccountSwitchAlerts />
     </>
   )
 }

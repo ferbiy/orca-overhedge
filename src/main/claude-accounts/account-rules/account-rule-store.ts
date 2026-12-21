@@ -87,20 +87,20 @@ function parseRule(value: unknown): AccountRule | null {
   if (!trigger || !target) {
     return null
   }
-  const then = strings(value.then)
+  const fallbacks = strings(value.fallbacks)
   return {
     id: value.id,
     chatId: value.chatId,
     trigger,
     target,
-    ...(then.length ? { then } : {}),
+    ...(fallbacks.length ? { fallbacks } : {}),
     createdAt: typeof value.createdAt === 'number' ? value.createdAt : 0,
     ...(typeof value.lastFiredAt === 'number' ? { lastFiredAt: value.lastFiredAt } : {})
   }
 }
 
 function parseSettings(value: unknown): AccountRuleSettings {
-  const settings = { ...DEFAULT_ACCOUNT_RULE_SETTINGS, allowedAccounts: [] as string[] }
+  const settings: AccountRuleSettings = { ...DEFAULT_ACCOUNT_RULE_SETTINGS, allowedAccounts: [] }
   if (!isRecord(value)) {
     return settings
   }

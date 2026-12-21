@@ -146,7 +146,7 @@ export async function findClaudeTranscript(
   }
   for (const home of homes) {
     const projects = join(home, 'projects')
-    const folders = await readdir(projects).catch(() => [] as string[])
+    const folders = await readdir(projects).catch((): string[] => [])
     for (const folder of folders) {
       const path = join(projects, folder, `${claudeSessionId}.jsonl`)
       const text = await readFile(path, 'utf8').catch(() => null)

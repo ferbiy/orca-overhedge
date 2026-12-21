@@ -138,7 +138,7 @@ export class AccountRulesEngine {
 
   private async target(
     from: string | null,
-    rule: Pick<AccountRule, 'target' | 'then'> | undefined,
+    rule: Pick<AccountRule, 'target' | 'fallbacks'> | undefined,
     chatId: string
   ) {
     const router = this.host.router()
@@ -173,7 +173,7 @@ export class AccountRulesEngine {
     chatId: string,
     window: AgentSessionUsageLimitWindow | undefined,
     implicit: boolean
-  ): Promise<Pick<AccountRule, 'id' | 'target' | 'then'> | null> {
+  ): Promise<Pick<AccountRule, 'id' | 'target' | 'fallbacks'> | null> {
     const rules = (await this.rules()).filter(
       (rule) => rule.trigger.kind === 'limit' && accountRuleLimitCovers(rule.trigger.window, window)
     )
@@ -191,7 +191,7 @@ export class AccountRulesEngine {
   private async switchFor(input: {
     chatId: string
     from: string | null
-    rule: Pick<AccountRule, 'id' | 'target' | 'then'>
+    rule: Pick<AccountRule, 'id' | 'target' | 'fallbacks'>
     trigger: AccountSwitchTriggerKind
     reason: string
     cut?: HostUsageLimitCut
@@ -476,7 +476,7 @@ export class AccountRulesEngine {
       if (!due || !this.fireGuard(`${rule.id}:${from ?? ''}`)) {
         continue
       }
-      if (rule.target.kind === 'account' && rule.target.accountId === from && !rule.then?.length) {
+      if (rule.target.kind === 'account' && rule.target.accountId === from && !rule.fallbacks?.length) {
         await this.markFired(rule.id)
         continue
       }
@@ -537,10 +537,10 @@ export class AccountRulesEngine {
   }
 
   /** For `orca account rule add`: what a new rule's target resolves to now. */
-  async previewTarget(chatId: string, target: AccountRuleTarget, then?: string[]) {
+  async previewTarget(chatId: string, target: AccountRuleTarget, fallbacks?: string[]) {
     return this.target(
       this.currentAccount(chatId) ?? null,
-      { target, ...(then ? { then } : {}) },
+      { target, ...(fallbacks ? { fallbacks } : {}) },
       chatId
     )
   }

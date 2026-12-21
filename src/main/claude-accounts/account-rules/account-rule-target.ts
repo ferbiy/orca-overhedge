@@ -1,15 +1,17 @@
 // Overhedge: which account a chat moves to. A rule's named accounts are tried in order (target,
-// then its `then` list); `next` walks the host's account order after the chat's account. Every
+// then its fallbacks); `next` walks the host's account order after the chat's account. Every
 // candidate must pass the switch gate (hooks, allow-list) and upstream's own checks for an
 // automatic switch: not paused, signed in, not spent. See OVERHEDGE.md, "Account rules".
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
 import type { AccountRule } from '../../../shared/claude-accounts/claude-account-rules'
-import type { AccountSwitchSettings } from '../../providers/accounts/automatic-switch-reason'
 import { normalizeProviderAccountOrder } from '../../../shared/agent-accounts/provider-account-order'
 import { accountsAfterInOrder } from '../../../shared/agent-accounts/next-account-in-order'
 import type { RateLimitService } from '../../rate-limits/service/rate-limit-service'
 import { resolveNextHostAccount } from '../../providers/accounts/next-account-resolution'
-import type { AutomaticAccountSwitchSkipReason } from '../../providers/accounts/automatic-switch-reason'
+import type {
+  AccountSwitchSettings,
+  AutomaticAccountSwitchSkipReason
+} from '../../providers/accounts/automatic-switch-reason'
 import type { AccountSwitchGateResult } from './account-switch-gate'
 
 export type AccountTargetPorts = {
@@ -70,7 +72,7 @@ export async function chooseAccountTarget(
   ports: AccountTargetPorts,
   input: {
     from: string | null
-    rule?: Pick<AccountRule, 'target' | 'then'>
+    rule?: Pick<AccountRule, 'target' | 'fallbacks'>
     record?: AgentSessionRecord
   }
 ): Promise<AccountTargetChoice> {
@@ -81,7 +83,7 @@ export async function chooseAccountTarget(
   const refusals: string[] = []
   const named = [
     ...(rule?.target.kind === 'account' ? [rule.target.accountId] : []),
-    ...(rule?.then ?? [])
+    ...(rule?.fallbacks ?? [])
   ].filter((id, index, all) => all.indexOf(id) === index && id !== from)
   for (const id of named) {
     if (!known.has(id)) {

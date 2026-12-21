@@ -22,9 +22,12 @@ export function overhedgeNoteChatLimit(id: string, cut: HostUsageLimitCut | null
 
 /** A terminal pane's turn ended. */
 export function overhedgeNoteTerminalTurnEnd(
+  turnEnd: boolean,
   paneKey: string,
   row: AgentStatusIpcPayload | null | undefined,
   remote: boolean
 ): void {
-  target?.noteTerminalTurnEnd(paneKey, row ?? null, remote)
+  if (turnEnd) {
+    target?.noteTerminalTurnEnd(paneKey, row ?? null, remote)
+  }
 }

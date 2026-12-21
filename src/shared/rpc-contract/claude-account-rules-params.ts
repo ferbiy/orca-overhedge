@@ -35,7 +35,7 @@ export const ClaudeAccountRuleAddParams = lazyZodSchema(() =>
       trigger: Trigger,
       /** An account id or email, or `next`. */
       to: id,
-      then: z.array(id).max(16).optional(),
+      fallbacks: z.array(id).max(16).optional(),
       /** Replace this chat's other rules with the same trigger kind. */
       replace: z.boolean().optional()
     })

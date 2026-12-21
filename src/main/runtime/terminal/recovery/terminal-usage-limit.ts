@@ -88,7 +88,7 @@ export class TerminalUsageLimit {
     }
     const now = this.deps.now()
     const isRemote = Boolean(change.workspace?.sshHostId)
-    if (isTurnEnd) overhedgeNoteTerminalTurnEnd(change.paneKey, eligibleRow, isRemote) // Overhedge
+    overhedgeNoteTerminalTurnEnd(isTurnEnd, change.paneKey, eligibleRow, isRemote) // Overhedge
     if (!switchingEnabled || isRemote) {
       noteDisabledOrRemoteTerminalLimit(
         this.limitReached,

@@ -3,8 +3,7 @@
 // key ever has (`not-shared`, and refused in teammate-method-classes.json). See OVERHEDGE.md,
 // "Account rules".
 import { randomUUID } from 'node:crypto'
-import { defineMethod, type RpcContext } from '../../core'
-import { denyRpcMethodForCaller, OWNER_RPC_CALLER_SCOPE } from '../../callers/rpc-caller-scope'
+import { defineMethod } from '../../core'
 import {
   ClaudeAccountRuleAddParams,
   ClaudeAccountRuleRemoveParams,
@@ -18,11 +17,8 @@ import {
   type AccountRule,
   type AccountRulesView
 } from '../../../../../shared/claude-accounts/claude-account-rules'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
 import { isRunnableAutomationCronSchedule } from '../../../../../shared/automations/scheduling/automation-schedule-parsing'
-import { nextAutomationOccurrenceAfter } from '../../../../../shared/automations/scheduling/automation-schedule-occurrences'
 import { getClaudeProfileRouter } from '../../../../claude-accounts/profiles/routing/claude-profile-installed-router'
-import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { resolveClaudeMigrationTarget } from '../../../../claude-accounts/chat-pins/claude-chat-account-migration'
 import {
   canonicalClaudeChatId,
@@ -30,75 +26,14 @@ import {
 } from '../../../../claude-accounts/chat-pins/claude-chat-account-pins'
 import { accountRuleStoreFor } from '../../../../claude-accounts/account-rules/account-rule-store'
 import { accountRulesEngine } from '../../../../claude-accounts/account-rules/account-rules-engine'
-import { agentStatusRows } from './claude-terminal-restart-port'
-
-export const ACCOUNT_RULE_CHANGE_METHOD = 'accounts.claudeAccountRuleAdd'
-
-const NOT_AVAILABLE = 'Managed Claude accounts are not available on this host.'
-
-function canChange(ctx: RpcContext): boolean {
-  return (
-    denyRpcMethodForCaller(
-      ctx.callerScope ?? OWNER_RPC_CALLER_SCOPE,
-      ACCOUNT_RULE_CHANGE_METHOD,
-      'accounts-admin',
-      'not-shared'
-    ) === null
-  )
-}
-
-function labels() {
-  const accounts = getClaudeProfileRouter()?.savedAccounts() ?? []
-  const labelOf = (id: string) => {
-    const account = accounts.find((entry) => entry.id === id)
-    return account ? claudeAccountLabel(account) : `${id} (no longer on this host)`
-  }
-  return { accounts, labelOf }
-}
-
-/** A chat id as the CLI or a chat gives it: a session id (bare or `orca_session_id:`), `terminal:`
- *  plus a pane, or `default`; null when it names no Claude chat on this host. */
-function chatIdOf(raw: string, ctx: RpcContext): string | null {
-  if (raw === ACCOUNT_RULE_DEFAULT_CHAT) {
-    return raw
-  }
-  if (raw.startsWith('terminal:')) {
-    const pane = raw.slice('terminal:'.length)
-    return agentStatusRows(ctx).some((row) => row.paneKey === pane && row.agentType === 'claude')
-      ? raw
-      : null
-  }
-  const id = parseOrcaSessionAddress(raw) ?? raw
-  const record = getStructuredAgentSessionHost()?.deps.store.getRecord(id)
-  return record?.provider === 'claude' ? canonicalClaudeChatId(id) : null
-}
-
-function nextAt(rule: AccountRule, now: number): number | undefined {
-  if (rule.trigger.kind === 'time') {
-    return rule.trigger.at
-  }
-  if (rule.trigger.kind === 'cron') {
-    try {
-      return nextAutomationOccurrenceAfter(
-        rule.trigger.cron,
-        rule.createdAt,
-        Math.max(now, rule.lastFiredAt ?? 0),
-        rule.trigger.timezone
-      )
-    } catch {
-      return undefined
-    }
-  }
-  return undefined
-}
-
-function viewOf(rules: AccountRule[], labelOf: (id: string) => string, now: number) {
-  return rules.map((rule) => ({
-    ...rule,
-    description: describeAccountRule(rule, labelOf),
-    ...(nextAt(rule, now) !== undefined ? { nextAt: nextAt(rule, now) } : {})
-  }))
-}
+import {
+  canChange,
+  chatIdOf,
+  labels,
+  NONE,
+  NOT_AVAILABLE,
+  viewOf
+} from './claude-account-rules-rpc-support'
 
 const METHODS = [
   defineMethod({
@@ -191,8 +126,8 @@ const METHODS = [
         params.to === 'next'
           ? ({ kind: 'next' } as const)
           : ({ kind: 'account', accountId: resolve(params.to) } as const)
-      const then = (params.then ?? []).map(resolve)
-      const bad = [...(target.kind === 'account' ? [target.accountId] : []), ...then].find(
+      const fallbacks = (params.fallbacks ?? []).map(resolve)
+      const bad = [...(target.kind === 'account' ? [target.accountId] : []), ...fallbacks].find(
         (id) => !accounts.some((account) => account.id === id)
       )
       if (bad) {
@@ -203,7 +138,7 @@ const METHODS = [
         chatId,
         trigger,
         target,
-        ...(then.length ? { then } : {}),
+        ...(fallbacks.length ? { fallbacks } : {}),
         createdAt: now
       }
       const replaced = await accountRuleStoreFor(router).update((state) => {
@@ -226,7 +161,7 @@ const METHODS = [
         const preview = await accountRulesEngine().previewTarget(
           chatId,
           target,
-          then.length ? then : undefined
+          fallbacks.length ? fallbacks : undefined
         )
         lines.push(
           preview.ok
@@ -249,13 +184,13 @@ const METHODS = [
     handler: async (params, ctx) => {
       const router = getClaudeProfileRouter()
       if (!router) {
-        return { ok: false, lines: [NOT_AVAILABLE], removed: [] as string[] }
+        return { ok: false, lines: [NOT_AVAILABLE], removed: NONE }
       }
       if (!params.ids?.length && !params.chatId) {
         return {
           ok: false,
           lines: ['Name rules with --id, or every rule of a chat with --chat.'],
-          removed: [] as string[]
+          removed: NONE
         }
       }
       const chatId = params.chatId ? (chatIdOf(params.chatId, ctx) ?? params.chatId) : null

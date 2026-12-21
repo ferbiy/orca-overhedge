@@ -7,6 +7,8 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import { OverhedgeAccountPill } from './OverhedgeAccountPill'
 import { overhedgeLimitAccount } from './OverhedgeLimitAccountMenu'
 import { resetClaudeChatAccountClientForTests } from './claude-chat-account-client'
+import { resetAccountRulesClientForTests } from './claude-account-rules-client'
+import type { AccountRulesView } from '../../../../../shared/claude-accounts/claude-account-rules'
 import {
   pressTrigger,
   stubOverhedgeRuntime,
@@ -31,15 +33,77 @@ const SIDE = {
   shortId: 'cccc3333'
 }
 
-function stub(chat: Omit<ClaudeChatAccountsChat, 'chatId'>, canChange = true): () => void {
+const AT = Date.UTC(2026, 11, 21, 18, 0)
+
+function rulesView(withRules: boolean, canChange: boolean): AccountRulesView {
+  return {
+    rules: withRules
+      ? [
+          {
+            id: 'rule-1',
+            chatId: CHAT,
+            trigger: { kind: 'time', at: AT },
+            target: { kind: 'account', accountId: TEAM.id },
+            createdAt: AT - 3_600_000,
+            description: 'at 2026-12-21 18:00 UTC, move to team@example.com',
+            nextAt: AT
+          },
+          {
+            id: 'rule-2',
+            chatId: CHAT,
+            trigger: { kind: 'limit', window: '5h' },
+            target: { kind: 'account', accountId: SIDE.id },
+            fallbacks: [WORK.id],
+            createdAt: AT - 7_200_000,
+            description:
+              'on a 5-hour limit, move to a-very-long-research-account-name@example.com, then work@example.com'
+          },
+          {
+            id: 'rule-3',
+            chatId: 'default',
+            trigger: { kind: 'limit', window: 'any' },
+            target: { kind: 'next' },
+            createdAt: AT - 9_000_000,
+            description: 'Every chat: on a usage limit, move to the next account'
+          }
+        ]
+      : [],
+    settings: { allowedAccounts: [], mail: 'coordinators', followLimits: 'auto', notify: true },
+    events: withRules
+      ? [
+          {
+            id: 'event-1',
+            at: AT - 1_800_000,
+            chatId: CHAT,
+            from: WORK.id,
+            to: TEAM.id,
+            trigger: 'limit',
+            reason: 'work@example.com hit its 5-hour limit',
+            ok: true
+          }
+        ]
+      : [],
+    accounts: [WORK, TEAM, SIDE].map(({ id, label }) => ({ id, label })),
+    canChange
+  }
+}
+
+function stub(
+  chat: Omit<ClaudeChatAccountsChat, 'chatId'>,
+  canChange = true,
+  rules?: 'none' | 'some'
+): () => void {
   return () => {
     resetClaudeChatAccountClientForTests()
+    resetAccountRulesClientForTests()
     stubOverhedgeRuntime({
       'accounts.claudeChatAccounts': () => ({
         accounts: [WORK, TEAM, SIDE],
         chats: [{ chatId: CHAT, ...chat }],
         canChange
-      })
+      }),
+      'accounts.claudeAccountRules': () =>
+        rules ? rulesView(rules === 'some', canChange) : { error: 'method_not_found' }
     })
   }
 }
@@ -103,6 +167,22 @@ export const pinnedOpen = defineFixture({
 export const openReadOnly = defineFixture({
   width: 420,
   setup: stub({ accountId: TEAM.id, source: 'global' }, false),
+  render: () => <Header />,
+  interact: openPill
+})
+
+/** The Rules section: this chat's rules, a host default, the last switch. */
+export const openWithRules = defineFixture({
+  width: 420,
+  setup: stub({ accountId: TEAM.id, source: 'pin', runningAccountId: TEAM.id }, true, 'some'),
+  render: () => <Header />,
+  interact: openPill
+})
+
+/** No rules yet: the hint to ask Claude. */
+export const openNoRules = defineFixture({
+  width: 420,
+  setup: stub({ accountId: WORK.id, source: 'global' }, true, 'none'),
   render: () => <Header />,
   interact: openPill
 })
