@@ -2816,13 +2816,35 @@ so the log never said why. Findings:
   keeps the sidecar's exit code and last stderr lines, and the error now ends with them, e.g.
   `no runtime metadata (exit 133); stderr: ... Zygote process exited prematurely`.
   URLs in those lines are cut to scheme and host, and runs of 24+ token characters are masked.
-- Unverified: team-server's own cause (not touched). If the next build logs a sandbox error there,
-  check `/opt/Orca/chrome-sandbox` (root, mode 4755, set by the deb's `after-install.sh`) and the
-  units' sandboxing (user units with `NoNewPrivileges` or similar block the setuid sandbox).
+- Cause on team-server (found later by the workflow chat, read-only): Ubuntu 24.04's
+  `kernel.apparmor_restrict_unprivileged_userns=1`. The kernel audit log shows
+  `apparmor="AUDIT" operation="userns_create" ... profile="unconfined" comm="orca-ide"
+  target="unprivileged_userns"` at each sidecar fallback (chrome-sandbox was root 4755; the units
+  have no `NoNewPrivileges`). electron-builder bundles a matching profile in every deb
+  (`/opt/Orca/resources/apparmor-profile`: `profile "orca-ide" "/opt/Orca/orca-ide"
+  flags=(unconfined) { userns, include if exists <local/orca-ide> }`), but only its default
+  postinst installs it, and Orca replaces that postinst with `after-install.sh`, so upstream's deb
+  never installed it (upstream bug).
+- AppArmor fix: `after-install.sh` copies the bundled profile to `/etc/apparmor.d/orca-ide` when
+  `/etc/apparmor.d/abi/4.0` exists and `apparmor_parser --skip-kernel-load` accepts it, then loads it
+  (`--replace --write-cache --skip-read-cache`) when AppArmor runs and this is not a chroot; nothing
+  there can fail the install. `after-remove.sh` (remove/purge only, not an upgrade) unloads and
+  deletes it. The profile is not a dpkg conffile, so Ubuntu 22.04 and Debian 12 (AppArmor 3, no
+  `userns` rule) never get a file that apparmor.service would fail to parse at boot. An official deb
+  installed over the fork keeps the loaded profile (its postrm for `upgrade` leaves it), which only
+  helps it.
+- Checked in Docker: the scripts exit 0 and are idempotent on Ubuntu 24.04, 22.04 and Debian 12, with
+  and without the apparmor package (installed only on 24.04); `apparmor_parser -Q` accepts the
+  profile on 24.04 and rejects it on 22.04 and Debian 12, where the guard skips it. A deb built with
+  `electron-builder --prepackaged` from build .82 contains the profile and the new scripts; on Ubuntu
+  24.04 `apt-get install` over .82, a reinstall and `apt-get remove` exit 0, install and then remove
+  the profile. Unverified: a real kernel (containers cannot load profiles); to be checked on
+  team-server after install (`aa-status`, no more `userns_create` audits, sidecar on its saved
+  profile).
 
 Upstream files touched: `orcad-command-startup.ts` (2 lines), `updater-scheduling.ts` (1, the fork's
 existing slot), `cli/runtime/launch.ts` (3), `serve-orcad-launch.ts` (3), `serve-pairing-redaction.ts`
-(1, the hidden-line text), `electron-sidecar-launch.ts` (3), `serve-readiness.ts` (4: the import, the call, and `'hidden'` in the reason union).
+(1, the hidden-line text), `electron-sidecar-launch.ts` (3), `resources/linux/packaging/after-install.sh` (+22, one marked block) and `after-remove.sh` (+10, one marked block), `serve-readiness.ts` (4: the import, the call, and `'hidden'` in the reason union).
 
 ## Server facts (read-only inspection, 2026-11-19)
 
