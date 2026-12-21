@@ -1854,7 +1854,10 @@ gets in the way", next to the "1 running ^" worker chip).
   and the chevron. A click unfolds it; focus moves to the control that undoes the fold.
 - Remembered per chat (its composer draft scope) in localStorage
   (`overhedge.decisionsCollapsed.<scope>`), so a reload or a restart keeps it folded, until the
-  person unfolds it. No decisions, no chip; the fold stays for the next ones.
+  person unfolds it. No decisions, no chip; the fold stays for the next ones. The fold keeps every
+  decision id open at that moment (so a reload never shows one as new), and only the 100 most
+  recently folded chats are remembered (index `overhedge.decisionsCollapsedChats`, oldest first):
+  folding a 101st forgets the oldest fold, which then shows its panel open again.
 - A new decision never unfolds it. The fold records the decisions open at that moment; any open
   decision not among them is new: the chip takes the decision cards' warning tone (border and
   background), adds "· 1 new", and pulses once (the cards' ring) when it arrives while the chat is
@@ -1868,7 +1871,8 @@ gets in the way", next to the "1 running ^" worker chip).
   instead of running under its chevron (it used to overflow at 240-320px).
 
 **Files.** `src/renderer/src/components/overhedge/decisions/`: `decision-collapse-store.ts`
-(+ test: folded survives a reload, only later decisions are new, damaged values read as open),
+(+ test: folded survives a reload, only later decisions are new, nothing new after a reload with
+250 open, saved folds capped at 100 chats, damaged values read as open),
 `OverhedgeDecisionsChip.tsx`, `OverhedgeDecisionAnswers.tsx` (`DecisionsHideButton`, `onCollapse`),
 `OverhedgeDecisionsPopover.tsx` (the dock switches to the chip; focus hand-off),
 `OverhedgeDecisionComposer.tsx` (wires the store), `decisions-fixture-parts.test-fixture.tsx`
