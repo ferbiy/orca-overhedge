@@ -5,7 +5,10 @@ import type {
 import { hidePairingFromJournal } from './overhedge-journal-pairing'
 import { describePtyProcessCeiling } from '../../shared/terminal/pty/native-process/pty-process-ceiling-state'
 
-export type ServePairingUnavailableReason = PairingOfferUnavailableReason | 'disabled_by_operator' | 'hidden'
+export type ServePairingUnavailableReason =
+  | PairingOfferUnavailableReason
+  | 'disabled_by_operator'
+  | 'hidden'
 
 export type ServePairingReadiness =
   | {
