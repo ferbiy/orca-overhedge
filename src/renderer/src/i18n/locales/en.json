@@ -568,6 +568,51 @@
         "team": "team"
       },
       "youAre": "as {{person}}"
+    },
+    "selfUpdate": {
+      "ariaLabel": "Overhedge update",
+      "behind": "({{count}} builds behind)",
+      "dismiss": "Dismiss until the next build",
+      "downloading": "Downloading... {{percent}}%",
+      "install": "Update and restart",
+      "notNow": "Not now",
+      "notice": {
+        "deb": "This Orca came from a .deb package: install the new .deb from the release page.",
+        "noBuild": "This release has no build for this computer.",
+        "server": "Servers are updated by hand: install the new build there and restart it.",
+        "translocated": "Move Orca to the Applications folder and reopen it to update it from here.",
+        "unpackaged": "A development build does not update itself."
+      },
+      "releasePage": "Release page",
+      "restartAnyway": "Restart anyway",
+      "restarting": "Restarting Orca on the new build...",
+      "retry": "Try again",
+      "server": {
+        "available": "Overhedge build {{build}} is available for this server (it runs build {{current}}).",
+        "current": "This server runs Overhedge build {{build}}.",
+        "notes": "Release notes for {{tag}}"
+      },
+      "settings": {
+        "autoInstall": "Install Overhedge updates on quit",
+        "autoInstallDescription": "Downloads a new build in the background and installs it the next time you quit Orca. When off, a build installs only when you click Update and restart.",
+        "available": "Build {{build}} is available ({{tag}}).",
+        "check": "Check for Overhedge updates",
+        "checkDescription": "Looks for new Overhedge builds on GitHub every few hours. Official Orca updates stay off in this build.",
+        "checkError": "Could not check for updates.",
+        "checkFailed": "Last check failed: {{error}}",
+        "checkNow": "Check now",
+        "checking": "Checking...",
+        "notChecked": "Not checked yet.",
+        "saveError": "Could not save the setting.",
+        "searchDescription": "Overhedge fork builds",
+        "status": "Overhedge build {{build}}",
+        "upToDate": "Build {{build}} is the newest."
+      },
+      "title": "Overhedge build {{build}} is available",
+      "verifying": "Checking the download against the release checksum...",
+      "versionLine": "Orca {{base}}",
+      "versionLineFrom": "Orca {{base}}, you run build {{current}}",
+      "workingAgents": "{{count}} agents are still working. Restart now anyway?"
     }
   },
   "agentLaunch": {
