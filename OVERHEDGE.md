@@ -1864,7 +1864,7 @@ gets in the way", next to the "1 running ^" worker chip).
 - A decision alert's click still lands: the chip carries `data-overhedge-decisions-first`, so the
   click scrolls to and pulses the first open decision's card without unfolding.
 - Narrow panes: the chip's "· 1 new" drops out whole before the count is cut; the inline heading
-  keeps arrow, count and title on one line (the title truncates); the button bar's label truncates
+  keeps arrow, count and title together (the title wraps); the button bar's label truncates
   instead of running under its chevron (it used to overflow at 240-320px).
 
 **Files.** `src/renderer/src/components/overhedge/decisions/`: `decision-collapse-store.ts`

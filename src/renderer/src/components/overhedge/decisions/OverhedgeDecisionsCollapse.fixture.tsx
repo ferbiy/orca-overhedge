@@ -73,7 +73,7 @@ function Pane({
           {cards ? (
             replies.map((reply) => <Reply key={reply.id} reply={reply} scopeKey={scopeKey} />)
           ) : (
-            <p className="text-sm text-chat-foreground">Meanwhile I'll update the docs.</p>
+            <p className="text-sm text-chat-foreground">The export job finished too.</p>
           )}
         </div>
       </div>

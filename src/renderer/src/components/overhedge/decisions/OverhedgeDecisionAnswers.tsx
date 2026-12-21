@@ -63,13 +63,13 @@ export function OverhedgeDecisionAnswersView({
           withOptions && 'sticky top-0 z-10 bg-status-warning-background py-1'
         )}
       >
-        {/* The fold arrow, the count and the title stay on one line; a narrow panel cuts the title. */}
+        {/* The fold arrow, the count and the title stay together; a narrow panel wraps the title. */}
         <span className="flex min-w-0 items-center gap-2">
           {onCollapse ? <DecisionsHideButton onCollapse={onCollapse} /> : null}
           <span className="shrink-0 rounded-full bg-status-warning px-1.5 text-[11px] font-semibold leading-4 text-background">
             {decisions.length}
           </span>
-          <span className="min-w-0 truncate font-medium">
+          <span className="min-w-0 break-words font-medium">
             {t('overhedge.decisions.barTitle', 'Needs your decision')}
           </span>
         </span>
