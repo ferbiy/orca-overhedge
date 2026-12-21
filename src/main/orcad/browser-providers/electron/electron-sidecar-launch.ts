@@ -10,6 +10,7 @@ import { readRuntimeMetadataAsync } from '../../../runtime/rpc/server/runtime-me
 import { electronServeEnvironment } from './electron-serve-browser-environment'
 import { reserveLoopbackPort } from './loopback-port-reservation'
 import type { ElectronSidecarProfile } from './electron-sidecar-profile'
+import { drainSidecarOutput } from './overhedge-sidecar-exit-detail'
 
 const START_TIMEOUT_MS = 120_000
 const RuntimeStatusResult = lazyZodSchema(() =>
@@ -61,10 +62,7 @@ export async function launchElectronSidecarRuntime(options: {
   child.on('error', (error) => {
     spawnError = error
   })
-  for (const stream of [child.stdout, child.stderr]) {
-    stream?.on('error', () => undefined)
-    stream?.resume()
-  }
+  const exitDetail = drainSidecarOutput(child)
   const deadline = Date.now() + START_TIMEOUT_MS
   let lastError: unknown = null
   while (Date.now() < deadline) {
@@ -101,7 +99,7 @@ export async function launchElectronSidecarRuntime(options: {
   }
   throw new Error(
     `Installed Electron browser provider did not become ready: ${
-      lastError instanceof Error ? lastError.message : 'no runtime metadata'
+      lastError instanceof Error ? lastError.message : `no runtime metadata${exitDetail()}`
     }`
   )
 }
