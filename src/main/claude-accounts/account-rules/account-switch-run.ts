@@ -252,7 +252,9 @@ export async function runAccountSwitch(
   // first), so a manual move that landed while this switch was being decided always wins.
   if (request.expected !== undefined && chatAccountSnapshot(host, chatId) !== request.expected) {
     return finish(
-      { refusal: "the chat's account changed while this switch was being decided; nothing changed" },
+      {
+        refusal: "the chat's account changed while this switch was being decided; nothing changed"
+      },
       false
     )
   }

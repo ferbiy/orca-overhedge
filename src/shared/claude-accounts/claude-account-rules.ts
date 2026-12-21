@@ -115,7 +115,9 @@ export function formatAccountRuleLocalTime(at: number): string {
 /** Host text with `YYYY-MM-DD HH:MM UTC` times, in the viewer's own clock (plain CLI output). */
 export function localizeAccountRuleTimes(text: string): string {
   return text.replace(/\b(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}) UTC\b/g, (_, y, mo, d, h, mi) =>
-    formatAccountRuleLocalTime(Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi)))
+    formatAccountRuleLocalTime(
+      Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi))
+    )
   )
 }
 

@@ -204,7 +204,12 @@ export class AccountRulesEngine {
       from: spent,
       rule,
       trigger: 'limit',
-      reason: limitReason(accountRuleLabel(this.host, spent), window, cut.resetsAt, this.host.now()),
+      reason: limitReason(
+        accountRuleLabel(this.host, spent),
+        window,
+        cut.resetsAt,
+        this.host.now()
+      ),
       cut
     })
   }
@@ -240,7 +245,12 @@ export class AccountRulesEngine {
         from,
         rule,
         trigger: 'limit',
-        reason: limitReason(accountRuleLabel(this.host, from), window, limit.resetsAt, this.host.now())
+        reason: limitReason(
+          accountRuleLabel(this.host, from),
+          window,
+          limit.resetsAt,
+          this.host.now()
+        )
       })
     }).catch((error: unknown) =>
       this.host.log(`limit on ${paneKey}: ${error instanceof Error ? error.message : 'unknown'}`)

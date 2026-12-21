@@ -73,7 +73,9 @@ export class AccountRuleTriggers {
       // An unpinned pane that still runs Claude launched on the host's selection; Orca does not
       // record the selection at its launch, so the current one is the best known. A closed pane
       // has no account.
-      return this.host.terminalRunning(paneKey) ? (router.selectedProfile()?.accountId ?? null) : undefined
+      return this.host.terminalRunning(paneKey)
+        ? (router.selectedProfile()?.accountId ?? null)
+        : undefined
     }
     const record = this.host.host()?.deps.store.getRecord(chatId)
     if (!record) {
