@@ -75,7 +75,8 @@ async function runAccountCommand(
     return denial
   }
   const scope = command.withWorkers ? { withWorkersOf: [sessionId] } : { chatIds: [sessionId] }
-  const request = command.kind === 'unpin' ? { unpin: true, ...scope } : { to: command.to, ...scope }
+  const request =
+    command.kind === 'unpin' ? { unpin: true, ...scope } : { to: command.to, ...scope }
   const refused = await gateClaudeChatMigration(deps, request)
   return (refused ?? runClaudeChatMigration(deps, request).lines).join('\n')
 }

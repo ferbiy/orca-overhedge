@@ -29,8 +29,17 @@ import { orcaNotices } from '../../native-chat/agent-session-wire/orca-commands/
 import { accountRuleStoreFor } from './account-rule-store'
 import { chooseAccountTarget } from './account-rule-target'
 import { checkAccountSwitch } from './account-switch-gate'
-import { accountRulesHost, setAccountRulesRuntime, type AccountRulesHost } from './account-rules-runtime'
-import { accountRuleLabel, limitReason, runAccountSwitch, accountRuleUserHome } from './account-switch-run'
+import {
+  accountRulesHost,
+  setAccountRulesRuntime,
+  type AccountRulesHost
+} from './account-rules-runtime'
+import {
+  accountRuleLabel,
+  limitReason,
+  runAccountSwitch,
+  accountRuleUserHome
+} from './account-switch-run'
 
 const TICK_MS = 60_000
 /** Watched accounts (an at-usage rule names them) are read this often, beside upstream's 15 min. */
@@ -40,14 +49,22 @@ const REFIRE_GUARD_MS = 10 * 60_000
 /** Chats whose last turn is older than this are left alone by the extra-usage 5h check. */
 const ACTIVE_CHAT_MS = 30 * 60_000
 
-type Limit = { window?: AgentSessionUsageLimitWindow; resetsAt?: number; blockers?: { scope: string }[] }
+type Limit = {
+  window?: AgentSessionUsageLimitWindow
+  resetsAt?: number
+  blockers?: { scope: string }[]
+}
 
 function limitWindow(limit: Limit): AgentSessionUsageLimitWindow | undefined {
   if (limit.window) {
     return limit.window
   }
   const scope = limit.blockers?.[0]?.scope
-  return scope === '5h' ? 'session' : scope === '7d' || scope?.endsWith('Weekly') ? 'weekly' : undefined
+  return scope === '5h'
+    ? 'session'
+    : scope === '7d' || scope?.endsWith('Weekly')
+      ? 'weekly'
+      : undefined
 }
 
 export class AccountRulesEngine {
@@ -95,13 +112,18 @@ export class AccountRulesEngine {
   /** Whether pinned chats without a rule move on a limit. */
   private async followsLimits(): Promise<boolean> {
     const mode = (await this.settings())?.followLimits ?? 'auto'
-    return mode === 'on' || (mode === 'auto' && this.host.settings()?.automaticAccountSwitching === true)
+    return (
+      mode === 'on' || (mode === 'auto' && this.host.settings()?.automaticAccountSwitching === true)
+    )
   }
 
   private gate(from: string | null, to: string, allowed: readonly string[]) {
     const router = this.host.router()
     if (!router) {
-      return Promise.resolve({ ok: false as const, reason: 'No managed Claude accounts on this host.' })
+      return Promise.resolve({
+        ok: false as const,
+        reason: 'No managed Claude accounts on this host.'
+      })
     }
     return checkAccountSwitch({
       router,
@@ -180,7 +202,14 @@ export class AccountRulesEngine {
       await this.refused(chatId, from, trigger, reason, target.reason)
       return
     }
-    const event = await runAccountSwitch(this.host, { chatId, from, to: target.accountId, trigger, reason, ...(cut ? { cut } : {}) })
+    const event = await runAccountSwitch(this.host, {
+      chatId,
+      from,
+      to: target.accountId,
+      trigger,
+      reason,
+      ...(cut ? { cut } : {})
+    })
     if (event.ok && rule.id !== 'follow-limits') {
       await this.markFired(rule.id)
     }
@@ -201,7 +230,17 @@ export class AccountRulesEngine {
     const at = this.host.now()
     await accountRuleStoreFor(router)
       .update((state) => {
-        state.events.push({ id: `${at}-${chatId}`, at, chatId, from, to: '', trigger, reason, ok: false, refusal })
+        state.events.push({
+          id: `${at}-${chatId}`,
+          at,
+          chatId,
+          from,
+          to: '',
+          trigger,
+          reason,
+          ok: false,
+          refusal
+        })
       })
       .catch(() => {})
     if (chats && !chatId.startsWith('terminal:')) {
@@ -355,7 +394,11 @@ export class AccountRulesEngine {
       accountId
     )
     const own = this.ownReadings.get(accountId)
-    if (watched && (!own || now - own.at >= WATCHED_USAGE_READ_MS) && (!cached || now - cached.updatedAt >= WATCHED_USAGE_READ_MS)) {
+    if (
+      watched &&
+      (!own || now - own.at >= WATCHED_USAGE_READ_MS) &&
+      (!cached || now - cached.updatedAt >= WATCHED_USAGE_READ_MS)
+    ) {
       const fresh = await fetchInactiveClaudeAccountUsage({ id: accountId }).catch(() => null)
       if (fresh?.status === 'ok') {
         this.ownReadings.set(accountId, { limits: fresh, at: now })
@@ -410,7 +453,12 @@ export class AccountRulesEngine {
       } else if (rule.trigger.kind === 'cron') {
         const last = (() => {
           try {
-            return latestAutomationOccurrenceAtOrBefore(rule.trigger.cron, rule.createdAt, now, rule.trigger.timezone)
+            return latestAutomationOccurrenceAtOrBefore(
+              rule.trigger.cron,
+              rule.createdAt,
+              now,
+              rule.trigger.timezone
+            )
           } catch {
             return null
           }
@@ -489,11 +537,18 @@ export class AccountRulesEngine {
 
   /** For `orca account rule add`: what a new rule's target resolves to now. */
   async previewTarget(chatId: string, target: AccountRuleTarget, then?: string[]) {
-    return this.target(this.currentAccount(chatId) ?? null, { target, ...(then ? { then } : {}) }, chatId)
+    return this.target(
+      this.currentAccount(chatId) ?? null,
+      { target, ...(then ? { then } : {}) },
+      chatId
+    )
   }
 
   /** The gate for manual moves (`orca account migrate`, /orca-account, the pill). */
-  manualGate(from: string | null, to: string): Promise<{ ok: true } | { ok: false; reason: string }> {
+  manualGate(
+    from: string | null,
+    to: string
+  ): Promise<{ ok: true } | { ok: false; reason: string }> {
     return this.settings().then((settings) => this.gate(from, to, settings?.allowedAccounts ?? []))
   }
 }

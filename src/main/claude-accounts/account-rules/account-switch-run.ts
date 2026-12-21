@@ -66,7 +66,10 @@ export function accountRuleLabel(host: AccountRulesHost, accountId: string | nul
   if (accountId === null) {
     return 'System default'
   }
-  const account = host.router()?.savedAccounts().find((entry) => entry.id === accountId)
+  const account = host
+    .router()
+    ?.savedAccounts()
+    .find((entry) => entry.id === accountId)
   return account ? claudeAccountLabel(account) : accountId
 }
 
@@ -123,7 +126,9 @@ async function sendToChat(
       : `overhedge-account-switch-${entropy}`,
     expectedRuntimeFence: record.lease.runtimeFence,
     body: { kind: 'message', role: 'user', blocks: [{ type: 'text', text }] },
-    ...(cut ? { usageLimitContinuationOfTurnItemId: cut.turnItemId } : { delivery: 'queue-if-active' })
+    ...(cut
+      ? { usageLimitContinuationOfTurnItemId: cut.turnItemId }
+      : { delivery: 'queue-if-active' })
   })
   const sent = await chats.send({ callerKey: rpcCallerOperationKey(SWITCH_CALLER) }, mutation)
   return sent.ok
@@ -137,7 +142,12 @@ function mailChat(host: AccountRulesHost, chatId: string, subject: string, body:
   const runtime = host.runtime()
   try {
     const db: unknown = runtime?.getOrchestrationDb()
-    if (db && typeof db === 'object' && 'insertMessage' in db && typeof db.insertMessage === 'function') {
+    if (
+      db &&
+      typeof db === 'object' &&
+      'insertMessage' in db &&
+      typeof db.insertMessage === 'function'
+    ) {
       db.insertMessage({
         from: 'orca:account-switch',
         to: formatOrcaSessionAddress(chatId),
@@ -201,7 +211,10 @@ export async function runAccountSwitch(
     return event
   }
   if (!router || !chats || !runtime) {
-    return finish({ refusal: 'Claude chats or managed accounts are not available on this host.' }, false)
+    return finish(
+      { refusal: 'Claude chats or managed accounts are not available on this host.' },
+      false
+    )
   }
   const deps = depsFor({ runtime }, chats)
   if (!deps) {
@@ -257,7 +270,10 @@ export async function runAccountSwitch(
     await orcaNotices(chats)(chatId, `overhedge-account-switch:${id}`, line).catch(() => null)
   }
   const mail = state?.settings.mail ?? 'coordinators'
-  if (trigger !== 'manual' && (mail === 'all' || (mail === 'coordinators' && isCoordinator(host, chatId)))) {
+  if (
+    trigger !== 'manual' &&
+    (mail === 'all' || (mail === 'coordinators' && isCoordinator(host, chatId)))
+  ) {
     mailChat(
       host,
       chatId,
@@ -281,7 +297,12 @@ export function limitReason(
   window: string | undefined,
   resetsAt: number | undefined
 ): string {
-  const name = window === 'session' ? '5-hour limit' : window?.startsWith('weekly') ? 'weekly limit' : 'usage limit'
+  const name =
+    window === 'session'
+      ? '5-hour limit'
+      : window?.startsWith('weekly')
+        ? 'weekly limit'
+        : 'usage limit'
   return `${name} on ${accountLabel}${resetsAt ? `, resets ${formatAccountRuleTime(resetsAt)}` : ''}`
 }
 

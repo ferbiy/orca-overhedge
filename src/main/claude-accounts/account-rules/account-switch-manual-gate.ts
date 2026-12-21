@@ -36,5 +36,7 @@ export async function gateClaudeChatMigration(
       refusals.push(`  ${gate.reason}`)
     }
   }
-  return refusals.length ? ['Nothing changed: the move would drop hooks or leave the allowed accounts.', ...refusals] : null
+  return refusals.length
+    ? ['Nothing changed: the move would drop hooks or leave the allowed accounts.', ...refusals]
+    : null
 }

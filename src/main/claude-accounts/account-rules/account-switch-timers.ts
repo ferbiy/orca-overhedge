@@ -47,7 +47,11 @@ export function liveSessionTimers(transcript: string, since: number, now: number
   const uses = new Map<string, ToolUse>()
   const results = new Map<string, { text: string; error: boolean }>()
   for (const line of transcript.split('\n')) {
-    if (!line.includes('Cron') && !line.includes('ScheduleWakeup') && !line.includes('tool_result')) {
+    if (
+      !line.includes('Cron') &&
+      !line.includes('ScheduleWakeup') &&
+      !line.includes('tool_result')
+    ) {
       continue
     }
     let entry: unknown
@@ -99,7 +103,11 @@ export function liveSessionTimers(transcript: string, since: number, now: number
         continue
       }
       const recurring = use.input.recurring !== false
-      if (recurring ? now - use.at > RECURRING_CRON_LIFETIME_MS : !oneShotPending(use.input.cron, use.at, now)) {
+      if (
+        recurring
+          ? now - use.at > RECURRING_CRON_LIFETIME_MS
+          : !oneShotPending(use.input.cron, use.at, now)
+      ) {
         continue
       }
       timers.push({ kind: 'cron', cron: use.input.cron, prompt, recurring, createdAt: use.at })

@@ -121,16 +121,23 @@ const METHODS = [
       const { accounts, labelOf } = labels()
       const chatId = params.chatId ? (chatIdOf(params.chatId, ctx) ?? params.chatId) : null
       const rules = chatId
-        ? state.rules.filter((rule) => rule.chatId === chatId || rule.chatId === ACCOUNT_RULE_DEFAULT_CHAT)
+        ? state.rules.filter(
+            (rule) => rule.chatId === chatId || rule.chatId === ACCOUNT_RULE_DEFAULT_CHAT
+          )
         : state.rules
       const since = params.eventsSince ?? 0
       return {
         rules: viewOf(rules, labelOf, Date.now()),
         settings: state.settings,
         events: state.events.filter(
-          (event) => event.at > since && (!chatId || event.chatId === chatId || canonicalClaudeChatId(event.chatId) === chatId)
+          (event) =>
+            event.at > since &&
+            (!chatId || event.chatId === chatId || canonicalClaudeChatId(event.chatId) === chatId)
         ),
-        accounts: accounts.map((account) => ({ id: account.id, label: claudeAccountLabel(account) })),
+        accounts: accounts.map((account) => ({
+          id: account.id,
+          label: claudeAccountLabel(account)
+        })),
         canChange: canChange(ctx)
       }
     }
@@ -148,18 +155,33 @@ const METHODS = [
       }
       const chatId = chatIdOf(params.chatId, ctx)
       if (!chatId) {
-        return { ok: false, lines: [`${params.chatId} is not a Claude chat or terminal on this host; nothing changed.`] }
+        return {
+          ok: false,
+          lines: [
+            `${params.chatId} is not a Claude chat or terminal on this host; nothing changed.`
+          ]
+        }
       }
       const now = Date.now()
       const { trigger } = params
       if (chatId === ACCOUNT_RULE_DEFAULT_CHAT && trigger.kind !== 'limit') {
-        return { ok: false, lines: ['A default rule (for every chat) can only be an on-limit rule; give time and usage rules a --chat.'] }
+        return {
+          ok: false,
+          lines: [
+            'A default rule (for every chat) can only be an on-limit rule; give time and usage rules a --chat.'
+          ]
+        }
       }
       if (trigger.kind === 'time' && trigger.at <= now) {
         return { ok: false, lines: ['That time has passed; nothing changed.'] }
       }
       if (trigger.kind === 'cron' && !isRunnableAutomationCronSchedule(trigger.cron)) {
-        return { ok: false, lines: [`"${trigger.cron}" is not a cron schedule Orca can run (5 fields: minute hour day month weekday).`] }
+        return {
+          ok: false,
+          lines: [
+            `"${trigger.cron}" is not a cron schedule Orca can run (5 fields: minute hour day month weekday).`
+          ]
+        }
       }
       const resolve = (name: string) => {
         const found = resolveClaudeMigrationTarget(accounts, name)
@@ -194,12 +216,18 @@ const METHODS = [
         state.rules.push(rule)
         return before - (state.rules.length - 1)
       })
-      const lines = [`Added rule ${rule.id}: ${describeAccountRule(rule, labelOf)}${chatId === ACCOUNT_RULE_DEFAULT_CHAT ? '' : ` (chat ${chatId})`}.`]
+      const lines = [
+        `Added rule ${rule.id}: ${describeAccountRule(rule, labelOf)}${chatId === ACCOUNT_RULE_DEFAULT_CHAT ? '' : ` (chat ${chatId})`}.`
+      ]
       if (replaced > 0) {
         lines.push(`Replaced ${replaced} earlier rule(s) of this chat with the same trigger.`)
       }
       if (chatId !== ACCOUNT_RULE_DEFAULT_CHAT) {
-        const preview = await accountRulesEngine().previewTarget(chatId, target, then.length ? then : undefined)
+        const preview = await accountRulesEngine().previewTarget(
+          chatId,
+          target,
+          then.length ? then : undefined
+        )
         lines.push(
           preview.ok
             ? `If it fired now, the chat would move to ${labelOf(preview.accountId)}.`
@@ -224,7 +252,11 @@ const METHODS = [
         return { ok: false, lines: [NOT_AVAILABLE], removed: [] as string[] }
       }
       if (!params.ids?.length && !params.chatId) {
-        return { ok: false, lines: ['Name rules with --id, or every rule of a chat with --chat.'], removed: [] as string[] }
+        return {
+          ok: false,
+          lines: ['Name rules with --id, or every rule of a chat with --chat.'],
+          removed: [] as string[]
+        }
       }
       const chatId = params.chatId ? (chatIdOf(params.chatId, ctx) ?? params.chatId) : null
       const ids = new Set(params.ids ?? [])
@@ -235,7 +267,11 @@ const METHODS = [
       })
       return {
         ok: removed.length > 0,
-        lines: [removed.length ? `Removed ${removed.length} rule(s): ${removed.join(', ')}.` : 'No such rule; nothing changed.'],
+        lines: [
+          removed.length
+            ? `Removed ${removed.length} rule(s): ${removed.join(', ')}.`
+            : 'No such rule; nothing changed.'
+        ],
         removed
       }
     }

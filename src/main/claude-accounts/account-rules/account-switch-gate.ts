@@ -16,7 +16,10 @@ export type AccountSwitchGateResult = { ok: true } | { ok: false; reason: string
 
 type GateRouter = ClaudeChatAccountDeps['router']
 
-type SettingsRead = { kind: 'present'; value: unknown } | { kind: 'absent' } | { kind: 'unreadable' }
+type SettingsRead =
+  | { kind: 'present'; value: unknown }
+  | { kind: 'absent' }
+  | { kind: 'unreadable' }
 
 async function readSettings(home: string): Promise<SettingsRead> {
   let text: string
@@ -54,7 +57,8 @@ function commandsOf(entry: unknown): string[] {
   )
 }
 
-const SCRIPT_PATH = /(?:^|[\s"'=])((?:\/|~\/)[^\s"';|&]+\.(?:py|sh|js|mjs|cjs|ts|rb|pl))(?=$|[\s"';|&])/g
+const SCRIPT_PATH =
+  /(?:^|[\s"'=])((?:\/|~\/)[^\s"';|&]+\.(?:py|sh|js|mjs|cjs|ts|rb|pl))(?=$|[\s"';|&])/g
 
 /** Absolute script paths a command runs (`python3 /x/hook.py`); `~/` is the user's home. */
 export function scriptPathsOf(command: string, userHome: string): string[] {
@@ -117,7 +121,13 @@ export async function checkAccountSwitch(input: {
     }
     for (const command of commandsOf(entry.entry)) {
       for (const path of scriptPathsOf(command, input.userHome)) {
-        if (!isGuarded(command, path) && !(await access(path).then(() => true, () => false))) {
+        if (
+          !isGuarded(command, path) &&
+          !(await access(path).then(
+            () => true,
+            () => false
+          ))
+        ) {
           missing.push(`${entry.event}: script ${path} is missing`)
         }
       }

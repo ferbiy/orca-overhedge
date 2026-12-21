@@ -33,7 +33,11 @@ function value(ctx: HandlerContext, name: string): string | undefined {
 
 function list(ctx: HandlerContext, name: string): string[] | undefined {
   const raw = value(ctx, name)
-  return raw?.split(REPEATED_FLAG_SEPARATOR).flatMap((part) => part.split(',')).map((part) => part.trim()).filter(Boolean)
+  return raw
+    ?.split(REPEATED_FLAG_SEPARATOR)
+    .flatMap((part) => part.split(','))
+    .map((part) => part.trim())
+    .filter(Boolean)
 }
 
 /** `+30m`, `14:00` (the next one on this computer's clock) or an ISO time. */
@@ -93,7 +97,10 @@ export function parseRuleTrigger(
   const usage = /^(5h|weekly):(\d{1,3})%?$/i.exec(flags.atUsage?.trim() ?? '')
   const percent = usage ? Number(usage[2]) : Number.NaN
   if (!usage || percent < 1 || percent > 100) {
-    throw new RuntimeClientError('invalid_argument', '--at-usage takes 5h:<percent> or weekly:<percent> (1 to 100).')
+    throw new RuntimeClientError(
+      'invalid_argument',
+      '--at-usage takes 5h:<percent> or weekly:<percent> (1 to 100).'
+    )
   }
   return { kind: 'usage', window: usage[1].toLowerCase() === '5h' ? '5h' : 'weekly', percent }
 }
@@ -103,7 +110,10 @@ async function addRule(ctx: HandlerContext): Promise<void> {
   const chatId = value(ctx, 'chat')
   const to = value(ctx, 'to')
   if (!chatId || !to) {
-    throw new RuntimeClientError('invalid_argument', 'Pass --chat <id|default> and --to <account|next>.')
+    throw new RuntimeClientError(
+      'invalid_argument',
+      'Pass --chat <id|default> and --to <account|next>.'
+    )
   }
   const trigger = parseRuleTrigger(
     {
@@ -133,7 +143,9 @@ function formatView(view: AccountRulesView): string {
   lines.push(view.rules.length ? 'Rules:' : 'No account rules.')
   for (const rule of view.rules) {
     const next = rule.nextAt ? `  next ${formatAccountRuleTime(rule.nextAt)}` : ''
-    lines.push(`  ${rule.id}  ${rule.chatId === 'default' ? '' : `${rule.chatId}  `}${rule.description}${next}`)
+    lines.push(
+      `  ${rule.id}  ${rule.chatId === 'default' ? '' : `${rule.chatId}  `}${rule.description}${next}`
+    )
   }
   const s = view.settings
   lines.push(
@@ -144,7 +156,8 @@ function formatView(view: AccountRulesView): string {
   if (recent.length) {
     lines.push('', 'Recent switches:')
     for (const event of recent) {
-      const label = (id: string | null) => view.accounts.find((a) => a.id === id)?.label ?? id ?? 'System default'
+      const label = (id: string | null) =>
+        view.accounts.find((a) => a.id === id)?.label ?? id ?? 'System default'
       lines.push(
         `  ${formatAccountRuleTime(event.at)}  ${event.chatName ?? event.chatId}: ${event.ok ? `${label(event.from)} -> ${label(event.to)}` : `stayed (${event.refusal ?? 'refused'})`}; ${event.reason}`
       )
@@ -156,7 +169,10 @@ function formatView(view: AccountRulesView): string {
 async function listRules(ctx: HandlerContext): Promise<void> {
   local(ctx, 'orca account rule list')
   const chatId = value(ctx, 'chat')
-  const result = await ctx.client.call<AccountRulesView>('accounts.claudeAccountRules', chatId ? { chatId } : {})
+  const result = await ctx.client.call<AccountRulesView>(
+    'accounts.claudeAccountRules',
+    chatId ? { chatId } : {}
+  )
   printResult(result, ctx.json, formatView)
 }
 
@@ -187,7 +203,11 @@ function onOff(raw: string | undefined, name: string): boolean | undefined {
   return raw === 'on'
 }
 
-function oneOf<T extends string>(raw: string | undefined, name: string, values: readonly T[]): T | undefined {
+function oneOf<T extends string>(
+  raw: string | undefined,
+  name: string,
+  values: readonly T[]
+): T | undefined {
   if (raw === undefined) {
     return undefined
   }
@@ -202,11 +222,17 @@ async function ruleSettings(ctx: HandlerContext): Promise<void> {
   local(ctx, 'orca account rule settings')
   const allowed = list(ctx, 'allowed')
   const mail = oneOf(value(ctx, 'mail'), 'mail', ['off', 'coordinators', 'all'] as const)
-  const followLimits = oneOf(value(ctx, 'follow-limits'), 'follow-limits', ['auto', 'on', 'off'] as const)
+  const followLimits = oneOf(value(ctx, 'follow-limits'), 'follow-limits', [
+    'auto',
+    'on',
+    'off'
+  ] as const)
   const notify = onOff(value(ctx, 'notify'), 'notify')
   if (allowed || mail || followLimits || notify !== undefined) {
     const changed = await ctx.client.call<Lines>('accounts.claudeAccountRuleSettings', {
-      ...(allowed ? { allowedAccounts: allowed.length === 1 && allowed[0] === 'any' ? [] : allowed } : {}),
+      ...(allowed
+        ? { allowedAccounts: allowed.length === 1 && allowed[0] === 'any' ? [] : allowed }
+        : {}),
       ...(mail ? { mail } : {}),
       ...(followLimits ? { followLimits } : {}),
       ...(notify !== undefined ? { notify } : {})

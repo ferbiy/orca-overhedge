@@ -103,7 +103,9 @@ export function formatAccountRuleTime(at: number): string {
 export function describeAccountRuleTrigger(trigger: AccountRuleTrigger): string {
   switch (trigger.kind) {
     case 'limit':
-      return trigger.window === 'any' ? 'on a usage limit' : `on a ${WINDOW_WORDS[trigger.window]} limit`
+      return trigger.window === 'any'
+        ? 'on a usage limit'
+        : `on a ${WINDOW_WORDS[trigger.window]} limit`
     case 'time':
       return `at ${formatAccountRuleTime(trigger.at)}`
     case 'cron':
@@ -117,8 +119,7 @@ export function describeAccountRule(
   rule: Pick<AccountRule, 'trigger' | 'target' | 'then' | 'chatId'>,
   labelOf: (accountId: string) => string
 ): string {
-  const target =
-    rule.target.kind === 'next' ? 'the next account' : labelOf(rule.target.accountId)
+  const target = rule.target.kind === 'next' ? 'the next account' : labelOf(rule.target.accountId)
   const then = rule.then?.length ? `, then ${rule.then.map(labelOf).join(', ')}` : ''
   const scope = rule.chatId === ACCOUNT_RULE_DEFAULT_CHAT ? 'Every chat: ' : ''
   return `${scope}${describeAccountRuleTrigger(rule.trigger)}, move to ${target}${then}`

@@ -44,7 +44,10 @@ function parseTrigger(value: unknown): AccountRule['trigger'] | null {
   if (!isRecord(value)) {
     return null
   }
-  if (value.kind === 'limit' && (value.window === '5h' || value.window === 'weekly' || value.window === 'any')) {
+  if (
+    value.kind === 'limit' &&
+    (value.window === '5h' || value.window === 'weekly' || value.window === 'any')
+  ) {
     return { kind: 'limit', window: value.window }
   }
   if (value.kind === 'time' && typeof value.at === 'number' && Number.isFinite(value.at)) {
@@ -105,7 +108,11 @@ function parseSettings(value: unknown): AccountRuleSettings {
   if (value.mail === 'off' || value.mail === 'coordinators' || value.mail === 'all') {
     settings.mail = value.mail
   }
-  if (value.followLimits === 'auto' || value.followLimits === 'on' || value.followLimits === 'off') {
+  if (
+    value.followLimits === 'auto' ||
+    value.followLimits === 'on' ||
+    value.followLimits === 'off'
+  ) {
     settings.followLimits = value.followLimits
   }
   if (typeof value.notify === 'boolean') {
