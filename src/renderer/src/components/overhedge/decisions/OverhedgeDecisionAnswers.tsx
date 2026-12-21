@@ -63,12 +63,15 @@ export function OverhedgeDecisionAnswersView({
           withOptions && 'sticky top-0 z-10 bg-status-warning-background py-1'
         )}
       >
-        {onCollapse ? <DecisionsHideButton onCollapse={onCollapse} /> : null}
-        <span className="rounded-full bg-status-warning px-1.5 text-[11px] font-semibold leading-4 text-background">
-          {decisions.length}
-        </span>
-        <span className="shrink-0 font-medium">
-          {t('overhedge.decisions.barTitle', 'Needs your decision')}
+        {/* The fold arrow, the count and the title stay on one line; a narrow panel cuts the title. */}
+        <span className="flex min-w-0 items-center gap-2">
+          {onCollapse ? <DecisionsHideButton onCollapse={onCollapse} /> : null}
+          <span className="shrink-0 rounded-full bg-status-warning px-1.5 text-[11px] font-semibold leading-4 text-background">
+            {decisions.length}
+          </span>
+          <span className="min-w-0 truncate font-medium">
+            {t('overhedge.decisions.barTitle', 'Needs your decision')}
+          </span>
         </span>
         {/* The count and "Send answers" stay together at the end; in a narrow panel they wrap
             to their own line, still at the end, and the count reads "1/2". */}
