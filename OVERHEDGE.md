@@ -47,6 +47,18 @@ in a file our patch edits in a way that collided. Watch items found in the drift
 - Accounts: no change in `src/main/claude-accounts`; Codex "Sign in again" (#74830) and Fable usage
   limits (#75896) are provider-wide. Still no per-chat account upstream.
 
+Found by the CI build (round 1 of 2): upstream's chunk budget guard failed on
+`journal-sql-reader-entry` (static closure 2,676,015 bytes, budget 2,662,400; pristine 1.4.317 is
+at 2,571,340). Measured with a local build: since 317 the journal worker reaches remark (chat history
+search), so remark counts as a zod-isolated module, and our static path from the agent-session RPCs
+(send compatibility -> chat command host -> status RPC -> `open-decisions-rpc.ts` ->
+`decision-session.ts` -> `decision-grammar.ts` -> remark-parse; and the team status path through
+`team-chat-facts.ts`) made it desktop-static, which put about 105 KB of remark/micromark into the
+shared `node-workers-zod-desktop` chunk every zod-isolated worker loads. `readOpenDecisions` and
+the team host's `chatFacts` now import the decision code lazily (both were already async), and
+`teamSafeLine` moved to `team-safe-line.ts`. Closure after the fix: 2,571,663 bytes. No behavior
+change.
+
 Port 311 -> 316 (2026-12-20, supervised; upstream 312-316): the squashed
 `v1.4.311..overhedge/main` diff (`c56e03195b`, tag `v1.4.311-overhedge.78`, with the team
 orchestrators) applied onto v1.4.316 with 15 conflicts, none generated, no behavior change of the
