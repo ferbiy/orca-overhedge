@@ -113,9 +113,12 @@ function pane(mode: Mode, width: number, replies: readonly FixtureReply[] = [A, 
   })
 }
 
-export const expanded240 = pane('expanded', 240)
-export const expanded360 = pane('expanded', 360)
-export const expanded1240 = pane('expanded', 1240)
+/** One or two decisions: the inline panel, with the hide arrow leading its heading. */
+export const expanded240 = pane('expanded', 240, [A])
+export const expanded360 = pane('expanded', 360, [A])
+export const expanded1240 = pane('expanded', 1240, [A])
+/** Folded with two decisions: the chip reads the same whatever the panel's form. */
+export const collapsedTwo320 = pane('collapsed', 320, [A])
 
 export const collapsed240 = pane('collapsed', 240)
 export const collapsed320 = pane('collapsed', 320)
@@ -138,6 +141,7 @@ const SEVEN_REPLIES = SEVEN.slice(0, 4).map((content, index) => ({
   id: `msg-seven-${index}`,
   content
 }))
+export const manyExpanded240 = pane('expanded', 240, SEVEN_REPLIES)
 export const manyExpanded360 = pane('expanded', 360, SEVEN_REPLIES)
 export const manyExpanded1240 = pane('expanded', 1240, SEVEN_REPLIES)
 export const manyCollapsed360 = pane('collapsed', 360, SEVEN_REPLIES)

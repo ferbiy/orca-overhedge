@@ -130,7 +130,7 @@ function OverhedgeDecisionsPopover({
               <span className="rounded-full bg-status-warning px-1.5 text-[11px] font-semibold leading-4 text-background">
                 {decisions.length}
               </span>
-              <span className="min-w-0 font-medium whitespace-nowrap tabular-nums">
+              <span className="min-w-0 truncate font-medium tabular-nums">
                 {t(
                   'overhedge.decisions.popoverButton',
                   '{{value0}} decisions · {{value1}} answered',
