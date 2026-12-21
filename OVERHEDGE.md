@@ -2485,6 +2485,7 @@ Files (new): `src/shared/overhedge-self-update/` (`fork-release-selection.ts`,
 
 Upstream files touched (one-line slots):
 - `src/main/ipc/register-core-handlers/register-core-handlers.ts`: import + `provideOverhedgeSelfUpdateInstaller(runtime)` (2).
+- `src/main/runtime/rpc/methods/rpc-method-registry.ts`: import + spread (2).
 - `src/main/runtime/rpc/callers/teammate-method-classes.json`: the three methods refused for teammates (3).
 - `src/renderer/src/app-shell/root-surfaces/AppNotificationCards.tsx`: import + the card host (2).
 - `src/renderer/src/components/settings/updates/GeneralUpdateSettingsSection.tsx`: import + rows (2).

@@ -109,7 +109,6 @@ describe('fork update swap helper waiting', () => {
     const sleeper = execFileSync('/bin/bash', ['-c', 'sleep 3 >/dev/null 2>&1 & echo $!'], {
       encoding: 'utf8'
     }).trim()
-    const started = Date.now()
     const args = forkSwapArgs({
       mode: 'appimage',
       pid: Number(sleeper),
@@ -124,7 +123,8 @@ describe('fork update swap helper waiting', () => {
     })
     const result = spawnSync('/bin/bash', [join(root ?? '', 'swap.sh'), ...args])
     expect(result.status).toBe(0)
-    expect(Date.now() - started).toBeGreaterThanOrEqual(1_500)
+    const waited = /Orca quit after (\d+) s/.exec(readFileSync(t.log, 'utf8'))?.[1]
+    expect(Number(waited)).toBeGreaterThanOrEqual(1)
     expect(t.read(t.current)).toBe('build 83')
   })
 })

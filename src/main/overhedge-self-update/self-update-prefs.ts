@@ -3,6 +3,7 @@
 import { readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import * as z from 'zod'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 
 export const SELF_UPDATE_PREFS_FILE = 'overhedge-self-update.json'
 
@@ -10,10 +11,9 @@ export type SelfUpdatePrefs = { checkEnabled: boolean; autoInstall: boolean }
 
 export const DEFAULT_SELF_UPDATE_PREFS: SelfUpdatePrefs = { checkEnabled: true, autoInstall: false }
 
-const PrefsShape = z.looseObject({
-  checkEnabled: z.boolean().optional(),
-  autoInstall: z.boolean().optional()
-})
+const PrefsShape = lazyZodSchema(() =>
+  z.looseObject({ checkEnabled: z.boolean().optional(), autoInstall: z.boolean().optional() })
+)
 
 export async function readSelfUpdatePrefs(userData: string | null): Promise<SelfUpdatePrefs> {
   if (!userData) {

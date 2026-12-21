@@ -24,7 +24,9 @@ describe('fork update download', () => {
     dir = mkdtempSync(join(tmpdir(), 'oh-dl-'))
     const dest = join(dir, ASSET.name)
     await downloadVerified({ asset: ASSET, sha256: SUM, dest, fetchImpl: serve(BODY) })
-    expect(readFileSync(dest)).toEqual(BODY)
+    const written = readFileSync(dest)
+    expect(written.length).toBe(BODY.length)
+    expect(written.equals(BODY)).toBe(true)
   })
 
   it('deletes a file whose sha256 differs', async () => {

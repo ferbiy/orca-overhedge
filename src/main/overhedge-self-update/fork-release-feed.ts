@@ -2,6 +2,7 @@
 // ferbiy/orca-overhedge unless ORCA_OVERHEDGE_RELEASES_REPO names another fork (owner/name).
 import * as z from 'zod'
 import type { ForkRelease } from '../../shared/overhedge-self-update/fork-release-selection'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 
 export const OVERHEDGE_RELEASES_REPO = 'ferbiy/orca-overhedge'
 const FETCH_TIMEOUT_MS = 20_000
@@ -13,7 +14,8 @@ export function forkReleasesRepo(env: NodeJS.ProcessEnv = process.env): string {
   return override && /^[\w.-]+\/[\w.-]+$/.test(override) ? override : OVERHEDGE_RELEASES_REPO
 }
 
-const ReleaseShape = z.looseObject({
+const ReleaseShape = lazyZodSchema(() =>
+  z.looseObject({
   tag_name: z.string(),
   name: z.string().nullish(),
   body: z.string().nullish(),
@@ -24,7 +26,8 @@ const ReleaseShape = z.looseObject({
   assets: z.array(
     z.looseObject({ name: z.string(), browser_download_url: z.string(), size: z.number() })
   )
-})
+  })
+)
 
 /** Unknown entries are skipped, not fatal: one odd release must not hide the others. */
 export function parseForkReleases(json: unknown): ForkRelease[] {

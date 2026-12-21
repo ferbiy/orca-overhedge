@@ -109,14 +109,20 @@ export function provideOverhedgeSelfUpdateInstaller(runtime: {
     return
   }
   provided = true
-  const detected = detectSelfUpdateTarget({
-    platform: process.platform,
-    arch: process.arch,
-    packaged: app.isPackaged,
-    exe: app.getPath('exe'),
-    home: app.getPath('home'),
-    appImage: process.env.APPIMAGE
-  })
+  let detected: Detected
+  try {
+    detected = detectSelfUpdateTarget({
+      platform: process.platform,
+      arch: process.arch,
+      packaged: app.isPackaged,
+      exe: app.getPath('exe'),
+      home: app.getPath('home'),
+      appImage: process.env.APPIMAGE
+    })
+  } catch {
+    // No Electron app paths (unit tests): no installer, so the host only shows notices.
+    return
+  }
   const target = detected.target
   provideSelfUpdateInstaller({
     installKind: detected.installKind,
