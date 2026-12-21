@@ -13,7 +13,7 @@ import {
   OverhedgeSelfUpdatePrefsParams,
   OverhedgeSelfUpdateStatusParams
 } from '../../shared/rpc-contract/overhedge-self-update-params'
-import { getOverhedgeSelfUpdateService } from './self-update-service'
+import { getOverhedgeSelfUpdateService } from './self-update-host-service'
 
 export const OVERHEDGE_SELF_UPDATE_METHODS = [
   defineMethod({

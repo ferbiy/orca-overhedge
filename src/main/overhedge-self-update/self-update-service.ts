@@ -1,7 +1,6 @@
 // Overhedge: the fork's update check for this host. Asks GitHub at most every few hours (only when
 // someone reads the status, so an idle server makes no calls), keeps the newest newer release, and
 // installs only when asked: a click, or a quit with auto-install on. Upstream's updater stays off.
-import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import {
   forkReleaseNotesForNotice,
   parseForkAppVersion,
@@ -15,18 +14,15 @@ import type {
   OverhedgeSelfUpdateInstallState,
   OverhedgeSelfUpdateStatus
 } from '../../shared/overhedge-self-update/self-update-contract'
-import { fetchForkReleases } from './fork-release-feed'
 import {
   DEFAULT_SELF_UPDATE_PREFS,
   readSelfUpdatePrefs,
   writeSelfUpdatePrefs,
   type SelfUpdatePrefs
 } from './self-update-prefs'
-import {
-  getSelfUpdateInstaller,
-  setSelfUpdateQuitHook,
-  type OverhedgeSelfUpdateInstaller,
-  type StagedForkUpdate
+import type {
+  OverhedgeSelfUpdateInstaller,
+  StagedForkUpdate
 } from './self-update-installer-slot'
 
 export const SELF_UPDATE_CHECK_INTERVAL_MS = 4 * 60 * 60_000
@@ -310,39 +306,4 @@ export class OverhedgeSelfUpdateService {
     this.restarting = false
     this.installState = { state: 'error', tag, message }
   }
-}
-
-function hostVersion(): string {
-  if (hasAppEnvironment()) {
-    try {
-      return getAppEnvironment().getVersion()
-    } catch {
-      // Fall through to the env stamp the server bundle carries.
-    }
-  }
-  return process.env.ORCA_APP_VERSION ?? ''
-}
-
-function hostUserData(): string | null {
-  try {
-    return hasAppEnvironment() ? getAppEnvironment().getPath('userData') : null
-  } catch {
-    return null
-  }
-}
-
-let service: OverhedgeSelfUpdateService | null = null
-
-export function getOverhedgeSelfUpdateService(): OverhedgeSelfUpdateService {
-  service ??= new OverhedgeSelfUpdateService({
-    fetchReleases: () => fetchForkReleases(),
-    now: () => Date.now(),
-    version: hostVersion,
-    userData: hostUserData,
-    platform: process.platform,
-    installer: getSelfUpdateInstaller
-  })
-  const created = service
-  setSelfUpdateQuitHook(() => created.installStagedOnQuit())
-  return service
 }

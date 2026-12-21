@@ -173,7 +173,7 @@ export function provideOverhedgeSelfUpdateInstaller(runtime: {
       setTimeout(() => {
         setStartupUpdateInstallInProgress(false)
         log('Orca did not quit; the helper still waits for it')
-        void import('./self-update-service').then(({ getOverhedgeSelfUpdateService }) =>
+        void import('./self-update-host-service').then(({ getOverhedgeSelfUpdateService }) =>
           getOverhedgeSelfUpdateService().restartAbandoned(
             'Orca did not quit. Quit Orca to finish the update; it reopens on the new build.'
           )

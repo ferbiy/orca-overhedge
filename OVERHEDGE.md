@@ -2488,7 +2488,8 @@ Files (new): `src/shared/overhedge-self-update/` (`fork-release-selection.ts`,
 `self-update-contract.ts`, test), `src/shared/rpc-contract/overhedge-self-update-params.ts`,
 `src/main/overhedge-self-update/` (`fork-release-feed.ts`, `fork-update-download.ts`,
 `fork-update-stage.ts`, `fork-update-swap-script.ts`, `self-update-prefs.ts`,
-`self-update-installer-slot.ts`, `self-update-service.ts`, `self-update-rpc.ts`,
+`self-update-installer-slot.ts`, `self-update-service.ts`, `self-update-host-service.ts`,
+`self-update-rpc.ts`,
 `electron-self-update-installer.ts`, tests), `src/renderer/src/components/overhedge/self-update/`
 (card, host, settings, server notice, client, hook, copy, `OverhedgeSelfUpdateCard.fixture.tsx`).
 
