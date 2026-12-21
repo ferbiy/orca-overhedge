@@ -20,10 +20,7 @@ import {
   writeSelfUpdatePrefs,
   type SelfUpdatePrefs
 } from './self-update-prefs'
-import type {
-  OverhedgeSelfUpdateInstaller,
-  StagedForkUpdate
-} from './self-update-installer-slot'
+import type { OverhedgeSelfUpdateInstaller, StagedForkUpdate } from './self-update-installer-slot'
 
 export const SELF_UPDATE_CHECK_INTERVAL_MS = 4 * 60 * 60_000
 const SELF_UPDATE_ERROR_RETRY_MS = 30 * 60_000

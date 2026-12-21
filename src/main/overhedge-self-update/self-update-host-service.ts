@@ -1,9 +1,6 @@
 // Overhedge: this host's one fork self-update service, wired to its app environment, the GitHub
 // feed and the desktop installer slot (none on orca serve and orcad). See self-update-service.ts.
-import {
-  getAppEnvironment,
-  hasAppEnvironment
-} from '../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { fetchForkReleases } from './fork-release-feed'
 import { getSelfUpdateInstaller, setSelfUpdateQuitHook } from './self-update-installer-slot'
 import { OverhedgeSelfUpdateService } from './self-update-service'
