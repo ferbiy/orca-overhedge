@@ -38,6 +38,8 @@ function setup(mode: ForkSwapMode) {
   mkdirSync(join(data, 'nested'), { recursive: true })
   mkdirSync(join(backups, 'orca-data-20260101-000000'), { recursive: true })
   writeFileSync(join(data, 'nested', 'chats.json'), 'chats')
+  // A live terminal host leaves sockets and pipes in the data folder; a backup must skip them.
+  execFileSync('mkfifo', [join(data, 'daemon.pipe')])
   const make = (path: string, text: string) => {
     if (mode === 'mac') {
       mkdirSync(join(path, 'Contents'), { recursive: true })
@@ -58,6 +60,12 @@ function setup(mode: ForkSwapMode) {
   const script = join(root, 'swap.sh')
   writeFileSync(script, FORK_UPDATE_SWAP_SCRIPT, { mode: 0o700 })
   const log = join(root, 'logs', 'overhedge-self-update.log')
+  const bin = join(root, 'bin')
+  /** Puts a stand-in for a system command first on the helper's PATH. */
+  const fake = (name: string, body: string) => {
+    mkdirSync(bin, { recursive: true })
+    writeFileSync(join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 })
+  }
   const run = (incomingPath = incoming) =>
     spawnSync(
       '/bin/bash',
@@ -76,9 +84,9 @@ function setup(mode: ForkSwapMode) {
           waitSeconds: 5
         })
       ],
-      { encoding: 'utf8' }
+      { encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH ?? ''}` } }
     )
-  return { current, previous, staging, backups, log, read, run }
+  return { current, previous, incoming, staging, backups, log, read, run, fake }
 }
 
 describe.each(['mac', 'appimage'] as const)('fork update swap helper (%s)', (mode) => {
@@ -92,7 +100,23 @@ describe.each(['mac', 'appimage'] as const)('fork update swap helper (%s)', (mod
     expect(backups).toHaveLength(1)
     expect(backups[0]).toMatch(/^orca-data-\d{8}-\d{6}$/)
     expect(readFileSync(join(t.backups, backups[0], 'nested', 'chats.json'), 'utf8')).toBe('chats')
+    expect(existsSync(join(t.backups, backups[0], 'daemon.pipe'))).toBe(false)
     expect(readFileSync(t.log, 'utf8')).toContain('installed the new build')
+  })
+
+  it('keeps the older backup and the old build when the backup copy fails', () => {
+    const t = setup(mode)
+    // The extracting side fails after writing part of the copy, as on a full disk.
+    const realTar = execFileSync('/bin/bash', ['-c', 'command -v tar'], { encoding: 'utf8' }).trim()
+    t.fake(
+      'tar',
+      `if [ "$1" = -xpf ]; then mkdir -p nested && : > nested/chats.json; exit 1; fi\nexec ${realTar} "$@"`
+    )
+    expect(t.run().status).toBe(1)
+    expect(readdirSync(t.backups)).toEqual(['orca-data-20260101-000000'])
+    expect(t.read(t.current)).toBe('build 82')
+    expect(t.read(t.previous)).toBe('build 78')
+    expect(readFileSync(t.log, 'utf8')).toContain('update stopped')
   })
 
   it('changes nothing when the new build is missing', () => {
@@ -100,6 +124,22 @@ describe.each(['mac', 'appimage'] as const)('fork update swap helper (%s)', (mod
     expect(t.run(join(t.staging, 'gone')).status).toBe(1)
     expect(t.read(t.current)).toBe('build 82')
     expect(t.read(t.previous)).toBe('build 78')
+  })
+})
+
+describe('fork update swap helper rollback', () => {
+  it('puts the old app back at its path when moving the new one in fails half-way', () => {
+    const t = setup('mac')
+    // A copy across volumes that fails leaves part of the new bundle at the app path.
+    const realMv = execFileSync('/bin/bash', ['-c', 'command -v mv'], { encoding: 'utf8' }).trim()
+    t.fake(
+      'mv',
+      `if [ "$1" = "${t.incoming}" ]; then mkdir -p "$2/Contents" && echo partial > "$2/Contents/build"; exit 1; fi\nexec ${realMv} "$@"`
+    )
+    expect(t.run().status).toBe(1)
+    expect(t.read(t.current)).toBe('build 82')
+    expect(readdirSync(t.current)).toEqual(['Contents'])
+    expect(readFileSync(t.log, 'utf8')).toContain('removed the half-moved build')
   })
 })
 

@@ -46,7 +46,6 @@ export function detectSelfUpdateTarget(input: {
   arch: string
   packaged: boolean
   exe: string
-  home: string
   appImage: string | undefined
 }): Detected {
   const { platform, arch } = input
@@ -62,7 +61,8 @@ export function detectSelfUpdateTarget(input: {
     if (bundle.includes('/AppTranslocation/')) {
       return notice('translocated', assetKind)
     }
-    const stagingRoot = join(input.home, 'Library', 'Caches', 'orca-overhedge-update')
+    // Next to the app, so the swap is a rename on one file system and can never leave half a bundle.
+    const stagingRoot = join(dirname(bundle), '.orca-overhedge-update')
     return {
       installKind: 'mac-app',
       noticeReason: null,
@@ -116,7 +116,6 @@ export function provideOverhedgeSelfUpdateInstaller(runtime: {
       arch: process.arch,
       packaged: app.isPackaged,
       exe: app.getPath('exe'),
-      home: app.getPath('home'),
       appImage: process.env.APPIMAGE
     })
   } catch {
@@ -139,7 +138,7 @@ export function provideOverhedgeSelfUpdateInstaller(runtime: {
       const { stageForkUpdate } = await import('./fork-update-stage')
       return await stageForkUpdate({ target, release, asset, onProgress, log })
     },
-    swapAfterQuit: async (staged: StagedForkUpdate, options) => {
+    prepareSwap: async (staged: StagedForkUpdate, options) => {
       if (!target) {
         throw new Error('This Orca does not install updates itself.')
       }
@@ -155,19 +154,20 @@ export function provideOverhedgeSelfUpdateInstaller(runtime: {
         staging: staged.staging,
         relaunch: options.relaunch
       })
-      const child = spawnProcess({
-        program: '/bin/bash',
-        args: [script, ...args],
-        cwd: staged.staging,
-        env: process.env,
-        detached: true,
-        stdio: 'ignore'
-      })
-      child.unref()
-      log(`started the swap helper (pid ${child.pid ?? '?'}) for ${staged.tag}`)
-      if (!options.relaunch) {
-        return
+      return () => {
+        const child = spawnProcess({
+          program: '/bin/bash',
+          args: [script, ...args],
+          cwd: staged.staging,
+          env: process.env,
+          detached: true,
+          stdio: 'ignore'
+        })
+        child.unref()
+        log(`started the swap helper (pid ${child.pid ?? '?'}) for ${staged.tag}`)
       }
+    },
+    quitForUpdate: () => {
       // Quit as an update does: terminals stay with their host and chats resume afterwards.
       setStartupUpdateInstallInProgress(true)
       setTimeout(() => {

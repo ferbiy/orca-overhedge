@@ -23,8 +23,13 @@ export type OverhedgeSelfUpdateInstaller = {
     asset: ForkReleaseAsset,
     onProgress: (phase: 'downloading' | 'verifying', percent: number) => void
   ) => Promise<StagedForkUpdate>
-  /** Starts the swap helper and quits Orca; with relaunch false it only starts the helper. */
-  swapAfterQuit: (staged: StagedForkUpdate, options: { relaunch: boolean }) => Promise<void>
+  /**
+   * Writes the swap helper; the returned launcher starts it synchronously, so it is safe inside
+   * Electron's will-quit (which does not wait for promises).
+   */
+  prepareSwap: (staged: StagedForkUpdate, options: { relaunch: boolean }) => Promise<() => void>
+  /** Quits Orca as an update quit; call after the helper started. */
+  quitForUpdate: () => void
   log: (line: string) => void
 }
 

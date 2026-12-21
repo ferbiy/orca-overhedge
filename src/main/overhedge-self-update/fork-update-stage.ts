@@ -65,6 +65,10 @@ export async function stageForkUpdate(input: {
   await rm(target.stagingRoot, { recursive: true, force: true })
   const staging = join(target.stagingRoot, release.tag)
   await mkdir(staging, { recursive: true })
+  // The helper's moves must be renames: a copy across volumes can fail half-way.
+  if ((await stat(staging)).dev !== (await stat(dirname(target.current))).dev) {
+    throw new Error(`The update folder ${staging} is not on the same disk as ${target.current}.`)
+  }
   onProgress('downloading', 0)
   const sha256 = await expectedSha256(release, asset.name)
   const file = join(staging, asset.name)

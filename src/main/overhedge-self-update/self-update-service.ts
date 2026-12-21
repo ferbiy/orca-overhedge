@@ -60,6 +60,8 @@ export class OverhedgeSelfUpdateService {
   private installState: OverhedgeSelfUpdateInstallState = { state: 'idle' }
   private staged: StagedForkUpdate | null = null
   private staging: Promise<StagedForkUpdate> | null = null
+  /** The auto-install helper, written ahead so a quit can start it synchronously. */
+  private quitLauncher: { tag: string; launch: () => void } | null = null
   private restarting = false
 
   constructor(private readonly deps: SelfUpdateServiceDeps) {}
@@ -96,6 +98,7 @@ export class OverhedgeSelfUpdateService {
         this.lastCheckedAt = this.deps.now()
         if (this.staged && this.staged.tag !== this.choice?.release.tag) {
           this.staged = null
+          this.quitLauncher = null
           this.installState = { state: 'idle' }
         }
         if ((await this.loadPrefs()).autoInstall) {
@@ -208,7 +211,14 @@ export class OverhedgeSelfUpdateService {
     const installer = this.installable()
     const choice = this.choice
     if (installer && choice?.asset && !this.restarting) {
-      this.stage(installer, choice).catch(() => {})
+      this.stage(installer, choice)
+        .then(async (staged) => {
+          if (this.quitLauncher?.tag !== staged.tag) {
+            const launch = await installer.prepareSwap(staged, { relaunch: false })
+            this.quitLauncher = { tag: staged.tag, launch }
+          }
+        })
+        .catch(() => {})
     }
   }
 
@@ -253,26 +263,45 @@ export class OverhedgeSelfUpdateService {
     const tag = choice.release.tag
     try {
       const staged = await this.stage(installer, choice)
+      const launch = await installer.prepareSwap(staged, { relaunch: true })
       this.restarting = true
       this.installState = { state: 'restarting', tag }
-      await installer.swapAfterQuit(staged, { relaunch: true })
+      launch()
+      installer.quitForUpdate()
     } catch (error) {
       this.restarting = false
       this.installState = { state: 'error', tag, message: errorMessage(error) }
     }
   }
 
-  /** Called as Orca quits: with auto-install on, a staged build goes in after this quit. */
+  /** True once a staged build's auto-install helper is written and a quit can start it. */
+  autoInstallReady(): boolean {
+    return this.quitLauncher !== null && this.quitLauncher.tag === this.staged?.tag
+  }
+
+  /**
+   * Called from Electron's will-quit, which does not wait: with auto-install on, the helper written
+   * when the build was staged starts here synchronously, before the process can exit.
+   */
   installStagedOnQuit(): void {
     const installer = this.installable()
-    if (!installer || !this.staged || this.restarting || this.prefs?.autoInstall !== true) {
+    const launcher = this.quitLauncher
+    if (
+      !installer ||
+      !launcher ||
+      launcher.tag !== this.staged?.tag ||
+      this.restarting ||
+      this.prefs?.autoInstall !== true
+    ) {
       return
     }
     this.restarting = true
-    installer.log(`installing ${this.staged.tag} after this quit (auto-install)`)
-    void installer.swapAfterQuit(this.staged, { relaunch: false }).catch((error: unknown) => {
+    installer.log(`installing ${launcher.tag} after this quit (auto-install)`)
+    try {
+      launcher.launch()
+    } catch (error) {
       installer.log(`auto-install failed: ${errorMessage(error)}`)
-    })
+    }
   }
 
   /** Called when the restart did not happen (a quit was refused), so the button works again. */

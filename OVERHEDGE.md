@@ -2444,6 +2444,9 @@ false; no `latest*.yml` is published). This is the fork's own check, for any for
 - Settings -> General -> Updates: "Check for Overhedge updates" (on), "Install Overhedge updates
   on quit" (off; on = download in the background and install at the next quit, no relaunch), and
   "Check now" with the current build. Stored per host in `<userData>/overhedge-self-update.json`.
+  Auto-install writes its helper as soon as the build is staged, so Electron's `will-quit` (which
+  does not wait for promises) only has to start it, synchronously. On the button, the helper is
+  started before `app.quit()`.
 - Settings -> Servers -> a paired server's details: that server's own status ("This server runs
   Overhedge build N" / "build N is available ... install the new build there and restart it").
   Read only: `overhedge.selfUpdate.install` answers `not-installable` on any host without the
@@ -2452,15 +2455,21 @@ false; no `latest*.yml` is published). This is the fork's own check, for any for
 
 **Install, macOS** (ad-hoc signed, so no Squirrel): fetch `SHA256SUMS` from the release (release.sh
 already uploads it as `<sha256>  <name>`; no release.sh change), stream the `-mac-arm64.zip` to
-`~/Library/Caches/orca-overhedge-update/<tag>/` hashing as it goes (size and sum must match, or the
+`<folder of Orca.app>/.orca-overhedge-update/<tag>/` (same disk as the app, checked, so every move
+is a rename and a failed swap can never leave half a bundle) hashing as it goes (size and sum must match, or the
 file is deleted), unpack with `ditto -x -k`, check the bundle, delete the zip. Then a helper script
 (`fork-update-swap-script.ts`, started detached with `/bin/bash`) waits for Orca's pid (15 min,
 else changes nothing), copies `~/Library/Application Support/orca` to
-`~/orca/backups/orca-data-<date>` (skipped with a log line when free disk < data + 2 GB; sockets are
-not copied; after a complete copy the older `orca-data-*` are deleted, other folders in
-`~/orca/backups` are left alone), deletes the old `Orca-previous.app` (kept if a process still runs
+`~/orca/backups/orca-data-<date>` (skipped with a log line when free disk < data + 2 GB). The copy
+lists files, folders and links (sockets and pipes of the terminal host are left out on purpose),
+pipes them through `tar`, and counts as done only when both tars exit 0 (GNU tar's "file changed
+while reading" is tolerated and logged), the copied entry count matches the list and the rename to
+the final name succeeds; only then are the older `orca-data-*` deleted (other folders in
+`~/orca/backups` are left alone). A failed copy is removed, the older backups stay, and the update
+stops with the old build relaunched, deletes the old `Orca-previous.app` (kept if a process still runs
 from it, e.g. an old terminal host; the current build then goes to `Orca-previous-<date>.app`),
-moves `Orca.app` -> `Orca-previous.app`, the new app in (moved back if that fails), clears
+moves `Orca.app` -> `Orca-previous.app`, the new app in (if that fails, whatever reached the app
+path is removed before the old app is moved back), clears
 quarantine, removes the download and runs `open Orca.app`. Log:
 `~/Library/Logs/Orca/overhedge-self-update.log` (both the app's and the helper's lines). Refused with
 a reason: Intel Macs (no build), a translocated app (run from the zip), a non-writable
