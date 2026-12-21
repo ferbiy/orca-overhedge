@@ -2,8 +2,8 @@ import type {
   OrcadHealth,
   PairingOfferUnavailableReason
 } from '../../shared/remote-runtime/orcad-distribution/orcad-health-types'
-import { hidePairingFromJournal } from './overhedge-journal-pairing'
 import { describePtyProcessCeiling } from '../../shared/terminal/pty/native-process/pty-process-ceiling-state'
+import { hidePairingFromJournal } from './overhedge-journal-pairing'
 
 export type ServePairingUnavailableReason =
   | PairingOfferUnavailableReason
