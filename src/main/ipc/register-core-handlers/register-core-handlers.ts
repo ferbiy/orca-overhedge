@@ -30,6 +30,7 @@ import { folderWorkspacePathsFromList } from '../../ai-vault/discovery/ai-vault-
 import { registerLazyNativeChatHandlers } from '../lazy-native-chat-handlers'
 import { registerLazyNativeChatFrameCaptureHandler } from '../../window/capture/lazy-native-chat-frame-capture'
 import { registerNotificationHandlers } from '../notifications/notifications'
+import { provideOverhedgeDecisionSound } from '../notifications/overhedge-decision-sound-provider'
 import { registerLazyBrowserHubHandlers } from '../browser/lazy-browser-hub-ipc'
 import { registerSessionHandlers } from '../session'
 import { registerSettingsHandlers } from '../settings/settings'
@@ -136,6 +137,7 @@ export async function registerCoreHandlers(
     }
     registerStatsHandlers(stats)
     registerNotificationHandlers(store, runtime)
+    provideOverhedgeDecisionSound()
     registerSettingsHandlers(store, agentAwakeService)
     registerAgentCliAutoUpdate(runtime)
     registerDesktopReceipts(runtime)

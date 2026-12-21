@@ -26,7 +26,8 @@ import {
 import type { EnrichedAgentHookEventPayload, NormalizedLocalHook } from './server-types'
 import type { AgentHookServerTmuxStatus } from './server-tmux-status'
 import { AgentHookServerHookRowFiling } from './server-hook-row-filing'
-import { getClaudeObservedConfigDirs } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
+// Overhedge: also records the session's account folder (overhedge-usage/).
+import { observeClaudeTranscript } from '../../overhedge-usage/claude-account-ledger-recorder'
 
 import {
   ServerHookTranscriptPrefetch,
@@ -179,7 +180,7 @@ export abstract class AgentHookServerIngestNormalization extends AgentHookServer
     const transcriptPath = event?.providerSession?.transcriptPath
     if (transcriptPath) {
       // A wrapper's CLAUDE_CONFIG_DIR is only visible here; History scans it too (#23505).
-      getClaudeObservedConfigDirs()?.observeTranscriptPath(transcriptPath)
+      observeClaudeTranscript(transcriptPath, event?.providerSession)
     }
     const nextRunningTask = this.state.claudeRunningNonAgentTasksByPaneKey.get(paneKey)
     const nextActiveCron = this.state.claudeActiveSessionCronPaneKeys.has(paneKey)
