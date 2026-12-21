@@ -2796,9 +2796,12 @@ every field but `pairing` (`available: false, reason: hidden`). Not changed: a d
 or WSL orcad writes its readiness (with the offer) to its private readiness file, which the desktop
 reads to pair. A unit that starts orcad or Electron `--serve` directly bypasses the CLI, so the
 readiness publisher also hides the offer when its stdout is the journal stream systemd names in
-`JOURNAL_STREAM` (`main/server/overhedge-journal-pairing.ts`; `overhedge-journal-pairing.test.ts`
-fails without it). Still not hidden: such a unit with `StandardOutput=file:`; it can't be told apart
-from a managed readiness file.
+`JOURNAL_STREAM` or a regular file (`nohup orcad > log`, `StandardOutput=append:`/`file:`), unless
+the launch is desktop-managed (`ORCA_ORCAD_MANAGED_ACTIVATION_ROOT`, set by every SSH, WSL and
+Windows slot launch, whose readiness file the desktop pairs from)
+(`main/server/overhedge-journal-pairing.ts`; `overhedge-journal-pairing.test.ts` fails without it).
+Still shown: a stdout that is a pipe (the `orca serve` CLI reads it and redacts itself; upstream's
+CI and e2e harnesses pair from it), so `orcad | tee log` or `docker run` without `-t` still logs it.
 
 **Browser sidecar "exited on its saved profile".** The sidecar is the installed Electron app
 (`/opt/Orca/orca-ide --serve ... --user-data-dir=<data>/browser-sidecar-profile`). "did not become

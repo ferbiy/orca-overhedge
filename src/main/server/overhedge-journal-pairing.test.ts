@@ -1,6 +1,9 @@
-import { fstatSync } from 'node:fs'
+import { closeSync, fstatSync, mkdtempSync, openSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
 import { ServeReadinessPublisher, type ServeReadiness } from './serve-readiness'
+import { isStdoutPublicLog } from './overhedge-journal-pairing'
 
 const previous = process.env.JOURNAL_STREAM
 afterEach(() => {
@@ -36,7 +39,7 @@ async function publish(mode: 'human' | 'json'): Promise<string> {
 }
 
 // A unit that starts orcad directly has its stdout on the journal stream systemd names.
-it('keeps the pairing offer out of the journal and in every other stdout', async () => {
+it('keeps the pairing offer out of the journal', async () => {
   const stdout = fstatSync(1)
   process.env.JOURNAL_STREAM = `${stdout.dev}:${stdout.ino}`
   for (const mode of ['human', 'json'] as const) {
@@ -44,6 +47,20 @@ it('keeps the pairing offer out of the journal and in every other stdout', async
     expect(journal).not.toContain('SECRETCODE')
     expect(journal).toContain('orca pair')
   }
-  process.env.JOURNAL_STREAM = `${stdout.dev}:${stdout.ino + 1}`
-  expect(await publish('json')).toContain('SECRETCODE')
+})
+
+// `nohup orcad > log` or StandardOutput=append: is a regular file; a managed slot's readiness
+// file is read by the desktop to pair.
+it('treats a regular-file stdout as a log unless the launch is desktop-managed', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ovh-readiness-'))
+  const file = openSync(join(dir, 'serve.log'), 'w')
+  try {
+    expect(await isStdoutPublicLog({}, file)).toBe(true)
+    expect(
+      await isStdoutPublicLog({ ORCA_ORCAD_MANAGED_ACTIVATION_ROOT: '/srv/activation' }, file)
+    ).toBe(false)
+  } finally {
+    closeSync(file)
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

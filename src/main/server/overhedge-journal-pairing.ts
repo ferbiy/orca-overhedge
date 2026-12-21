@@ -1,24 +1,34 @@
-// Overhedge: an orcad or Electron `--serve` that systemd starts directly writes its readiness
-// straight to the journal, past the CLI's redactor. systemd names the journal stream in
-// JOURNAL_STREAM (dev:inode); only a stdout that is that stream hides the offer. Desktop-managed
-// readiness files, CLI pipes, terminals and recipe JSON keep it: their readers pair with it.
+// Overhedge: an orcad or Electron `--serve` started directly (systemd, nohup, a service manager)
+// writes its readiness straight to a log, past the CLI's redactor. A stdout that is the journal
+// stream systemd names in JOURNAL_STREAM (dev:inode), or a regular file (`> log`,
+// StandardOutput=append:), hides the offer. Private readers keep it: desktop-managed slots, whose
+// readiness file the desktop pairs from (ORCA_ORCAD_MANAGED_ACTIVATION_ROOT), pipes read by a
+// parent (the `orca serve` CLI redacts itself; harnesses pair from it), terminals and recipe JSON.
 import { fstat } from 'node:fs'
+import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../shared/remote-runtime/serve-supervisor/orcad-managed-launch-env'
 import type { ServeReadiness, ServeReadinessOutput } from './serve-readiness'
 
-const JOURNAL_PAIRING_GUIDANCE =
-  'Pairing URL: orca://pair?code=<hidden from the system journal>. Run `orca pair` here for the full link (`orca pair --mobile` for a phone QR), or pair from the desktop app.'
+const LOG_PAIRING_GUIDANCE =
+  'Pairing URL: orca://pair?code=<hidden from the log>. Run `orca pair` here for the full link (`orca pair --mobile` for a phone QR), or pair from the desktop app.'
 
-export function isStdoutJournalStream(
+/** True when stdout is a log (the systemd journal stream or a regular file) and not a managed slot. */
+export function isStdoutPublicLog(
   env: NodeJS.ProcessEnv = process.env,
   fd: number = 1
 ): Promise<boolean> {
-  const match = /^(\d+):(\d+)$/u.exec(env.JOURNAL_STREAM?.trim() ?? '')
-  if (!match) {
+  if (env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV]) {
     return Promise.resolve(false)
   }
+  const journal = /^(\d+):(\d+)$/u.exec(env.JOURNAL_STREAM?.trim() ?? '')
   return new Promise((resolve) => {
     fstat(fd, { bigint: true }, (error, stats) => {
-      resolve(!error && stats.dev === BigInt(match[1]) && stats.ino === BigInt(match[2]))
+      if (error) {
+        resolve(false)
+        return
+      }
+      const isJournal =
+        journal !== null && stats.dev === BigInt(journal[1]) && stats.ino === BigInt(journal[2])
+      resolve(isJournal || stats.isFile())
     })
   })
 }
@@ -30,7 +40,7 @@ export async function hidePairingFromJournal(
   if (
     output.mode === 'recipe-json' ||
     !readiness.pairing.available ||
-    !(await isStdoutJournalStream())
+    !(await isStdoutPublicLog())
   ) {
     return readiness
   }
@@ -39,7 +49,7 @@ export async function hidePairingFromJournal(
     pairing: {
       available: false,
       reason: 'hidden',
-      guidance: JOURNAL_PAIRING_GUIDANCE
+      guidance: LOG_PAIRING_GUIDANCE
     }
   }
 }
