@@ -593,6 +593,10 @@ Remote Control test. Then the `overhedge/peers` code commits were cherry-picked 
   from it (`orca chat send --to "<name>@<Mac>"`, over a chat-capable `--on-client`), once a person
   on the Mac allowed that server; mail for an away Mac waits up to 24 h. Hidden in build 60, back
   on the fork's own grant table since. See "Server → Mac chat delivery" below.
+- Fork self-update: each fork build checks the fork's own GitHub releases every few hours and
+  shows a notice with the release notes; the Mac app and the AppImage update on one click
+  (checksum, data backup, one previous build kept, relaunch), servers only show it. Upstream's
+  updater stays off. See "Fork self-update" below.
 
 ## Overlap with upstream (checked against v1.4.316)
 
@@ -2464,6 +2468,91 @@ no Relay. One reply per batch: messages from several people in one 2 s window sh
 see the same reply. The owner notification needs the owner's Orca running with a team access of its
 own. Not yet verified on a live server (unit tests and fixtures only); no keys or routes were created
 anywhere.
+
+## Fork self-update (branch `overhedge/fork-self-update`)
+
+Upstream's updater stays off for fork builds (`releaseUpdatesAllowed()` is untouched and still
+false; no `latest*.yml` is published). This is the fork's own check, for any fork user.
+
+**What it does.**
+- Each host asks the public GitHub releases API of `ferbiy/orca-overhedge` (no token; another fork
+  sets `ORCA_OVERHEDGE_RELEASES_REPO=owner/name`) at most every 4 hours, and only when someone reads
+  its status (the window reads it at start and every 30 min), so an idle server makes no calls.
+  After a failed check it retries after 30 min.
+- Newer means: the newest non-draft, non-prerelease tag `v<ver>-overhedge.<n>` has a higher `<n>`
+  than the running build. The running build's release is found by its commit (`.g<sha10>` in the
+  app version and in the asset names), because the mac zip once carried its own workflow's
+  counter (builds 25 = release 53); without a match its own `+overhedge.<n>` counts.
+- The notice (bottom-right card, main window only): "Overhedge build N is available", the release
+  notes (the body up to `## Install`), Release page, Later (hides it until a newer build) and
+  **Update and restart**. Nothing installs without that click (or auto-install, below).
+- Before the restart, if agents are working (upstream's `hasWorkingUpdateAgents`, the rows its
+  team-restart hold uses) the card asks "N agents are still working. Restart now anyway?" with
+  upstream's own update reassurance line ("Your terminal sessions and most chats won't be
+  interrupted during the update"). The quit runs as an update quit
+  (`setStartupUpdateInstallInProgress`), so terminals stay with their host and chats resume.
+- Settings -> General -> Updates: "Check for Overhedge updates" (on), "Install Overhedge updates
+  on quit" (off; on = download in the background and install at the next quit, no relaunch), and
+  "Check now" with the current build. Stored per host in `<userData>/overhedge-self-update.json`.
+  Auto-install writes its helper as soon as the build is staged, so Electron's `will-quit` (which
+  does not wait for promises) only has to start it, synchronously. On the button, the helper is
+  started before `app.quit()`.
+- Settings -> Servers -> a paired server's details: that server's own status ("This server runs
+  Overhedge build N" / "build N is available ... install the new build there and restart it").
+  Read only: `overhedge.selfUpdate.install` answers `not-installable` on any host without the
+  desktop installer (orca serve, orcad), so a client can never update a server. Server restarts
+  stay manual (announce them to workflow, maestro and kit first).
+
+**Install, macOS** (ad-hoc signed, so no Squirrel): fetch `SHA256SUMS` from the release (release.sh
+already uploads it as `<sha256>  <name>`; no release.sh change), stream the `-mac-arm64.zip` to
+`<folder of Orca.app>/.orca-overhedge-update/<tag>/` (same disk as the app, checked, so every move
+is a rename and a failed swap can never leave half a bundle) hashing as it goes (size and sum must match, or the
+file is deleted), unpack with `ditto -x -k`, check the bundle, delete the zip. Then a helper script
+(`fork-update-swap-script.ts`, started detached with `/bin/bash`) waits for Orca's pid (15 min,
+else changes nothing), copies `~/Library/Application Support/orca` to
+`~/orca/backups/orca-data-<date>` (skipped with a log line when free disk < data + 2 GB). The copy
+lists files, folders and links (sockets and pipes of the terminal host are left out on purpose),
+pipes them through `tar`, and counts as done only when both tars exit 0 (GNU tar's "file changed
+while reading" is tolerated and logged), the copied entry count matches the list and the rename to
+the final name succeeds; only then are the older `orca-data-*` deleted (other folders in
+`~/orca/backups` are left alone). A failed copy is removed, the older backups stay, and the update
+stops with the old build relaunched, deletes the old `Orca-previous.app` (kept if a process still runs
+from it, e.g. an old terminal host; the current build then goes to `Orca-previous-<date>.app`),
+moves `Orca.app` -> `Orca-previous.app`, the new app in (if that fails, whatever reached the app
+path is removed before the old app is moved back), clears
+quarantine, removes the download and runs `open Orca.app`. Log:
+`~/Library/Logs/Orca/overhedge-self-update.log` (both the app's and the helper's lines). Refused with
+a reason: Intel Macs (no build), a translocated app (run from the zip), a non-writable
+`/Applications`.
+
+**Install, Linux AppImage:** the same, with the AppImage downloaded next to itself
+(`.orca-overhedge-update/`), the old file kept as `<name>-previous.AppImage`, data from
+`~/.config/orca`. A `.deb` desktop app and every server (deb, serve) only show the notice.
+
+Not verified: a real install on a Mac or AppImage (never run here); the swap helper was tested
+only against a temp folder (`fork-update-swap-script.test.ts`). Mobile shows nothing (no method on
+the phone's allowlist). With `ORCA_DESKTOP_CORE_OWNER=backend` (upstream's internal switch, off by
+default) the runtime has no installer and shows the notice only.
+
+Files (new): `src/shared/overhedge-self-update/` (`fork-release-selection.ts`,
+`self-update-contract.ts`, test), `src/shared/rpc-contract/overhedge-self-update-params.ts`,
+`src/main/overhedge-self-update/` (`fork-release-feed.ts`, `fork-update-download.ts`,
+`fork-update-stage.ts`, `fork-update-swap-script.ts`, `self-update-prefs.ts`,
+`self-update-installer-slot.ts`, `self-update-service.ts`, `self-update-host-service.ts`,
+`self-update-rpc.ts`,
+`electron-self-update-installer.ts`, tests), `src/renderer/src/components/overhedge/self-update/`
+(card, host, settings, server notice, client, hook, copy, `OverhedgeSelfUpdateCard.fixture.tsx`).
+
+Upstream files touched (one-line slots):
+- `src/main/ipc/register-core-handlers/register-core-handlers.ts`: import + `provideOverhedgeSelfUpdateInstaller(runtime)` (2).
+- `src/main/runtime/rpc/methods/rpc-method-registry.ts`: import + spread (2).
+- `src/main/runtime/rpc/callers/teammate-method-classes.json`: the three methods refused for teammates (3).
+- `src/renderer/src/app-shell/root-surfaces/AppNotificationCards.tsx`: import + the card host (2).
+- `src/renderer/src/components/settings/updates/GeneralUpdateSettingsSection.tsx`: import + rows (2).
+- `src/renderer/src/components/settings/runtime-environments/server-rows/runtime-server-row.tsx`: import + server notice (2).
+- `src/shared/rpc-contract/rpc-params-catalog.generated.ts` (regenerated).
+- `src/renderer/src/i18n/locales/en.json` (`overhedge.selfUpdate` keys).
+- Fork file `lazy-overhedge-rpc-method-groups.ts`: the `overhedge.selfUpdate.` group.
 
 ## Build a commit
 
