@@ -30,11 +30,24 @@ import {
   saveAccountRuleSettings
 } from './claude-account-rules-client'
 
+const FOLLOW_LIMITS: readonly AccountRuleFollowLimits[] = ['auto', 'on', 'off']
+const MAIL: readonly AccountRuleMail[] = ['off', 'coordinators', 'all']
+
+function followLimitsOf(value: string): AccountRuleFollowLimits {
+  return FOLLOW_LIMITS.find((entry) => entry === value) ?? 'auto'
+}
+
+function mailOf(value: string): AccountRuleMail {
+  return MAIL.find((entry) => entry === value) ?? 'coordinators'
+}
+
 export type ClaudeChatAccountRulesSectionProps = {
   view: AccountRulesView
   busy: boolean
   onCancel: (ruleId: string) => void
-  onSettings: (patch: Partial<Pick<AccountRuleSettings, 'mail' | 'followLimits' | 'notify'>>) => void
+  onSettings: (
+    patch: Partial<Pick<AccountRuleSettings, 'mail' | 'followLimits' | 'notify'>>
+  ) => void
 }
 
 export function ClaudeChatAccountRulesSection({
@@ -111,7 +124,9 @@ export function ClaudeChatAccountRulesSection({
           </DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={view.settings.followLimits}
-            onValueChange={(value) => onSettings({ followLimits: value as AccountRuleFollowLimits })}
+            onValueChange={(value) =>
+              onSettings({ followLimits: followLimitsOf(value) })
+            }
           >
             <DropdownMenuRadioItem value="auto" disabled={locked}>
               {t('overhedge.chatAccount.followAuto', 'When automatic switching is on')}
@@ -129,7 +144,7 @@ export function ClaudeChatAccountRulesSection({
           </DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={view.settings.mail}
-            onValueChange={(value) => onSettings({ mail: value as AccountRuleMail })}
+            onValueChange={(value) => onSettings({ mail: mailOf(value) })}
           >
             <DropdownMenuRadioItem value="coordinators" disabled={locked}>
               {t('overhedge.chatAccount.mailCoordinators', 'Coordinators only')}

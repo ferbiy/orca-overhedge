@@ -476,7 +476,11 @@ export class AccountRulesEngine {
       if (!due || !this.fireGuard(`${rule.id}:${from ?? ''}`)) {
         continue
       }
-      if (rule.target.kind === 'account' && rule.target.accountId === from && !rule.fallbacks?.length) {
+      if (
+        rule.target.kind === 'account' &&
+        rule.target.accountId === from &&
+        !rule.fallbacks?.length
+      ) {
         await this.markFired(rule.id)
         continue
       }

@@ -60,7 +60,9 @@ describe('installOrcaClaudeCommands', () => {
     const h = homes()
     mkdirSync(join(h.profileHome, 'commands'))
     await installOrcaClaudeCommands(h)
-    expect(readdirSync(join(h.profileHome, 'commands')).sort()).toEqual(Object.keys(ORCA_CLAUDE_COMMAND_FILES).sort())
+    expect(readdirSync(join(h.profileHome, 'commands')).sort()).toEqual(
+      Object.keys(ORCA_CLAUDE_COMMAND_FILES).sort()
+    )
     const linked = homes()
     mkdirSync(join(linked.defaultHome, 'commands'), { recursive: true })
     symlinkSync(join(linked.defaultHome, 'commands'), join(linked.profileHome, 'commands'))

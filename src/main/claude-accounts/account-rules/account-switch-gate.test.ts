@@ -27,7 +27,10 @@ const hooks = (accountId: string, table: Record<string, unknown[]>) => {
   mkdirSync(home(accountId), { recursive: true })
   writeFileSync(join(home(accountId), 'settings.json'), JSON.stringify({ hooks: table }))
 }
-const entry = (command: string, matcher = 'Bash') => ({ matcher, hooks: [{ type: 'command', command }] })
+const entry = (command: string, matcher = 'Bash') => ({
+  matcher,
+  hooks: [{ type: 'command', command }]
+})
 const check = (from: string | null, to: string, allowedAccounts: string[] = []) =>
   checkAccountSwitch({
     router,
@@ -47,7 +50,9 @@ it('refuses a target that lacks a hook of the current account, naming it', async
 
   const refused = await check('a', 'b')
   expect(refused.ok).toBe(false)
-  expect(!refused.ok && refused.reason).toContain(`PreToolUse: python3 ${join(dir, 'kit', 'guard.py')}`)
+  expect(!refused.ok && refused.reason).toContain(
+    `PreToolUse: python3 ${join(dir, 'kit', 'guard.py')}`
+  )
   // A superset passes; extra hooks on the target are fine.
   expect(await check('a', 'c')).toEqual({ ok: true })
   // Leaving an account with no own hooks always passes.
@@ -56,8 +61,12 @@ it('refuses a target that lacks a hook of the current account, naming it', async
 
 it('refuses a hook whose script is gone, unless the hook guards it with test -f', async () => {
   const gone = join(dir, 'kit', 'gone.py')
-  hooks('a', { Stop: [entry(`python3 ${gone}`, ''), entry(`test -f ${gone} && python3 ${gone}`, '')] })
-  hooks('b', { Stop: [entry(`python3 ${gone}`, ''), entry(`test -f ${gone} && python3 ${gone}`, '')] })
+  hooks('a', {
+    Stop: [entry(`python3 ${gone}`, ''), entry(`test -f ${gone} && python3 ${gone}`, '')]
+  })
+  hooks('b', {
+    Stop: [entry(`python3 ${gone}`, ''), entry(`test -f ${gone} && python3 ${gone}`, '')]
+  })
   const refused = await check('a', 'b')
   expect(!refused.ok && refused.reason).toContain(`script ${gone} is missing`)
   expect(!refused.ok && refused.reason.match(/missing/g)?.length).toBe(1)

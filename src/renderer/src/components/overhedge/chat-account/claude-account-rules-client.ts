@@ -23,17 +23,18 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object'
 }
 
+function isView(value: unknown): value is AccountRulesView {
+  return (
+    isObject(value) &&
+    Array.isArray(value.rules) &&
+    Array.isArray(value.events) &&
+    Array.isArray(value.accounts) &&
+    isObject(value.settings)
+  )
+}
+
 function readView(value: unknown): AccountRulesView | null {
-  if (
-    !isObject(value) ||
-    !Array.isArray(value.rules) ||
-    !Array.isArray(value.events) ||
-    !Array.isArray(value.accounts) ||
-    !isObject(value.settings)
-  ) {
-    return null
-  }
-  return value as unknown as AccountRulesView
+  return isView(value) ? value : null
 }
 
 async function guarded<T>(

@@ -17,7 +17,13 @@ const CHANGES = [
 const TEAMMATES: RpcCallerScope[] = [
   { kind: 'bot-share', botId: 'bot', accountId: 'teammate' },
   { kind: 'bot-share', botId: 'bot', accountId: 'teammate', workspaceTier: true },
-  { kind: 'bot-share', botId: 'bot', accountId: 'teammate', workspaceTier: true, viewsOwnerList: true },
+  {
+    kind: 'bot-share',
+    botId: 'bot',
+    accountId: 'teammate',
+    workspaceTier: true,
+    viewsOwnerList: true
+  },
   { kind: 'mobile', delegated: true }
 ]
 
@@ -27,8 +33,13 @@ it('lets no teammate or phone change Claude accounts or account rules', () => {
     expect(method, name).toBeDefined()
     expect(method?.permission, name).toBe('accounts-admin')
     for (const scope of TEAMMATES) {
-      expect(denyRpcMethodForCaller(scope, name, method?.permission, method?.share), name).not.toBeNull()
+      expect(
+        denyRpcMethodForCaller(scope, name, method?.permission, method?.share),
+        name
+      ).not.toBeNull()
     }
-    expect(denyRpcMethodForCaller({ kind: 'owner' }, name, method?.permission, method?.share)).toBeNull()
+    expect(
+      denyRpcMethodForCaller({ kind: 'owner' }, name, method?.permission, method?.share)
+    ).toBeNull()
   }
 })

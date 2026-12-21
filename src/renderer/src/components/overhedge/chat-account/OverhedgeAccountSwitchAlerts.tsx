@@ -16,7 +16,15 @@ const SINCE_KEY = 'overhedge.accountSwitchAlerts.since.v1'
 function readSince(): Record<string, number> {
   try {
     const parsed: unknown = JSON.parse(window.localStorage.getItem(SINCE_KEY) ?? '{}')
-    return parsed && typeof parsed === 'object' ? (parsed as Record<string, number>) : {}
+    const since: Record<string, number> = {}
+    if (parsed && typeof parsed === 'object') {
+      for (const [key, value] of Object.entries(parsed)) {
+        if (typeof value === 'number') {
+          since[key] = value
+        }
+      }
+    }
+    return since
   } catch {
     return {}
   }

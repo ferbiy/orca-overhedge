@@ -20,7 +20,14 @@ function result(at: number, id: string, text: string, isError = false): string {
     timestamp: iso(at),
     message: {
       role: 'user',
-      content: [{ type: 'tool_result', tool_use_id: id, content: text, ...(isError ? { is_error: true } : {}) }]
+      content: [
+        {
+          type: 'tool_result',
+          tool_use_id: id,
+          content: text,
+          ...(isError ? { is_error: true } : {})
+        }
+      ]
     }
   })
 }
@@ -35,18 +42,38 @@ it('keeps live crons and the newest wakeup, drops deleted, fired, failed and old
   const minute = 60_000
   const transcript = [
     // Before the last restart: already gone.
-    use(T0 - 10 * minute, 't0', 'CronCreate', { cron: '*/5 * * * *', prompt: 'old', recurring: true }),
+    use(T0 - 10 * minute, 't0', 'CronCreate', {
+      cron: '*/5 * * * *',
+      prompt: 'old',
+      recurring: true
+    }),
     result(T0 - 10 * minute, 't0', 'Scheduled job aaaa1111'),
-    use(T0 + minute, 't1', 'CronCreate', { cron: '*/30 * * * *', prompt: 'checkpoint', recurring: true }),
+    use(T0 + minute, 't1', 'CronCreate', {
+      cron: '*/30 * * * *',
+      prompt: 'checkpoint',
+      recurring: true
+    }),
     result(T0 + minute, 't1', 'Scheduled recurring job bbbb2222 (*/30 * * * *)'),
-    use(T0 + 2 * minute, 't2', 'CronCreate', { cron: '0 * * * *', prompt: 'deleted', recurring: true }),
+    use(T0 + 2 * minute, 't2', 'CronCreate', {
+      cron: '0 * * * *',
+      prompt: 'deleted',
+      recurring: true
+    }),
     result(T0 + 2 * minute, 't2', 'Scheduled recurring job cccc3333'),
     use(T0 + 3 * minute, 't3', 'CronDelete', { id: 'cccc3333' }),
     result(T0 + 3 * minute, 't3', 'Cancelled job cccc3333'),
     // A one-shot due five minutes on has fired two hours later; one due in six hours has not.
-    use(T0 + 3 * minute, 't4', 'CronCreate', { cron: at(T0 + 5 * minute), prompt: 'fired', recurring: false }),
+    use(T0 + 3 * minute, 't4', 'CronCreate', {
+      cron: at(T0 + 5 * minute),
+      prompt: 'fired',
+      recurring: false
+    }),
     result(T0 + 3 * minute, 't4', 'Scheduled one-shot job dddd4444'),
-    use(T0 + 4 * minute, 't5', 'CronCreate', { cron: at(T0 + 360 * minute), prompt: 'tonight', recurring: false }),
+    use(T0 + 4 * minute, 't5', 'CronCreate', {
+      cron: at(T0 + 360 * minute),
+      prompt: 'tonight',
+      recurring: false
+    }),
     result(T0 + 4 * minute, 't5', 'Scheduled one-shot job eeee5555'),
     use(T0 + 5 * minute, 't6', 'CronCreate', { cron: 'bad', prompt: 'failed', recurring: true }),
     result(T0 + 5 * minute, 't6', 'Invalid cron', true),
