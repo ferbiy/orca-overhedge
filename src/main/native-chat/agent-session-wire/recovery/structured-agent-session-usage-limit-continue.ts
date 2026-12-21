@@ -42,7 +42,7 @@ import {
   type UsageLimitCutDisposition
 } from './structured-agent-session-usage-limit-disposition'
 
-import { overhedgeNoteChatLimit } from '../../../claude-accounts/account-rules/account-rules-engine'
+import { overhedgeNoteChatLimit } from '../../../claude-accounts/account-rules/account-rules-slots'
 
 export { readSavedUsageLimitCut } from './structured-agent-session-usage-limit-chain'
 

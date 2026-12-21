@@ -26,7 +26,7 @@ import {
   type InFlightTerminalSwitch
 } from './terminal-usage-limit-join'
 import * as outcomes from './terminal-outcome-tracking'
-import { overhedgeNoteTerminalTurnEnd } from '../../../claude-accounts/account-rules/account-rules-engine'
+import { overhedgeNoteTerminalTurnEnd } from '../../../claude-accounts/account-rules/account-rules-slots'
 
 export type { TerminalLimitSwitchOutcome, TerminalUsageLimitDeps }
 

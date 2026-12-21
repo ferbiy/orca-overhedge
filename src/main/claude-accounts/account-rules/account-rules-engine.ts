@@ -27,6 +27,7 @@ import {
 import { claudeAccountPreparation } from '../chat-pins/claude-chat-account-preparation'
 import { orcaNotices } from '../../native-chat/agent-session-wire/orca-commands/structured-agent-session-orca-notice'
 import { accountRuleStoreFor } from './account-rule-store'
+import { setAccountRulesSlotTarget } from './account-rules-slots'
 import { chooseAccountTarget } from './account-rule-target'
 import { checkAccountSwitch } from './account-switch-gate'
 import {
@@ -563,19 +564,6 @@ export function accountRulesEngine(): AccountRulesEngine {
 /** Runtime construction slot: hands over the runtime and starts the tick. */
 export function installAccountRules(runtime: unknown): void {
   setAccountRulesRuntime(runtime)
+  setAccountRulesSlotTarget(accountRulesEngine())
   accountRulesEngine().start()
-}
-
-/** Chat usage-limit sweep slot. */
-export function overhedgeNoteChatLimit(id: string, cut: HostUsageLimitCut | null): void {
-  engine?.noteChatLimit(id, cut)
-}
-
-/** Terminal turn-end slot. */
-export function overhedgeNoteTerminalTurnEnd(
-  paneKey: string,
-  row: AgentStatusIpcPayload | null | undefined,
-  remote: boolean
-): void {
-  engine?.noteTerminalTurnEnd(paneKey, row ?? null, remote)
 }
