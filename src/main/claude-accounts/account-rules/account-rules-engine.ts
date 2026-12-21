@@ -33,12 +33,8 @@ import {
   setAccountRulesRuntime,
   type AccountRulesHost
 } from './account-rules-runtime'
-import {
-  accountRuleLabel,
-  chatAccountSnapshot,
-  limitReason,
-  runAccountSwitch
-} from './account-switch-run'
+import { accountRuleLabel, runAccountSwitch } from './account-switch-run'
+import { chatAccountSnapshot, limitReason } from './account-switch-facts'
 
 const TICK_MS = 60_000
 

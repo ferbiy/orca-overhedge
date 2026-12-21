@@ -8,7 +8,6 @@
 import { randomUUID } from 'node:crypto'
 import { homedir } from 'node:os'
 import {
-  formatAccountRuleIn,
   formatAccountRuleTime,
   type AccountSwitchEvent,
   type AccountSwitchTriggerKind
@@ -32,11 +31,7 @@ import {
 } from '../../runtime/rpc/methods/accounts/claude-chat-account-deps'
 import { terminalRestartPort } from '../../runtime/rpc/methods/accounts/claude-terminal-restart-port'
 import { runClaudeChatMigrationWithRestarts } from '../terminal-restart/claude-terminal-migration'
-import {
-  claudeAccountLabel,
-  pinnedClaudeAccountForChat,
-  pinnedClaudeAccountForTerminal
-} from '../chat-pins/claude-chat-account-pins'
+import { claudeAccountLabel } from '../chat-pins/claude-chat-account-pins'
 import { claudeAccountPreparation } from '../chat-pins/claude-chat-account-preparation'
 import {
   workersOfCoordinator,
@@ -44,6 +39,7 @@ import {
   TERMINAL_PREFIX
 } from '../chat-pins/claude-chat-account-orchestration'
 import type { AccountRulesHost } from './account-rules-runtime'
+import { chatAccountSnapshot } from './account-switch-facts'
 import { accountRuleStoreFor } from './account-rule-store'
 import {
   findClaudeTranscript,
@@ -68,18 +64,6 @@ export type AccountSwitchRequest = {
   /** chatAccountSnapshot when the switch was decided; a different one now means someone moved
    *  the chat (or changed the host's account) meanwhile, and this switch is dropped. */
   expected?: string
-}
-
-/** What decides a chat's account now: its pin (or its coordinator's) and the host's selection. */
-export function chatAccountSnapshot(host: AccountRulesHost, chatId: string): string {
-  const router = host.router()
-  if (!router) {
-    return ''
-  }
-  const pin = chatId.startsWith(TERMINAL_PREFIX)
-    ? pinnedClaudeAccountForTerminal(router, chatId.slice(TERMINAL_PREFIX.length))
-    : pinnedClaudeAccountForChat(router, chatId)
-  return JSON.stringify([pin?.accountId ?? null, router.selectedProfile()?.accountId ?? null])
 }
 
 export function accountRuleLabel(host: AccountRulesHost, accountId: string | null): string {
@@ -322,19 +306,4 @@ export async function runAccountSwitch(
 }
 
 /** The words for a limit: `5-hour limit on A, resets 16:50 UTC`. */
-export function limitReason(
-  accountLabel: string,
-  window: string | undefined,
-  resetsAt: number | undefined,
-  now: number
-): string {
-  const name =
-    window === 'session'
-      ? '5-hour limit'
-      : window?.startsWith('weekly')
-        ? 'weekly limit'
-        : 'usage limit'
-  return `${name} on ${accountLabel}${resetsAt ? `, resets ${formatAccountRuleIn(resetsAt, now)}` : ''}`
-}
-
 export const accountRuleUserHome = homedir

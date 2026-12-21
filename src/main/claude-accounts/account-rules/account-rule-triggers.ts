@@ -19,7 +19,8 @@ import {
   pinnedClaudeAccountForTerminal
 } from '../chat-pins/claude-chat-account-pins'
 import type { AccountRulesHost } from './account-rules-runtime'
-import { accountRuleLabel, limitReason } from './account-switch-run'
+import { accountRuleLabel } from './account-switch-run'
+import { limitReason } from './account-switch-facts'
 import { freshClaudeUsage, noteFreshClaudeUsage } from './account-rule-usage'
 
 /** Watched accounts (an at-usage rule names them) are read this often, beside upstream's 15 min. */
