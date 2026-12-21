@@ -1,6 +1,7 @@
 // Overhedge: a structured chat's composer with the decision answers panel above it (the dock
 // footer's one-word slot: it renders this in place of NativeChatComposer). Three or more decisions
-// fold into a button that opens the panel in a popover. From the composer's recall source it
+// fold into a button that opens the panel in a popover. The person can fold either into a chip,
+// remembered per chat (decision-collapse-store). From the composer's recall source it
 // computes the chat's open decisions once, numbered across messages, and publishes them for the
 // cards; its send puts the answers in front of the typed text.
 import { forwardRef, useLayoutEffect, useMemo } from 'react'
@@ -26,6 +27,12 @@ import {
 } from './decision-answers-store'
 import { publishOpenDecisions, readOpenDecisions } from './decision-session-store'
 import { sendDecisionAnswersAlone, withDecisionAnswersSend } from './decision-answers-send'
+import {
+  collapseDecisions,
+  expandDecisions,
+  unseenDecisionIds,
+  useDecisionsCollapse
+} from './decision-collapse-store'
 import { useLocalDecisionCount } from '../decision-alerts/use-local-decision-count'
 import { OverhedgeDecisionAnswersColumn } from './OverhedgeDecisionAnswers'
 import { OverhedgeDecisionAnswersDock } from './OverhedgeDecisionsPopover'
@@ -41,6 +48,7 @@ export const OverhedgeDecisionComposer = forwardRef<
   const messages = props.recallSource?.messages ?? NO_MESSAGES
   const sent = useSentDecisionIds(scope)
   const answers = useDecisionAnswers(scope)
+  const collapse = useDecisionsCollapse(scope)
   const { open, superseded } = useMemo(
     () => openSessionDecisionState(messages, wordsOf, sent),
     [messages, sent]
@@ -64,6 +72,8 @@ export const OverhedgeDecisionComposer = forwardRef<
         : transport,
     [scope, transport]
   )
+  const openIds = useMemo(() => open.map((decision) => decision.id), [open])
+  const unseen = useMemo(() => unseenDecisionIds(collapse, openIds), [collapse, openIds])
   return (
     <>
       {scope && open.length > 0 ? (
@@ -71,6 +81,10 @@ export const OverhedgeDecisionComposer = forwardRef<
           <OverhedgeDecisionAnswersDock
             decisions={open}
             answers={answers}
+            collapsed={
+              collapse.collapsed ? { unseen, onExpand: () => expandDecisions(scope) } : undefined
+            }
+            onCollapse={() => collapseDecisions(scope, openIds)}
             onChange={(id, answer) => setDecisionAnswer(scope, id, answer)}
             onRemove={(id) => removeDecisionAnswer(scope, id)}
             onShow={(decision, from) => {
