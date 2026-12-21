@@ -58,7 +58,7 @@ export function chatIdOf(raw: string, ctx: RpcContext): string | null {
   return record?.provider === 'claude' ? canonicalClaudeChatId(id) : null
 }
 
-function nextAt(rule: AccountRule, now: number): number | undefined {
+export function nextAt(rule: AccountRule, now: number): number | undefined {
   if (rule.trigger.kind === 'time') {
     return rule.trigger.at
   }

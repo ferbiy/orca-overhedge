@@ -27,9 +27,11 @@ import {
 import { accountRuleStoreFor } from '../../../../claude-accounts/account-rules/account-rule-store'
 import { accountRulesEngine } from '../../../../claude-accounts/account-rules/account-rules-engine'
 import {
+  ACCOUNT_RULE_CHANGE_METHOD,
   canChange,
   chatIdOf,
   labels,
+  nextAt,
   NONE,
   NOT_AVAILABLE,
   viewOf

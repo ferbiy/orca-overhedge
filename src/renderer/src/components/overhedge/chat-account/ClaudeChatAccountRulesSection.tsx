@@ -75,7 +75,7 @@ export function ClaudeChatAccountRulesSection({
           <DropdownMenuItem
             key={rule.id}
             disabled={locked}
-            className="items-start gap-2"
+            className="items-start"
             title={t('overhedge.chatAccount.cancelRule', 'Cancel this rule')}
             onSelect={(event) => {
               event.preventDefault()
