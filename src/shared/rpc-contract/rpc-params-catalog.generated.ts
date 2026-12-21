@@ -897,6 +897,11 @@ import {
 } from './overhedge-open-decisions-params'
 import { OverhedgeRemoteControlParams } from './overhedge-remote-control-params'
 import {
+  OverhedgeSelfUpdateInstallParams,
+  OverhedgeSelfUpdatePrefsParams,
+  OverhedgeSelfUpdateStatusParams
+} from './overhedge-self-update-params'
+import {
   OverhedgeTeamAddServerParams,
   OverhedgeTeamRemoveServerParams,
   OverhedgeTeamSendParams,
@@ -2410,6 +2415,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerTerminalUserInput': OrchestrationWorkerSubjectParams,
   'orchestration.workerTranscript': WorkerTranscriptParams,
   'overhedge.decisionSound': OverhedgeDecisionSoundParams,
+  'overhedge.selfUpdate.install': OverhedgeSelfUpdateInstallParams,
+  'overhedge.selfUpdate.setPrefs': OverhedgeSelfUpdatePrefsParams,
+  'overhedge.selfUpdate.status': OverhedgeSelfUpdateStatusParams,
   'overhedge.team.addServer': OverhedgeTeamAddServerParams,
   'overhedge.team.removeServer': OverhedgeTeamRemoveServerParams,
   'overhedge.team.send': OverhedgeTeamSendParams,

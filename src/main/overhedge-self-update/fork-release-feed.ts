@@ -16,16 +16,16 @@ export function forkReleasesRepo(env: NodeJS.ProcessEnv = process.env): string {
 
 const ReleaseShape = lazyZodSchema(() =>
   z.looseObject({
-  tag_name: z.string(),
-  name: z.string().nullish(),
-  body: z.string().nullish(),
-  html_url: z.string(),
-  published_at: z.string().nullish(),
-  draft: z.boolean(),
-  prerelease: z.boolean(),
-  assets: z.array(
-    z.looseObject({ name: z.string(), browser_download_url: z.string(), size: z.number() })
-  )
+    tag_name: z.string(),
+    name: z.string().nullish(),
+    body: z.string().nullish(),
+    html_url: z.string(),
+    published_at: z.string().nullish(),
+    draft: z.boolean(),
+    prerelease: z.boolean(),
+    assets: z.array(
+      z.looseObject({ name: z.string(), browser_download_url: z.string(), size: z.number() })
+    )
   })
 )
 
