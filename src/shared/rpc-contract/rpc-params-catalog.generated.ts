@@ -435,6 +435,12 @@ import {
 } from './browser/browser-screencast-params'
 import { BrowserOpenUrlParams, BrowserTabCreateParams } from './browser/browser-tab-create-params'
 import { ChatDirectoryParams } from './chat-directory-params'
+import {
+  ClaudeAccountRuleAddParams,
+  ClaudeAccountRuleRemoveParams,
+  ClaudeAccountRuleSettingsParams,
+  ClaudeAccountRulesParams
+} from './claude-account-rules-params'
 import { ClaudeChatAccountsParams } from './claude-chat-accounts-params'
 import {
   ClaimLegacyJournalRetirementParams,
@@ -1371,6 +1377,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.antigravitySelect': AntigravityAccountSelectParams,
   'accounts.beginClaudeSignIn': BeginClaudeSignInParams,
   'accounts.cancelClaudeSignIn': FinishClaudeSignInParams,
+  'accounts.claudeAccountRuleAdd': ClaudeAccountRuleAddParams,
+  'accounts.claudeAccountRuleRemove': ClaudeAccountRuleRemoveParams,
+  'accounts.claudeAccountRuleSettings': ClaudeAccountRuleSettingsParams,
+  'accounts.claudeAccountRules': ClaudeAccountRulesParams,
   'accounts.claudeChatAccounts': ClaudeChatAccountsParams,
   'accounts.consumeCodexResetCredit': ConsumeCodexResetCreditParams,
   'accounts.deepseekClearApiKey': null,

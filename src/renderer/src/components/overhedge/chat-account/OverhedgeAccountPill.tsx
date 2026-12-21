@@ -19,6 +19,7 @@ import { useClaudeChatAccount } from './use-claude-chat-account'
 import { useClaudeChatAccountUsage } from './use-claude-chat-account-usage'
 import { useClaudeChatAccountMove } from './use-claude-chat-account-move'
 import { ClaudeChatAccountMenuBody } from './ClaudeChatAccountMenuBody'
+import { ClaudeChatAccountRules } from './ClaudeChatAccountRulesSection'
 import {
   claudeChatAccountOptions,
   claudeChatAccountPillView
@@ -124,6 +125,7 @@ export function OverhedgeAccountPill({
           }}
           footer={
             <>
+              <ClaudeChatAccountRules target={target} chatId={chatId} open={open} />
               <DropdownMenuSeparator />
               {moveDialog ? (
                 <DropdownMenuItem

@@ -4,6 +4,10 @@ import type { CommandSpec } from '../discovery/command-spec'
 import type { HandlerGroup } from '../dispatch/handler-group-manifest'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import { EXTERNAL_INBOX_COMMAND_SPECS, EXTERNAL_INBOX_HANDLER_KEYS } from './external-inbox-specs'
+import {
+  ACCOUNT_RULE_COMMAND_SPECS,
+  ACCOUNT_RULE_HANDLER_KEYS
+} from '../accounts/account-rule-specs'
 
 export const OVERHEDGE_CHAT_COMMAND_SPECS: CommandSpec[] = [
   {
@@ -60,11 +64,18 @@ export const OVERHEDGE_CHAT_COMMAND_SPECS: CommandSpec[] = [
     identityFlagRoles: { from: 'caller' },
     notes: ['The same as orca orchestration reply: the reply goes back the way the message came.']
   },
-  ...EXTERNAL_INBOX_COMMAND_SPECS
+  ...EXTERNAL_INBOX_COMMAND_SPECS,
+  ...ACCOUNT_RULE_COMMAND_SPECS
 ]
 
 export const OVERHEDGE_CHAT_HANDLER_GROUP: HandlerGroup = {
   name: 'overhedge-chat',
-  keys: ['chat list', 'chat send', 'chat reply', ...EXTERNAL_INBOX_HANDLER_KEYS],
+  keys: [
+    'chat list',
+    'chat send',
+    'chat reply',
+    ...EXTERNAL_INBOX_HANDLER_KEYS,
+    ...ACCOUNT_RULE_HANDLER_KEYS
+  ],
   load: async () => (await import('./chat-commands.js')).OVERHEDGE_CHAT_HANDLERS
 }

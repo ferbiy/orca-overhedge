@@ -1300,6 +1300,71 @@ re-run `pnpm generate:rpc-params-catalog` after a port instead of hand-merging).
 Not covered: the terminal-pane badge, sidebar badges and the Settings list (P2); the Move dialog
 itself (another branch); no live run against real chats.
 
+## Account rules: flexible Claude account switching (branch `overhedge/account-rules`)
+
+Built 2026-12-21 (plan: `decisions/account-switching/plan.md` phases 1-4, causes from
+`stage0-report.md`).
+
+- **Rules.** A chat (or `default`, every chat on the host) gets rules: on a limit (5h, weekly or
+  any), at a time (once) or on a cron, or when an account's 5h/weekly usage reaches N%. Each rule
+  moves the chat to a named account (then its fallbacks, in order) or to `next`: the next account
+  in the host's account order. Stored in `chat-account-rules.json` beside `chat-account-pins.json`
+  (atomic write, a corrupt file is set aside), with the last 200 switch events.
+- **CLI.** `orca account rule add|list|rm|settings [--json]` (in the overhedge chat group).
+  `--chat` takes an Orca session id, `terminal:<pane>` or `default`. Limit and usage rules replace
+  the chat's earlier rule of that kind. Claude gets a model-invocable `/orca-account-rule` command
+  that turns plain words into that call for its own chat id (`ORCA_AGENT_SESSION_ID`, or
+  `terminal:$ORCA_PANE_KEY`), and refuses messages marked "via team access".
+- **Cause A** (a cut was dropped unless the chat ran on the host-selected account) and **cause B**
+  (pinned chats never moved): the engine sees every limit cut through one slot in upstream's
+  `noteLimitReached` and every terminal turn end through one slot in `TerminalUsageLimit`. A chat
+  with a rule, or a pinned chat / a chat on another account than the host's while "Move pinned
+  chats on a limit" allows it (`auto`: when automatic switching is on), is re-pinned with
+  `runClaudeChatMigrationWithRestarts` and its stopped turn continued on the new account.
+- **Safety of automatic switches**: a usage rule never picks an account already at its own
+  threshold (no bouncing between spent accounts); the rules' own 4-minute usage reads count when
+  a target is chosen; a switch is dropped when the chat's pin or the host selection changed while
+  it was being decided (a manual move wins); an unpinned Claude terminal that still runs counts
+  as on the host selection, so its time and cron rules fire.
+- **Times**: stored and sent as epoch ms; `--json` and mail keep UTC; the pill, the desktop
+  notification and plain CLI output show the viewer's local time; chat lines name no clock time
+  ("resets in 2h 05m").
+- **Extra usage on**: a chat on an account at 100% of its 5h window (open turn in the last 30
+  min) moves as if limited.
+- **Gate** (`account-switch-gate.ts`): the target's non-Orca hooks must be a superset of the
+  current account's (per event, by entry; a hook's script must exist unless guarded with
+  `test -f`), plus an optional allow-list. Applies to the pill, `/orca-account`, `orca account
+  migrate` and every automatic switch. A refusal names what is missing and changes nothing.
+- **Timers.** A restart drops Claude's session crons and wakeups. Live `CronCreate` jobs (not
+  deleted, not expired, recurring under 7 days) and the newest pending `ScheduleWakeup` are read
+  from the transcript and replayed in the continue message; when they cannot be, the notice says
+  "N timers were lost".
+- **Notices.** Every switch or refused switch writes a line in the chat, a desktop notification
+  (renderer `OverhedgeAccountSwitchAlerts`, reads this Mac and each connected paired server once a
+  minute; setting "Desktop notification on a switch") and, per "Mail chats on an automatic switch"
+  (default: coordinators only, i.e. chats with workers), orchestration mail to the chat itself.
+- **UI.** The Account pill menu has a Rules section (this chat's rules and the host defaults, each
+  cancels on click, the last switch) and a "Switch settings" submenu. Hidden on a host that
+  answers `method_not_found`.
+- **Security.** `accounts.claudeAccountRuleAdd|Remove|Settings` need `accounts-admin` and are
+  `not-shared`; they are in `teammate-method-classes.json` "refused", so teammates and team access
+  keys can never change rules or switch accounts (`account-rules-access.test.ts`). Reads
+  (`accounts.claudeAccountRules`) need `workspace`.
+- Files: `src/main/claude-accounts/account-rules/*` (engine, triggers, actions, store, gate,
+  target, timers, run, slots),
+  `src/main/runtime/rpc/methods/accounts/claude-account-rules-rpc*.ts`,
+  `claude-chat-account-deps.ts`, `src/shared/claude-accounts/claude-account-rules.ts`,
+  `src/shared/rpc-contract/claude-account-rules-params.ts`, `src/cli/accounts/account-rule*.ts`,
+  `src/renderer/src/components/overhedge/chat-account/{ClaudeChatAccountRulesSection.tsx,
+  claude-account-rules-client.ts,OverhedgeAccountSwitchAlerts.tsx}`.
+- Upstream files touched (slots only, all additions):
+  `structured-agent-session-usage-limit-continue.ts` +3,
+  `terminal-usage-limit.ts` +2, `deferred-external-conversations.ts` +2,
+  `teammate-method-classes.json` +4, `AppBackgroundServices.tsx` +2,
+  `rpc-params-catalog.generated.ts` +10 (generated), `en.json` +19 (keys).
+  Ratchet rows (`# overhedge fork:`): `config/recurring-timer-baseline.txt` +2 (the engine's
+  60 s tick and the switch notifications' minute read).
+
 ## Send to chat (branch `overhedge/send-picker`)
 
 Built 2026-11-30 (spec: `decisions/visual-and-routing/features-ui.md` §3.5.1 and `ux-codex.md`).

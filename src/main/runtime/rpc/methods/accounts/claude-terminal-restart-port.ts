@@ -28,7 +28,7 @@ function hookRows(value: unknown): HookRow[] {
     : []
 }
 
-export function agentStatusRows(ctx: RpcContext): HookRow[] {
+export function agentStatusRows(ctx: Pick<RpcContext, 'runtime'>): HookRow[] {
   // The runtime keeps this snapshot reader as an instance field; it is absent before hooks start.
   const runtime: unknown = ctx.runtime
   const read =
@@ -38,7 +38,7 @@ export function agentStatusRows(ctx: RpcContext): HookRow[] {
   return hookRows(typeof read === 'function' ? read.call(runtime) : [])
 }
 
-export function terminalRestartPort(ctx: RpcContext): ClaudeTerminalRestartPort {
+export function terminalRestartPort(ctx: Pick<RpcContext, 'runtime'>): ClaudeTerminalRestartPort {
   const runtime = ctx.runtime
   const hookRow = (paneKey: string) => agentStatusRows(ctx).find((row) => row.paneKey === paneKey)
   return {
