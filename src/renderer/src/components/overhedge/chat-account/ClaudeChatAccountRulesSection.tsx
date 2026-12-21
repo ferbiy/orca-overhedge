@@ -124,9 +124,7 @@ export function ClaudeChatAccountRulesSection({
           </DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={view.settings.followLimits}
-            onValueChange={(value) =>
-              onSettings({ followLimits: followLimitsOf(value) })
-            }
+            onValueChange={(value) => onSettings({ followLimits: followLimitsOf(value) })}
           >
             <DropdownMenuRadioItem value="auto" disabled={locked}>
               {t('overhedge.chatAccount.followAuto', 'When automatic switching is on')}
