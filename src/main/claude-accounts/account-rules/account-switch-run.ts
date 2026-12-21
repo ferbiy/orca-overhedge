@@ -8,6 +8,7 @@
 import { randomUUID } from 'node:crypto'
 import { homedir } from 'node:os'
 import {
+  formatAccountRuleIn,
   formatAccountRuleTime,
   type AccountSwitchEvent,
   type AccountSwitchTriggerKind
@@ -31,7 +32,11 @@ import {
 } from '../../runtime/rpc/methods/accounts/claude-chat-account-deps'
 import { terminalRestartPort } from '../../runtime/rpc/methods/accounts/claude-terminal-restart-port'
 import { runClaudeChatMigrationWithRestarts } from '../terminal-restart/claude-terminal-migration'
-import { claudeAccountLabel } from '../chat-pins/claude-chat-account-pins'
+import {
+  claudeAccountLabel,
+  pinnedClaudeAccountForChat,
+  pinnedClaudeAccountForTerminal
+} from '../chat-pins/claude-chat-account-pins'
 import { claudeAccountPreparation } from '../chat-pins/claude-chat-account-preparation'
 import {
   workersOfCoordinator,
@@ -60,6 +65,21 @@ export type AccountSwitchRequest = {
   reason: string
   /** The limit that stopped a chat-UI chat; continued on the new account. */
   cut?: HostUsageLimitCut
+  /** chatAccountSnapshot when the switch was decided; a different one now means someone moved
+   *  the chat (or changed the host's account) meanwhile, and this switch is dropped. */
+  expected?: string
+}
+
+/** What decides a chat's account now: its pin (or its coordinator's) and the host's selection. */
+export function chatAccountSnapshot(host: AccountRulesHost, chatId: string): string {
+  const router = host.router()
+  if (!router) {
+    return ''
+  }
+  const pin = chatId.startsWith(TERMINAL_PREFIX)
+    ? pinnedClaudeAccountForTerminal(router, chatId.slice(TERMINAL_PREFIX.length))
+    : pinnedClaudeAccountForChat(router, chatId)
+  return JSON.stringify([pin?.accountId ?? null, router.selectedProfile()?.accountId ?? null])
 }
 
 export function accountRuleLabel(host: AccountRulesHost, accountId: string | null): string {
@@ -228,6 +248,14 @@ export async function runAccountSwitch(
     ? (pane?.claudeSessionId ?? null)
     : (record?.providerHandleChain.at(-1)?.handle.nativeId ?? null)
   const timers = await readTimers(host, claudeSessionId, state?.restartedAt[chatId] ?? 0)
+  // No await between this check and the pin write (runClaudeChatMigration runs synchronously
+  // first), so a manual move that landed while this switch was being decided always wins.
+  if (request.expected !== undefined && chatAccountSnapshot(host, chatId) !== request.expected) {
+    return finish(
+      { refusal: "the chat's account changed while this switch was being decided; nothing changed" },
+      false
+    )
+  }
   const result = await runClaudeChatMigrationWithRestarts(
     { ...deps, directory: claudeChatDirectory(chats, { runtime }) },
     {
@@ -242,7 +270,7 @@ export async function runAccountSwitch(
   if (!moved) {
     return finish({ refusal: result.lines.join(' ').slice(0, 500) }, false)
   }
-  const headline = `Orca moved this chat from ${fromLabel} to ${toLabel} (${reason}), ${formatAccountRuleTime(at)}.`
+  const headline = `Orca moved this chat from ${fromLabel} to ${toLabel} (${reason}).`
   let replayed = 0
   let restarted = false
   if (!terminal) {
@@ -295,7 +323,8 @@ export async function runAccountSwitch(
 export function limitReason(
   accountLabel: string,
   window: string | undefined,
-  resetsAt: number | undefined
+  resetsAt: number | undefined,
+  now: number
 ): string {
   const name =
     window === 'session'
@@ -303,7 +332,7 @@ export function limitReason(
       : window?.startsWith('weekly')
         ? 'weekly limit'
         : 'usage limit'
-  return `${name} on ${accountLabel}${resetsAt ? `, resets ${formatAccountRuleTime(resetsAt)}` : ''}`
+  return `${name} on ${accountLabel}${resetsAt ? `, resets ${formatAccountRuleIn(resetsAt, now)}` : ''}`
 }
 
 export const accountRuleUserHome = homedir

@@ -14,6 +14,7 @@ import {
   ACCOUNT_RULE_DEFAULT_CHAT,
   DEFAULT_ACCOUNT_RULE_SETTINGS,
   describeAccountRule,
+  formatAccountRuleTime,
   type AccountRule,
   type AccountRulesView
 } from '../../../../../shared/claude-accounts/claude-account-rules'
@@ -173,7 +174,7 @@ const METHODS = [
       }
       const next = nextAt(rule, now)
       if (next !== undefined) {
-        lines.push(`Next: ${new Date(next).toISOString().slice(0, 16).replace('T', ' ')} UTC.`)
+        lines.push(`Next: ${formatAccountRuleTime(next)}.`)
       }
       return { ok: true, lines, rule: viewOf([rule], labelOf, now)[0] }
     }

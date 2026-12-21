@@ -9,6 +9,7 @@ import { claudeAccountPreparation } from '../chat-pins/claude-chat-account-prepa
 import { orcaNotices } from '../../native-chat/agent-session-wire/orca-commands/structured-agent-session-orca-notice'
 import { accountRuleStoreFor } from './account-rule-store'
 import { chooseAccountTarget } from './account-rule-target'
+import { withFreshClaudeUsage } from './account-rule-usage'
 import { checkAccountSwitch } from './account-switch-gate'
 import type { AccountRulesHost } from './account-rules-runtime'
 import { accountRuleLabel, accountRuleUserHome } from './account-switch-run'
@@ -45,7 +46,8 @@ export async function ruleTarget(
   host: AccountRulesHost,
   from: string | null,
   rule: Pick<AccountRule, 'target' | 'fallbacks'> | undefined,
-  chatId: string
+  chatId: string,
+  exclude?: (accountId: string) => Promise<string | null>
 ) {
   const router = host.router()
   const settings = host.settings()
@@ -56,7 +58,8 @@ export async function ruleTarget(
   return chooseAccountTarget(
     {
       settings: () => host.settings() ?? settings,
-      rateLimits: () => host.rateLimits(),
+      observations: () =>
+        withFreshClaudeUsage(host.rateLimits()?.cachedAccountUsage('claude', true)),
       launchEnv: () => process.env,
       homeOf: (id) =>
         id === null ? router.systemDefaultHome() : claudeAccountPreparation(router, id).configDir,
@@ -67,6 +70,7 @@ export async function ruleTarget(
     {
       from,
       ...(rule ? { rule } : {}),
+      ...(exclude ? { exclude } : {}),
       ...(chatId.startsWith('terminal:')
         ? {}
         : { record: host.host()?.deps.store.getRecord(chatId) ?? undefined })

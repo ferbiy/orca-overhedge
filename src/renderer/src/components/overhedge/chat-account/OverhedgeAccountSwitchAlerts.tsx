@@ -7,7 +7,10 @@ import { useEffect } from 'react'
 import { translate } from '@/i18n/i18n'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { AccountSwitchEvent } from '../../../../../shared/claude-accounts/claude-account-rules'
+import {
+  localizeAccountRuleTimes,
+  type AccountSwitchEvent
+} from '../../../../../shared/claude-accounts/claude-account-rules'
 import { readAccountRules } from './claude-account-rules-client'
 
 const POLL_MS = 60_000
@@ -54,10 +57,10 @@ function announce(hostKey: string, event: AccountSwitchEvent): void {
   const chat = event.chatName ?? event.chatId
   const body = event.ok
     ? translate('overhedge.chatAccount.switchAlert', 'Moved to another account: {{reason}}', {
-        reason: event.reason
+        reason: localizeAccountRuleTimes(event.reason)
       })
     : translate('overhedge.chatAccount.switchRefusedAlert', 'Not moved: {{reason}}', {
-        reason: event.refusal ?? event.reason
+        reason: localizeAccountRuleTimes(event.refusal ?? event.reason)
       })
   void window.api.notifications
     .dispatch({

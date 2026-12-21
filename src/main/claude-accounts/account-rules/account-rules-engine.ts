@@ -33,7 +33,12 @@ import {
   setAccountRulesRuntime,
   type AccountRulesHost
 } from './account-rules-runtime'
-import { accountRuleLabel, limitReason, runAccountSwitch } from './account-switch-run'
+import {
+  accountRuleLabel,
+  chatAccountSnapshot,
+  limitReason,
+  runAccountSwitch
+} from './account-switch-run'
 
 const TICK_MS = 60_000
 
@@ -127,8 +132,9 @@ export class AccountRulesEngine {
   }
 
   private async switchFor(input: SwitchInput): Promise<void> {
-    const { chatId, from, rule, trigger, reason, cut } = input
-    const target = await ruleTarget(this.host, from, rule, chatId)
+    const { chatId, from, rule, trigger, reason, cut, exclude } = input
+    const expected = chatAccountSnapshot(this.host, chatId)
+    const target = await ruleTarget(this.host, from, rule, chatId, exclude)
     if (!target.ok) {
       this.host.log(`${chatId} stays on ${from ?? 'System default'}: ${target.reason}`)
       await recordRefusal(this.host, chatId, from, trigger, reason, target.reason)
@@ -140,6 +146,7 @@ export class AccountRulesEngine {
       to: target.accountId,
       trigger,
       reason,
+      expected,
       ...(cut ? { cut } : {})
     })
     if (event.ok && rule.id !== 'follow-limits') {
@@ -197,7 +204,7 @@ export class AccountRulesEngine {
       from: spent,
       rule,
       trigger: 'limit',
-      reason: limitReason(accountRuleLabel(this.host, spent), window, cut.resetsAt),
+      reason: limitReason(accountRuleLabel(this.host, spent), window, cut.resetsAt, this.host.now()),
       cut
     })
   }
@@ -233,7 +240,7 @@ export class AccountRulesEngine {
         from,
         rule,
         trigger: 'limit',
-        reason: limitReason(accountRuleLabel(this.host, from), window, limit.resetsAt)
+        reason: limitReason(accountRuleLabel(this.host, from), window, limit.resetsAt, this.host.now())
       })
     }).catch((error: unknown) =>
       this.host.log(`limit on ${paneKey}: ${error instanceof Error ? error.message : 'unknown'}`)

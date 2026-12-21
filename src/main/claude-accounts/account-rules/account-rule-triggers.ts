@@ -20,6 +20,7 @@ import {
 } from '../chat-pins/claude-chat-account-pins'
 import type { AccountRulesHost } from './account-rules-runtime'
 import { accountRuleLabel, limitReason } from './account-switch-run'
+import { freshClaudeUsage, noteFreshClaudeUsage } from './account-rule-usage'
 
 /** Watched accounts (an at-usage rule names them) are read this often, beside upstream's 15 min. */
 const WATCHED_USAGE_READ_MS = 4 * 60_000
@@ -35,6 +36,8 @@ export type SwitchInput = {
   trigger: AccountSwitchTriggerKind
   reason: string
   cut?: HostUsageLimitCut
+  /** Accounts this trigger may not move the chat to, with why (see chooseAccountTarget). */
+  exclude?: (accountId: string) => Promise<string | null>
 }
 
 export type AccountRuleTriggerPorts = {
@@ -50,7 +53,6 @@ export type AccountRuleTriggerPorts = {
 
 export class AccountRuleTriggers {
   private readonly firedAt = new Map<string, number>()
-  private readonly ownReadings = new Map<string, { limits: ProviderRateLimits; at: number }>()
 
   constructor(
     private readonly host: AccountRulesHost,
@@ -63,7 +65,15 @@ export class AccountRuleTriggers {
       return undefined
     }
     if (chatId.startsWith('terminal:')) {
-      return pinnedClaudeAccountForTerminal(router, chatId.slice('terminal:'.length))?.accountId
+      const paneKey = chatId.slice('terminal:'.length)
+      const pinned = pinnedClaudeAccountForTerminal(router, paneKey)?.accountId
+      if (pinned) {
+        return pinned
+      }
+      // An unpinned pane that still runs Claude launched on the host's selection; Orca does not
+      // record the selection at its launch, so the current one is the best known. A closed pane
+      // has no account.
+      return this.host.terminalRunning(paneKey) ? (router.selectedProfile()?.accountId ?? null) : undefined
     }
     const record = this.host.host()?.deps.store.getRecord(chatId)
     if (!record) {
@@ -83,7 +93,7 @@ export class AccountRuleTriggers {
       this.host.rateLimits()?.cachedAccountUsage('claude', true),
       accountId
     )
-    const own = this.ownReadings.get(accountId)
+    const own = freshClaudeUsage(accountId)
     if (
       watched &&
       (!own || now - own.at >= WATCHED_USAGE_READ_MS) &&
@@ -91,14 +101,27 @@ export class AccountRuleTriggers {
     ) {
       const fresh = await fetchInactiveClaudeAccountUsage({ id: accountId }).catch(() => null)
       if (fresh?.status === 'ok') {
-        this.ownReadings.set(accountId, { limits: fresh, at: now })
+        noteFreshClaudeUsage(accountId, fresh, now)
       }
     }
-    const mine = this.ownReadings.get(accountId)
+    const mine = freshClaudeUsage(accountId)
     if (mine && (!cached || mine.at > cached.updatedAt)) {
       return mine.limits
     }
     return cached?.status === 'ok' ? cached : (mine?.limits ?? null)
+  }
+
+  /** A usage rule never moves a chat onto an account already at its threshold, or it would
+   *  bounce between two spent accounts on every tick. */
+  private async overThreshold(
+    accountId: string,
+    trigger: { window: '5h' | 'weekly'; percent: number }
+  ): Promise<string | null> {
+    const usage = await this.usageOf(accountId, true)
+    const window = trigger.window === '5h' ? usage?.session : usage?.weekly
+    return window && window.usedPercent >= trigger.percent
+      ? `${accountRuleLabel(this.host, accountId)}: already at ${Math.round(window.usedPercent)}% ${trigger.window === '5h' ? '5-hour' : 'weekly'} usage`
+      : null
   }
 
   private fireGuard(key: string): boolean {
@@ -123,7 +146,11 @@ export class AccountRuleTriggers {
         continue
       }
       let due = false
-      let reason = `rule: ${describeAccountRuleTrigger(rule.trigger)}`
+      // No clock time here: chat lines and notifications are read in other time zones.
+      let reason =
+        rule.trigger.kind === 'time'
+          ? 'rule: a scheduled switch'
+          : `rule: ${describeAccountRuleTrigger(rule.trigger)}`
       if (rule.trigger.kind === 'time') {
         due = rule.trigger.at <= now
       } else if (rule.trigger.kind === 'cron') {
@@ -159,12 +186,14 @@ export class AccountRuleTriggers {
         await this.ports.markFired(rule.id)
         continue
       }
+      const usage = rule.trigger.kind === 'usage' ? rule.trigger : null
       await this.ports.switchFor({
         chatId: rule.chatId,
         from,
         rule,
-        trigger: rule.trigger.kind === 'usage' ? 'usage' : 'time',
-        reason
+        trigger: usage ? 'usage' : 'time',
+        reason,
+        ...(usage ? { exclude: (id: string) => this.overThreshold(id, usage) } : {})
       })
     }
     await this.checkExtraUsage(now)
@@ -210,7 +239,7 @@ export class AccountRuleTriggers {
         from,
         rule,
         trigger: 'limit',
-        reason: `${limitReason(accountRuleLabel(this.host, from), 'session', undefined)} (running on extra usage)`
+        reason: `${limitReason(accountRuleLabel(this.host, from), 'session', undefined, this.host.now())} (running on extra usage)`
       })
     }
   }

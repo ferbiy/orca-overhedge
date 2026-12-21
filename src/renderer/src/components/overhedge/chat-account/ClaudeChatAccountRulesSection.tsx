@@ -18,7 +18,9 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   ACCOUNT_RULE_DEFAULT_CHAT,
-  formatAccountRuleTime,
+  describeAccountRule,
+  formatAccountRuleLocalTime,
+  localizeAccountRuleTimes,
   type AccountRuleFollowLimits,
   type AccountRuleMail,
   type AccountRuleSettings,
@@ -58,6 +60,7 @@ export function ClaudeChatAccountRulesSection({
 }: ClaudeChatAccountRulesSectionProps): React.JSX.Element {
   const t = useTranslate()
   const last = view.events.at(-1)
+  const labelOf = (id: string) => view.accounts.find((account) => account.id === id)?.label ?? id
   const locked = !view.canChange || busy
   return (
     <>
@@ -83,11 +86,13 @@ export function ClaudeChatAccountRulesSection({
             }}
           >
             <span className="min-w-0 flex-1 text-xs">
-              <span className="block">{rule.description}</span>
+              <span className="block">
+                {describeAccountRule(rule, labelOf, formatAccountRuleLocalTime)}
+              </span>
               {rule.nextAt ? (
                 <span className="block text-2xs text-muted-foreground">
                   {t('overhedge.chatAccount.ruleNext', 'Next: {{value0}}', {
-                    value0: formatAccountRuleTime(rule.nextAt)
+                    value0: formatAccountRuleLocalTime(rule.nextAt)
                   })}
                 </span>
               ) : null}
@@ -105,12 +110,12 @@ export function ClaudeChatAccountRulesSection({
         <div className="px-2 py-1 text-2xs text-muted-foreground">
           {last.ok
             ? t('overhedge.chatAccount.lastSwitch', 'Last switch {{value0}}: {{value1}}', {
-                value0: formatAccountRuleTime(last.at),
-                value1: last.reason
+                value0: formatAccountRuleLocalTime(last.at),
+                value1: localizeAccountRuleTimes(last.reason)
               })
             : t('overhedge.chatAccount.lastRefusal', 'Not switched {{value0}}: {{value1}}', {
-                value0: formatAccountRuleTime(last.at),
-                value1: last.refusal ?? last.reason
+                value0: formatAccountRuleLocalTime(last.at),
+                value1: localizeAccountRuleTimes(last.refusal ?? last.reason)
               })}
         </div>
       ) : null}

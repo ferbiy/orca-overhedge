@@ -1317,6 +1317,14 @@ Built 2026-12-21 (plan: `decisions/account-switching/plan.md` phases 1-4, causes
   with a rule, or a pinned chat / a chat on another account than the host's while "Move pinned
   chats on a limit" allows it (`auto`: when automatic switching is on), is re-pinned with
   `runClaudeChatMigrationWithRestarts` and its stopped turn continued on the new account.
+- **Safety of automatic switches**: a usage rule never picks an account already at its own
+  threshold (no bouncing between spent accounts); the rules' own 4-minute usage reads count when
+  a target is chosen; a switch is dropped when the chat's pin or the host selection changed while
+  it was being decided (a manual move wins); an unpinned Claude terminal that still runs counts
+  as on the host selection, so its time and cron rules fire.
+- **Times**: stored and sent as epoch ms; `--json` and mail keep UTC; the pill, the desktop
+  notification and plain CLI output show the viewer's local time; chat lines name no clock time
+  ("resets in 2h 05m").
 - **Extra usage on**: a chat on an account at 100% of its 5h window (open turn in the last 30
   min) moves as if limited.
 - **Gate** (`account-switch-gate.ts`): the target's non-Orca hooks must be a superset of the

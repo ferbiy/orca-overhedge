@@ -100,14 +100,48 @@ export function formatAccountRuleTime(at: number): string {
   return `${d.getUTCFullYear()}-${twoDigits(d.getUTCMonth() + 1)}-${twoDigits(d.getUTCDate())} ${twoDigits(d.getUTCHours())}:${twoDigits(d.getUTCMinutes())} UTC`
 }
 
-export function describeAccountRuleTrigger(trigger: AccountRuleTrigger): string {
+/** `2026-12-21 16:05 (Europe/Kyiv)`: the viewer's own clock, for the pill and plain CLI output. */
+export function formatAccountRuleLocalTime(at: number): string {
+  const d = new Date(at)
+  let zone = ''
+  try {
+    zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? ''
+  } catch {
+    zone = ''
+  }
+  return `${d.getFullYear()}-${twoDigits(d.getMonth() + 1)}-${twoDigits(d.getDate())} ${twoDigits(d.getHours())}:${twoDigits(d.getMinutes())}${zone ? ` (${zone})` : ''}`
+}
+
+/** Host text with `YYYY-MM-DD HH:MM UTC` times, in the viewer's own clock (plain CLI output). */
+export function localizeAccountRuleTimes(text: string): string {
+  return text.replace(/\b(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}) UTC\b/g, (_, y, mo, d, h, mi) =>
+    formatAccountRuleLocalTime(Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi)))
+  )
+}
+
+/** `in 2h 05m`: a time that reads the same in every time zone (chat lines and mail). */
+export function formatAccountRuleIn(at: number, now: number): string {
+  const minutes = Math.max(0, Math.round((at - now) / 60_000))
+  if (minutes < 60) {
+    return `in ${minutes}m`
+  }
+  const hours = Math.floor(minutes / 60)
+  return hours < 48
+    ? `in ${hours}h ${twoDigits(minutes % 60)}m`
+    : `in ${Math.floor(hours / 24)}d ${hours % 24}h`
+}
+
+export function describeAccountRuleTrigger(
+  trigger: AccountRuleTrigger,
+  formatTime: (at: number) => string = formatAccountRuleTime
+): string {
   switch (trigger.kind) {
     case 'limit':
       return trigger.window === 'any'
         ? 'on a usage limit'
         : `on a ${WINDOW_WORDS[trigger.window]} limit`
     case 'time':
-      return `at ${formatAccountRuleTime(trigger.at)}`
+      return `at ${formatTime(trigger.at)}`
     case 'cron':
       return `on cron "${trigger.cron}"${trigger.timezone ? ` (${trigger.timezone})` : ''}`
     case 'usage':
@@ -117,12 +151,13 @@ export function describeAccountRuleTrigger(trigger: AccountRuleTrigger): string 
 
 export function describeAccountRule(
   rule: Pick<AccountRule, 'trigger' | 'target' | 'fallbacks' | 'chatId'>,
-  labelOf: (accountId: string) => string
+  labelOf: (accountId: string) => string,
+  formatTime: (at: number) => string = formatAccountRuleTime
 ): string {
   const target = rule.target.kind === 'next' ? 'the next account' : labelOf(rule.target.accountId)
   const then = rule.fallbacks?.length ? `, then ${rule.fallbacks.map(labelOf).join(', ')}` : ''
   const scope = rule.chatId === ACCOUNT_RULE_DEFAULT_CHAT ? 'Every chat: ' : ''
-  return `${scope}${describeAccountRuleTrigger(rule.trigger)}, move to ${target}${then}`
+  return `${scope}${describeAccountRuleTrigger(rule.trigger, formatTime)}, move to ${target}${then}`
 }
 
 /** Whether a limit rule covers a limit in `window` (`session` is the 5-hour one). */

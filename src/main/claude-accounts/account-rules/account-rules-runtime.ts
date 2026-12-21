@@ -7,6 +7,7 @@ import type { StructuredAgentSessionHost } from '../../native-chat/agent-session
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { getClaudeProfileRouter } from '../profiles/routing/claude-profile-installed-router'
 import type { ClaudeProfileRouter } from '../profiles/routing/claude-profile-router'
+import { agentStatusRows } from '../../runtime/rpc/methods/accounts/claude-terminal-restart-port'
 
 export type AccountRulesHost = {
   runtime: () => RpcContext['runtime'] | null
@@ -14,6 +15,8 @@ export type AccountRulesHost = {
   host: () => StructuredAgentSessionHost | null
   settings: () => AccountSwitchSettings | null
   rateLimits: () => RateLimitService | null
+  /** Whether a terminal pane still runs Claude (agent-status hooks). */
+  terminalRunning: (paneKey: string) => boolean
   now: () => number
   log: (line: string) => void
 }
@@ -46,6 +49,14 @@ export const accountRulesHost: AccountRulesHost = {
     } catch {
       return null
     }
+  },
+  terminalRunning: (paneKey) => {
+    const runtime = runtimeOrNull()
+    return runtime
+      ? agentStatusRows({ runtime }).some(
+          (row) => row.paneKey === paneKey && row.agentType === 'claude'
+        )
+      : false
   },
   now: () => Date.now(),
   log: (line) => console.warn(`[overhedge:account-rules] ${line}`)

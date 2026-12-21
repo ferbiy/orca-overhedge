@@ -6,7 +6,9 @@ import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { rejectRemoteSelectionFlags } from '../dispatch/remote-selection-flag-rejection'
 import {
-  formatAccountRuleTime,
+  describeAccountRule,
+  formatAccountRuleLocalTime,
+  localizeAccountRuleTimes,
   type AccountRulesView,
   type AccountRuleTrigger
 } from '../../shared/claude-accounts/claude-account-rules'
@@ -132,7 +134,7 @@ async function addRule(ctx: HandlerContext): Promise<void> {
     ...(fallbacks?.length ? { fallbacks } : {}),
     ...(trigger.kind === 'limit' || trigger.kind === 'usage' ? { replace: true } : {})
   })
-  printResult(result, ctx.json, (v) => v.lines.join('\n'))
+  printResult(result, ctx.json, (v) => localizeAccountRuleTimes(v.lines.join('\n')))
   if (!result.result.ok) {
     process.exitCode = 1
   }
@@ -140,11 +142,14 @@ async function addRule(ctx: HandlerContext): Promise<void> {
 
 function formatView(view: AccountRulesView): string {
   const lines: string[] = []
+  const labelOf = (id: string | null) =>
+    view.accounts.find((a) => a.id === id)?.label ?? id ?? 'System default'
   lines.push(view.rules.length ? 'Rules:' : 'No account rules.')
   for (const rule of view.rules) {
-    const next = rule.nextAt ? `  next ${formatAccountRuleTime(rule.nextAt)}` : ''
+    const next = rule.nextAt ? `  next ${formatAccountRuleLocalTime(rule.nextAt)}` : ''
+    const description = describeAccountRule(rule, labelOf, formatAccountRuleLocalTime)
     lines.push(
-      `  ${rule.id}  ${rule.chatId === 'default' ? '' : `${rule.chatId}  `}${rule.description}${next}`
+      `  ${rule.id}  ${rule.chatId === 'default' ? '' : `${rule.chatId}  `}${description}${next}`
     )
   }
   const s = view.settings
@@ -156,14 +161,13 @@ function formatView(view: AccountRulesView): string {
   if (recent.length) {
     lines.push('', 'Recent switches:')
     for (const event of recent) {
-      const label = (id: string | null) =>
-        view.accounts.find((a) => a.id === id)?.label ?? id ?? 'System default'
+      const label = labelOf
       lines.push(
-        `  ${formatAccountRuleTime(event.at)}  ${event.chatName ?? event.chatId}: ${event.ok ? `${label(event.from)} -> ${label(event.to)}` : `stayed (${event.refusal ?? 'refused'})`}; ${event.reason}`
+        `  ${formatAccountRuleLocalTime(event.at)}  ${event.chatName ?? event.chatId}: ${event.ok ? `${label(event.from)} -> ${label(event.to)}` : `stayed (${event.refusal ?? 'refused'})`}; ${event.reason}`
       )
     }
   }
-  return lines.join('\n')
+  return localizeAccountRuleTimes(lines.join('\n'))
 }
 
 async function listRules(ctx: HandlerContext): Promise<void> {

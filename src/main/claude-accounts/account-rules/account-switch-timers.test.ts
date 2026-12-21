@@ -1,7 +1,7 @@
 // Overhedge: which session timers a Claude transcript shows as still live, so an account switch
 // can ask the chat to make them again (Claude Code keeps them only in the running process).
 import { expect, it } from 'vitest'
-import { liveSessionTimers } from './account-switch-timers'
+import { liveSessionTimers, timerReplayInstruction } from './account-switch-timers'
 
 const T0 = Date.parse('2026-12-21T10:00:00Z')
 const iso = (ms: number) => new Date(ms).toISOString()
@@ -91,4 +91,14 @@ it('keeps live crons and the newest wakeup, drops deleted, fired, failed and old
   expect(timers[2]).toMatchObject({ kind: 'wakeup', dueAt: T0 + 110 * minute + 1_800_000 })
   // A week later the recurring cron has expired by itself.
   expect(liveSessionTimers(transcript, T0, T0 + 8 * 24 * 60 * minute)).toEqual([])
+})
+
+it('replays each prompt complete: newlines, quotes and length kept', () => {
+  const prompt = `Checkpoint:\n  run \`git status\` && say "done"\n${'x'.repeat(900)}\nlast line`
+  const text = timerReplayInstruction(
+    [{ kind: 'cron', cron: '*/30 * * * *', prompt, recurring: true, createdAt: T0 }],
+    T0
+  )
+  const quoted = /prompt ("(?:[^"\\]|\\.)*")$/m.exec(text)?.[1]
+  expect(quoted && JSON.parse(quoted)).toBe(prompt)
 })

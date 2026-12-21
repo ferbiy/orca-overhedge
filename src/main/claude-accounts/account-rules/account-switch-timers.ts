@@ -158,20 +158,15 @@ export async function findClaudeTranscript(
   return null
 }
 
-function oneLine(text: string, max = 600): string {
-  const flat = text.replace(/\s+/g, ' ').trim()
-  return flat.length > max ? `${flat.slice(0, max - 3)}...` : flat
-}
-
 /** What the switched chat is asked to do so its timers run again under the new account. */
 export function timerReplayInstruction(timers: readonly SessionTimer[], now: number): string {
   const lines = timers.map((timer, index) =>
     timer.kind === 'cron'
-      ? `${index + 1}. CronCreate with cron ${JSON.stringify(timer.cron)}, recurring ${timer.recurring}, prompt ${JSON.stringify(oneLine(timer.prompt))}`
-      : `${index + 1}. ScheduleWakeup with delaySeconds ${Math.max(60, Math.round((timer.dueAt - now) / 1000))}, prompt ${JSON.stringify(oneLine(timer.prompt))}`
+      ? `${index + 1}. CronCreate with cron ${JSON.stringify(timer.cron)}, recurring ${timer.recurring}, prompt ${JSON.stringify(timer.prompt)}`
+      : `${index + 1}. ScheduleWakeup with delaySeconds ${Math.max(60, Math.round((timer.dueAt - now) / 1000))}, prompt ${JSON.stringify(timer.prompt)}`
   )
   return [
-    `The account switch restarted Claude Code, which dropped this session's ${timers.length} timer(s). Re-create them first, exactly as listed, then go on:`,
+    `The account switch restarted Claude Code, which dropped this session's ${timers.length} timer(s). Re-create them first, exactly as listed (each prompt is a JSON string: use its decoded text unchanged), then go on:`,
     ...lines
   ].join('\n')
 }

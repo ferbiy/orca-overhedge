@@ -6,7 +6,8 @@ import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle
 import type { AccountRule } from '../../../shared/claude-accounts/claude-account-rules'
 import { normalizeProviderAccountOrder } from '../../../shared/agent-accounts/provider-account-order'
 import { accountsAfterInOrder } from '../../../shared/agent-accounts/next-account-in-order'
-import type { RateLimitService } from '../../rate-limits/service/rate-limit-service'
+import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { AccountUsageObservations } from '../../../shared/agent-usage/rate-limits/account-usage-observations'
 import { resolveNextHostAccount } from '../../providers/accounts/next-account-resolution'
 import type {
   AccountSwitchSettings,
@@ -16,7 +17,8 @@ import type { AccountSwitchGateResult } from './account-switch-gate'
 
 export type AccountTargetPorts = {
   settings: () => AccountSwitchSettings
-  rateLimits: () => Pick<RateLimitService, 'cachedAccountUsage'> | null
+  /** Usage readings for admission: upstream's cache plus the rules' own fresher reads. */
+  observations: () => AccountUsageObservations<ProviderRateLimits>
   launchEnv: () => NodeJS.ProcessEnv
   homeOf: (accountId: string | null) => string
   gate: (from: string | null, to: string) => Promise<AccountSwitchGateResult>
@@ -57,7 +59,7 @@ async function admits(
         claude: [...(from ? [from] : []), ...roster.map((account) => account.id)]
       }
     },
-    observations: ports.rateLimits()?.cachedAccountUsage('claude', true),
+    observations: ports.observations(),
     cooldowns: settings.accountCooldowns?.claude,
     launchEnv: ports.launchEnv(),
     activeAccount: { id: from, home: ports.homeOf(from) },
@@ -74,9 +76,12 @@ export async function chooseAccountTarget(
     from: string | null
     rule?: Pick<AccountRule, 'target' | 'fallbacks'>
     record?: AgentSessionRecord
+    /** Why an account may not take the chat for this trigger (a usage rule: already over its
+     *  threshold), else null. Keeps a usage rule from bouncing between spent accounts. */
+    exclude?: (accountId: string) => Promise<string | null>
   }
 ): Promise<AccountTargetChoice> {
-  const { from, rule, record } = input
+  const { from, rule, record, exclude } = input
   const settings = ports.settings()
   const saved = settings.claudeManagedAccounts ?? []
   const known = new Set(saved.map((account) => account.id))
@@ -88,6 +93,11 @@ export async function chooseAccountTarget(
   for (const id of named) {
     if (!known.has(id)) {
       refusals.push(`${id}: no such account on this host`)
+      continue
+    }
+    const excluded = exclude ? await exclude(id) : null
+    if (excluded) {
+      refusals.push(excluded)
       continue
     }
     const gate = await ports.gate(from, id)
@@ -110,6 +120,11 @@ export async function chooseAccountTarget(
   ).filter((account) => !named.includes(account.id))
   const open: { id: string }[] = []
   for (const account of ordered) {
+    const excluded = exclude ? await exclude(account.id) : null
+    if (excluded) {
+      refusals.push(excluded)
+      continue
+    }
     const gate = await ports.gate(from, account.id)
     if (gate.ok) {
       open.push(account)
