@@ -1338,7 +1338,8 @@ Built 2026-12-21 (plan: `decisions/account-switching/plan.md` phases 1-4, causes
   `not-shared`; they are in `teammate-method-classes.json` "refused", so teammates and team access
   keys can never change rules or switch accounts (`account-rules-access.test.ts`). Reads
   (`accounts.claudeAccountRules`) need `workspace`.
-- Files: `src/main/claude-accounts/account-rules/*`,
+- Files: `src/main/claude-accounts/account-rules/*` (engine, triggers, actions, store, gate,
+  target, timers, run, slots),
   `src/main/runtime/rpc/methods/accounts/claude-account-rules-rpc*.ts`,
   `claude-chat-account-deps.ts`, `src/shared/claude-accounts/claude-account-rules.ts`,
   `src/shared/rpc-contract/claude-account-rules-params.ts`, `src/cli/accounts/account-rule*.ts`,
@@ -1349,6 +1350,8 @@ Built 2026-12-21 (plan: `decisions/account-switching/plan.md` phases 1-4, causes
   `terminal-usage-limit.ts` +2, `deferred-external-conversations.ts` +2,
   `teammate-method-classes.json` +4, `AppBackgroundServices.tsx` +2,
   `rpc-params-catalog.generated.ts` +10 (generated), `en.json` +19 (keys).
+  Ratchet rows (`# overhedge fork:`): `config/recurring-timer-baseline.txt` +2 (the engine's
+  60 s tick and the switch notifications' minute read).
 
 ## Send to chat (branch `overhedge/send-picker`)
 
