@@ -1,10 +1,9 @@
 // Overhedge: stages a verified build for the swap helper. macOS: download the zip, check it against
 // SHA256SUMS, unpack it with ditto, check the bundle, delete the zip. AppImage: download, check,
 // make it executable. Nothing outside the staging folder changes until the helper runs.
-import { execFile } from 'node:child_process'
+import { runProcess } from '@orca/process-host'
 import { access, chmod, constants, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { promisify } from 'node:util'
 import type {
   ForkRelease,
   ForkReleaseAsset
@@ -12,8 +11,6 @@ import type {
 import { downloadVerified, expectedSha256 } from './fork-update-download'
 import { FORK_UPDATE_SWAP_SCRIPT, forkSwapArgs, type ForkSwapInput } from './fork-update-swap-script'
 import type { StagedForkUpdate } from './self-update-installer-slot'
-
-const run = promisify(execFile)
 
 export type ForkUpdateTarget = {
   mode: 'mac' | 'appimage'
@@ -30,7 +27,16 @@ async function assertWritable(path: string, what: string): Promise<void> {
 }
 
 async function unpackMacZip(zip: string, into: string): Promise<string> {
-  await run('/usr/bin/ditto', ['-x', '-k', zip, into])
+  const result = await runProcess({
+    program: '/usr/bin/ditto',
+    args: ['-x', '-k', zip, into],
+    cwd: dirname(zip),
+    env: process.env,
+    timeoutMs: 10 * 60_000
+  })
+  if (result.code !== 0) {
+    throw new Error(`Unpacking the zip failed: ${result.stderr.trim() || `exit ${result.code}`}`)
+  }
   const apps = (await readdir(into)).filter((name) => name.endsWith('.app'))
   if (apps.length !== 1) {
     throw new Error(`The zip holds ${apps.length} apps, expected one.`)

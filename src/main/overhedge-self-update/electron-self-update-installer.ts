@@ -2,7 +2,7 @@
 // and a Linux AppImage replace themselves; a .deb desktop app only shows the notice. Main's IPC
 // setup calls provideOverhedgeSelfUpdateInstaller once; the heavy parts load on first use.
 import { app } from 'electron'
-import { spawn } from 'node:child_process'
+import { spawnProcess } from '@orca/process-host'
 import { appendFile, mkdir } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import type { AgentStatusIpcPayload } from '../../shared/agent-status/contracts/agent-status-ipc-payload'
@@ -149,7 +149,14 @@ export function provideOverhedgeSelfUpdateInstaller(runtime: {
         staging: staged.staging,
         relaunch: options.relaunch
       })
-      const child = spawn('/bin/bash', [script, ...args], { detached: true, stdio: 'ignore' })
+      const child = spawnProcess({
+        program: '/bin/bash',
+        args: [script, ...args],
+        cwd: staged.staging,
+        env: process.env,
+        detached: true,
+        stdio: 'ignore'
+      })
       child.unref()
       log(`started the swap helper (pid ${child.pid ?? '?'}) for ${staged.tag}`)
       if (!options.relaunch) {

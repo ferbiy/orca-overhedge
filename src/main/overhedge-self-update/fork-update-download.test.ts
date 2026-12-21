@@ -8,7 +8,8 @@ import { downloadVerified, expectedSha256 } from './fork-update-download'
 const BODY = Buffer.from('the new Orca build')
 const SUM = createHash('sha256').update(BODY).digest('hex')
 const ASSET = { name: 'Orca-mac-arm64.zip', url: 'https://example.test/zip', size: BODY.length }
-const serve = (body: string | Buffer) => async () => new Response(body)
+const serve = (body: string | Uint8Array) => async () =>
+  new Response(typeof body === 'string' ? body : new Uint8Array(body))
 
 let dir: string | null = null
 afterEach(() => {

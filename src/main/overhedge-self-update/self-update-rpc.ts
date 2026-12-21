@@ -5,7 +5,8 @@ import { defineMethod } from '../runtime/rpc/core'
 import {
   OVERHEDGE_SELF_UPDATE_INSTALL_METHOD,
   OVERHEDGE_SELF_UPDATE_PREFS_METHOD,
-  OVERHEDGE_SELF_UPDATE_STATUS_METHOD
+  OVERHEDGE_SELF_UPDATE_STATUS_METHOD,
+  type OverhedgeSelfUpdateInstallResult
 } from '../../shared/overhedge-self-update/self-update-contract'
 import {
   OverhedgeSelfUpdateInstallParams,
@@ -34,6 +35,14 @@ export const OVERHEDGE_SELF_UPDATE_METHODS = [
     permission: 'host-admin',
     share: 'not-shared',
     params: OverhedgeSelfUpdateInstallParams,
-    handler: async (params) => await getOverhedgeSelfUpdateService().install(params)
+    // Only this computer's own window installs: never a paired device or a plugin.
+    handler: async (params, context): Promise<OverhedgeSelfUpdateInstallResult> =>
+      context.pairedDeviceId || context.plugin
+        ? {
+            ok: false,
+            reason: 'not-installable',
+            message: 'Update Orca from the computer it runs on.'
+          }
+        : await getOverhedgeSelfUpdateService().install(params)
   })
 ]

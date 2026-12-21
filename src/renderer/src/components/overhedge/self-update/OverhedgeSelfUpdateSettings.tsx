@@ -89,7 +89,10 @@ export function OverhedgeSelfUpdateSettings({
     <SearchableSetting
       title={t('overhedge.selfUpdate.settings.check', 'Check for Overhedge updates')}
       description={t('overhedge.selfUpdate.settings.searchDescription', 'Overhedge fork builds')}
-      keywords={['overhedge', 'fork', 'update', 'build', 'release']}
+      keywords={[
+        t('overhedge.selfUpdate.settings.keywordFork', 'Overhedge fork'),
+        t('overhedge.selfUpdate.settings.keywordRelease', 'release build')
+      ]}
       forceVisible={forceVisible}
     >
     <OverhedgeSelfUpdateSettingsView

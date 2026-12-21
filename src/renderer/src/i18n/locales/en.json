@@ -602,6 +602,8 @@
         "checkFailed": "Last check failed: {{error}}",
         "checkNow": "Check now",
         "checking": "Checking...",
+        "keywordFork": "Overhedge fork",
+        "keywordRelease": "release build",
         "notChecked": "Not checked yet.",
         "saveError": "Could not save the setting.",
         "searchDescription": "Overhedge fork builds",
