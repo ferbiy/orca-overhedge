@@ -17,7 +17,11 @@ export function OverhedgeServerSelfUpdateNoticeView({
     <div className="space-y-1 rounded-md border border-border px-3 py-2">
       <p className="flex items-center gap-2 text-foreground">
         <span
-          className={available ? 'size-2 rounded-full bg-theme-accent' : 'size-2 rounded-full bg-status-success'}
+          className={
+            available
+              ? 'size-2 rounded-full bg-theme-accent'
+              : 'size-2 rounded-full bg-status-success'
+          }
         />
         {available
           ? t(
@@ -25,9 +29,13 @@ export function OverhedgeServerSelfUpdateNoticeView({
               'Overhedge build {{build}} is available for this server (it runs build {{current}}).',
               { build: available.build, current: status.currentBuild ?? '?' }
             )
-          : t('overhedge.selfUpdate.server.current', 'This server runs Overhedge build {{build}}.', {
-              build: status.currentBuild ?? '?'
-            })}
+          : t(
+              'overhedge.selfUpdate.server.current',
+              'This server runs Overhedge build {{build}}.',
+              {
+                build: status.currentBuild ?? '?'
+              }
+            )}
       </p>
       {available ? (
         <>

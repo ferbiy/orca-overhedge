@@ -49,7 +49,10 @@ export function OverhedgeSelfUpdateSettingsView({
       />
       {status.installKind === 'notice-only' ? null : (
         <SettingsSwitchRow
-          label={t('overhedge.selfUpdate.settings.autoInstall', 'Install Overhedge updates on quit')}
+          label={t(
+            'overhedge.selfUpdate.settings.autoInstall',
+            'Install Overhedge updates on quit'
+          )}
           description={t(
             'overhedge.selfUpdate.settings.autoInstallDescription',
             'Downloads a new build in the background and installs it the next time you quit Orca. When off, a build installs only when you click Update and restart.'
@@ -95,24 +98,28 @@ export function OverhedgeSelfUpdateSettings({
       ]}
       forceVisible={forceVisible}
     >
-    <OverhedgeSelfUpdateSettingsView
-      status={status}
-      checkingNow={checkingNow}
-      onCheckNow={() => {
-        void checkNow().catch(() =>
-          toast.error(t('overhedge.selfUpdate.settings.checkError', 'Could not check for updates.'))
-        )
-      }}
-      onChange={(patch) => {
-        setStatus({ ...status, ...patch })
-        void writeSelfUpdatePrefs(patch)
-          .then((next) => setStatus(next))
-          .catch(() => {
-            setStatus(status)
-            toast.error(t('overhedge.selfUpdate.settings.saveError', 'Could not save the setting.'))
-          })
-      }}
-    />
+      <OverhedgeSelfUpdateSettingsView
+        status={status}
+        checkingNow={checkingNow}
+        onCheckNow={() => {
+          void checkNow().catch(() =>
+            toast.error(
+              t('overhedge.selfUpdate.settings.checkError', 'Could not check for updates.')
+            )
+          )
+        }}
+        onChange={(patch) => {
+          setStatus({ ...status, ...patch })
+          void writeSelfUpdatePrefs(patch)
+            .then((next) => setStatus(next))
+            .catch(() => {
+              setStatus(status)
+              toast.error(
+                t('overhedge.selfUpdate.settings.saveError', 'Could not save the setting.')
+              )
+            })
+        }}
+      />
     </SearchableSetting>
   )
 }

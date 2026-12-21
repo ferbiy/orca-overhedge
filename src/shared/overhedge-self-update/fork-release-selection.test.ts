@@ -7,7 +7,12 @@ import {
   type ForkRelease
 } from './fork-release-selection'
 
-function release(tag: string, sha: string, macCounter?: number, extra: Partial<ForkRelease> = {}): ForkRelease {
+function release(
+  tag: string,
+  sha: string,
+  macCounter?: number,
+  extra: Partial<ForkRelease> = {}
+): ForkRelease {
   const [, base, n] = /^v(.+)-overhedge\.(\d+)$/.exec(tag) ?? []
   const asset = (name: string) => ({ name, url: `https://example.test/${tag}/${name}`, size: 10 })
   return {
@@ -58,13 +63,21 @@ describe('fork release selection', () => {
   })
 
   it('finds the running release by commit when the mac counter differs from the tag', () => {
-    const releases = [release('v1.4.285-overhedge.53', '2fb5cf1c72', 25), release('v1.4.285-overhedge.55', '4ea00c0f7c')]
+    const releases = [
+      release('v1.4.285-overhedge.53', '2fb5cf1c72', 25),
+      release('v1.4.285-overhedge.55', '4ea00c0f7c')
+    ]
     // A mac build stamped 25 is release 53: 55 is newer, and 53 itself is not offered again.
     expect(
-      selectForkUpdate(releases, { base: '1.4.285', build: 25, sha: '2fb5cf1c72' }, 'mac-arm64-zip')?.release.tag
+      selectForkUpdate(releases, { base: '1.4.285', build: 25, sha: '2fb5cf1c72' }, 'mac-arm64-zip')
+        ?.release.tag
     ).toBe('v1.4.285-overhedge.55')
     expect(
-      selectForkUpdate(releases.slice(0, 1), { base: '1.4.285', build: 25, sha: '2fb5cf1c72' }, 'mac-arm64-zip')
+      selectForkUpdate(
+        releases.slice(0, 1),
+        { base: '1.4.285', build: 25, sha: '2fb5cf1c72' },
+        'mac-arm64-zip'
+      )
     ).toBeNull()
   })
 

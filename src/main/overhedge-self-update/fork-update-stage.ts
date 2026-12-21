@@ -9,7 +9,11 @@ import type {
   ForkReleaseAsset
 } from '../../shared/overhedge-self-update/fork-release-selection'
 import { downloadVerified, expectedSha256 } from './fork-update-download'
-import { FORK_UPDATE_SWAP_SCRIPT, forkSwapArgs, type ForkSwapInput } from './fork-update-swap-script'
+import {
+  FORK_UPDATE_SWAP_SCRIPT,
+  forkSwapArgs,
+  type ForkSwapInput
+} from './fork-update-swap-script'
 import type { StagedForkUpdate } from './self-update-installer-slot'
 
 export type ForkUpdateTarget = {

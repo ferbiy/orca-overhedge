@@ -1,10 +1,7 @@
 // Overhedge: the fork's update check for this host. Asks GitHub at most every few hours (only when
 // someone reads the status, so an idle server makes no calls), keeps the newest newer release, and
 // installs only when asked: a click, or a quit with auto-install on. Upstream's updater stays off.
-import {
-  getAppEnvironment,
-  hasAppEnvironment
-} from '../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import {
   forkReleaseNotesForNotice,
   parseForkAppVersion,
@@ -184,7 +181,9 @@ export class OverhedgeSelfUpdateService {
     this.staging ??= installer
       .stage(choice.release, asset, (phase, percent) => {
         this.installState =
-          phase === 'downloading' ? { state: 'downloading', tag, percent } : { state: 'verifying', tag }
+          phase === 'downloading'
+            ? { state: 'downloading', tag, percent }
+            : { state: 'verifying', tag }
       })
       .then(
         (staged) => {

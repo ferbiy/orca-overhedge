@@ -36,7 +36,10 @@ export function useSelfUpdateStatus(
         }
       })
       .catch(() => {})
-    const timer = setTimeout(() => setTick((value) => value + 1), busy ? BUSY_POLL_MS : IDLE_POLL_MS)
+    const timer = setTimeout(
+      () => setTick((value) => value + 1),
+      busy ? BUSY_POLL_MS : IDLE_POLL_MS
+    )
     return () => {
       current = false
       clearTimeout(timer)

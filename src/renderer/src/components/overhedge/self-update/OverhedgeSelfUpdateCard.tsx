@@ -21,7 +21,11 @@ export type SelfUpdateCardProps = {
   onOpenRelease: (event: React.MouseEvent) => void
 }
 
-function InstallProgress({ status }: { status: OverhedgeSelfUpdateStatus }): React.JSX.Element | null {
+function InstallProgress({
+  status
+}: {
+  status: OverhedgeSelfUpdateStatus
+}): React.JSX.Element | null {
   const t = useTranslate()
   const install = status.install
   if (install.state === 'downloading') {
@@ -39,7 +43,10 @@ function InstallProgress({ status }: { status: OverhedgeSelfUpdateStatus }): Rea
   if (install.state === 'verifying') {
     return (
       <p className="text-xs text-muted-foreground">
-        {t('overhedge.selfUpdate.verifying', 'Checking the download against the release checksum...')}
+        {t(
+          'overhedge.selfUpdate.verifying',
+          'Checking the download against the release checksum...'
+        )}
       </p>
     )
   }
@@ -96,10 +103,14 @@ export function OverhedgeSelfUpdateCard({
           <p className="text-xs text-muted-foreground">
             {status.currentBuild === null
               ? t('overhedge.selfUpdate.versionLine', 'Orca {{base}}', { base: release.base })
-              : t('overhedge.selfUpdate.versionLineFrom', 'Orca {{base}}, you run build {{current}}', {
-                  base: release.base,
-                  current: status.currentBuild
-                })}
+              : t(
+                  'overhedge.selfUpdate.versionLineFrom',
+                  'Orca {{base}}, you run build {{current}}',
+                  {
+                    base: release.base,
+                    current: status.currentBuild
+                  }
+                )}
             {release.releasesBehind > 1
               ? ` ${t('overhedge.selfUpdate.behind', '({{count}} builds behind)', {
                   count: release.releasesBehind

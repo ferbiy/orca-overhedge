@@ -22,7 +22,10 @@ export function selfUpdateNoticeOnlyText(status: OverhedgeSelfUpdateStatus, t: T
         'This release has no build for this computer.'
       )
     case 'unpackaged':
-      return t('overhedge.selfUpdate.notice.unpackaged', 'A development build does not update itself.')
+      return t(
+        'overhedge.selfUpdate.notice.unpackaged',
+        'A development build does not update itself.'
+      )
     case 'server':
     case null:
       return t(

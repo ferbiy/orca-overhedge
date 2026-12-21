@@ -42,10 +42,12 @@ describe('fork update download', () => {
       tag: 'v1.4.316-overhedge.83',
       assets: [ASSET, { name: 'SHA256SUMS', url: 'https://example.test/sums', size: 1 }]
     }
+    await expect(expectedSha256(release, ASSET.name, serve(`${SUM}  other.zip\n`))).rejects.toThrow(
+      /does not list/
+    )
     await expect(
-      expectedSha256(release, ASSET.name, serve(`${SUM}  other.zip\n`))
-    ).rejects.toThrow(/does not list/)
-    await expect(expectedSha256(release, ASSET.name, serve(`${SUM}  ${ASSET.name}\n`))).resolves.toBe(SUM)
+      expectedSha256(release, ASSET.name, serve(`${SUM}  ${ASSET.name}\n`))
+    ).resolves.toBe(SUM)
     await expect(expectedSha256({ ...release, assets: [ASSET] }, ASSET.name)).rejects.toThrow(
       /publishes no SHA256SUMS/
     )
