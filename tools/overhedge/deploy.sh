@@ -348,7 +348,9 @@ else
   log "DRY-RUN: would snapshot version/status/terminals/agent processes/sessions links into $BK"
   log "snapshot preview: terminals=$(terminals_json | jq length) agent-procs=$(agent_procs | wc -l) sessions-links=$(sessions_links | wc -l)"
 fi
-if [ "$dry" = 0 ]; then before_terms=$(jq length "$BK/before-terminals.json"); else before_terms=$(terminals_json | jq length); fi
+# Compare like with like: terminals connected after vs terminals CONNECTED before (not all of them).
+if [ "$dry" = 0 ]; then before_json=$(cat "$BK/before-terminals.json"); else before_json=$(terminals_json); fi
+before_all=$(jq length <<<"$before_json"); before_terms=$(jq '[.[] | select(.connected == true)] | length' <<<"$before_json")
 log "before: version=$installed terminals=$before_terms"
 
 # ---------------------------------------------------------------- lead chats: notice, grace, re-check
@@ -356,7 +358,7 @@ lead_notice "$newv" "$grace"
 if [ "$dry" = 1 ]; then
   log "DRY-RUN: would wait ${grace} min, then run the busy check again before stopping"
 elif [ "$grace" != 0 ]; then
-  log "notice sent to lead chats ($DEPLOY_NOTIFY_CHATS); waiting ${grace} min before the stop"
+  log "notice sent to $lead_sent of $lead_total lead chat(s) ($DEPLOY_NOTIFY_CHATS); waiting ${grace} min before the stop"
   sleep $((grace * 60))
   if ! check_chats && [ "$force" = 0 ]; then
     for r in "${busy_reasons[@]}"; do log "BUSY after the notice: $r"; done
@@ -428,9 +430,9 @@ gone=$(awk '{print $1" "$3}' "$BK/before-agents.txt" | while read -r p c; do [ -
 errs=$(journalctl -u "$OVH_SERVICE" --since "@$start_epoch" -p err --no-pager -q 2>/dev/null | wc -l || echo '?')
 journalctl -u "$OVH_SERVICE" --since "@$start_epoch" -p err --no-pager -q 2>/dev/null | cut -c1-240 | ovh_redact | tail -20 > "$BK/after-journal-errors.txt" || true
 result=ok; notes=()
-if [ "$n_conn" -lt "$before_terms" ]; then result=degraded; notes+=("terminals connected $n_conn of $before_terms before"); fi
+if [ "$n_conn" -lt "$before_terms" ]; then result=degraded; notes+=("terminals connected $n_conn of $before_terms connected before ($before_all in total)"); fi
 [ "$errs" = 0 ] || notes+=("$errs journal error line(s) since start (see $BK/after-journal-errors.txt)")
-log "after: version=$(ovh_installed_version) terminals=$n_after connected=$n_conn (before $before_terms) NRestarts=$(svc_prop NRestarts)"
+log "after: version=$(ovh_installed_version) terminals=$n_after connected=$n_conn (before $before_terms connected of $before_all) NRestarts=$(svc_prop NRestarts)"
 log "agent processes ended across the restart: ${gone:-none}"
 log "RESULT=$result ${notes[*]:-}"
 lead_nudge "$newv"
