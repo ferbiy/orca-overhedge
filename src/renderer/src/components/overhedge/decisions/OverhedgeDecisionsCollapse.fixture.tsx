@@ -56,20 +56,25 @@ function RunningChip(): React.JSX.Element {
   )
 }
 
+/** Narrow panes show only the transcript's last line, so the shot stays on the composer's end. */
 function Pane({
   replies,
-  scopeKey
+  scopeKey,
+  cards
 }: {
   replies: readonly FixtureReply[]
   scopeKey: string
+  cards: boolean
 }): React.JSX.Element {
   return (
     <div className="native-chat-appearance flex flex-col bg-chat-pane">
       <div className="px-3 pt-4 pb-2 sm:px-4">
         <div className={NATIVE_CHAT_TRANSCRIPT_COLUMN_CLASS}>
-          {replies.map((reply) => (
-            <Reply key={reply.id} reply={reply} scopeKey={scopeKey} />
-          ))}
+          {cards ? (
+            replies.map((reply) => <Reply key={reply.id} reply={reply} scopeKey={scopeKey} />)
+          ) : (
+            <p className="text-sm text-chat-foreground">Meanwhile I'll update the docs.</p>
+          )}
         </div>
       </div>
       <RunningChip />
@@ -95,7 +100,7 @@ function pane(mode: Mode, width: number, replies: readonly FixtureReply[] = [A, 
         publish(scopeKey, mode === 'flash' ? before : replies)
       }
     },
-    render: () => <Pane replies={replies} scopeKey={scopeKey} />,
+    render: () => <Pane replies={replies} scopeKey={scopeKey} cards={width >= 720} />,
     interact:
       mode === 'flash'
         ? async () => {
