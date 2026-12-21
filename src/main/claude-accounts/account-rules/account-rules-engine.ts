@@ -33,11 +33,7 @@ import {
   setAccountRulesRuntime,
   type AccountRulesHost
 } from './account-rules-runtime'
-import {
-  accountRuleLabel,
-  limitReason,
-  runAccountSwitch
-} from './account-switch-run'
+import { accountRuleLabel, limitReason, runAccountSwitch } from './account-switch-run'
 
 const TICK_MS = 60_000
 

@@ -6,19 +6,19 @@ const id = () => z.string().min(1).max(512)
 
 const trigger = () =>
   z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('limit'), window: z.enum(['5h', 'weekly', 'any']) }),
-  z.object({ kind: z.literal('time'), at: z.number().int().positive() }),
-  z.object({
-    kind: z.literal('cron'),
-    cron: z.string().min(1).max(200),
-    timezone: z.string().min(1).max(100).optional()
-  }),
-  z.object({
-    kind: z.literal('usage'),
-    window: z.enum(['5h', 'weekly']),
-    percent: z.number().int().min(1).max(100)
-  })
-])
+    z.object({ kind: z.literal('limit'), window: z.enum(['5h', 'weekly', 'any']) }),
+    z.object({ kind: z.literal('time'), at: z.number().int().positive() }),
+    z.object({
+      kind: z.literal('cron'),
+      cron: z.string().min(1).max(200),
+      timezone: z.string().min(1).max(100).optional()
+    }),
+    z.object({
+      kind: z.literal('usage'),
+      window: z.enum(['5h', 'weekly']),
+      percent: z.number().int().min(1).max(100)
+    })
+  ])
 
 // Not strict: a newer client's extra fields must not break an older host's read.
 export const ClaudeAccountRulesParams = lazyZodSchema(() =>
