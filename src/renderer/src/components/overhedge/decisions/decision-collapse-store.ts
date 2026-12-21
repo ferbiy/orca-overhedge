@@ -8,7 +8,9 @@ const STORAGE_PREFIX = 'overhedge.decisionsCollapsed.'
 /** Seen ids kept per chat; older ones beyond this are dropped (they are long answered). */
 const SEEN_MAX = 200
 
-export type DecisionsCollapse = { collapsed: false } | { collapsed: true; seen: ReadonlySet<string> }
+export type DecisionsCollapse =
+  | { collapsed: false }
+  | { collapsed: true; seen: ReadonlySet<string> }
 
 const EXPANDED: DecisionsCollapse = { collapsed: false }
 const byScope = new Map<string, DecisionsCollapse>()

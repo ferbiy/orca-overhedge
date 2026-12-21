@@ -39,7 +39,9 @@ function RunningChip(): React.JSX.Element {
   const pill = useRef<HTMLButtonElement | null>(null)
   return (
     <div className="flex justify-center pb-2">
-      <div className={`${WORKER_DOCK_SURFACE_CLASS} flex max-w-full overflow-hidden rounded-xl shadow-sm`}>
+      <div
+        className={`${WORKER_DOCK_SURFACE_CLASS} flex max-w-full overflow-hidden rounded-xl shadow-sm`}
+      >
         <WorkerDockPill
           pill={pill}
           glyph="running"
