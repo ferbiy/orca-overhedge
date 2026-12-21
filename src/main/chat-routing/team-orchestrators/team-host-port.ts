@@ -4,7 +4,6 @@
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { projectStructuredAgentSessionMessages } from '../../../shared/agent-session/view/structured-agent-session-message-projection'
 import { decisionMessageWords } from '../../../shared/overhedge-decisions/decision-words'
-import { teamChatMessageFacts } from '../../../shared/overhedge-team/team-chat-facts'
 import type { NativeChatMessage } from '../../../shared/native-chat/native-chat-types'
 import {
   isObject,
@@ -40,6 +39,9 @@ async function chatFacts(sessionId: string): Promise<TeamChatFacts | null> {
   const lastActivityAt = await reads.lastActivityAt().catch(() => 0)
   const context = await reads.continuationContext()
   const messages = projectStructuredAgentSessionMessages(context.items, [], context.submissions)
+  // Lazy: the decision grammar pulls remark, which must stay out of the runtime's static graph
+  // (the zod-isolated workers' shared chunk budget).
+  const { teamChatMessageFacts } = await import('../../../shared/overhedge-team/team-chat-facts')
   const facts = {
     lastActivityAt: lastActivityAt > 0 ? lastActivityAt : null,
     ...teamChatMessageFacts(messages, textOf)

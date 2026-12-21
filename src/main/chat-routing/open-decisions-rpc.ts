@@ -7,7 +7,6 @@ import { requireInstalledStructuredHost } from '../runtime/rpc/methods/structure
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { AgentSessionJournalReads } from '../native-chat/agent-session-journal/journal-reads'
 import { projectStructuredAgentSessionMessages } from '../../shared/agent-session/view/structured-agent-session-message-projection'
-import { openSessionDecisions } from '../../shared/overhedge-decisions/decision-session'
 import { decisionMessageWords } from '../../shared/overhedge-decisions/decision-words'
 import {
   OVERHEDGE_OPEN_DECISION_QUESTION_MAX,
@@ -53,6 +52,9 @@ export async function readOpenDecisions(
   }
   const context = await reads.continuationContext()
   const messages = projectStructuredAgentSessionMessages(context.items, [], context.submissions)
+  // Lazy: the decision grammar pulls remark, which must stay out of the agent-session RPCs' static
+  // graph (it would land in the zod-isolated workers' shared chunk and break its budget).
+  const { openSessionDecisions } = await import('../../shared/overhedge-decisions/decision-session')
   const value: OverhedgeOpenDecisions = {
     sessionId,
     open: openSessionDecisions(messages, decisionMessageWords).map((decision) => ({
