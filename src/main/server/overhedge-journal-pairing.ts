@@ -2,7 +2,7 @@
 // straight to the journal, past the CLI's redactor. systemd names the journal stream in
 // JOURNAL_STREAM (dev:inode); only a stdout that is that stream hides the offer. Desktop-managed
 // readiness files, CLI pipes, terminals and recipe JSON keep it: their readers pair with it.
-import { fstatSync } from 'node:fs'
+import { fstat } from 'node:fs'
 import type { ServeReadiness, ServeReadinessOutput } from './serve-readiness'
 
 const JOURNAL_PAIRING_GUIDANCE =
@@ -11,25 +11,27 @@ const JOURNAL_PAIRING_GUIDANCE =
 export function isStdoutJournalStream(
   env: NodeJS.ProcessEnv = process.env,
   fd: number = 1
-): boolean {
+): Promise<boolean> {
   const match = /^(\d+):(\d+)$/u.exec(env.JOURNAL_STREAM?.trim() ?? '')
   if (!match) {
-    return false
+    return Promise.resolve(false)
   }
-  try {
-    const stats = fstatSync(fd, { bigint: true })
-    return stats.dev === BigInt(match[1]) && stats.ino === BigInt(match[2])
-  } catch {
-    return false
-  }
+  return new Promise((resolve) => {
+    fstat(fd, { bigint: true }, (error, stats) => {
+      resolve(!error && stats.dev === BigInt(match[1]) && stats.ino === BigInt(match[2]))
+    })
+  })
 }
 
-export function hidePairingFromJournal(
+export async function hidePairingFromJournal(
   readiness: ServeReadiness,
-  output: ServeReadinessOutput,
-  toJournal: boolean = isStdoutJournalStream()
-): ServeReadiness {
-  if (!toJournal || output.mode === 'recipe-json' || !readiness.pairing.available) {
+  output: ServeReadinessOutput
+): Promise<ServeReadiness> {
+  if (
+    output.mode === 'recipe-json' ||
+    !readiness.pairing.available ||
+    !(await isStdoutJournalStream())
+  ) {
     return readiness
   }
   return {

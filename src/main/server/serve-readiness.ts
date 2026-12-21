@@ -50,7 +50,8 @@ export class ServeReadinessPublisher {
     }
     this.state = 'publishing'
     try {
-      await this.write(`${renderServeReadiness(hidePairingFromJournal(readiness, output), output)}\n`)
+      const logged = await hidePairingFromJournal(readiness, output)
+      await this.write(`${renderServeReadiness(logged, output)}\n`)
       this.state = 'published'
     } catch (error) {
       this.state = 'failed'
