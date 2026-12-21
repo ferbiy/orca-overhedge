@@ -2590,7 +2590,11 @@ orca://pair?code=<hidden: not writing to a terminal>. Run orca pair here ...`. I
 `orca serve` in a terminal and `orca pair` still print the full link. The JSON readiness line keeps
 every field but `pairing` (`available: false, reason: hidden`). Not changed: a desktop-managed SSH
 or WSL orcad writes its readiness (with the offer) to its private readiness file, which the desktop
-reads to pair; nothing else logs the offer.
+reads to pair. A unit that starts orcad or Electron `--serve` directly bypasses the CLI, so the
+readiness publisher also hides the offer when its stdout is the journal stream systemd names in
+`JOURNAL_STREAM` (`main/server/overhedge-journal-pairing.ts`; `overhedge-journal-pairing.test.ts`
+fails without it). Still not hidden: such a unit with `StandardOutput=file:`; it can't be told apart
+from a managed readiness file.
 
 **Browser sidecar "exited on its saved profile".** The sidecar is the installed Electron app
 (`/opt/Orca/orca-ide --serve ... --user-data-dir=<data>/browser-sidecar-profile`). "did not become
@@ -2607,13 +2611,14 @@ so the log never said why. Findings:
 - Fix: `drainSidecarOutput` (`orcad/browser-providers/electron/overhedge-sidecar-exit-detail.ts`)
   keeps the sidecar's exit code and last stderr lines, and the error now ends with them, e.g.
   `no runtime metadata (exit 133); stderr: ... Zygote process exited prematurely`.
+  URLs in those lines are cut to scheme and host, and runs of 24+ token characters are masked.
 - Unverified: team-server's own cause (not touched). If the next build logs a sandbox error there,
   check `/opt/Orca/chrome-sandbox` (root, mode 4755, set by the deb's `after-install.sh`) and the
   units' sandboxing (user units with `NoNewPrivileges` or similar block the setuid sandbox).
 
 Upstream files touched: `orcad-command-startup.ts` (2 lines), `updater-scheduling.ts` (1, the fork's
 existing slot), `cli/runtime/launch.ts` (3), `serve-orcad-launch.ts` (3), `serve-pairing-redaction.ts`
-(1, the hidden-line text), `electron-sidecar-launch.ts` (3).
+(1, the hidden-line text), `electron-sidecar-launch.ts` (3), `serve-readiness.ts` (4: the import, the call, and `'hidden'` in the reason union).
 
 ## Server facts (read-only inspection, 2026-11-19)
 
