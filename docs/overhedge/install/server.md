@@ -54,6 +54,14 @@ orca-ide account migrate --help   # prints help on the fork; official Orca says 
 
 The package installs `/opt/Orca` and `/usr/bin/orca-ide`, the same paths as the official package.
 
+On Ubuntu 24.04 and newer the package also installs the AppArmor profile
+`/etc/apparmor.d/orca-ide` and loads it. Ubuntu blocks unprivileged user namespaces through AppArmor
+(`kernel.apparmor_restrict_unprivileged_userns=1`), and without the profile Chromium's sandbox in
+Orca's browser helper cannot start. The profile only grants `userns` to `/opt/Orca/orca-ide`, as
+Ubuntu's own Chrome profile does. On Ubuntu 22.04, Debian 12 and hosts without AppArmor nothing is
+installed; removing the package removes the profile. Check it with
+`sudo aa-status | grep orca-ide`.
+
 ## 4. Firewall: the Orca port only from loopback and the VPN
 
 `orca-ide serve` listens on port 6768. After the first network pairing it listens on every
@@ -255,5 +263,12 @@ and, for a tunnel, that `ssh -L` is still running.
 
 **Terminals die on every restart.** `KillMode=process` is missing from the unit.
 `systemctl show -p KillMode orca-serve` must print `KillMode=process`.
+
+**"Browser sidecar exited on its saved profile; using a temporary one".** Orca's browser helper
+could not start Chromium. On Ubuntu 24.04+ check that the AppArmor profile is loaded
+(`sudo aa-status | grep orca-ide`; if missing, `sudo apparmor_parser -r /etc/apparmor.d/orca-ide`
+or reinstall the package) and look for `apparmor="AUDIT" operation="userns_create"` lines for
+`orca-ide` in `sudo journalctl -k`. From the build after .82 the message ends with the helper's exit
+code and last error lines.
 
 **`apt upgrade` wants to replace orca-ide.** It is not held: `sudo apt-mark hold orca-ide`.

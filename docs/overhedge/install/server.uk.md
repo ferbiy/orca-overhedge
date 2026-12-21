@@ -54,6 +54,13 @@ orca-ide account migrate --help   # у форку друкує довідку; �
 
 Пакет ставиться в `/opt/Orca` і `/usr/bin/orca-ide`, ті самі шляхи, що й в офіційного.
 
+На Ubuntu 24.04 і новіших пакет також ставить і завантажує профіль AppArmor
+`/etc/apparmor.d/orca-ide`. Ubuntu обмежує непривілейовані user namespaces через AppArmor
+(`kernel.apparmor_restrict_unprivileged_userns=1`), і без профілю пісочниця Chromium у браузерному
+помічнику Orca не стартує. Профіль дає лише `userns` для `/opt/Orca/orca-ide`, як власний профіль
+Ubuntu для Chrome. На Ubuntu 22.04, Debian 12 і хостах без AppArmor нічого не ставиться; видалення
+пакета прибирає профіль. Перевірка: `sudo aa-status | grep orca-ide`.
+
 ## 4. Фаєрвол: порт Orca лише з loopback і VPN
 
 `orca-ide serve` слухає порт 6768. Після першого мережевого підключення він слухає на всіх
@@ -254,5 +261,12 @@ sudo systemctl start orca-serve
 
 **Термінали вмирають при кожному рестарті.** У юніті немає `KillMode=process`.
 `systemctl show -p KillMode orca-serve` має друкувати `KillMode=process`.
+
+**"Browser sidecar exited on its saved profile; using a temporary one".** Браузерний помічник
+Orca не зміг запустити Chromium. На Ubuntu 24.04+ перевірте, що профіль AppArmor завантажено
+(`sudo aa-status | grep orca-ide`; якщо ні, `sudo apparmor_parser -r /etc/apparmor.d/orca-ide` або
+перевстановіть пакет), і пошукайте рядки `apparmor="AUDIT" operation="userns_create"` для `orca-ide`
+у `sudo journalctl -k`. Зі збірки після .82 повідомлення закінчується кодом виходу помічника й
+останніми рядками його помилок.
 
 **`apt upgrade` хоче замінити orca-ide.** Пакет не зафіксовано: `sudo apt-mark hold orca-ide`.
