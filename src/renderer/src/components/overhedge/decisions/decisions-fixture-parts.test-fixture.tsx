@@ -17,6 +17,12 @@ import {
   setDecisionAnswer,
   useDecisionAnswers
 } from './decision-answers-store'
+import {
+  collapseDecisions,
+  expandDecisions,
+  unseenDecisionIds,
+  useDecisionsCollapse
+} from './decision-collapse-store'
 import { OverhedgeDecisionAnswersColumn } from './OverhedgeDecisionAnswers'
 import { OverhedgeDecisionAnswersDock } from './OverhedgeDecisionsPopover'
 
@@ -142,7 +148,7 @@ export const PLAIN = [
 
 export type FixtureReply = { id: string; content: string }
 
-function agentMessage(reply: FixtureReply): NativeChatMessage {
+export function agentMessage(reply: FixtureReply): NativeChatMessage {
   return {
     id: reply.id,
     role: 'assistant',
@@ -152,7 +158,7 @@ function agentMessage(reply: FixtureReply): NativeChatMessage {
   }
 }
 
-const words = (message: NativeChatMessage): string =>
+export const words = (message: NativeChatMessage): string =>
   message.blocks.map((block) => (block.type === 'text' ? block.text : '')).join('\n')
 
 /** Fixture setup: publishes the chat's open decisions and seeds answers by decision id; `queued`
@@ -165,6 +171,7 @@ export function seedChat(
 ): () => void {
   return () => {
     clearDecisionAnswers(scopeKey)
+    expandDecisions(scopeKey)
     markDecisionAnswersSent(scopeKey, new Map(Object.entries(queued)), true)
     const sent = new Set(Object.keys(queued))
     const state = openSessionDecisionState(replies.map(agentMessage), words, sent)
@@ -215,6 +222,8 @@ export function Panel({
 }): React.JSX.Element | null {
   const open = useOpenDecisions(scopeKey)
   const answers = useDecisionAnswers(scopeKey)
+  const collapse = useDecisionsCollapse(scopeKey)
+  const openIds = open.map((decision) => decision.id)
   if (open.length === 0) {
     return null
   }
@@ -224,6 +233,15 @@ export function Panel({
         defaultOpen={defaultOpen}
         decisions={open}
         answers={answers}
+        collapsed={
+          collapse.collapsed
+            ? {
+                unseen: unseenDecisionIds(collapse, openIds),
+                onExpand: () => expandDecisions(scopeKey)
+              }
+            : undefined
+        }
+        onCollapse={() => collapseDecisions(scopeKey, openIds)}
         onChange={(id, answer) => setDecisionAnswer(scopeKey, id, answer)}
         onRemove={(id) => removeDecisionAnswer(scopeKey, id)}
         onSend={() => {}}

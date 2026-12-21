@@ -1,18 +1,22 @@
 // Overhedge: where the answers panel goes above the composer. One or two open decisions stay
 // inline; three or more fold into one compact button ("7 decisions · 2 answered") that opens the
 // full list in a popover above the composer. Answers live in the chat's store, so closing keeps
-// them; "Send answers" sends and closes; the arrow closes and then scrolls to the card.
-import { useRef, useState } from 'react'
+// them; "Send answers" sends and closes; the arrow closes and then scrolls to the card. Either form
+// folds into a chip ("3 decisions ^", OverhedgeDecisionsChip) by its leading hide arrow.
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ChevronUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/class-names'
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
 import { answeredCount } from '../../../../../shared/overhedge-decisions/decision-session'
 import { findNear } from './decision-pane-dom'
 import {
+  DecisionsHideButton,
   OverhedgeDecisionAnswersView,
   type OverhedgeDecisionAnswersViewProps
 } from './OverhedgeDecisionAnswers'
+import { OverhedgeDecisionsChip } from './OverhedgeDecisionsChip'
 
 /** At most this many open decisions show inline; more fold into the button. */
 export const INLINE_DECISIONS_MAX = 2
@@ -23,16 +27,50 @@ const CHAT_HEIGHT_SHARE = 0.7
 export type OverhedgeDecisionAnswersDockProps = OverhedgeDecisionAnswersViewProps & {
   /** Fixtures: the popover starts open. */
   defaultOpen?: boolean
+  /** Folded into the chip: the decisions that arrived since make it stand out. */
+  collapsed?: { unseen: readonly string[]; onExpand: () => void }
 }
 
 export function OverhedgeDecisionAnswersDock({
   defaultOpen,
+  collapsed,
+  onCollapse,
   ...props
 }: OverhedgeDecisionAnswersDockProps): React.JSX.Element {
-  return props.decisions.length <= INLINE_DECISIONS_MAX ? (
-    <OverhedgeDecisionAnswersView {...props} />
-  ) : (
-    <OverhedgeDecisionsPopover {...props} defaultOpen={defaultOpen} />
+  // Folding or unfolding by hand moves focus to the control that undoes it.
+  const root = useRef<HTMLDivElement | null>(null)
+  const focusNext = useRef<string | null>(null)
+  useLayoutEffect(() => {
+    const selector = focusNext.current
+    focusNext.current = null
+    if (selector) {
+      root.current?.querySelector<HTMLElement>(selector)?.focus()
+    }
+  })
+  const fold = onCollapse
+    ? () => {
+        focusNext.current = '[data-overhedge-decisions-expand]'
+        onCollapse()
+      }
+    : undefined
+  return (
+    <div ref={root} className="contents">
+      {collapsed ? (
+        <OverhedgeDecisionsChip
+          count={props.decisions.length}
+          unseen={collapsed.unseen}
+          firstId={props.decisions[0]?.id}
+          onExpand={() => {
+            focusNext.current = '[data-overhedge-decisions-hide]'
+            collapsed.onExpand()
+          }}
+        />
+      ) : props.decisions.length <= INLINE_DECISIONS_MAX ? (
+        <OverhedgeDecisionAnswersView {...props} onCollapse={fold} />
+      ) : (
+        <OverhedgeDecisionsPopover {...props} onCollapse={fold} defaultOpen={defaultOpen} />
+      )}
+    </div>
   )
 }
 
@@ -49,6 +87,7 @@ function OverhedgeDecisionsPopover({
   answers,
   onSend,
   onShow,
+  onCollapse,
   defaultOpen = false,
   ...rest
 }: OverhedgeDecisionAnswersDockProps): React.JSX.Element {
@@ -73,6 +112,7 @@ function OverhedgeDecisionsPopover({
           whole bar. */}
       <PopoverAnchor asChild>
         <div className="flex h-7 w-full min-w-0 items-center rounded-lg border border-status-warning-border bg-status-warning-background pr-0.5 transition-colors hover:border-status-warning">
+          {onCollapse ? <DecisionsHideButton onCollapse={onCollapse} className="ml-1" /> : null}
           <PopoverTrigger asChild>
             <button
               ref={trigger}
@@ -82,12 +122,15 @@ function OverhedgeDecisionsPopover({
               data-overhedge-decisions-first={decisions[0]?.id}
               aria-haspopup="dialog"
               aria-expanded={open}
-              className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className={cn(
+                'flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg pr-2.5 text-left text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                onCollapse ? 'pl-1' : 'pl-2.5'
+              )}
             >
               <span className="rounded-full bg-status-warning px-1.5 text-[11px] font-semibold leading-4 text-background">
                 {decisions.length}
               </span>
-              <span className="min-w-0 font-medium whitespace-nowrap tabular-nums">
+              <span className="min-w-0 truncate font-medium tabular-nums">
                 {t(
                   'overhedge.decisions.popoverButton',
                   '{{value0}} decisions · {{value1}} answered',

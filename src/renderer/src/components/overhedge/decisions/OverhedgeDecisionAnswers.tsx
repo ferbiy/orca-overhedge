@@ -5,7 +5,7 @@
 // or more decisions, in a popover (OverhedgeDecisionsPopover) that also offers the quick answers.
 // Questions and answers wrap; nothing is cut off.
 import { useRef } from 'react'
-import { ArrowUp, Check, X } from 'lucide-react'
+import { ArrowUp, Check, ChevronDown, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/class-names'
@@ -27,6 +27,8 @@ export type OverhedgeDecisionAnswersViewProps = {
   onShow?: (decision: SessionDecision, from: HTMLElement | null) => void
   /** Draws each decision's suggested answers under its question (the popover: no card in view). */
   withOptions?: boolean
+  /** Folds the panel into its chip; absent where it cannot fold (inside the popover). */
+  onCollapse?: () => void
   className?: string
 }
 
@@ -38,6 +40,7 @@ export function OverhedgeDecisionAnswersView({
   onSend,
   onShow,
   withOptions = false,
+  onCollapse,
   className
 }: OverhedgeDecisionAnswersViewProps): React.JSX.Element {
   const t = useTranslate()
@@ -60,11 +63,15 @@ export function OverhedgeDecisionAnswersView({
           withOptions && 'sticky top-0 z-10 bg-status-warning-background py-1'
         )}
       >
-        <span className="rounded-full bg-status-warning px-1.5 text-[11px] font-semibold leading-4 text-background">
-          {decisions.length}
-        </span>
-        <span className="shrink-0 font-medium">
-          {t('overhedge.decisions.barTitle', 'Needs your decision')}
+        {/* The fold arrow, the count and the title stay together; a narrow panel wraps the title. */}
+        <span className="flex min-w-0 items-center gap-2">
+          {onCollapse ? <DecisionsHideButton onCollapse={onCollapse} /> : null}
+          <span className="shrink-0 rounded-full bg-status-warning px-1.5 text-[11px] font-semibold leading-4 text-background">
+            {decisions.length}
+          </span>
+          <span className="min-w-0 break-words font-medium">
+            {t('overhedge.decisions.barTitle', 'Needs your decision')}
+          </span>
         </span>
         {/* The count and "Send answers" stay together at the end; in a narrow panel they wrap
             to their own line, still at the end, and the count reads "1/2". */}
@@ -176,6 +183,39 @@ export function OverhedgeDecisionAnswersView({
         })}
       </ul>
     </section>
+  )
+}
+
+/** Folds the panel into its chip; the fold arrow leads the heading, pointing down while open. */
+export function DecisionsHideButton({
+  onCollapse,
+  className
+}: {
+  onCollapse: () => void
+  className?: string
+}): React.JSX.Element {
+  const t = useTranslate()
+  const label = t('overhedge.decisions.hide', 'Hide decisions')
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost-muted"
+          size="icon-xs"
+          data-overhedge-decisions-hide=""
+          aria-label={label}
+          aria-expanded
+          className={cn('-ml-1', className)}
+          onClick={onCollapse}
+        >
+          <ChevronDown aria-hidden />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="top" sideOffset={4}>
+        {label}
+      </TooltipContent>
+    </Tooltip>
   )
 }
 
