@@ -1839,6 +1839,52 @@ after sending does not bring its decisions back (and their cards keep "Answer qu
 next reload of the chat. No RPC, so
 nothing to hide on `method_not_found`. Not verified live in a real chat (fixtures and unit tests).
 
+## Decisions panel folds into a chip (branch `overhedge/decisions-collapse`)
+
+Built 2026-12-21 (the founder's ask: "I want to be able to always hide this window, sometimes it
+gets in the way", next to the "1 running ^" worker chip).
+
+**What it does.**
+
+- The answers panel above the composer (inline, one or two decisions) and the "N decisions"
+  button bar (three or more) get a leading fold arrow, "Hide decisions" (chevron down, tooltip,
+  aria-label). Folded, the panel is a one-line chip, "3 decisions ^" ("1 decision ^"), centered in
+  the composer's column and drawn like the worker chip: the same raised surface
+  (`WORKER_DOCK_SURFACE_CLASS`), `rounded-xl`, 24px row, a warning dot in place of the worker dot,
+  and the chevron. A click unfolds it; focus moves to the control that undoes the fold.
+- Remembered per chat (its composer draft scope) in localStorage
+  (`overhedge.decisionsCollapsed.<scope>`), so a reload or a restart keeps it folded, until the
+  person unfolds it. No decisions, no chip; the fold stays for the next ones.
+- A new decision never unfolds it. The fold records the decisions open at that moment; any open
+  decision not among them is new: the chip takes the decision cards' warning tone (border and
+  background), adds "· 1 new", and pulses once (the cards' ring) when it arrives while the chat is
+  on screen. After a reload it stays tinted without the pulse. Unfolding clears it.
+- Answers picked on a card or typed in the panel stay while folded (they live in the chat's answers
+  store, not in the panel); they still go out with the next message.
+- A decision alert's click still lands: the chip carries `data-overhedge-decisions-first`, so the
+  click scrolls to and pulses the first open decision's card without unfolding.
+- Narrow panes: the chip's "· 1 new" drops out whole before the count is cut; the inline heading
+  keeps arrow, count and title on one line (the title truncates); the button bar's label truncates
+  instead of running under its chevron (it used to overflow at 240-320px).
+
+**Files.** `src/renderer/src/components/overhedge/decisions/`: `decision-collapse-store.ts`
+(+ test: folded survives a reload, only later decisions are new, damaged values read as open),
+`OverhedgeDecisionsChip.tsx`, `OverhedgeDecisionAnswers.tsx` (`DecisionsHideButton`, `onCollapse`),
+`OverhedgeDecisionsPopover.tsx` (the dock switches to the chip; focus hand-off),
+`OverhedgeDecisionComposer.tsx` (wires the store), `decisions-fixture-parts.test-fixture.tsx`
+(the fixture panel wires it too), fixtures `OverhedgeDecisionsCollapse.fixture.tsx` (expanded,
+folded, folded with a new decision, its pulse, three-plus; 240 to 1240px, beside the real worker
+chip). Screenshots: `decisions/decisions-collapse/screenshots/` in the founder's workspace.
+
+Upstream files touched: `en.json` (`overhedge.decisions` keys `chipCount_one/_other`, `chipLabel`,
+`chipNew_one/_other`, `hide`; 6 lines). The chip imports upstream's `WORKER_DOCK_SURFACE_CLASS`
+read-only. No RPC, so nothing to hide on `method_not_found`; it works the same against a remote
+host and in the web client (localStorage is per window/browser, so the fold is per device).
+
+Limits: the fold is per device (localStorage), not synced across the Mac and the phone. Mobile
+shows the decisions as quotes, so it has no panel to fold. Not verified live in a real chat
+(fixtures and the store test).
+
 ## Decision alerts: notify and highlight chats that wait for a decision (branch `overhedge/decision-alerts`)
 
 Built 2026-12-07 (the founder's ask: a notification only when a chat sends a decision, its own
