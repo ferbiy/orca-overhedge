@@ -1,0 +1,12 @@
+# Overhedge: lets Orca's Electron (and its browser sidecar) create the user namespace Chromium's
+# sandbox needs where kernel.apparmor_restrict_unprivileged_userns=1 (Ubuntu 23.10+), as Ubuntu's
+# own chrome and electron profiles do. Installed by the orca-ide package's postinst only when
+# AppArmor 4 is present; removed with the package.
+abi <abi/4.0>,
+include <tunables/global>
+
+profile orca-ide /opt/{Orca,orca-ide,orca}/orca-ide flags=(unconfined) {
+  userns,
+
+  include if exists <local/orca-ide>
+}

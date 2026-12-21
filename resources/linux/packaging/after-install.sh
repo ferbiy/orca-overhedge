@@ -57,4 +57,19 @@ for dir in /opt/Orca /opt/orca-ide /opt/orca; do
   fi
 done
 
+# Overhedge: Ubuntu 23.10+ restricts unprivileged user namespaces through AppArmor, so Chromium's
+# sandbox (main app and the server's browser sidecar) fails without a profile granting userns.
+# Install ours only where AppArmor 4 can parse it; never fail the package install.
+apparmor_src="/usr/share/orca-ide/apparmor/orca-ide"
+apparmor_dst="/etc/apparmor.d/orca-ide"
+if [ -f "$apparmor_src" ] && [ -f /etc/apparmor.d/abi/4.0 ] && [ ! -L "$apparmor_dst" ]; then
+  if ! cmp -s "$apparmor_src" "$apparmor_dst" 2>/dev/null; then
+    cp -f -- "$apparmor_src" "$apparmor_dst" && chmod 644 "$apparmor_dst" || true
+  fi
+  if command -v apparmor_parser >/dev/null 2>&1 && [ -d /sys/kernel/security/apparmor ]; then
+    apparmor_parser -r -T -W "$apparmor_dst" >/dev/null 2>&1 ||
+      echo "orca-ide: could not load the AppArmor profile $apparmor_dst" >&2
+  fi
+fi
+
 exit 0

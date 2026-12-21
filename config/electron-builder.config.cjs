@@ -1126,7 +1126,12 @@ module.exports = {
     afterInstall: 'resources/linux/packaging/after-install.sh',
     afterRemove: 'resources/linux/packaging/after-remove.sh',
     // Why: only an AppImage's files can vanish under a running daemon (see appimage-node-runtime.cjs).
-    fpm: [...appImageNodeRuntimeFpmArgs, ...appImageServeLauncherFpmArgs]
+    fpm: [
+      ...appImageNodeRuntimeFpmArgs,
+      ...appImageServeLauncherFpmArgs,
+      // Overhedge: AppArmor userns profile; after-install.sh installs it where AppArmor 4 runs.
+      `${resolve(__dirname, '../resources/linux/packaging/overhedge-apparmor-orca-ide')}=/usr/share/orca-ide/apparmor/orca-ide`
+    ]
   },
   rpm: {
     packageName: 'orca-ide',
