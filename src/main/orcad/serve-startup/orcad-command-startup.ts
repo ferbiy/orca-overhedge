@@ -3,7 +3,7 @@ import process from 'node:process'
 import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/orcad-managed-launch-env'
 import { ORCA_SERVE_SUPERVISED_ENV } from '../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
 import { resolveOrcadInstallRoot, resolveUserDataPath } from '../host-runtime/orcad-app-paths'
-import { configureOrcadRemoteUpdaterOutsideForkPackage } from '../updates/overhedge-package-orcad-updates'
+import { refuseOfficialOrcadUpdates } from '../updates/overhedge-package-orcad-updates'
 import { ORCAD_USAGE, parseArgs } from './orcad-command-arguments'
 import {
   installOrcadShutdownSignals,
@@ -25,7 +25,7 @@ export type OrcadLaunch = {
 }
 
 const defaultBeforeStart = (launch: OrcadLaunch): Promise<unknown> =>
-  configureOrcadRemoteUpdaterOutsideForkPackage(
+  refuseOfficialOrcadUpdates(
     {
       platform: process.platform,
       arch: process.arch,

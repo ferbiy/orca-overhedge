@@ -16,21 +16,12 @@ describe('isOverhedgeDesktopBuild', () => {
 
 describe('overhedgeAllowsReleaseUpdates', () => {
   it('turns release updates off for the fork desktop app on macOS and Linux', () => {
-    expect(overhedgeAllowsReleaseUpdates('darwin', FORK, 'interactive')).toBe(false)
-    expect(overhedgeAllowsReleaseUpdates('linux', FORK, 'interactive')).toBe(false)
-  })
-
-  it('leaves Linux orca serve (the server deb) on upstream behavior', () => {
-    expect(overhedgeAllowsReleaseUpdates('linux', FORK, 'supervised-headless-serve')).toBe(true)
-    expect(overhedgeAllowsReleaseUpdates('linux', FORK, 'unsupported-headless-serve')).toBe(true)
-  })
-
-  it('keeps the mac fork build off even in serve mode', () => {
-    expect(overhedgeAllowsReleaseUpdates('darwin', FORK, 'supervised-headless-serve')).toBe(false)
+    expect(overhedgeAllowsReleaseUpdates('darwin', FORK)).toBe(false)
+    expect(overhedgeAllowsReleaseUpdates('linux', FORK)).toBe(false)
   })
 
   it('leaves official builds alone', () => {
-    expect(overhedgeAllowsReleaseUpdates('linux', '1.4.273', 'interactive')).toBe(true)
-    expect(overhedgeAllowsReleaseUpdates('darwin', '1.4.273', 'interactive')).toBe(true)
+    expect(overhedgeAllowsReleaseUpdates('linux', '1.4.273')).toBe(true)
+    expect(overhedgeAllowsReleaseUpdates('darwin', '1.4.273')).toBe(true)
   })
 })

@@ -3,7 +3,7 @@ import type { superviseForegroundServe } from '../updates/serve-update-superviso
 import { createInterface } from 'node:readline'
 
 export const PAIRING_HIDDEN_LINE =
-  'Pairing URL: hidden because this supervised server is not writing to a terminal. Pair from the desktop app, or run `orca serve` in a terminal.'
+  'Pairing URL: orca://pair?code=<hidden: not writing to a terminal>. Run `orca pair` here for the full link (`orca pair --mobile` for a phone QR), or pair from the desktop app.'
 
 /** Remove readiness pairing secrets, retaining state for multiline QR output. */
 export function createPairingRedactor(): (line: string) => string | null {

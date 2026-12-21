@@ -2645,8 +2645,8 @@ distros (built as upstream's `orca-linux.AppImage`, then copied to the versioned
   fork build, so the guard turns the release updater off for the interactive Linux app. The server
   is unaffected: `orca-ide serve` from the deb runs on the plain-Node orcad runtime, which has no
   release updater at all (`updater.getStatus` -> `unsupported-headless-serve`,
-  `updater-unavailable`, identical for the official and the fork deb, checked 2026-11-26). The
-  guard's headless-install-mode exception only keeps an Electron-hosted serve on upstream behavior.
+  `updater-unavailable`, identical for the official and the fork deb, checked 2026-11-26). Since
+  "Server hardening" below, an Electron-hosted serve keeps the release updater off too.
 - Secrets: Electron safeStorage on Linux keeps its key in the Secret Service (gnome-keyring,
   KWallet; item "Chromium Safe Storage", attribute `application=orca`), looked up by the application
   name; there is no code signature on Linux. The fork has
@@ -2689,6 +2689,70 @@ gh run download <run-id> -R ferbiy/orca-overhedge -D ~/orca-debs/
 # -> ~/orca-debs/orca-ide_1.4.316+overhedge.N.g<sha>_amd64/orca-ide_..._amd64.deb (+ .sha256)
 scp ~/orca-debs/orca-ide_*overhedge*/orca-ide_*_amd64.deb orca-ide-ts:/tmp/
 ```
+
+## Server hardening (branch `overhedge/server-hardening`)
+
+Three fixes for fork servers (founder decision 2026-12-21).
+
+**No official server updates, whatever the install.** Upstream has two remote updaters a paired
+client can drive ("Update remote Orca servers", `updater.check/download/install` over RPC), and
+both only fetch official releases from stablyai/orca:
+- orcad (the plain-Node server a package's `orca serve` runs): `orcad-command-startup.ts` now calls
+  `refuseOfficialOrcadUpdates` (`orcad/updates/overhedge-package-orcad-updates.ts`), which never
+  loads upstream's updater and marks the server "updater unavailable, manual only" for every install
+  kind (package template, Node or Bun server tarball, activated slot). Before, only the package
+  template was refused; a server tarball or an activated slot got upstream's updater
+  (`overhedge-package-orcad-updates.test.ts` fails without the change: a Node tarball comes back
+  configured). A desktop-managed slot (SSH or WSL) has no updater of its own; its desktop redeploys
+  the build it ships, which for a fork desktop is the fork's.
+- Electron-hosted `orca serve` (the fallback when no orcad runs, e.g. an AppImage serve): the
+  release-updater guard (`overhedge-release-updates.ts`) used to leave Linux serve on upstream
+  behavior, so a supervised AppImage serve reported automatic updates and would install the official
+  AppImage when a client asked. Every fork build now keeps the release updater off, serve included;
+  the remote snapshot reads `updater-unavailable` and `updater.check` refuses with
+  `remote_update_manual_required`.
+- Not a path to official builds: the desktop's pinned remote target (`remote-server-release-policy`)
+  only names a version for the server's own updater, which refuses; SSH-managed installs upload the
+  desktop's bundled orcad (`orcad-install-artifacts.ts`) and fetch only Node from nodejs.org; the
+  manual-update hint says "use the package manager", and the fork deb adds no apt source. The fork's
+  own update path (`src/main/overhedge-self-update/`, branch `overhedge/fork-self-update`) is
+  separate and unaffected.
+
+**Pairing offer out of the journal.** Upstream hides the readiness pairing offer (the `Pairing URL`,
+web client URL, QR and the JSON `pairing` field) only for `orca serve --supervise` without a
+terminal. A plain `orca serve` under systemd (orca-ide's unit, team-server's) wrote the device token
+to the journal at every start. `shouldRedactServeStdout`
+(`cli/runtime/serve/startup/overhedge-serve-pairing-redaction.ts`) now hides it whenever stdout is
+not a terminal, except `--recipe-json` (its caller reads the pairing code from the pipe). The line
+left in the log shows the shape and where to get the link: `Pairing URL:
+orca://pair?code=<hidden: not writing to a terminal>. Run orca pair here ...`. Interactive
+`orca serve` in a terminal and `orca pair` still print the full link. The JSON readiness line keeps
+every field but `pairing` (`available: false, reason: hidden`). Not changed: a desktop-managed SSH
+or WSL orcad writes its readiness (with the offer) to its private readiness file, which the desktop
+reads to pair; nothing else logs the offer.
+
+**Browser sidecar "exited on its saved profile".** The sidecar is the installed Electron app
+(`/opt/Orca/orca-ide --serve ... --user-data-dir=<data>/browser-sidecar-profile`). "did not become
+ready: no runtime metadata" means Electron exited before it wrote its runtime metadata; upstream then
+retries once on a temporary `/tmp/orcad-browser-*` profile. Upstream discarded the sidecar's output,
+so the log never said why. Findings:
+- orca-ide: no such line in the journal since install; the sidecar runs on the saved profile.
+- Docker, build .82 deb, Ubuntu 24.04, non-root: fresh start, a `--supervise` start, two accounts
+  started together (Xvfb :99 and :100) and a restart after `kill -9` of orcad (the sidecar exits with
+  its owner) all keep the saved profile. With Docker's default seccomp the same two lines appear,
+  and the temporary profile fails too: Chromium's zygote cannot enter its sandbox
+  ("Failed to move to new namespace ... Operation not permitted"). So a host where the Chromium
+  sandbox cannot start gives exactly this log; the profile is not the cause there.
+- Fix: `drainSidecarOutput` (`orcad/browser-providers/electron/overhedge-sidecar-exit-detail.ts`)
+  keeps the sidecar's exit code and last stderr lines, and the error now ends with them, e.g.
+  `no runtime metadata (exit 133); stderr: ... Zygote process exited prematurely`.
+- Unverified: team-server's own cause (not touched). If the next build logs a sandbox error there,
+  check `/opt/Orca/chrome-sandbox` (root, mode 4755, set by the deb's `after-install.sh`) and the
+  units' sandboxing (user units with `NoNewPrivileges` or similar block the setuid sandbox).
+
+Upstream files touched: `orcad-command-startup.ts` (2 lines), `updater-scheduling.ts` (1, the fork's
+existing slot), `cli/runtime/launch.ts` (3), `serve-orcad-launch.ts` (3), `serve-pairing-redaction.ts`
+(1, the hidden-line text), `electron-sidecar-launch.ts` (3).
 
 ## Server facts (read-only inspection, 2026-11-19)
 

@@ -1,24 +1,17 @@
-// Overhedge: upstream 1.4.315 (#72446) lets a paired client update a Linux package's serve from
-// official Orca releases, which would replace the fork's server. The fork's package serve stays
-// manual, as it was in 1.4.311; server tarballs and managed slots keep upstream's behavior.
+// Overhedge: upstream's orcad standalone updater (#72446 and the 311 server tarball updater) only
+// fetches official releases from stablyai/orca, which would replace a fork server with official
+// Orca. Every fork orcad refuses it whatever the install kind; the fork's own update path
+// (`src/main/overhedge-self-update/`) and a manual package install stay.
 import { setRemoteServerUpdaterUnavailable } from '../../runtime/hosts/management/remote-server-updater'
-import {
-  classifyStandaloneOrcadInstall,
-  configureOrcadRemoteUpdaterForLaunch
-} from './orcad-remote-updater-eligibility'
+import type { configureOrcadRemoteUpdaterForLaunch } from './orcad-remote-updater-eligibility'
 
-export async function configureOrcadRemoteUpdaterOutsideForkPackage(
+export async function refuseOfficialOrcadUpdates(
   ...args: Parameters<typeof configureOrcadRemoteUpdaterForLaunch>
 ): Promise<boolean> {
-  const [launch, options] = args
-  const kind = launch.managed
-    ? 'none'
-    : await classifyStandaloneOrcadInstall(options.installRoot, options.userDataPath).catch(
-        () => 'none'
-      )
-  if (kind !== 'package-template') {
-    return configureOrcadRemoteUpdaterForLaunch(...args)
+  const [launch] = args
+  // A desktop-managed slot is updated by its desktop redeploying its own (fork) build.
+  if (!launch.managed) {
+    setRemoteServerUpdaterUnavailable('updater-unavailable', { manualOnly: true })
   }
-  setRemoteServerUpdaterUnavailable('updater-unavailable', { manualOnly: true })
   return false
 }
