@@ -14,6 +14,7 @@ import {
 } from '../../../shared/claude-accounts/claude-account-rules'
 import { NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE } from '../../../shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
 import { structuredAgentSessionMessageSendMutation } from '../../../shared/agent-session/requests/structured-agent-session-send-mutation'
+import { createStructuredAgentSessionOperationId } from '../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
@@ -127,7 +128,8 @@ async function sendToChat(
     sessionId: chatId,
     clientOperationId: cut
       ? usageLimitContinueMessageId(at, usageLimitContinueTag(cut), entropy)
-      : `overhedge-account-switch-${entropy}`,
+      : // The host refuses any other id form (`<13-digit ms>-<32 hex>`) as operationIdInvalid.
+        createStructuredAgentSessionOperationId(randomUUID, at),
     expectedRuntimeFence: record.lease.runtimeFence,
     body: { kind: 'message', role: 'user', blocks: [{ type: 'text', text }] },
     ...(cut
@@ -135,6 +137,9 @@ async function sendToChat(
       : { delivery: 'queue-if-active' })
   })
   const sent = await chats.send({ callerKey: rpcCallerOperationKey(SWITCH_CALLER) }, mutation)
+  if (!sent.ok) {
+    host.log(`the switch message to ${chatId} was refused: ${sent.refusal.code}`)
+  }
   return sent.ok
 }
 
@@ -278,7 +283,8 @@ export async function runAccountSwitch(
     // A terminal restart only happens on a headless host; elsewhere the pin waits for /exit.
     restarted = result.ok
   }
-  const lost = restarted || terminal ? timers.length - replayed : 0
+  // The chat's Claude restarts on its next turn under the new pin even when no message went now.
+  const lost = timers.length - replayed
   const line = `${headline}${timersSentence(replayed, lost)}${terminal && !result.ok ? ` ${result.lines.at(-1) ?? ''}` : ''}`
   if (!terminal) {
     await orcaNotices(chats)(chatId, `overhedge-account-switch:${id}`, line).catch(() => null)

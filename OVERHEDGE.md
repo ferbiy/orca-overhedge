@@ -1337,8 +1337,10 @@ Built 2026-12-21 (plan: `decisions/account-switching/plan.md` phases 1-4, causes
   migrate` and every automatic switch. A refusal names what is missing and changes nothing.
 - **Timers.** A restart drops Claude's session crons and wakeups. Live `CronCreate` jobs (not
   deleted, not expired, recurring under 7 days) and the newest pending `ScheduleWakeup` are read
-  from the transcript and replayed in the continue message; when they cannot be, the notice says
-  "N timers were lost".
+  from the transcript and replayed in the continue message (a time, cron or usage switch has no
+  continue message: it sends its own, with an upstream-form operation id, since the host refuses
+  any other as `operationIdInvalid`; live check of build 89 found the replay of a time switch
+  refused that way); when they cannot be, the notice says "N timers were lost".
 - **Notices.** Every switch or refused switch writes a line in the chat, a desktop notification
   (renderer `OverhedgeAccountSwitchAlerts`, reads this Mac and each connected paired server once a
   minute; setting "Desktop notification on a switch") and, per "Mail chats on an automatic switch"
