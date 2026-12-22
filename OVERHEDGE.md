@@ -2599,6 +2599,13 @@ only against a temp folder (`fork-update-swap-script.test.ts`). Mobile shows not
 the phone's allowlist). With `ORCA_DESKTOP_CORE_OWNER=backend` (upstream's internal switch, off by
 default) the runtime has no installer and shows the notice only.
 
+Server version: on a server deb `orca serve` runs orcad, whose own version (`0.1.0+<hash>`) and the
+CLI's `out/package.json` (the upstream base only) name no fork build, so the server never saw an
+update (live check of build 89: `forkBuild: false`). `orca serve` now hands orcad the root
+`package.json` version (in app.asar beside `appRoot`) in `ORCA_OVERHEDGE_APP_VERSION`
+(`overhedge-serve-app-version.ts`); the host service uses it only when its own version is not a
+fork version. An orcad the desktop starts over SSH (not through `orca serve`) still reports none.
+
 Files (new): `src/shared/overhedge-self-update/` (`fork-release-selection.ts`,
 `self-update-contract.ts`, test), `src/shared/rpc-contract/overhedge-self-update-params.ts`,
 `src/main/overhedge-self-update/` (`fork-release-feed.ts`, `fork-update-download.ts`,
@@ -2618,6 +2625,7 @@ Upstream files touched (one-line slots):
 - `src/shared/rpc-contract/rpc-params-catalog.generated.ts` (regenerated).
 - `src/renderer/src/i18n/locales/en.json` (`overhedge.selfUpdate` keys).
 - Fork file `lazy-overhedge-rpc-method-groups.ts`: the `overhedge.selfUpdate.` group.
+- `src/cli/runtime/serve/startup/serve-orcad-launch.ts`: import + `...overhedgeServeAppVersionEnv(options.appRoot)` in both orcad base envs (3); fork file `overhedge-serve-app-version.ts`.
 
 ## Build a commit
 

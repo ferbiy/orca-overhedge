@@ -6,6 +6,9 @@ export const OVERHEDGE_SELF_UPDATE_STATUS_METHOD = 'overhedge.selfUpdate.status'
 export const OVERHEDGE_SELF_UPDATE_PREFS_METHOD = 'overhedge.selfUpdate.setPrefs'
 export const OVERHEDGE_SELF_UPDATE_INSTALL_METHOD = 'overhedge.selfUpdate.install'
 
+/** The desktop package's fork version, which `orca serve` hands orcad: orcad's own names no build. */
+export const OVERHEDGE_SERVE_APP_VERSION_ENV = 'ORCA_OVERHEDGE_APP_VERSION'
+
 /** How this host can take a new build: replace the app itself, or only say one exists. */
 export type OverhedgeSelfUpdateInstallKind = 'mac-app' | 'appimage' | 'notice-only'
 

@@ -33,6 +33,7 @@ import { superviseForegroundServe } from '../updates/serve-update-supervisor'
 import { isSupervisedSpawnHeld } from '../supervision/serve-supervised-stop'
 import { redactingSpawn } from './serve-pairing-redaction'
 import { shouldRedactServeStdout } from './overhedge-serve-pairing-redaction'
+import { overhedgeServeAppVersionEnv } from './overhedge-serve-app-version'
 import {
   orcadServeArgs,
   type ServeOrcaAppArgs
@@ -249,7 +250,7 @@ export async function serveSelectedOrcadRuntime(options: {
       selection,
       options.args,
       options.userDataPath,
-      appLaunchEnv(),
+      { ...appLaunchEnv(), ...overhedgeServeAppVersionEnv(options.appRoot) },
       findBundledWebClientRoot(options.appRoot),
       findAppSpeechRecognizerDir(options.appRoot),
       serveAppImagePath(options.executable),
@@ -295,7 +296,7 @@ export async function loadSupervisedOrcadUpdate(options: {
     appRoot: options.appRoot,
     userDataPath: options.userDataPath,
     args: options.args,
-    baseEnv: appLaunchEnv(),
+    baseEnv: { ...appLaunchEnv(), ...overhedgeServeAppVersionEnv(options.appRoot) },
     webClientRoot: findBundledWebClientRoot(options.appRoot),
     speechRecognizerDir: findAppSpeechRecognizerDir(options.appRoot),
     appImagePath: serveAppImagePath(options.executable),

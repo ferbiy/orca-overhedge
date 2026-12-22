@@ -4,16 +4,27 @@ import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle
 import { fetchForkReleases } from './fork-release-feed'
 import { getSelfUpdateInstaller, setSelfUpdateQuitHook } from './self-update-installer-slot'
 import { OverhedgeSelfUpdateService } from './self-update-service'
+import { parseForkAppVersion } from '../../shared/overhedge-self-update/fork-release-selection'
+import { OVERHEDGE_SERVE_APP_VERSION_ENV } from '../../shared/overhedge-self-update/self-update-contract'
 
 function hostVersion(): string {
+  let own = ''
   if (hasAppEnvironment()) {
     try {
-      return getAppEnvironment().getVersion()
+      own = getAppEnvironment().getVersion()
     } catch {
-      // Fall through to the env stamp the server bundle carries.
+      // Fall through to the env stamps the server bundle carries.
     }
   }
-  return process.env.ORCA_APP_VERSION ?? ''
+  if (parseForkAppVersion(own)) {
+    return own
+  }
+  // orcad's own version (`0.1.0+<hash>`) names no fork build; `orca serve` passes the app's.
+  const handed = process.env[OVERHEDGE_SERVE_APP_VERSION_ENV] ?? ''
+  if (parseForkAppVersion(handed)) {
+    return handed
+  }
+  return own || (process.env.ORCA_APP_VERSION ?? '')
 }
 
 function hostUserData(): string | null {
