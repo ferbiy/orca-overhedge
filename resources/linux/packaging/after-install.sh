@@ -57,4 +57,26 @@ for dir in /opt/Orca /opt/orca-ide /opt/orca; do
   fi
 done
 
+# Overhedge: Ubuntu 23.10+ restricts unprivileged user namespaces through AppArmor, so Chromium's
+# sandbox (the app and the server's browser sidecar) fails without a profile granting userns.
+# electron-builder bundles one (resources/apparmor-profile) but only its default postinst, which
+# this script replaces, installs it. Install it only where AppArmor 4 parses it (not Ubuntu 22.04 or
+# Debian 12); never fail the package install.
+apparmor_dst="/etc/apparmor.d/orca-ide"
+for dir in /opt/Orca /opt/orca-ide /opt/orca; do
+  apparmor_src="$dir/resources/apparmor-profile"
+  if [ -f "$apparmor_src" ] && [ ! -L "$dir" ] && [ ! -L "$apparmor_src" ] && [ ! -L "$apparmor_dst" ] &&
+    [ -f /etc/apparmor.d/abi/4.0 ] && command -v apparmor_parser >/dev/null 2>&1 &&
+    apparmor_parser --skip-kernel-load "$apparmor_src" >/dev/null 2>&1; then
+    if ! cmp -s "$apparmor_src" "$apparmor_dst" 2>/dev/null; then
+      { cp -f -- "$apparmor_src" "$apparmor_dst" && chmod 644 "$apparmor_dst"; } || true
+    fi
+    if [ -d /sys/kernel/security/apparmor ] && ! { [ -x /usr/bin/ischroot ] && /usr/bin/ischroot; }; then
+      apparmor_parser --replace --write-cache --skip-read-cache "$apparmor_dst" >/dev/null 2>&1 ||
+        echo "orca-ide: could not load the AppArmor profile $apparmor_dst" >&2
+    fi
+    break
+  fi
+done
+
 exit 0
