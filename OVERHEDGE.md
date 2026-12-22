@@ -2622,6 +2622,7 @@ Upstream files touched (one-line slots):
 - `src/main/runtime/rpc/methods/rpc-method-registry.ts`: import + spread (2).
 - `src/main/runtime/rpc/callers/teammate-method-classes.json`: the three methods refused for teammates (3).
 - `src/renderer/src/app-shell/root-surfaces/AppNotificationCards.tsx`: import + the card host (2).
+- `src/renderer/src/app-shell/root-surfaces/AppNotificationCards.test.tsx`: pre-imports `UpdateCard` like `AgentCliUpdateCard`, so its cold load stays outside the 1s `findByRole` wait when the gate runs it beside other files (1).
 - `src/renderer/src/components/settings/updates/GeneralUpdateSettingsSection.tsx`: import + rows (2).
 - `src/renderer/src/components/settings/runtime-environments/server-rows/runtime-server-row.tsx`: import + server notice (2).
 - `src/shared/rpc-contract/rpc-params-catalog.generated.ts` (regenerated).
