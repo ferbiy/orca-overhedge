@@ -2,7 +2,6 @@
 // 300-line cap (since 1.4.287), so it is declared here by interface merging and set on its
 // prototype. runtime-auth-service.ts, which builds the router, loads this module first.
 import { ClaudeProfileRouter } from '../profiles/routing/claude-profile-router'
-import { prepareClaudeProfileForLaunch } from '../profiles/routing/claude-profile-launch-preparation'
 
 declare module '../profiles/routing/claude-profile-router' {
   // oxlint-disable-next-line typescript/consistent-type-definitions -- SAFETY: This merge models the members installed on the prototype below.
@@ -22,9 +21,6 @@ ClaudeProfileRouter.prototype.prepareLaunchForAccount = async function prepareLa
   if (this.coveredBySystemDefault(accountId)) {
     return
   }
-  await prepareClaudeProfileForLaunch(
-    this['describe'](accountId),
-    (profile) => this['setUp'](profile),
-    this['args'].refreshWaitMs
-  )
+  // Upstream's own launch path: setup with the bounded refresh plus its copied-address check.
+  await this['prepareManagedLaunch'](this['describe'](accountId))
 }
