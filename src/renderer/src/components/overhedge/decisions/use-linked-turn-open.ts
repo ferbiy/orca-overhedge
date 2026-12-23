@@ -1,8 +1,8 @@
-// Overhedge: a finished turn hides its earlier messages behind "Worked for...", so a question asked
-// before the turn's last work has no row to jump to, and the jump would read all history and give up.
-// The turn of the message a jump names opens in the same render the jump starts in, and stays open.
+// Overhedge: a message behind "Worked for..." has no row to jump to, so its turn opens as the jump starts.
 import { useLayoutEffect, useMemo } from 'react'
 import { useBotLinkItemTarget } from '@/lib/agent-session/open/bot-link-item-target'
+import { useNativeChatBotAnswers } from '../../native-chat/messages/rows/native-chat-bot-answer-context'
+import type { NativeChatResolvedPrompt } from '../../../../../shared/native-chat/input/questions/native-chat-resolution-receipt'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import {
   nativeChatTurnFold,
@@ -15,17 +15,20 @@ export function useLinkedTurnOpen({
   messages,
   turnKeys,
   completedByTurn,
+  receipts,
   expandedTurns: [expanded, toggle]
 }: {
   sessionId: string | null
   messages: readonly NativeChatMessage[]
   turnKeys: readonly (string | undefined)[]
   completedByTurn: Readonly<Record<string, NativeChatTurnStatus>>
+  receipts: ReadonlyMap<string, NativeChatResolvedPrompt>
   expandedTurns: readonly [ReadonlySet<string>, (turnKey: string) => void]
 }): ReadonlySet<string> {
   const itemId = useBotLinkItemTarget((state) =>
     state.target?.sessionId === sessionId ? state.target?.itemId : undefined
   )
+  const botAnswers = useNativeChatBotAnswers()
   const hiding = useMemo(() => {
     const index = itemId === undefined ? -1 : messages.findIndex(({ id }) => id === itemId)
     const turnKey = turnKeys[index]
@@ -38,13 +41,13 @@ export function useLinkedTurnOpen({
     }
     const { foldedRows } = nativeChatTurnFold({
       rows: messages.map((message, row) =>
-        nativeChatTurnFoldRow(message, turnKeys[row], undefined)
+        nativeChatTurnFoldRow(message, turnKeys[row], receipts.get(message.id), botAnswers)
       ),
       settledTurnKeys: new Set([turnKey]),
       expandedTurnKeys: expanded
     })
     return foldedRows.has(index) ? turnKey : undefined
-  }, [completedByTurn, expanded, itemId, messages, turnKeys])
+  }, [botAnswers, completedByTurn, expanded, itemId, messages, receipts, turnKeys])
   useLayoutEffect(() => {
     if (hiding !== undefined) {
       toggle(hiding)

@@ -156,6 +156,7 @@ export function NativeChatMessageList({
     messages: rows,
     turnKeys,
     completedByTurn: turnStatuses.completedByTurn,
+    receipts,
     expandedTurns
   })
   // Only unshown prompts need a waiting tail row; prompt cards explain their own wait.

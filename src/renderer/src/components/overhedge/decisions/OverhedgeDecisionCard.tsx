@@ -1,12 +1,5 @@
-// Overhedge: one `[!DECISION]` block drawn as a card: its number across the chat, the question,
-// and the suggested answers as chips plus "Other…". A chip records the answer under the decision's
-// stable id in the answers panel above the composer; nothing is sent and focus stays where it is.
-// "Other…" turns into a text field right in the card; what is typed there is the same answer the
-// panel shows. A decision that is no longer open
-// (the person replied since) keeps its card, read-only and without a number; while that reply waits
-// in a queued card, the card shows the answer and says it is queued.
-// The card folds to one line: by default once it is answered or no longer open, never while it
-// waits for an answer. A fold or unfold by hand wins and is remembered (decision-collapse-store).
+// Overhedge: one `[!DECISION]` block as a card; a chip only records the answer, nothing is sent.
+// It folds to a line once answered or closed, and a fold by hand wins (decision-collapse-store).
 import { useContext, useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Check, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -86,7 +79,7 @@ export function OverhedgeDecisionCard({
   const otherChosen = chosen !== '' && !options.includes(chosen)
   // "Other…" was clicked: the field stays while it is being typed in, and whenever the answer is
   // a typed one, so the card always shows it.
-  const { typing, setTyping, onFieldBlur } = useDecisionTyping()
+  const { typing, setTyping, onFieldBlur, onFieldFocus } = useDecisionTyping()
   const field = useRef<HTMLInputElement | null>(null)
   useEffect(() => {
     if (typing) {
@@ -137,7 +130,7 @@ export function OverhedgeDecisionCard({
         <span
           aria-hidden
           className={cn(
-            'grid size-[18px] shrink-0 place-items-center rounded-full text-[11px] leading-none',
+            'grid size-[18px] shrink-0 place-items-center rounded-full text-2xs leading-none',
             !folded && 'mt-[3px]',
             open
               ? 'bg-status-warning font-semibold text-background'
@@ -257,6 +250,7 @@ export function OverhedgeDecisionCard({
                 }
               }}
               onBlur={onFieldBlur}
+              onFocus={onFieldFocus}
             />
           </div>
         ) : open ? (
