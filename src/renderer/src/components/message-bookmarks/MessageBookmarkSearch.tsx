@@ -14,7 +14,7 @@ export function MessageBookmarkSearch({
   const t = useTranslate()
   const label = t('messageBookmarks.search', 'Search bookmarks')
   return (
-    <div className="flex h-10 shrink-0 items-center gap-2 border-b border-border px-3">
+    <div className="flex h-10 shrink-0 items-center gap-2 border-b border-border px-3 [[data-message-bookmarks-sheet]_&]:px-4">
       <Search className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
       <Input
         surface="embedded"

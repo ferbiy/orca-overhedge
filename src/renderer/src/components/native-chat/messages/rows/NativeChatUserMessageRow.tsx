@@ -78,7 +78,8 @@ function UserMessageMeta({
         {rewind ? <NativeChatRewindAction itemId={rewind.itemId} rewind={rewind.surface} /> : null}
       </div>
       {markdown && replyable ? (
-        <MessageBookmarkMarker itemId={messageId} className="right-1 bottom-0 h-6" />
+        // Hangs from the bubble's bottom edge, in line with its text.
+        <MessageBookmarkMarker itemId={messageId} className="-top-0.75 right-3.5 items-start" />
       ) : null}
     </div>
   )

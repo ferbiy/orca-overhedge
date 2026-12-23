@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Bookmark } from 'lucide-react'
+import { Bookmark, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
@@ -91,7 +91,7 @@ function ChatBookmarkList({
       {bookmarks.length >= SEARCH_FROM || query ? (
         <MessageBookmarkSearch query={query} onQuery={setQuery} autoFocus />
       ) : null}
-      <ul className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto p-1">
+      <ul className="scrollbar-sleek min-h-0 flex-1 divide-y divide-border overflow-y-auto">
         {rows.map((row) => (
           <MessageBookmarkRow
             key={row.bookmark.id}
@@ -122,6 +122,7 @@ function ChatBookmarkList({
           }}
         >
           {t('messageBookmarks.all', 'All bookmarks')}
+          <ChevronRight className="ml-auto text-muted-foreground" />
         </Button>
       </div>
     </>

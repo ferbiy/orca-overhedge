@@ -172,7 +172,7 @@ function MessageBookmarksSheetContent(): React.JSX.Element {
       ) : (
         <>
           <MessageBookmarkSearch query={query} onQuery={setQuery} autoFocus />
-          <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto px-2 py-3">
+          <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto pt-3 pb-6">
             {groups.map((group) => (
               <BookmarkGroup key={group.key} group={group} showHost={hosts.length > 1} />
             ))}
@@ -220,15 +220,15 @@ function BookmarkGroup({
       ? t('messageBookmarks.chatGone', 'Chat no longer available')
       : (chat?.title ?? t('messageBookmarks.untitledChat', 'Untitled chat'))
   return (
-    <section aria-label={title} className="mb-4 last:mb-0">
-      <h3 className="flex min-w-0 items-center gap-2 px-3 pb-1 text-xs text-muted-foreground">
+    <section aria-label={title} className="mb-6 last:mb-0">
+      <h3 className="flex min-w-0 items-center gap-2 px-4 pb-1.5 text-xs text-muted-foreground">
         {isTuiAgent(chat?.agent) ? <AgentIcon agent={chat.agent} size={12} /> : null}
         <span className="truncate font-medium">{title}</span>
         {place.length > 0 ? (
           <span className="ml-auto max-w-1/2 shrink-0 truncate text-2xs">{place.join(' · ')}</span>
         ) : null}
       </h3>
-      <ul>
+      <ul className="divide-y divide-border border-y border-border">
         {rows.map((row) => (
           <MessageBookmarkRow
             key={row.bookmark.id}

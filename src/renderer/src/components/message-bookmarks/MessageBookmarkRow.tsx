@@ -40,7 +40,7 @@ export function MessageBookmarkRow({
   }
   if (draft !== null) {
     return (
-      <li className="flex h-9 items-center px-1.5">
+      <li className="flex h-10 items-center px-1.5 [[data-message-bookmarks-sheet]_&]:px-2.5">
         <Input
           autoFocus
           density="compact"
@@ -72,13 +72,13 @@ export function MessageBookmarkRow({
   return (
     <li
       data-message-bookmark-row={bookmark.id}
-      className="group/bookmark relative flex items-center rounded-md hover:bg-accent has-[:focus-visible]:bg-accent"
+      className="group/bookmark relative flex items-center hover:bg-accent has-[:focus-visible]:bg-accent"
     >
       <button
         type="button"
         disabled={unavailable}
         onClick={onOpen}
-        className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-md px-3 py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        className="flex min-w-0 flex-1 flex-col px-3 py-2.5 text-left [[data-message-bookmarks-sheet]_&]:px-4 after:pointer-events-none after:absolute after:inset-1 after:rounded-md focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
       >
         <span className="flex w-full min-w-0 items-baseline gap-2">
           <span
@@ -109,8 +109,8 @@ export function MessageBookmarkRow({
       </button>
       <span
         className={cn(
-          'flex shrink-0 items-center gap-0.5 pr-1.5',
-          'can-hover:absolute can-hover:top-1 can-hover:right-0 can-hover:opacity-0 can-hover:group-hover/bookmark:opacity-100 can-hover:group-has-[:focus-visible]/bookmark:opacity-100'
+          'flex shrink-0 items-center gap-0.5 pr-1.5 [[data-message-bookmarks-sheet]_&]:pr-2.5',
+          'can-hover:absolute can-hover:top-2 can-hover:right-0 can-hover:opacity-0 can-hover:group-hover/bookmark:opacity-100 can-hover:group-has-[:focus-visible]/bookmark:opacity-100'
         )}
       >
         {unavailable ? null : (

@@ -169,11 +169,12 @@ export function MessageBookmarkMarker({
       data-message-bookmark-marker=""
       data-native-chat-find-skip=""
       className={cn(
-        'pointer-events-none absolute hidden max-w-60 items-center gap-1 text-2xs text-chat-foreground-faint transition-opacity select-none can-hover:flex group-hover:opacity-0 [.group:has(:focus-visible)_&]:opacity-0 [[data-native-chat-subagent-view]_&]:hidden',
+        'pointer-events-none absolute hidden max-w-60 items-center gap-1.5 text-2xs text-chat-foreground-faint transition-opacity select-none can-hover:flex group-hover:opacity-0 [.group:has(:focus-visible)_&]:opacity-0 [[data-native-chat-subagent-view]_&]:hidden',
         className
       )}
     >
-      <Bookmark className="size-3 shrink-0 fill-current" />
+      {/* The glyph is inset in its box; pull it back so it sits on the message's edge. */}
+      <Bookmark className="-mx-0.5 size-3 shrink-0 fill-current" />
       {bookmark.label ? <span className="truncate">{bookmark.label}</span> : null}
     </span>
   ) : null
