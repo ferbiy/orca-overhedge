@@ -18,7 +18,8 @@ import type { TargetAccount } from '../../../runtime/agent-session/launch/struct
 import type { StructuredAgentLaunchBasis } from '../../../runtime/agent-session/launch/structured-agent-launch-composition'
 import {
   agentSessionAccountHome,
-  agentSessionAccountHomesEqual
+  agentSessionAccountHomesEqual,
+  requireLegacyAgentSessionAccountHome
 } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { CLAUDE_STRUCTURED_AGENT } from '../claude-structured-agent-definition'
 import {
@@ -36,7 +37,6 @@ import { isWslGuestProcessAsync } from '../../../wsl/filesystem/wsl-guest-window
 import { pinnedClaudeAccountForChat } from '../../../claude-accounts/chat-pins/claude-chat-account-pins'
 import { claudeAccountPreparation } from '../../../claude-accounts/chat-pins/claude-chat-account-preparation'
 import { pinnedClaudeLaunchAccountHome } from '../../../claude-accounts/chat-pins/claude-chat-account-pin-home'
-import { requireLegacyAgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 
 /** A WSL host has no local router; its desktop sends the profile pointer for every account choice. */
@@ -293,10 +293,9 @@ export async function claudeAccountProbe(
   sources: ClaudeChildEnvSources,
   cwd: string,
   router: ClaudeProfileRouter | undefined,
-  recordHome: string,
+  launchHome: ClaudeLaunchHome,
   followDesktopSelection: boolean,
-  bound: ClaudeAccountRecipe | undefined,
-  chatId?: string
+  bound: ClaudeAccountRecipe | undefined
 ) {
   const env = await claudeProbeEnvAsync(sources)
   return {
@@ -305,6 +304,6 @@ export async function claudeAccountProbe(
     cwd,
     env: bound
       ? claudeTargetEnv(env, bound)
-      : await withClaudeLaunchAccountPin(router, env, recordHome, followDesktopSelection, chatId)
+      : await withClaudeLaunchAccountPin(router, env, launchHome, followDesktopSelection)
   }
 }

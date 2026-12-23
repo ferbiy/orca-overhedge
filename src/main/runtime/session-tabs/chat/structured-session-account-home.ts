@@ -104,9 +104,8 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
     }
     // Overhedge: a pinned chat compares against its pin, so the global switch leaves it alone.
     const pinned = provider === 'claude' ? pinnedClaudeLaunchAccountHome(record.sessionId) : null
-    const read = pinned
-      ? undefined
-      : this.structuredAgentAccountHomeResolver(provider, '', beforeFirstTurn ? 'catalog' : purpose)
+    const use = beforeFirstTurn ? 'catalog' : purpose
+    const read = pinned ? undefined : this.structuredAgentAccountHomeResolver(provider, '', use)
     const launchEnv = this.structuredAgentLaunchEnv(provider, this.requireStore().getSettings())
     return pinned ?? (await read?.({ launchEnv, location })) ?? null
   }
