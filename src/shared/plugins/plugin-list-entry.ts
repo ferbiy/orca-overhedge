@@ -56,6 +56,17 @@ export type PluginHostNewFile = {
   icon?: string
 }
 
+export type PluginHostLinkHandler = {
+  id: string
+  title: string
+  /** Validated patterns (plugin-link-handler-match). */
+  match: string[]
+  /** The panel to reveal once the worker opened the link. */
+  panelTabKey?: PluginHostPanel['tabKey']
+  /** Its `defaultSetting` is on now, so Cmd/Ctrl+click may open the link here. */
+  opensByDefault: boolean
+}
+
 export type PluginHostFont = {
   /** The manifest's family name; clients register it as `pluginFontFamilyName`. */
   family: string
@@ -123,6 +134,8 @@ export type PluginHostListEntry = {
   /** The hooks its manifest lists, so a window can skip asking when none applies. Absent on older
    *  hosts. */
   hooks?: string[]
+  /** Absent when it declares none, and on older hosts. */
+  linkHandlers?: PluginHostLinkHandler[]
   hasWorker: boolean
   /** The MCP servers its manifest adds, each with its URL or command line. Absent on older hosts. */
   mcpServers?: { name: string; detail: string }[]

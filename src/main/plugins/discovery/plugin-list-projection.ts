@@ -13,6 +13,7 @@ import {
 import { pluginInstalledHostImages } from '../media/plugin-manifest-images'
 import { markCommandReplacementOwners } from '../commands/plugin-command-replacement-owners'
 import type { PluginListProjectionContext } from './plugin-list-projection-context'
+import { listPluginLinkHandlers } from '../contributions/plugin-link-handler-listing'
 import { listPluginVmRecipeCommands } from '../../../shared/plugins/artifacts/plugin-vm-recipe-artifact'
 import { pluginMcpServerListing } from '../../../shared/plugins/contributions/plugin-mcp-server-contribution'
 import {
@@ -273,6 +274,7 @@ export async function buildPluginList(
         })),
         statusBarItems: plugin.manifest.contributes.statusBarItems,
         hooks: plugin.manifest.contributes.hooks.map((hook) => hook.event),
+        ...listPluginLinkHandlers(plugin, service.options.userDataPath),
         hasWorker: Boolean(plugin.manifest.main),
         mcpServers: plugin.manifest.contributes.mcpServers.map(pluginMcpServerListing),
         vmRecipes: service.contentPacks.vmRecipes.preview(plugin.pluginKey).map(({ recipe }) => ({

@@ -640,6 +640,12 @@
       "versionLine": "Orca {{base}}",
       "versionLineFrom": "Orca {{base}}, you run build {{current}}",
       "workingAgents": "{{count}} agents are still working. Restart now anyway?"
+    },
+    "linkHandlers": {
+      "adds": "Opens links",
+      "failed": "{{value0}} couldn’t open this link",
+      "failedOpenedInBrowser": "{{value0}} couldn’t open this link, so it opened in your browser",
+      "updateGrows": "Changes which links it opens"
     }
   },
   "agentLaunch": {

@@ -2457,6 +2457,23 @@ command is sent and the chat's host answers it as text. All panels open in one d
   `OverhedgeClaudeExportView.tsx`, `OverhedgeClaudeExport.fixture.tsx`; `rpc-params-catalog.generated.ts`
   regenerated.
 
+### Plugin link handlers (branch `overhedge/link-handlers`)
+
+`contributes.linkHandlers` (names from upstream issue stablyai/orca#58539): a trusted-worker plugin
+opens the links it declares. Author contract: "Links the plugin opens" in
+`docs/reference/plugin-authoring.md`. Desktop window only; the phone and web clients are unchanged.
+
+- Plain click opens the menu with a row per matching plugin. Cmd/Ctrl+click opens the plugin when it
+  is the only match and its `defaultSetting` boolean is on, else the browser as before.
+  Shift+Cmd/Ctrl+click still opens Orca Browser.
+- Main resolves the setting into the plugin list entry (`opensByDefault`) and sends `plugins:changed`
+  when it changes, so the menu builds without asking main.
+- The patterns are in the approval fingerprint. A manifest with `linkHandlers` does not load on
+  stock Orca or on fork builds before this one.
+- Files: `plugin-link-handler-{match,contribution}.ts`, `plugin-link-handler-invocation.ts`,
+  `plugin-link-handler-listing.ts` (main), `plugin-link-handlers.ts` (renderer),
+  `LinkActionPopover.fixture.tsx`.
+
 ## External inbox
 
 Branch `overhedge/external-inbox`. Durable external messages (Slack mentions that the kit helper
