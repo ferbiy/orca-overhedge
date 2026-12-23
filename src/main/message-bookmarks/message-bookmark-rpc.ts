@@ -17,7 +17,7 @@ import {
 import { defineMethod, defineStreamingMethod, type RpcContext } from '../runtime/rpc/core'
 import { InvalidArgumentError } from '../runtime/rpc/rpc-argument-errors'
 import { requireInstalledStructuredHost } from '../runtime/rpc/methods/structured-sessions/creation/structured-agent-session-gate'
-import { messageBookmarkStore } from './message-bookmark-store'
+import { MessageBookmarkError, messageBookmarkStore } from './message-bookmark-store'
 
 /** Checking a chat opens its saved journal, so one request checks only the newest bookmarks' chats. */
 const MAX_CHECKED_CHATS = 50
@@ -83,7 +83,16 @@ async function snapshot(
   ctx: RpcContext,
   options: { sessionId?: string; checkMessages?: boolean } = {}
 ): Promise<MessageBookmarkSnapshot> {
-  const saved = await messageBookmarkStore().list()
+  let saved: readonly MessageBookmark[]
+  try {
+    saved = await messageBookmarkStore().list()
+  } catch (error) {
+    if (error instanceof MessageBookmarkError && error.code === 'bookmarks_newer_version') {
+      // An answer, not a failure: asking again can't change it.
+      return { bookmarks: [], problem: 'newer_version' }
+    }
+    throw error
+  }
   const bookmarks = saved.filter(
     (entry) => options.sessionId === undefined || entry.sessionId === options.sessionId
   )

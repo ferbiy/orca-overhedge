@@ -40,6 +40,20 @@ describe('MessageBookmarkStore', () => {
     expect(await readFile(join(folder, aside ?? ''), 'utf8')).toBe('{"version":1,"bookm')
   })
 
+  it('keeps a copy of entries it cannot read before a change drops them', async () => {
+    const good = { ...message('a'), id: 'good', createdAt: 1 }
+    const saved = JSON.stringify({ version: 1, bookmarks: [good, { id: 'odd' }] })
+    await writeFile(path, saved)
+    const store = new MessageBookmarkStore(path)
+    expect(await store.list()).toEqual([good])
+    expect(await readdir(folder)).toEqual([MESSAGE_BOOKMARKS_FILE])
+    await store.add(message('b'))
+    await store.add(message('c'))
+    const copies = (await readdir(folder)).filter((name) => name.includes('.corrupt-'))
+    expect(copies).toHaveLength(1)
+    expect(await readFile(join(folder, copies[0]!), 'utf8')).toBe(saved)
+  })
+
   it("never writes over a newer version's file", async () => {
     const newer = '{"version":2,"bookmarks":[]}'
     await writeFile(path, newer)

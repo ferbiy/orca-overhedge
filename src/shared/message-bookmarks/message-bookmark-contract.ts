@@ -43,7 +43,9 @@ export const MessageBookmarkSnapshotSchema = lazyZodSchema(() =>
     /** The bookmarks' chats that still exist. Absent when the host could not tell. */
     chats: z.array(MessageBookmarkChatSchema).optional(),
     /** Bookmarks whose message is gone from a chat that still exists; only when asked to check. */
-    missing: z.array(z.string()).optional()
+    missing: z.array(z.string()).optional(),
+    /** Why the host can't read its bookmarks: `newer_version`. */
+    problem: z.string().optional()
   })
 )
 export type MessageBookmarkSnapshot = z.infer<typeof MessageBookmarkSnapshotSchema>

@@ -2802,7 +2802,8 @@ in that chat or from one list of every chat.
 - **Storage:** the host that keeps the chat, `<userData>/message-bookmarks.json`
   (`src/main/message-bookmarks/`), at most 2,000. Clients read it over `messageBookmarks.*` (owner
   only) and hear changes on `messageBookmarks.subscribe`. An unreadable file is set aside as
-  `.corrupt-<ms>`; a file from a newer version is never written over.
+  `.corrupt-<ms>`, and so is a copy of one with unreadable entries before they are dropped; a file
+  from a newer version is never written over, and the list says so.
 - **Gone targets:** a list checks its messages when it opens. One whose chat was deleted or whose
   message was rewound shows "No longer available" and can only be removed.
 - **Not covered:** subagent transcripts, bot group rooms and terminal-backed chats.

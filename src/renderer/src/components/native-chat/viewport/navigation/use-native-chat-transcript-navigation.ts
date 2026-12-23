@@ -259,7 +259,8 @@ export function useNativeChatNavigation({
     }
   }, [isVisible, readPhase, isRestoring, startHistoryJump, subagentId, request.ownerKey])
   useNativeChatBotLinkJump({
-    isVisible,
+    // A link names a message of the conversation, never one of a subagent's rows.
+    isVisible: isVisible && subagentId === null,
     ready: readPhase === 'ready',
     sessionId,
     startHistoryJump,

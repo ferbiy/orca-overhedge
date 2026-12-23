@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -88,4 +88,12 @@ it('reports a gone message and a gone chat, and refuses to bookmark a gone messa
   chat.conversations.clear()
   const deleted = await call('messageBookmarks.list', { checkMessages: true })
   expect(deleted).toMatchObject({ chats: [], bookmarks: [{ itemId: 'm' }] })
+})
+
+it('answers that a newer version saved the bookmarks, instead of failing each read', async () => {
+  await writeFile(join(folder, 'bookmarks.json'), '{"version":2,"bookmarks":[]}')
+  expect(await call('messageBookmarks.list', {})).toEqual({
+    bookmarks: [],
+    problem: 'newer_version'
+  })
 })
