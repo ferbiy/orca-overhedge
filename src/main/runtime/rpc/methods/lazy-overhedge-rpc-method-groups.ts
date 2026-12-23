@@ -24,5 +24,11 @@ export const OVERHEDGE_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     ['overhedge.team.'],
     async () =>
       (await import('../../../overhedge-team/team-client-methods')).OVERHEDGE_TEAM_CLIENT_METHODS
+  ),
+  // Updates that other tools on this host announce.
+  group(
+    ['updateNotices.'],
+    async () => (await import('../../../update-notices/update-notice-rpc')).UPDATE_NOTICE_METHODS,
+    { streamingNames: ['updateNotices.subscribe'] }
   )
 ]

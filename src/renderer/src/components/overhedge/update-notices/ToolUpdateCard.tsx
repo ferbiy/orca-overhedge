@@ -1,0 +1,255 @@
+// Overhedge: another tool's update on one host, from "is available" to how it ended. Presentational.
+import { useState, type ReactNode } from 'react'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { quotePosixShellUnlessPlain } from '../../../../../shared/shell/launch/shell-argument-quoting'
+import type {
+  UpdateNoticeRun,
+  UpdateNoticeTool
+} from '../../../../../shared/update-notices/update-notice-contract'
+import { Button } from '../../ui/button'
+import { Progress } from '../../ui/progress'
+import { UpdateNoticeCard } from './UpdateNoticeCard'
+
+function cardTitle(tool: UpdateNoticeTool, t: Translate): string {
+  const values = { name: tool.name, version: tool.run?.version ?? tool.available }
+  switch (tool.run?.outcome) {
+    case 'running':
+      return t('overhedge.updateNotices.titleRunning', 'Updating {{name}} to {{version}}', values)
+    case 'succeeded':
+      return t('overhedge.updateNotices.titleDone', '{{name}} {{version}} is installed', values)
+    case 'action-required':
+      return t('overhedge.updateNotices.titleAction', 'Installed, now do these steps')
+    case 'failed':
+      return t(
+        'overhedge.updateNotices.titleFailed',
+        '{{name}} {{version}} was not installed',
+        values
+      )
+    case undefined:
+      return t('overhedge.updateNotices.title', '{{name}} {{version}} is available', values)
+  }
+}
+
+function cardDetail(tool: UpdateNoticeTool, host: string, t: Translate): string {
+  if (tool.run?.outcome === 'action-required') {
+    return t('overhedge.updateNotices.detailAction', '{{name}} {{version}} on {{host}}', {
+      name: tool.name,
+      version: tool.run.version,
+      host
+    })
+  }
+  return tool.run
+    ? t('overhedge.updateNotices.detailHost', 'On {{host}}', { host })
+    : t('overhedge.updateNotices.detail', 'On {{host}}, you have {{installed}}', {
+        host,
+        installed: tool.installed
+      })
+}
+
+function Steps({ steps }: { steps: readonly string[] }): React.JSX.Element {
+  return (
+    <ol className="list-decimal space-y-1 ps-5 text-sm wrap-anywhere select-text">
+      {[...new Set(steps)].map((step) => (
+        <li key={step}>{step}</li>
+      ))}
+    </ol>
+  )
+}
+
+function RunProgress({ run }: { run: UpdateNoticeRun }): React.JSX.Element {
+  const t = useTranslate()
+  const { progress } = run
+  const label = progress?.label || t('overhedge.updateNotices.working', 'Working...')
+  return (
+    <div className="flex flex-col gap-1.5">
+      {progress ? (
+        <Progress
+          aria-label={label}
+          value={Math.min(100, Math.round((progress.step / progress.steps) * 100))}
+        />
+      ) : null}
+      <p className="flex justify-between gap-3 text-xs text-muted-foreground">
+        <span className="min-w-0 wrap-anywhere">{label}</span>
+        {progress ? (
+          <span className="shrink-0 tabular-nums">
+            {t('overhedge.updateNotices.step', '{{step}} of {{steps}}', {
+              step: Math.min(progress.step, progress.steps),
+              steps: progress.steps
+            })}
+          </span>
+        ) : null}
+      </p>
+    </div>
+  )
+}
+
+function failureText(run: UpdateNoticeRun, t: Translate): string {
+  return run.exitCode === null
+    ? t(
+        'overhedge.updateNotices.failedNoCode',
+        'The update stopped before it finished. Its terminal was closed or the host restarted.'
+      )
+    : t('overhedge.updateNotices.failedCode', 'The update command ended with code {{code}}.', {
+        code: run.exitCode
+      })
+}
+
+function CommandNote({
+  command,
+  host
+}: {
+  command: readonly string[]
+  host: string
+}): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-xs text-muted-foreground">
+        {t('overhedge.updateNotices.command', 'Update runs this command on {{host}}:', { host })}
+      </p>
+      <code className="max-h-24 overflow-y-auto rounded-md border border-border bg-muted/30 px-2 py-1.5 font-mono text-xs whitespace-pre-wrap wrap-anywhere select-text scrollbar-sleek">
+        {command.map(quotePosixShellUnlessPlain).join(' ')}
+      </code>
+    </div>
+  )
+}
+
+export function ToolUpdateCard({
+  tool,
+  host,
+  offline,
+  starting,
+  error,
+  terminal,
+  onStart,
+  onDismiss,
+  onOpenRelease
+}: {
+  tool: UpdateNoticeTool
+  host: string
+  offline: boolean
+  starting: boolean
+  /** Why the last click on Update did nothing. */
+  error: string | null
+  /** The run's terminal; `opened` when the person asked for it, so it may take the keyboard. */
+  terminal: ((opened: boolean) => ReactNode) | null
+  onStart: () => void
+  onDismiss: () => void
+  onOpenRelease: ((event: React.MouseEvent) => void) | null
+}): React.JSX.Element {
+  const t = useTranslate()
+  const { run, command } = tool
+  const [details, setDetails] = useState<{ view: string; open: boolean } | null>(null)
+  const view = `${run?.runId}:${run?.outcome}`
+  // The person's choice holds until the run ends; a failure then opens the terminal by itself.
+  const chosen = details?.view === view ? details.open : null
+  const detailsOpen = chosen ?? run?.outcome === 'failed'
+  const startable = command !== undefined && tool.updateAvailable
+  const offersStart = startable && (run === null || run.outcome === 'failed')
+  const upcomingSteps = run === null ? (tool.manualSteps ?? []) : []
+  return (
+    <UpdateNoticeCard
+      ariaLabel={t('overhedge.updateNotices.cardLabel', '{{name}} update on {{host}}', {
+        name: tool.name,
+        host
+      })}
+      title={cardTitle(tool, t)}
+      detail={cardDetail(tool, host, t)}
+      notes={run === null ? tool.notes : ''}
+      dismissLabel={
+        run === null
+          ? t('overhedge.updateNotices.dismissVersion', 'Dismiss until the next version')
+          : t('overhedge.updateNotices.dismiss', 'Dismiss')
+      }
+      onDismiss={run?.outcome === 'action-required' ? null : onDismiss}
+      onOpenRelease={run === null ? onOpenRelease : null}
+    >
+      {run?.outcome === 'running' ? <RunProgress run={run} /> : null}
+      {run?.outcome === 'failed' ? (
+        <p className="text-xs text-destructive">{failureText(run, t)}</p>
+      ) : null}
+      {run?.outcome === 'action-required' ? (
+        run.manualSteps.length > 0 ? (
+          <Steps steps={run.manualSteps} />
+        ) : (
+          <p className="text-sm wrap-anywhere">
+            {run.progress?.label ||
+              t(
+                'overhedge.updateNotices.noSteps',
+                'The tool did not list the steps. Its output is under Show details.'
+              )}
+          </p>
+        )
+      ) : null}
+      {upcomingSteps.length > 0 ? (
+        <div className="flex flex-col gap-1">
+          <p className="text-xs text-muted-foreground">
+            {t('overhedge.updateNotices.stepsAfter', 'After the update you will need to:')}
+          </p>
+          <Steps steps={upcomingSteps} />
+        </div>
+      ) : null}
+      {offline ? (
+        <p className="text-xs text-muted-foreground">
+          {run?.outcome === 'running'
+            ? t(
+                'overhedge.updateNotices.offlineRunning',
+                '{{host}} is not connected. The update keeps running there.',
+                { host }
+              )
+            : t('overhedge.updateNotices.offlineCard', '{{host}} is not connected.', { host })}
+        </p>
+      ) : null}
+      {offersStart ? <CommandNote command={command} host={host} /> : null}
+      {error ? (
+        <p role="alert" className="text-xs text-destructive wrap-anywhere">
+          {error}
+        </p>
+      ) : null}
+      {run && terminal ? (
+        <div className="flex flex-col gap-2">
+          <Button
+            variant="ghost-muted"
+            size="xs"
+            className="-ms-2 self-start"
+            aria-expanded={detailsOpen}
+            onClick={() => setDetails({ view, open: !detailsOpen })}
+          >
+            {detailsOpen
+              ? t('overhedge.updateNotices.hideDetails', 'Hide details')
+              : t('overhedge.updateNotices.showDetails', 'Show details')}
+          </Button>
+          {detailsOpen ? (
+            <div className="h-52 overflow-hidden rounded-md border border-border">
+              {terminal(chosen === true)}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      {offersStart ? (
+        <Button
+          variant="default"
+          size="sm"
+          className="w-full"
+          disabled={starting || offline}
+          onClick={onStart}
+        >
+          {run
+            ? t('overhedge.updateNotices.retry', 'Try again')
+            : t('overhedge.updateNotices.update', 'Update')}
+        </Button>
+      ) : null}
+      {run?.outcome === 'action-required' ? (
+        <Button
+          variant="default"
+          size="sm"
+          className="w-full"
+          disabled={offline}
+          onClick={onDismiss}
+        >
+          {t('overhedge.updateNotices.stepsDone', 'I did these steps')}
+        </Button>
+      ) : null}
+    </UpdateNoticeCard>
+  )
+}

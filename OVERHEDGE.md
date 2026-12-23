@@ -44,6 +44,7 @@ generated, no behavior change of the patch. The unreleased 317 port (`overhedge/
   setup-worker row is gone) plus our +2 on settings and the `overhedge-profile-hooks.ts` row.
 
 Found by the checks (two fix rounds, no behavior change for users):
+
 - Upstream moved profile setup into `ClaudeProfileSetup` and launches through
   `prepareManagedLaunch` (setup plus the copied-address check of #77051); our
   `prepareLaunchForAccount` (a pinned chat's launch) now calls that member instead of copying the
@@ -112,6 +113,7 @@ so ours is gone and the pin, slash-choice, view, launch, Remote Control and usag
 upstream's member. `claude-chat-account-router-members.ts` keeps only `prepareLaunchForAccount`.
 
 Found by the checks (one fix round, no behavior change):
+
 - Seven upstream files went over the 300-code-line cap with our lines, so ours moved out:
   the external inbox slot into `deferred-external-conversations.ts` (called at the same moment with
   the same runtime; upstream's `orca-runtime-agent-transitions.ts` is at exactly 300); the Remote
@@ -137,6 +139,7 @@ Found by the checks (one fix round, no behavior change):
   rather than `submitted`.
 
 Account code (watch items for the account-switching work, decisions/account-switching/plan.md):
+
 - 313 moves each terminal pane only at its own usage limit (#69135) and records each pane's
   account (#69059, `terminal-pane-account-registry.ts`). A pinned Claude terminal that hits its
   limit with automatic switching on is restarted by upstream with `useSelectedAccount`; our
@@ -2641,6 +2644,7 @@ Upstream's updater stays off for fork builds (`releaseUpdatesAllowed()` is untou
 false; no `latest*.yml` is published). This is the fork's own check, for any fork user.
 
 **What it does.**
+
 - Each host asks the public GitHub releases API of `ferbiy/orca-overhedge` (no token; another fork
   sets `ORCA_OVERHEDGE_RELEASES_REPO=owner/name`) at most every 4 hours, and only when someone reads
   its status (the window reads it at start and every 30 min), so an idle server makes no calls.
@@ -2717,6 +2721,7 @@ Files (new): `src/shared/overhedge-self-update/` (`fork-release-selection.ts`,
 (card, host, settings, server notice, client, hook, copy, `OverhedgeSelfUpdateCard.fixture.tsx`).
 
 Upstream files touched (one-line slots):
+
 - `src/main/ipc/register-core-handlers/register-core-handlers.ts`: import + `provideOverhedgeSelfUpdateInstaller(runtime)` (2).
 - `src/main/runtime/rpc/methods/rpc-method-registry.ts`: import + spread (2).
 - `src/main/runtime/rpc/callers/teammate-method-classes.json`: the three methods refused for teammates (3).
@@ -2728,6 +2733,42 @@ Upstream files touched (one-line slots):
 - `src/renderer/src/i18n/locales/en.json` (`overhedge.selfUpdate` keys).
 - Fork file `lazy-overhedge-rpc-method-groups.ts`: the `overhedge.selfUpdate.` group.
 - `src/cli/runtime/serve/startup/serve-orcad-launch.ts`: import + `...overhedgeServeAppVersionEnv(options.appRoot)` in both orcad base envs (3); fork file `overhedge-serve-app-version.ts`.
+
+## Update notices from other tools (branch `overhedge/update-notices`)
+
+A tool on an Orca host writes `<userData>/update-notices/<id>.json`; Orca shows its version, its
+update and its own update command. Author contract: `docs/reference/update-notices.md`. The fork
+knows no such tool by name: examples, tests and fixtures use a made-up "Acme Tools".
+
+- **Host** (`src/main/update-notices/`): `UpdateNoticeFiles` reads and checks the files (regular, own,
+  not writable by group or others, no links), `UpdateNoticeRuns` keeps one run per tool in
+  `<userData>/update-notice-runs/`, `UpdateNoticeService` watches the folder while someone listens.
+  RPC `updateNotices.list|subscribe|unsubscribe|start|dismissRun`.
+- **A run** is a script in a background terminal of the floating workspace. The script writes its pid
+  and the exit code to files, so the result survives an Orca server restart. The end is frozen in the
+  run's record the first time it is seen, with the steps left for a person.
+- **Who**: `start` and `dismissRun` take only `isConsentDesktop` callers (a person's window here, or a
+  paired desktop window). The CLI, plugins, phones, browsers and teammates are refused, and
+  `start` refuses when the version or command differs from what the person saw. An agent on the host
+  has the same OS user, so it can still run the tool's command itself.
+- **Window** (`components/overhedge/update-notices/`): `UpdateNoticeCard` is the one card, for this
+  build's own update and for tools; `OverhedgeUpdateBadge` is in the status bar. Only the main window
+  opens cards by itself. Dismissals are in localStorage per host, tool and `available`. A host is
+  asked only while it is connected. Not on the phone or the web client.
+- `use-self-update-status.ts` is now one shared reader per host, so the badge, card and settings agree.
+- CLI: `orca update-notices path` (`src/cli/update-notices/`).
+
+Upstream files touched (lines):
+
+- `src/main/runtime/rpc/callers/teammate-method-classes.json`: the five methods refused (6).
+- `src/main/runtime/rpc/methods/rpc-method-registry.ts`: import + spread (2).
+- `src/renderer/src/app-shell/root-surfaces/AppNotificationCards.tsx`: the self-update host became `OverhedgeUpdateCards` (2).
+- `src/renderer/src/components/dashboard/terminal-preview/AgentTerminalPreview.tsx`: `autoFocus` prop, default as before (8).
+- `src/renderer/src/components/status-bar/StatusBarSurface.tsx`: import, the badge, and the bar as a named container (3).
+- `src/renderer/src/i18n/locales/en.json`: `overhedge.updateNotices` keys (46); `en-runtime-required.json` regenerated.
+- `src/renderer/src/web/runtime/client/web-runtime-subscription-contract.ts`: the stream (1).
+- `src/shared/remote-runtime/relay/client/relay-stream-unsubscribe.ts`: the stream and its unsubscribe (5).
+- `src/shared/rpc-contract/rpc-params-catalog.generated.ts`: regenerated (12).
 
 ## Build a commit
 
@@ -2872,6 +2913,7 @@ Three fixes for fork servers (founder decision 2026-12-21).
 **No official server updates, whatever the install.** Upstream has two remote updaters a paired
 client can drive ("Update remote Orca servers", `updater.check/download/install` over RPC), and
 both only fetch official releases from stablyai/orca:
+
 - orcad (the plain-Node server a package's `orca serve` runs): `orcad-command-startup.ts` now calls
   `refuseOfficialOrcadUpdates` (`orcad/updates/overhedge-package-orcad-updates.ts`), which never
   loads upstream's updater and marks the server "updater unavailable, manual only" for every install
@@ -2918,6 +2960,7 @@ CI and e2e harnesses pair from it), so `orcad | tee log` or `docker run` without
 ready: no runtime metadata" means Electron exited before it wrote its runtime metadata; upstream then
 retries once on a temporary `/tmp/orcad-browser-*` profile. Upstream discarded the sidecar's output,
 so the log never said why. Findings:
+
 - orca-ide: no such line in the journal since install; the sidecar runs on the saved profile.
 - Docker, build .82 deb, Ubuntu 24.04, non-root: fresh start, a `--supervise` start, two accounts
   started together (Xvfb :99 and :100) and a restart after `kill -9` of orcad (the sidecar exits with
