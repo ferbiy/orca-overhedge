@@ -1948,8 +1948,9 @@ draw differently in a native (structured) chat:
   official or older Orca build, the block reads as an ordinary quote.
 
 **Teaching the agent.** Native Claude chats get a short "Decisions in this Orca chat" section (the
-grammar, how answers come back, and: AskUserQuestion only when it truly cannot continue, `[!DECISION]`
-for everything else) appended to the instructions Orca already appends to Claude's system prompt
+grammar, how answers come back, that suggested answers are written in the user's voice (a picked one
+is sent as the user's own message, exactly like a typed one), and: AskUserQuestion only when it truly
+cannot continue, `[!DECISION]` for everything else) appended to the instructions Orca already appends to Claude's system prompt
 (`claudeBotSessionOptions`: despite its name it runs for every structured Claude session, normal
 chats, coordinators and workers alike, because `claudeStructuredLaunchPart` spreads it into the
 launch options unconditionally and that is the one launch part of the one structured Claude adapter;
