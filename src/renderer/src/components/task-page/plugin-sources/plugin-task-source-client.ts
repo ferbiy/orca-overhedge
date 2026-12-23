@@ -2,7 +2,13 @@ import {
   pluginTaskSourceCommandId,
   type PluginTaskSourceOperation
 } from '../../../../../shared/plugins/tasks/plugin-task-source-commands'
+import type {
+  PluginTaskOperationId,
+  PluginTaskOperationParams,
+  PluginTaskOperationResults
+} from '../../../../../shared/plugins/tasks/plugin-task-edit-schema'
 import {
+  parsePluginTaskOperationResult,
   parsePluginTaskSourceResult,
   type PluginTaskActionParams,
   type PluginTaskListParams,
@@ -41,9 +47,35 @@ export async function invokePluginTaskSource<O extends PluginTaskSourceOperation
   params: ParamsFor<O>,
   invoke: PluginCommandInvoker = defaultInvoker
 ): Promise<PluginTaskSourceResult<O>> {
-  let raw: unknown
+  const raw = await callPluginTaskSource(target, operation, params, invoke)
+  return acceptResult(operation, parsePluginTaskSourceResult(operation, raw))
+}
+
+/** One of the page's own operations on an item (feature `detail-edit`), sent through `action`. */
+export async function invokePluginTaskOperation<Id extends PluginTaskOperationId>(
+  target: PluginTaskSourceTarget,
+  itemId: string,
+  operationId: Id,
+  params: PluginTaskOperationParams[Id],
+  invoke: PluginCommandInvoker = defaultInvoker
+): Promise<PluginTaskOperationResults[Id]> {
+  const raw = await callPluginTaskSource(
+    target,
+    'action',
+    { ...params, itemId, actionId: operationId },
+    invoke
+  )
+  return acceptResult(operationId, parsePluginTaskOperationResult(operationId, raw))
+}
+
+async function callPluginTaskSource(
+  target: PluginTaskSourceTarget,
+  operation: PluginTaskSourceOperation,
+  params: object,
+  invoke: PluginCommandInvoker
+): Promise<unknown> {
   try {
-    raw = await invoke({
+    return await invoke({
       pluginKey: target.pluginKey,
       commandId: pluginTaskSourceCommandId(target.sourceId, operation),
       // Why: tells the plugin what this page draws (status colours, a board), so it can adapt.
@@ -52,11 +84,14 @@ export async function invokePluginTaskSource<O extends PluginTaskSourceOperation
   } catch (error) {
     throw new PluginTaskSourceError(cleanIpcError(error))
   }
-  const parsed = parsePluginTaskSourceResult(operation, raw)
+}
+
+function acceptResult<T>(
+  name: string,
+  parsed: { ok: true; value: T } | { ok: false; error: string }
+): T {
   if (!parsed.ok) {
-    throw new PluginTaskSourceError(
-      `The plugin sent an invalid ${operation} result (${parsed.error})`
-    )
+    throw new PluginTaskSourceError(`The plugin sent an invalid ${name} result (${parsed.error})`)
   }
   return parsed.value
 }

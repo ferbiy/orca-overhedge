@@ -1,5 +1,5 @@
 import type React from 'react'
-import { useState } from 'react'
+import { useDeferredValue, useState, useSyncExternalStore } from 'react'
 import { ChevronDown, ExternalLink, LoaderCircle, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -17,7 +17,10 @@ import type {
   PluginTaskItem
 } from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
 import { invokePluginTaskSource, type PluginTaskSourceTarget } from './plugin-task-source-client'
+import { PluginTaskComments } from './PluginTaskComments'
+import { PluginTaskProperties } from './PluginTaskProperties'
 import { PluginTaskStatusPill } from './PluginTaskStatusPill'
+import { createPluginTaskFieldEditor, withPluginTaskFields } from './plugin-task-field-editor'
 import { PluginStatusColorDot } from '@/components/plugins/status-color/PluginStatusColorDot'
 import { usePluginTaskDetail } from './use-plugin-task-source-data'
 
@@ -28,6 +31,7 @@ export function PluginTaskDetailPane({
   canGet,
   canAct,
   onChanged,
+  onItemUpdated,
   onClose
 }: {
   target: PluginTaskSourceTarget
@@ -36,18 +40,49 @@ export function PluginTaskDetailPane({
   canAct: boolean
   /** An action ran, so the list may be stale. */
   onChanged: () => void
+  /** An edit was accepted: the row takes its values without a refetch. */
+  onItemUpdated: (itemId: string, update: (item: PluginTaskItem) => PluginTaskItem) => void
   /** Shows a close button (the board's side pane). */
   onClose?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const { detail, loading, error, setDetail, reload } = usePluginTaskDetail(target, item.id, canGet)
+  const [editor] = useState(() =>
+    createPluginTaskFieldEditor({
+      target,
+      itemId: item.id,
+      onCommitted: (fields) => onItemUpdated(item.id, (row) => withPluginTaskFields(row, fields)),
+      onUnseenError: (message) =>
+        toast.error(
+          t(
+            'overhedge.taskSources.edit.unseenError',
+            'Change to {{value0}} not saved: {{value1}}',
+            {
+              value0: item.title,
+              value1: message
+            }
+          )
+        )
+    })
+  )
+  const { fields, errors } = useSyncExternalStore(editor.subscribe, editor.getState)
+  const { detail, loading, error, setDetail, reload } = usePluginTaskDetail(
+    target,
+    item.id,
+    canGet,
+    editor
+  )
   const [running, setRunning] = useState<string | null>(null)
   // Why: the row paints at once; the fetched detail may carry a fresher item.
   const shown = detail?.item ?? item
   const actions = canAct ? (detail?.actions ?? []) : []
+  // Why deferred: the body paints first; the controls mount in the render right after it.
+  const editable = useDeferredValue(detail !== null)
+  const support = (editable && canAct && detail?.edit) || {}
+  const shownFields = editable && detail ? fields : null
 
   const run = (action: PluginTaskAction, value?: string): void => {
     setRunning(action.id)
+    const mark = editor.mark()
     invokePluginTaskSource(target, 'action', {
       itemId: item.id,
       actionId: action.id,
@@ -58,7 +93,7 @@ export function PluginTaskDetailPane({
           toast.success(result.message)
         }
         if (result.detail) {
-          setDetail(result.detail)
+          setDetail(result.detail, mark)
         } else {
           reload()
         }
@@ -82,13 +117,19 @@ export function PluginTaskDetailPane({
           <h2 className="text-[15px] font-semibold leading-snug text-foreground">{shown.title}</h2>
           <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <PluginTaskStatusPill status={shown.status} />
-            {shown.priority ? <span>{shown.priority}</span> : null}
-            {shown.owner ? <span className="truncate">{shown.owner}</span> : null}
-            {shown.labels?.map((label) => (
-              <span key={label} className="rounded border border-border/50 px-1.5 py-0.5">
-                {label}
-              </span>
-            ))}
+            {shown.priority && shownFields?.priority === undefined ? (
+              <span>{shown.priority}</span>
+            ) : null}
+            {shown.owner && !shownFields?.assignees ? (
+              <span className="truncate">{shown.owner}</span>
+            ) : null}
+            {shownFields?.tags
+              ? null
+              : shown.labels?.map((label) => (
+                  <span key={label} className="rounded border border-border/50 px-1.5 py-0.5">
+                    {label}
+                  </span>
+                ))}
           </div>
         </div>
         {shown.url ? (
@@ -125,6 +166,17 @@ export function PluginTaskDetailPane({
           ))}
         </div>
       ) : null}
+      {shownFields && Object.values(shownFields).some((value) => value !== undefined) ? (
+        <PluginTaskProperties
+          target={target}
+          itemId={item.id}
+          fields={shownFields}
+          support={support}
+          errors={errors}
+          closed={shown.status?.tone === 'done' || shown.status?.tone === 'closed'}
+          editor={editor}
+        />
+      ) : null}
       <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek px-4 py-3">
         {loading ? (
           <LoaderCircle className="size-4 animate-spin text-muted-foreground" />
@@ -138,6 +190,13 @@ export function PluginTaskDetailPane({
           />
         ) : shown.summary ? (
           <p className="text-sm text-muted-foreground">{shown.summary}</p>
+        ) : null}
+        {support.comments ? (
+          <PluginTaskComments
+            target={target}
+            itemId={item.id}
+            canAdd={support.comments.add === true}
+          />
         ) : null}
       </div>
     </div>

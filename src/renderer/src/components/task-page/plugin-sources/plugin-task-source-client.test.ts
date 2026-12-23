@@ -101,7 +101,9 @@ describe('invokePluginTaskSource with the demo source', () => {
       return { items: [] }
     }
     await invokePluginTaskSource(target, 'list', { query: '', filters: {} }, invoke)
-    expect(seen).toEqual([{ query: '', filters: {}, features: ['status-color', 'board'] }])
+    expect(seen).toEqual([
+      { query: '', filters: {}, features: ['status-color', 'board', 'detail-edit'] }
+    ])
   })
 
   it('gets board columns from a source that has them, and one column on its own', async () => {
