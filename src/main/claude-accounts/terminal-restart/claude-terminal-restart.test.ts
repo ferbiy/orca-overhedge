@@ -209,8 +209,11 @@ describe('terminal restart through restart-in-place', () => {
       ['viewer_cannot_follow', 'refused'],
       ['no_resume_command', 'refused'],
       ['busy', 'refused'],
+      ['saved_layout_differs', 'refused'],
+      ['resume_conflict', 'refused'],
       ['stop_failed', 'stopped-midway'],
-      ['create_failed', 'stopped-midway']
+      ['create_failed', 'stopped-midway'],
+      ['wrong_successor', 'stopped-midway']
     ]
     for (const [reason, kind] of expected) {
       const { port, state } = fakePane({ result: { ok: false, reason } })

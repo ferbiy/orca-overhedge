@@ -5,15 +5,9 @@
 // (spawn-preflight). Only on a headless host, only once the turn has ended; every refusal before the
 // stop leaves the pane untouched and the caller prints the manual command instead.
 import type { AgentProviderSessionMetadata } from '../../../shared/agent-session/lifecycle/agent-session-resume'
+import type { AgentPaneRestartRefusal } from '../../runtime/session-lifecycle/projection/restart-agent-pane-types'
 
-export type ClaudePaneRestartRefusal =
-  | 'not_local'
-  | 'viewer_cannot_follow'
-  | 'no_resume_command'
-  | 'busy'
-  | 'saved_layout_differs'
-  | 'stop_failed'
-  | 'create_failed'
+export type ClaudePaneRestartRefusal = AgentPaneRestartRefusal
 
 /** What the restart reads and calls; the runtime adapter lives next to the RPC method. */
 export type ClaudeTerminalRestartPort = {
@@ -67,10 +61,8 @@ export const CANCELLED = 'the request was cancelled before the restart'
 export const NOT_HEADLESS =
   'automatic restart runs only on a headless Orca server; a desktop window restarts the panes it holds itself'
 
-const REFUSALS: Record<
-  Exclude<ClaudePaneRestartRefusal, 'stop_failed' | 'create_failed'>,
-  string
-> = {
+/** Upstream's other reasons come only from its manual account move, which this restart never asks for. */
+const REFUSALS: Partial<Record<ClaudePaneRestartRefusal, string>> = {
   not_local: 'the pane is not a live local terminal of this host',
   viewer_cannot_follow: 'a client viewing the pane could not follow a new terminal',
   no_resume_command: 'Orca could not build the resume command for this session',
@@ -207,7 +199,13 @@ export async function restartClaudeTerminalInPlace(
       'the terminal was stopped but no new one started; the pane resumes the conversation on its next view or Start'
     )
   }
-  return { kind: 'refused', reason: REFUSALS[result.reason] }
+  if (result.reason === 'wrong_successor') {
+    return midway(port, 'the terminal was stopped but the new one did not resume this conversation')
+  }
+  return {
+    kind: 'refused',
+    reason: REFUSALS[result.reason] ?? `Orca refused the restart (${result.reason})`
+  }
 }
 
 function midway(port: ClaudeTerminalRestartPort, reason: string): ClaudeTerminalRestartOutcome {

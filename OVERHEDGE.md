@@ -47,6 +47,8 @@ the chats and terminals that stopped on the old account's usage limit.
   (`claude-chat-pin-limit-attribution.test.ts`).
 - `manual-switch-limited-agents.ts` leaves out terminals pinned to another account: they restart on
   their pin, so the switch cannot free them.
+- `claude-terminal-restart.ts` uses upstream's refusal type, which gained reasons that only the
+  manual move returns; `account migrate --restart` keeps its texts and names any other reason.
 
 Port 316 -> 319 (2026-12-23, scheduled; upstream 317-319): the squashed
 `v1.4.316..overhedge/main` diff (`bc1b6b91c1`, build 91, with build-next's decisions collapse,
