@@ -255,7 +255,6 @@ export function NativeChatMessageList({
   })
   const { showJump, onScroll, scrollToBottom, readerAtEnd, scrollMessageToTop, readerLeavesEnd } =
     transcriptScroll
-  const toolRunScroll = useToolRunScroll(scrollRef, isVisible, transcriptWindow, transcriptScroll)
   const olderHistory = useNativeChatOlderHistoryAutoload({
     scrollRef,
     contentRef,
@@ -297,6 +296,10 @@ export function NativeChatMessageList({
     readerLeavesEnd,
     readerAtEnd,
     scrollToBottom
+  })
+  const toolRunScroll = useToolRunScroll(scrollRef, isVisible, transcriptWindow, {
+    ...transcriptScroll,
+    beginNavigation: navigation.beginNavigation
   })
   const onReaderScroll = useCallback(() => {
     navigation.beginNavigation()

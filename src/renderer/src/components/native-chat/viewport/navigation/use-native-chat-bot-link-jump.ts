@@ -49,10 +49,12 @@ export function useNativeChatBotLinkJump({
         scrollToBottom()
         return
       }
+      linkTarget.started?.(beginNavigation)
       startHistoryJump({ kind: 'item', id: itemId }, (result) => {
         if (useBotLinkItemTarget.getState().target !== linkTarget) {
           return
         }
+        linkTarget.settled?.(result)
         consumeBotLinkItem(linkTarget)
         if (result === 'missing' || result === 'failed' || result === 'budget-exhausted') {
           releaseHistory()

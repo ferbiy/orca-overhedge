@@ -37,8 +37,9 @@ function mockVirtualizer(rows: Record<string, string[]>, delayMs = 0): () => voi
     if (!target?.itemId) {
       return
     }
-    useBotLinkItemTarget.setState({ target: null })
     const cards = rows[target.itemId]
+    target.settled?.(cards ? 'landed' : 'missing')
+    useBotLinkItemTarget.setState({ target: null })
     if (!cards) {
       return
     }
@@ -91,7 +92,7 @@ describe('showDecisionInChat', () => {
     )
     unsubscribe()
     unsubscribeSeen()
-    expect(seen[0]).toEqual({ sessionId: 's1', itemId: 'old' })
+    expect(seen[0]).toMatchObject({ sessionId: 's1', itemId: 'old' })
     expect(result).toBe('shown')
     const shown = transcript.querySelector<HTMLElement>('[data-overhedge-decision="old#1"]')
     expect(shown?.scrollIntoView).toHaveBeenCalled()
@@ -112,6 +113,7 @@ describe('showDecisionInChat', () => {
     expect(useBotLinkItemTarget.getState().target).toBe(target)
     const old = card('old#0')
     transcript.append(old)
+    target?.settled?.('landed')
     useBotLinkItemTarget.setState({ target: null })
     expect(await Promise.all([first, second])).toEqual(['shown', 'shown'])
     expect(old.scrollIntoView).toHaveBeenCalledTimes(1)

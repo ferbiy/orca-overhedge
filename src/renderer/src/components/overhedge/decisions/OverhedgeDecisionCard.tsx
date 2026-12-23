@@ -56,6 +56,8 @@ function useTranscriptReveal(): React.RefObject<HTMLDivElement | null> {
     }
     const onReveal = (event: Event): void => {
       event.preventDefault()
+      // A jump still reading history would land later and pull the view away.
+      transcriptScroll?.beginNavigation?.()
       scrollTranscriptToCard(element, scrollMessageToTop)
     }
     element.addEventListener(DECISION_REVEAL_EVENT, onReveal)
