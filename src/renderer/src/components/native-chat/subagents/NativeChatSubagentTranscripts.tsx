@@ -10,6 +10,7 @@ import {
   projectionBesideStreamedText,
   rowsBesideStreamedText
 } from '../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
+import { useBotLinkItemTarget } from '@/lib/agent-session/open/bot-link-item-target'
 import { NativeChatMessageList } from '../NativeChatMessageList'
 import { NativeChatSideChatForkPointContext } from '../messages/actions/native-chat-fork-context'
 import { NativeChatSlackPeopleContext } from '../native-chat-markdown-mentions'
@@ -123,6 +124,16 @@ export function NativeChatSubagentTranscripts({
     [open, openId, paneKey, showWaiting, stop, titleId, waiting]
   )
   const isVisible = props.isVisible ?? true
+  const sessionId = props.session.sessionId ?? null
+  const linkTarget = useBotLinkItemTarget(({ target }) =>
+    isVisible && target?.sessionId === sessionId ? target : null
+  )
+  useEffect(() => {
+    // The covered conversation can't take the link until its sheet is gone.
+    if (linkTarget) {
+      open(null)
+    }
+  }, [linkTarget, open])
   // Paused under the sheet, the conversation keeps the rows and messages it last drew until they
   // change besides streamed text, so it projects nothing each live window and never rewinds text.
   const mainItems = useHeldWhileHidden(props.journalItems, shown !== null, rowsBesideStreamedText)
