@@ -35,7 +35,8 @@ generated:
   lookup moved into it, so both record the pin as the restarted pane's account.
 - `electron-sidecar-launch.ts`: upstream now keeps the sidecar's exit code and stderr itself
   (#76632), so `drainSidecarOutput` is gone. Upstream prints stderr raw into the journal, so ours
-  still masks URLs and token-like runs (`sanitizeSidecarStderr`).
+  still masks URLs and token-like runs (`sanitizeSidecarStderr`). Our own per-line cut is gone:
+  upstream caps the tail at 2,048 characters. A run of one repeated character is not masked.
 - `structured-agent-session-usage-limit-continue.ts`, `peer-mail-relay.ts`,
   `structured-agent-session-send-compatibility.ts`: imports, both sides kept.
 
