@@ -2650,7 +2650,7 @@ false; no `latest*.yml` is published). This is the fork's own check, for any for
   app version and in the asset names), because the mac zip once carried its own workflow's
   counter (builds 25 = release 53); without a match its own `+overhedge.<n>` counts.
 - The notice (bottom-right card, main window only): "Overhedge build N is available", the release
-  notes (the body up to `## Install`), Release page, Later (hides it until a newer build) and
+  notes (the body up to `## Install`, its links as plain text), Release page, Later (hides it until a newer build) and
   **Update and restart**. Nothing installs without that click (or auto-install, below).
 - Before the restart, if agents are working (upstream's `hasWorkingUpdateAgents`, the rows its
   team-restart hold uses) the card asks "N agents are still working. Restart now anyway?" with
