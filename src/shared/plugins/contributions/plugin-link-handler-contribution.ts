@@ -10,8 +10,10 @@ import {
   pluginLinkHandlerCommandId
 } from './plugin-link-handler-match'
 
-/** First release that reads `contributes.linkHandlers`. */
-export const PLUGIN_LINK_HANDLERS_SINCE = '1.4.319'
+/** One past every Orca shipped without `contributes.linkHandlers` (stock 1.4.321, fork 1.4.319), so
+ *  those say "requires Orca >=1.4.322"; `pluginHostVersion` lets this build meet it. Provisional:
+ *  re-check when upstream ships the point. */
+export const PLUGIN_LINK_HANDLERS_SINCE = '1.4.322'
 const SINCE = PLUGIN_LINK_HANDLERS_SINCE
 
 const linkPatternSchema = lazyZodSchema(() =>
@@ -58,7 +60,7 @@ export const pluginLinkHandlerContributionSchema = lazyZodSchema(() =>
         .optional()
         .meta(
           pluginFieldDoc(
-            'Id of a panel in `contributes.panels` that Orca reveals once the worker answers `{ opened: true }`.',
+            'Id of a panel in `contributes.panels` that Orca reveals once the worker answers `{ opened: true }`, then sends the link as `link.opened`.',
             SINCE,
             ['tasks']
           )

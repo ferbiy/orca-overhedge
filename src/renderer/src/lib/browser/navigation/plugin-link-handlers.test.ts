@@ -18,6 +18,10 @@ const { handleNativeChatWebLink } =
   await import('@/components/native-chat/links/actions/native-chat-web-link-actions')
 const { usePluginPanelsStore } = await import('@/store/plugins/catalog/plugin-contribution-catalog')
 
+const { useAppStore } = await import('@/store/index')
+const { receivePluginPanelLinks } =
+  await import('@/components/plugins/frames/plugin-panel-link-delivery')
+
 const URL_IN_CHAT = 'https://tasks.example.com/t/42'
 
 function plugin(
@@ -103,6 +107,33 @@ describe('a link one plugin opens by default', () => {
     await vi.waitFor(() => expect(invokeCommand).toHaveBeenCalledTimes(1))
     expect(browserOpened()).toEqual([])
     expect(toastError).not.toHaveBeenCalled()
+  })
+
+  it('hands the link to the panel it reveals', async () => {
+    const panelTabKey = 'plugin:acme.Tasks/tasks'
+    useAppStore.setState({ activeView: 'terminal', activeWorktreeId: 'wt-1' })
+    usePluginPanelsStore.setState({
+      plugins: [
+        plugin('Tasks', true, {
+          linkHandlers: [
+            {
+              id: 'task',
+              title: 'Tasks',
+              match: ['https://tasks.example.com/t/*'],
+              panelTabKey,
+              opensByDefault: true
+            }
+          ]
+        })
+      ]
+    })
+    click({ metaKey: true })
+    await vi.waitFor(() => expect(useAppStore.getState().rightSidebarOpen).toBe(true))
+    const received = vi.fn()
+    receivePluginPanelLinks(panelTabKey, received)()
+    expect(received.mock.calls).toEqual([
+      [{ url: URL_IN_CHAT, workspaceId: null, handlerId: 'task' }]
+    ])
   })
 
   it('keeps Shift+Cmd/Ctrl+click on Orca Browser', () => {

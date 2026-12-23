@@ -50,7 +50,7 @@
 - `settings` (SettingContribution[], since 1.4.246): Settings Orca shows under the plugin in Settings; code reads them with `settings.get` (`settings:own`). At most 64.
 - `statusBarItems` (StatusBarItemContribution[], since 1.4.248): Items in the status bar; pressing one runs its `command`, and a worker changes them with `statusBar.update`. With `main`, the worker runs for as long as the plugin is enabled. At most 8.
 - `mcpServers` (McpServerContribution[], since 1.4.276): MCP servers Orca offers to the agents it launches on this host, listed under From plugins in Settings → MCP servers. At most 16.
-- `linkHandlers` (LinkHandlerContribution[], since 1.4.319): Links the plugin opens, as a row in the link menu and, when its setting says so, on Cmd/Ctrl+click. At most 8.
+- `linkHandlers` (LinkHandlerContribution[], since 1.4.322): Links the plugin opens, as a row in the link menu and, when its setting says so, on Cmd/Ctrl+click. At most 8.
 
 Reserved (must stay empty arrays): `agentHarnesses`, `skills`, `taskSources`, `connections`, `sidebarCards`.
 
@@ -212,11 +212,11 @@ An MCP server Orca offers to the agents it launches, beside the user’s own.
 
 Links the plugin opens from chats, terminals and the dashboard preview. Requires the `trusted-worker` profile and `main`.
 
-- `id` (string, required, since 1.4.319): Handler id, unique among this plugin's link handlers. The worker registers the command `linkHandler.<id>`.
-- `title` (string, required, since 1.4.319): Row shown in the link menu, next to Orca Browser and System Browser.
-- `match` (string[], required, since 1.4.319): URLs it opens: `https://`, one exact lowercase host and a path, where `*` stands for one whole path segment. Longer paths match too; the query and fragment are ignored. At most 16.
-- `panel` (string, since 1.4.319): Id of a panel in `contributes.panels` that Orca reveals once the worker answers `{ opened: true }`.
-- `defaultSetting` (string, since 1.4.319): Key of a boolean in `contributes.settings`. While it is on, Cmd/Ctrl+click opens the link in this plugin instead of the browser; give it `"default": true` to start on. Without it, the plugin is only a row in the menu.
+- `id` (string, required, since 1.4.322): Handler id, unique among this plugin's link handlers. The worker registers the command `linkHandler.<id>`.
+- `title` (string, required, since 1.4.322): Row shown in the link menu, next to Orca Browser and System Browser.
+- `match` (string[], required, since 1.4.322): URLs it opens: `https://`, one exact lowercase host and a path, where `*` stands for one whole path segment. Longer paths match too; the query and fragment are ignored. At most 16.
+- `panel` (string, since 1.4.322): Id of a panel in `contributes.panels` that Orca reveals once the worker answers `{ opened: true }`, then sends the link as `link.opened`.
+- `defaultSetting` (string, since 1.4.322): Key of a boolean in `contributes.settings`. While it is on, Cmd/Ctrl+click opens the link in this plugin instead of the browser; give it `"default": true` to start on. Without it, the plugin is only a row in the menu.
 
 ## Capability
 

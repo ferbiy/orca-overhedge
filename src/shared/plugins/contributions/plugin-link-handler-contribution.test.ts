@@ -18,7 +18,7 @@ function manifestWith(linkHandlers: unknown[], overrides: Record<string, unknown
     publisher: 'acme',
     name: 'Acme Tasks',
     version: '1.0.0',
-    engines: { orca: '>=1.4.319' },
+    engines: { orca: '>=1.4.322' },
     pluginApi: 1,
     main: 'worker.mjs',
     capabilities: [{ kind: 'settings:own' }],
@@ -80,8 +80,8 @@ describe('contributes.linkHandlers', () => {
   it('needs a worker, the trusted-worker profile and a release that reads it', () => {
     expect(refusal(manifestWith([HANDLER], { main: undefined }))).toMatch(/linkHandlers/)
     expect(refusal(manifestWith([HANDLER], { execution: 'sandboxed-ui' }))).not.toBe('accepted')
-    expect(refusal(manifestWith([HANDLER], { engines: { orca: '>=1.4.318' } }))).toMatch(
-      /linkHandlers.*1\.4\.319/
+    expect(refusal(manifestWith([HANDLER], { engines: { orca: '>=1.4.321' } }))).toMatch(
+      /linkHandlers.*1\.4\.322/
     )
   })
 

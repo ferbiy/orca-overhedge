@@ -1,5 +1,6 @@
 import { toast } from 'sonner'
 import { canShowRightSidebarForView } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
+import { deliverLinkToPluginPanel } from '@/components/plugins/frames/plugin-panel-link-delivery'
 import { translate } from '@/i18n/i18n'
 import { beginLinkOpenRequest } from '@/lib/links/link-open-request'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
@@ -18,7 +19,8 @@ import {
   PLUGIN_LINK_HANDLER_TIMEOUT_MS,
   pluginLinkHandlerCommandId,
   pluginLinkPatternsMatch,
-  type PluginLinkHandlerArgs
+  type PluginLinkHandlerArgs,
+  type PluginOpenedLink
 } from '../../../../../shared/plugins/contributions/plugin-link-handler-match'
 import type { PluginHostLinkHandler } from '../../../../../shared/plugins/plugin-list-entry'
 import { pluginWorkspaceId } from '../../../../../shared/plugins/workers/plugin-workspace-id'
@@ -142,7 +144,7 @@ async function openLinkInPlugin(
   if (isPluginLinkOpenedReply(reply)) {
     // Why: a link clicked since then decides what shows.
     if (handler.panelTabKey && isCurrentRequest()) {
-      revealPanel(handler.panelTabKey, click)
+      revealPanel(handler.panelTabKey, click, { ...args, handlerId: handler.id })
     }
     return
   }
@@ -176,7 +178,11 @@ function showsRightSidebar(): boolean {
   return canShowRightSidebarForView(activeView) && Boolean(activeWorktreeId)
 }
 
-function revealPanel(tabKey: `plugin:${string}`, click: PluginLinkClick): void {
+function revealPanel(
+  tabKey: `plugin:${string}`,
+  click: PluginLinkClick,
+  link: PluginOpenedLink
+): void {
   // Why only then: the panel is not tied to a workspace, so a shown one stays put.
   if (!showsRightSidebar()) {
     activateAndRevealWorkspace(click.worktreeId)
@@ -187,5 +193,6 @@ function revealPanel(tabKey: `plugin:${string}`, click: PluginLinkClick): void {
   const state = useAppStore.getState()
   state.setRightSidebarTab(tabKey)
   state.setRightSidebarOpen(true)
+  deliverLinkToPluginPanel(tabKey, link)
   click.onPanelRevealed?.()
 }

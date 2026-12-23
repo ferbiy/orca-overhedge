@@ -78,25 +78,26 @@ keep their value and `visible: false` hides it. Bind a key to the same command w
 ## Opening links clicked in Orca
 
 Declare `contributes.linkHandlers` (`{ "id": "task", "title", "match": ["https://tasks.example.com/t/*"],
-"panel"?, "defaultSetting"? }`, `trusted-worker` with `main`, `engines.orca` `>=1.4.319`). `*` is one
+"panel"?, "defaultSetting"? }`, `trusted-worker` with `main`, `engines.orca` `>=1.4.322`). `*` is one
 whole path segment, longer paths match, and hosts are exact. `defaultSetting` names a boolean in
 `contributes.settings`: while it is on, Cmd/Ctrl+click opens the plugin instead of the browser.
 
 ```ts
 export default function activate(orca: OrcaWorkerApi) {
-  // Not listed in contributes.commands.
-  orca.commands.register('linkHandler.task', async (args) => {
+  // Not listed in contributes.commands. Only says whether the link is this plugin's.
+  orca.commands.register('linkHandler.task', (args) => {
     const { url } = args as { url: string; workspaceId: string | null }
-    await orca.host.call('storage.set', { key: 'openLink', value: url })
-    orca.panels.post('open-link', { url })
-    return { opened: true }
+    return { opened: isTaskUrl(url) }
   })
 }
 ```
 
-`storage.set` needs the `storage:own` capability. Answer within 3 seconds, worker start included; anything but `{ opened: true }` sends the click to
-the browser. Orca then reveals `panel`, which may only now mount: read the stored value on mount and
-listen for the post. Test it with `worker.command('linkHandler.task', { url, workspaceId: null })`.
+Answer within 3 seconds, worker start included; anything but `{ opened: true }` sends the click to
+the browser. Orca then reveals `panel` and, once it has loaded, sends the clicked window's panel
+`link.opened` (no capability): `on('link.opened', ({ url, workspaceId, handlerId }) => …)` in the
+panel's `setup()`, or `orca.on` in an HTML panel. No storage or `panels.post` is needed. Test both
+sides with `worker.command('linkHandler.task', { url, workspaceId: null })` and
+`panel.emit('link.opened', { url, workspaceId: null, handlerId: 'task' })`.
 
 ## Changing or refusing what Orca does (hooks)
 

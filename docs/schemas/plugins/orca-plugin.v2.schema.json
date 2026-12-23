@@ -358,7 +358,7 @@
         "linkHandlers": {
           "default": [],
           "description": "Links the plugin opens, as a row in the link menu and, when its setting says so, on Cmd/Ctrl+click. At most 8.",
-          "x-orca-since": "1.4.319",
+          "x-orca-since": "1.4.322",
           "maxItems": 8,
           "type": "array",
           "items": {
@@ -1710,7 +1710,7 @@
           "maxLength": 64,
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
           "description": "Handler id, unique among this plugin's link handlers. The worker registers the command `linkHandler.<id>`.",
-          "x-orca-since": "1.4.319",
+          "x-orca-since": "1.4.322",
           "examples": [
             "task"
           ]
@@ -1720,7 +1720,7 @@
           "minLength": 1,
           "maxLength": 80,
           "description": "Row shown in the link menu, next to Orca Browser and System Browser.",
-          "x-orca-since": "1.4.319",
+          "x-orca-since": "1.4.322",
           "examples": [
             "Acme Tasks"
           ]
@@ -1734,14 +1734,14 @@
             "maxLength": 512
           },
           "description": "URLs it opens: `https://`, one exact lowercase host and a path, where `*` stands for one whole path segment. Longer paths match too; the query and fragment are ignored. At most 16.",
-          "x-orca-since": "1.4.319",
+          "x-orca-since": "1.4.322",
           "examples": [
             "https://tasks.example.com/*/t/*"
           ]
         },
         "panel": {
-          "description": "Id of a panel in `contributes.panels` that Orca reveals once the worker answers `{ opened: true }`.",
-          "x-orca-since": "1.4.319",
+          "description": "Id of a panel in `contributes.panels` that Orca reveals once the worker answers `{ opened: true }`, then sends the link as `link.opened`.",
+          "x-orca-since": "1.4.322",
           "examples": [
             "tasks"
           ],
@@ -1751,7 +1751,7 @@
         },
         "defaultSetting": {
           "description": "Key of a boolean in `contributes.settings`. While it is on, Cmd/Ctrl+click opens the link in this plugin instead of the browser; give it `\"default\": true` to start on. Without it, the plugin is only a row in the menu.",
-          "x-orca-since": "1.4.319",
+          "x-orca-since": "1.4.322",
           "examples": [
             "openLinksByDefault"
           ],

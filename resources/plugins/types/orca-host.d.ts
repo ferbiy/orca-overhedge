@@ -6,6 +6,7 @@ declare module 'orca/host' {
   // workers, frames and components panels all read the same contract.
   export type {
     DataChange,
+    OpenedLink,
     PluginBridgeApi,
     PluginPanelEvents,
     PluginRequestArgs,

@@ -47,7 +47,7 @@ Add `"$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schem
 | `contributes.settings` | [SettingContribution](#settingcontribution)[] | no | 1.4.246 | Settings Orca shows under the plugin in Settings; code reads them with `settings.get` (`settings:own`). At most 64. |
 | `contributes.statusBarItems` | [StatusBarItemContribution](#statusbaritemcontribution)[] | no | 1.4.248 | Items in the status bar; pressing one runs its `command`, and a worker changes them with `statusBar.update`. With `main`, the worker runs for as long as the plugin is enabled. At most 8. |
 | `contributes.mcpServers` | [McpServerContribution](#mcpservercontribution)[] | no | 1.4.276 | MCP servers Orca offers to the agents it launches on this host, listed under From plugins in Settings → MCP servers. At most 16. |
-| `contributes.linkHandlers` | [LinkHandlerContribution](#linkhandlercontribution)[] | no | 1.4.319 | Links the plugin opens, as a row in the link menu and, when its setting says so, on Cmd/Ctrl+click. At most 8. |
+| `contributes.linkHandlers` | [LinkHandlerContribution](#linkhandlercontribution)[] | no | 1.4.322 | Links the plugin opens, as a row in the link menu and, when its setting says so, on Cmd/Ctrl+click. At most 8. |
 | `contributes.agentHarnesses` | any[] | no | 1.4.245 | Reserved for coding-agent harness definitions; must be empty until their format is defined. |
 | `contributes.skills` | any[] | no | 1.4.245 | Reserved for agent skills; must be empty until their format is defined. |
 | `contributes.taskSources` | any[] | no | 1.4.245 | Reserved for task sources; must be empty until their format is defined. |
@@ -252,11 +252,11 @@ Links the plugin opens from chats, terminals and the dashboard preview. Requires
 
 | Field | Type | Required | Since | Description |
 | --- | --- | --- | --- | --- |
-| `id` | string | yes | 1.4.319 | Handler id, unique among this plugin's link handlers. The worker registers the command `linkHandler.<id>`. Example: `"task"` |
-| `title` | string | yes | 1.4.319 | Row shown in the link menu, next to Orca Browser and System Browser. Example: `"Acme Tasks"` |
-| `match` | string[] | yes | 1.4.319 | URLs it opens: `https://`, one exact lowercase host and a path, where `*` stands for one whole path segment. Longer paths match too; the query and fragment are ignored. At most 16. Example: `"https://tasks.example.com/*/t/*"` |
-| `panel` | string | no | 1.4.319 | Id of a panel in `contributes.panels` that Orca reveals once the worker answers `{ opened: true }`. Example: `"tasks"` |
-| `defaultSetting` | string | no | 1.4.319 | Key of a boolean in `contributes.settings`. While it is on, Cmd/Ctrl+click opens the link in this plugin instead of the browser; give it `"default": true` to start on. Without it, the plugin is only a row in the menu. Example: `"openLinksByDefault"` |
+| `id` | string | yes | 1.4.322 | Handler id, unique among this plugin's link handlers. The worker registers the command `linkHandler.<id>`. Example: `"task"` |
+| `title` | string | yes | 1.4.322 | Row shown in the link menu, next to Orca Browser and System Browser. Example: `"Acme Tasks"` |
+| `match` | string[] | yes | 1.4.322 | URLs it opens: `https://`, one exact lowercase host and a path, where `*` stands for one whole path segment. Longer paths match too; the query and fragment are ignored. At most 16. Example: `"https://tasks.example.com/*/t/*"` |
+| `panel` | string | no | 1.4.322 | Id of a panel in `contributes.panels` that Orca reveals once the worker answers `{ opened: true }`, then sends the link as `link.opened`. Example: `"tasks"` |
+| `defaultSetting` | string | no | 1.4.322 | Key of a boolean in `contributes.settings`. While it is on, Cmd/Ctrl+click opens the link in this plugin instead of the browser; give it `"default": true` to start on. Without it, the plugin is only a row in the menu. Example: `"openLinksByDefault"` |
 
 ## Capability
 

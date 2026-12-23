@@ -2468,8 +2468,14 @@ opens the links it declares. Author contract: "Links the plugin opens" in
   Shift+Cmd/Ctrl+click still opens Orca Browser.
 - Main resolves the setting into the plugin list entry (`opensByDefault`) and sends `plugins:changed`
   when it changes, so the menu builds without asking main.
-- The patterns are in the approval fingerprint. A manifest with `linkHandlers` does not load on
-  stock Orca or on fork builds before this one.
+- The patterns are in the approval fingerprint.
+- After the worker accepts, the clicked window hands the link to its own panel as `link.opened`
+  (`plugin-panel-link-delivery.ts` waits for the frame, the frame shell waits for the listener).
+- `PLUGIN_LINK_HANDLERS_SINCE` is `1.4.322`, one past the newest stock Orca without it when this was
+  written. Fork builds before this one and stock up to 1.4.321 say "requires Orca >=1.4.322"; this
+  build meets it through `pluginHostVersion`. That also makes a build on an older base accept
+  plugins that ask for stock 1.4.320-1.4.322 fields; it then names the `contributes` key it lacks.
+  Stock 1.4.322 and later without the point fall back to `contributes: unknown key "linkHandlers"`.
 - Files: `plugin-link-handler-{match,contribution}.ts`, `plugin-link-handler-invocation.ts`,
   `plugin-link-handler-listing.ts` (main), `plugin-link-handlers.ts` (renderer),
   `LinkActionPopover.fixture.tsx`.

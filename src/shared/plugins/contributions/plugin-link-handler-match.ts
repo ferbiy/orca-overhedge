@@ -18,6 +18,9 @@ export type PluginLinkHandlerArgs = {
   workspaceId: string | null
 }
 
+/** What the panel's `link.opened` event carries. */
+export type PluginOpenedLink = PluginLinkHandlerArgs & { handlerId: string }
+
 export function pluginLinkHandlerCommandId(handlerId: string): string {
   return `linkHandler.${handlerId}`
 }
