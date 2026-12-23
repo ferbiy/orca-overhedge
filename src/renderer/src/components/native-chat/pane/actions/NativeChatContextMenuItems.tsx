@@ -23,6 +23,7 @@ import { formatKeybindingList } from '../../../../../../shared/keybindings/forma
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { copyClipboardText } from '@/lib/clipboard/copy-clipboard-text'
 import { toCodeClipboardText } from '@/lib/clipboard/clipboard-line-endings'
+import { MessageBookmarkMenuItem } from '../../../message-bookmarks/MessageBookmarkAction'
 import type { NativeChatContextMenuTarget } from './native-chat-context-menu-target'
 import type { NativeChatRewindSurface } from '../../messages/actions/use-native-chat-rewind-host'
 
@@ -102,6 +103,7 @@ export function NativeChatContextMenuTargetItems({
           {t('components.native-chat.reply.action', 'Reply')}
         </DropdownMenuItem>
       ) : null}
+      {replyTo ? <MessageBookmarkMenuItem itemId={replyTo.source.messageId} /> : null}
       {rewindItemId && rewind ? (
         <NativeChatRewindMenuItem itemId={rewindItemId} rewind={rewind} />
       ) : null}

@@ -61,6 +61,7 @@ import { LazyBackgroundService } from './app-shell/LazyBackgroundService'
 import { OverhedgeMoveChatsDialogHost } from './components/overhedge/move-chats/OverhedgeMoveChatsDialog'
 import { OverhedgeClaudePanelsHost } from './components/overhedge/claude-panels/OverhedgeClaudePanelsHost'
 import { OverhedgeTeamPanelHost } from './components/overhedge/team/OverhedgeTeamPanel'
+import { MessageBookmarksSheetHost } from './components/message-bookmarks/MessageBookmarksSheet'
 
 const AppShellDeferredServices = lazy(() => import('./app-shell/AppShellDeferredServices'))
 // Headless toast driver: its skill-freshness reads need not ship in the boot graph.
@@ -233,6 +234,7 @@ function App(): React.JSX.Element {
           <OverhedgeMoveChatsDialogHost />
           <OverhedgeClaudePanelsHost />
           <OverhedgeTeamPanelHost />
+          <MessageBookmarksSheetHost />
           <PinnedTabCloseDialog />
           <RunningTerminalCloseDialog />
           {/* Mount last: key owners run in registration order, and the global handler must follow them. */}

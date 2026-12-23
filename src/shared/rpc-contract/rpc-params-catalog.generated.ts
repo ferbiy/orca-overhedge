@@ -809,6 +809,14 @@ import {
   McpServerUpdate,
   McpServersList
 } from './mcp-servers-params'
+import {
+  MessageBookmarkAddParams,
+  MessageBookmarkListParams,
+  MessageBookmarkRemoveParams,
+  MessageBookmarkRenameParams,
+  MessageBookmarkSubscribeParams,
+  MessageBookmarkUnsubscribeParams
+} from './message-bookmark-params'
 import { NativeChatSession, NativeChatUnsubscribe } from './native-chat/native-chat-params'
 import {
   NotificationGetMissedSinceParams,
@@ -2325,6 +2333,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'mcpServers.signIn.wait': McpServerSignInWait,
   'mcpServers.signOut': McpServerTarget,
   'mcpServers.update': McpServerUpdate,
+  'messageBookmarks.add': MessageBookmarkAddParams,
+  'messageBookmarks.list': MessageBookmarkListParams,
+  'messageBookmarks.remove': MessageBookmarkRemoveParams,
+  'messageBookmarks.rename': MessageBookmarkRenameParams,
+  'messageBookmarks.subscribe': MessageBookmarkSubscribeParams,
+  'messageBookmarks.unsubscribe': MessageBookmarkUnsubscribeParams,
   'mobileRelay.hosts.list': null,
   'mobileRelay.hosts.unwatchRows': null,
   'mobileRelay.hosts.worktrees': MobileRelayHostWorktreesParamsSchema,

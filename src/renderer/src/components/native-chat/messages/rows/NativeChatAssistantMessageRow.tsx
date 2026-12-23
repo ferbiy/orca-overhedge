@@ -19,6 +19,10 @@ import {
 import { NATIVE_CHAT_ROW_LANDING_RING } from './native-chat-row-landing-ring'
 import { NativeChatAgentControls } from '../actions/NativeChatAgentControls'
 import { NativeChatImageAttachments } from '../../media/images/NativeChatImageAttachments'
+import {
+  MessageBookmarkAction,
+  MessageBookmarkMarker
+} from '../../../message-bookmarks/MessageBookmarkAction'
 import { NativeChatForkAction } from '../actions/NativeChatForkAction'
 import type { useNativeChatWorkRun } from '../../tools/runs/use-native-chat-work-run'
 import { useTranslate } from '@/i18n/use-translate'
@@ -139,7 +143,14 @@ export function NativeChatAssistantMessageRow({
           messageId={message.role === 'assistant' ? message.id : undefined}
           timestamp={message.timestamp}
           onScrollToTop={scrollToTop}
-          action={fork ? <NativeChatForkAction itemId={message.id} fork={fork} /> : null}
+          action={
+            <>
+              {message.role === 'assistant' && words.length > 0 ? (
+                <MessageBookmarkAction itemId={message.id} className="text-chat-hint" />
+              ) : null}
+              {fork ? <NativeChatForkAction itemId={message.id} fork={fork} /> : null}
+            </>
+          }
           className={cn(
             'mt-2 w-fit select-none',
             !latestResponse &&
@@ -147,6 +158,9 @@ export function NativeChatAssistantMessageRow({
               'transition-opacity can-hover:pointer-events-none can-hover:opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 [.group:has(:focus-visible)_&]:pointer-events-auto [.group:has(:focus-visible)_&]:opacity-100'
           )}
         />
+      ) : null}
+      {showControls && !latestResponse ? (
+        <MessageBookmarkMarker itemId={message.id} className="bottom-0 left-0 h-5" />
       ) : null}
     </div>
   )
