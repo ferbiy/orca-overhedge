@@ -2,9 +2,10 @@
 // panel. Walks up from the starting element so a second pane of the same chat is never picked.
 const FLASH_MS = 1200
 
-/** Fired on a card just before it is scrolled to. The card answers by ending the transcript's
- *  follow-the-end mode: a programmatic scroll never does, so while a turn runs the next growth
- *  would pin the view back to the bottom and the arrow would seem to do nothing. */
+/** Fired on a card to show it. A card in a transcript answers (`preventDefault`) by scrolling with
+ *  the transcript's own jump, which ends follow-the-end and holds its target while rows measure and
+ *  arrive. The browser's smooth scroll must not be used there: the transcript's next scroll write
+ *  cancels it partway. */
 export const DECISION_REVEAL_EVENT = 'overhedge-decision-reveal'
 
 export function attributeValue(value: string): string {
@@ -27,10 +28,23 @@ export function decisionCardSelector(decisionId: string): string {
   return `[data-overhedge-decision="${attributeValue(decisionId)}"]`
 }
 
+/** Centers a card in the transcript with its own jump; a card taller than the view shows its top. */
+export function scrollTranscriptToCard(
+  card: HTMLElement,
+  scrollMessageToTop: (element: HTMLElement, edge?: 'start', inset?: number) => void
+): void {
+  const row = card.closest<HTMLElement>('[data-native-chat-window] > [data-index]') ?? card
+  const box = card.getBoundingClientRect()
+  const view = card.closest('[data-native-chat-scroll]')?.clientHeight ?? box.height
+  const above = Math.max(0, (view - box.height) / 2)
+  scrollMessageToTop(row, 'start', box.top - row.getBoundingClientRect().top - above)
+}
+
 /** Scrolls a mounted card into view and pulses its border once. */
 export function revealDecisionCard(card: HTMLElement): void {
-  card.dispatchEvent(new Event(DECISION_REVEAL_EVENT))
-  card.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  if (card.dispatchEvent(new Event(DECISION_REVEAL_EVENT, { cancelable: true }))) {
+    card.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }
   card.focus({ preventScroll: true })
   card.removeAttribute('data-flash')
   // Restarts the pulse when the same card is shown twice in a row.

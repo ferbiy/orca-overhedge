@@ -5,10 +5,13 @@
 // panel shows. A decision that is no longer open
 // (the person replied since) keeps its card, read-only and without a number; while that reply waits
 // in a queued card, the card shows the answer and says it is queued.
-import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+// The card folds to one line: by default once it is answered or no longer open, never while it
+// waits for an answer. A fold or unfold by hand wins and is remembered (decision-collapse-store).
+import { useContext, useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Check, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   setDecisionAnswer,
@@ -16,7 +19,12 @@ import {
   useQueuedDecisionAnswers
 } from './decision-answers-store'
 import { NativeChatTranscriptScrollContext } from '../../native-chat/viewport/scroll/native-chat-transcript-scroll-context'
-import { DECISION_REVEAL_EVENT } from './decision-pane-dom'
+import { WORKER_DOCK_SURFACE_CLASS } from '../../native-chat/tools/tasks/dock/WorkerDockPill'
+import { DECISION_REVEAL_EVENT, scrollTranscriptToCard } from './decision-pane-dom'
+import { setDecisionCardFold, useDecisionCardFold } from './decision-collapse-store'
+import { useOpenDecisionsKnown } from './decision-session-store'
+import { useDecisionTyping } from './use-decision-typing'
+import { DecisionFoldedLine, DecisionFoldToggle } from './OverhedgeDecisionCardFold'
 
 export type OverhedgeDecisionCardProps = {
   /** Stable: `<messageId>#<index>`. */
@@ -36,18 +44,20 @@ export type OverhedgeDecisionCardProps = {
 // Chips keep upstream's pill shape; only layout is ours. A long answer wraps, never shortens.
 const CHIP = 'h-auto min-h-7 min-w-0 max-w-full whitespace-normal text-left'
 
-/** "Show where this was asked" scrolls to this card: the transcript stops following its end first,
- *  or a running turn's next growth pins the view back to the bottom. */
-function useLeaveEndOnReveal(): React.RefObject<HTMLDivElement | null> {
+/** "Show where this was asked" scrolls to this card with the transcript's own jump. */
+function useTranscriptReveal(): React.RefObject<HTMLDivElement | null> {
   const ref = useRef<HTMLDivElement | null>(null)
   const transcriptScroll = useContext(NativeChatTranscriptScrollContext)
   useEffect(() => {
     const element = ref.current
-    const leaveEnd = transcriptScroll?.readerLeavesEnd
-    if (!element || !leaveEnd) {
+    const scrollMessageToTop = transcriptScroll?.scrollMessageToTop
+    if (!element || !scrollMessageToTop) {
       return undefined
     }
-    const onReveal = (): void => leaveEnd()
+    const onReveal = (event: Event): void => {
+      event.preventDefault()
+      scrollTranscriptToCard(element, scrollMessageToTop)
+    }
     element.addEventListener(DECISION_REVEAL_EVENT, onReveal)
     return () => element.removeEventListener(DECISION_REVEAL_EVENT, onReveal)
   }, [transcriptScroll])
@@ -65,7 +75,7 @@ export function OverhedgeDecisionCard({
 }: OverhedgeDecisionCardProps): React.JSX.Element {
   const t = useTranslate()
   const questionId = useId()
-  const rootRef = useLeaveEndOnReveal()
+  const rootRef = useTranscriptReveal()
   const answers = useDecisionAnswers(draftScopeKey)
   const queuedAnswers = useQueuedDecisionAnswers(draftScopeKey)
   const open = number !== null
@@ -74,13 +84,27 @@ export function OverhedgeDecisionCard({
   const otherChosen = chosen !== '' && !options.includes(chosen)
   // "Other…" was clicked: the field stays while it is being typed in, and whenever the answer is
   // a typed one, so the card always shows it.
-  const [typing, setTyping] = useState(false)
+  const { typing, setTyping, onFieldBlur } = useDecisionTyping()
   const field = useRef<HTMLInputElement | null>(null)
   useEffect(() => {
     if (typing) {
       field.current?.focus()
     }
   }, [typing])
+  const known = useOpenDecisionsKnown(draftScopeKey)
+  const byDefault = chosen !== '' || (known && !open) ? 'folded' : 'open'
+  const fold = useDecisionCardFold(draftScopeKey, decisionId)
+  const folded = !typing && (fold ?? byDefault) === 'folded'
+  const transcriptScroll = useContext(NativeChatTranscriptScrollContext)
+  const bodyId = useId()
+  const body = useRef<HTMLDivElement | null>(null)
+  const toggle = useRef<HTMLButtonElement | null>(null)
+  useLayoutEffect(() => {
+    // The picked answer folded away under the focus: keep the keyboard's place on this card.
+    if (folded && body.current?.contains(document.activeElement)) {
+      toggle.current?.focus({ preventScroll: true })
+    }
+  }, [folded])
   const typed = open ? (answers.get(decisionId) ?? '') : ''
   const showField = open && (typing || (typed !== '' && !options.includes(typed.trim())))
   return (
@@ -92,21 +116,37 @@ export function OverhedgeDecisionCard({
       data-overhedge-decision={decisionId}
       data-overhedge-decision-open={open ? '' : undefined}
       data-overhedge-decision-queued={queued !== undefined ? '' : undefined}
-      className="@container my-3 overflow-hidden rounded-lg border border-status-warning-border outline-none first:mt-0 last:mb-0 transition-[box-shadow,border-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring/50 data-[flash]:border-status-warning data-[flash]:ring-4 data-[flash]:ring-status-warning/35"
+      data-overhedge-decision-folded={folded ? '' : undefined}
+      className={cn(
+        '@container overflow-hidden outline-none first:mt-0 last:mb-0 transition-[box-shadow,border-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring/50 data-[flash]:border-status-warning data-[flash]:ring-4 data-[flash]:ring-status-warning/35',
+        folded
+          ? cn(WORKER_DOCK_SURFACE_CLASS, 'my-1.5 rounded-xl shadow-sm')
+          : 'my-3 rounded-lg border border-status-warning-border'
+      )}
     >
-      <div className="flex items-start gap-2 bg-status-warning-background px-3 py-2">
+      <div
+        className={cn(
+          'flex gap-2 pl-3',
+          folded
+            ? 'relative h-6 items-center rounded-[inherit] pr-7.5 hover:bg-accent'
+            : 'items-start bg-status-warning-background py-2 pr-3'
+        )}
+      >
         <span
           aria-hidden
-          className={
+          className={cn(
+            'grid size-[18px] shrink-0 place-items-center rounded-full text-[11px] leading-none',
+            !folded && 'mt-[3px]',
             open
-              ? 'mt-[3px] grid size-[18px] shrink-0 place-items-center rounded-full bg-status-warning text-[11px] font-semibold leading-none text-background'
-              : 'mt-[3px] grid size-[18px] shrink-0 place-items-center rounded-full border border-status-warning-border text-[11px] leading-none text-muted-foreground'
-          }
+              ? 'bg-status-warning font-semibold text-background'
+              : 'border border-status-warning-border text-muted-foreground'
+          )}
         >
           {open ? number : null}
         </span>
         <div
           id={questionId}
+          hidden={folded}
           className="min-w-0 flex-1 font-medium text-foreground [&_p]:my-0 [&_p+p]:mt-1.5"
         >
           <span className="sr-only">
@@ -138,8 +178,34 @@ export function OverhedgeDecisionCard({
             </p>
           ) : null}
         </div>
+        {folded ? (
+          <DecisionFoldedLine
+            questionText={questionText}
+            answer={chosen}
+            queued={queued !== undefined}
+            askedAgain={askedAgain}
+          />
+        ) : null}
+        <DecisionFoldToggle
+          ref={toggle}
+          folded={folded}
+          controls={bodyId}
+          questionText={questionText}
+          answer={chosen}
+          onToggle={() => {
+            // Opening by hand stops following the end, so the card stays put and opens downward.
+            if (folded) {
+              transcriptScroll?.readerLeavesEnd()
+            }
+            setTyping(false)
+            setDecisionCardFold(draftScopeKey, decisionId, folded ? 'open' : 'folded', byDefault)
+          }}
+        />
       </div>
       <div
+        ref={body}
+        id={bodyId}
+        hidden={folded}
         // Under the number column; a narrow card gives the pills its whole width.
         className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-2 pl-[38px] @max-[22.5rem]:pl-3"
         aria-label={t('overhedge.decisions.answersLabel', 'Answers to "{{value0}}"', {
@@ -157,7 +223,10 @@ export function OverhedgeDecisionCard({
             disabled={!open}
             aria-pressed={chosen === option}
             className={CHIP}
-            onClick={() => setDecisionAnswer(draftScopeKey, decisionId, option)}
+            onClick={() => {
+              setTyping(false)
+              setDecisionAnswer(draftScopeKey, decisionId, option)
+            }}
           >
             {chosen === option ? <Check aria-hidden className="text-status-warning-text" /> : null}
             <span className="min-w-0 break-words">{option}</span>
@@ -181,10 +250,11 @@ export function OverhedgeDecisionCard({
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === 'Escape') {
                   event.preventDefault()
-                  event.currentTarget.blur()
+                  // Leaves the field; the card then folds around the toggle.
+                  toggle.current?.focus({ preventScroll: true })
                 }
               }}
-              onBlur={() => setTyping(false)}
+              onBlur={onFieldBlur}
             />
           </div>
         ) : open ? (

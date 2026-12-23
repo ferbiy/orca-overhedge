@@ -1901,7 +1901,8 @@ draw differently in a native (structured) chat:
   answer in an editable field, and a remove button. The arrow scrolls to a mounted card at once;
   the transcript is virtualized, so for a card in an older message it hands the message to the
   transcript's own jump (upstream's link target, `useBotLinkItemTarget`: pages history in and lands
-  the message), waits for the card, scrolls it into view and pulses its border. A message the
+  the message), waits for the card, scrolls it into view and pulses its border (reworked, see "The
+  decisions panel's arrow lands on the first press"). A message the
   transcript can no longer find gets upstream's "Couldn't find that message." toast; any other
   miss gets ours ("Couldn't find where this was asked."). (`decision-show.ts`, branch
   `overhedge/decisions-show-fix`.)
@@ -1947,8 +1948,9 @@ draw differently in a native (structured) chat:
   official or older Orca build, the block reads as an ordinary quote.
 
 **Teaching the agent.** Native Claude chats get a short "Decisions in this Orca chat" section (the
-grammar, how answers come back, and: AskUserQuestion only when it truly cannot continue, `[!DECISION]`
-for everything else) appended to the instructions Orca already appends to Claude's system prompt
+grammar, how answers come back, that suggested answers are written in the user's voice (a picked one
+is sent as the user's own message, exactly like a typed one), and: AskUserQuestion only when it truly
+cannot continue, `[!DECISION]` for everything else) appended to the instructions Orca already appends to Claude's system prompt
 (`claudeBotSessionOptions`: despite its name it runs for every structured Claude session, normal
 chats, coordinators and workers alike, because `claudeStructuredLaunchPart` spreads it into the
 launch options unconditionally and that is the one launch part of the one structured Claude adapter;
@@ -2035,6 +2037,68 @@ host and in the web client (localStorage is per window/browser, so the fold is p
 Limits: the fold is per device (localStorage), not synced across the Mac and the phone. Mobile
 shows the decisions as quotes, so it has no panel to fold. Not verified live in a real chat
 (fixtures and the store test).
+
+## Decision cards in messages fold to one line (branch `overhedge/fold-cards`)
+
+Built 2026-12-23 (the founder's screenshot: a card in a message and the decisions panel together
+filled half the screen; both should be small).
+
+**What it does.**
+
+- A `[!DECISION]` card in a message folds to one 24px line drawn like the panel's chip
+  (`WORKER_DOCK_SURFACE_CLASS`, `rounded-xl`): number badge, the question cut with an ellipsis, a
+  chevron. A click anywhere on the line opens it; the chevron in the open card's header folds it. One
+  button in both states (`aria-expanded`, `aria-controls`), so focus stays on it.
+- Defaults: a card waiting for an answer is open. A card with an answer (picked, typed or queued) and
+  one that is no longer open (the person replied since, or it was asked again below) is folded. The
+  line shows a chosen answer after a check mark and a queued one after a clock; in a narrow line only
+  the mark stays. Once delivered, the answer is no longer known to the card, so the line has none.
+- Picking an answer folds the card at once, with keyboard focus moved to the line. "Other..." folds
+  only after the field is left (Enter, Escape, or a press elsewhere, which lands first).
+- A fold or unfold by hand wins over the default and is remembered per decision in localStorage
+  (`overhedge.decisionCardFold.<chat>/<decision>`), the newest 300 (index
+  `overhedge.decisionCardFolds`, oldest forgotten). Only a choice that differs from the default is
+  kept. Until the composer has published the chat's open decisions, cards stay open.
+- Answers, sending, numbering and the panel's and chip's counts do not read the fold. "Show where
+  this was asked" scrolls to and pulses a folded card without opening it.
+
+**Files.** `src/renderer/src/components/overhedge/decisions/`: `OverhedgeDecisionCardFold.tsx` (line
+and toggle), `use-decision-typing.ts`, `OverhedgeDecisionCard.tsx`, `decision-collapse-store.ts` (one
+bounded remembered store, now shared by the panel's fold and the cards'; + test),
+`decision-session-store.ts` (`useOpenDecisionsKnown`), fixture `OverhedgeDecisionCardFold.fixture.tsx`
+(240 to 1240px).
+
+Upstream files touched: `en.json` (`overhedge.decisions` keys `foldCard`, `foldCardTooltip`,
+`unfoldCard`, `unfoldCardAnswered`; 4 lines). No RPC. Limits: the fold is per device; the phone app
+shows decisions as quotes, so it has no card to fold.
+
+## The decisions panel's arrow lands on the first press (branch `overhedge/fold-cards`)
+
+Built 2026-12-23 (the founder: "Show where this was asked" needed 5 to 10 clicks in a long chat).
+
+**Why it missed.** The arrow scrolled with the browser's smooth `scrollIntoView`, and any scroll the
+transcript writes meanwhile (rows arriving or measuring above the view, a jump still settling)
+cancels it partway, so each press moved a little or not at all. Two more cases: the wait gave up 4 s
+after the press while older history was still loading and each new press started the jump over; and a
+question inside a finished turn's "Worked for..." fold has no row, so the jump never found it.
+
+**What it does now.**
+
+- A card in a transcript is scrolled by upstream's `scrollMessageToTop` with an inset that centers it:
+  the jump ends follow-the-end and holds its row while others measure and arrive. It is instant, not
+  animated. A card outside a transcript (fixtures) keeps the browser scroll.
+- The wait lasts until the transcript settles its own jump (60 s at most), then 4 s for the card to
+  draw. Pressing the same arrow again joins the jump under way; another arrow replaces it.
+- `use-linked-turn-open.ts`: a jump to a loaded message hidden by its finished turn opens that turn
+  in the same render, and it stays open. This also covers bot links and decision alerts.
+
+**Files.** `decisions/`: `decision-show.ts`, `decision-pane-dom.ts`, `OverhedgeDecisionCard.tsx`,
+`use-linked-turn-open.ts`, tests, and `OverhedgeDecisionsJump.fixture.tsx`: the real transcript with
+240 rows; each fixture presses the arrow once and fails unless the card is in view and stays there.
+
+Upstream files touched: `native-chat-transcript-scroll-context.ts` (optional `scrollMessageToTop`)
+and `NativeChatMessageList.tsx` (`useLinkedTurnOpen` around the expanded turns). No RPC. A reader who
+scrolls while older history loads still cancels the jump, as with upstream's own jumps.
 
 ## Decision alerts: notify and highlight chats that wait for a decision (branch `overhedge/decision-alerts`)
 

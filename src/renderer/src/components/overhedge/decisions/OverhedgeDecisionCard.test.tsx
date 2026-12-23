@@ -2,6 +2,7 @@
 import { useMemo } from 'react'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import { parseDecisions } from '../../../../../shared/overhedge-decisions/decision-grammar'
@@ -78,12 +79,14 @@ function Message({
   )
   return (
     <DecisionMessageScopeContext.Provider value={scope}>
-      <CommentMarkdown
-        content={content}
-        variant="document"
-        extension={extension}
-        growing={growing}
-      />
+      <TooltipProvider>
+        <CommentMarkdown
+          content={content}
+          variant="document"
+          extension={extension}
+          growing={growing}
+        />
+      </TooltipProvider>
     </DecisionMessageScopeContext.Provider>
   )
 }
