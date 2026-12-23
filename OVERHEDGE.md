@@ -2103,6 +2103,10 @@ Upstream files touched: `native-chat-transcript-scroll-context.ts` (optional `sc
 and `NativeChatMessageList.tsx` (`useLinkedTurnOpen` around the expanded turns). No RPC. A reader who
 scrolls while older history loads still cancels the jump, as with upstream's own jumps.
 
+These fixtures take about 8 s each per theme, which took the gate's single request for all shots past
+Node `fetch`'s 300 s wait for headers ("fetch failed"). Upstream file touched for it:
+`config/scripts/component-fixtures/fixture-server-client.mjs` calls the server with `node:http`.
+
 ## Decision alerts: notify and highlight chats that wait for a decision (branch `overhedge/decision-alerts`)
 
 Built 2026-12-07 (the founder's ask: a notification only when a chat sends a decision, its own
