@@ -26,6 +26,7 @@
     "loading": "Loading bookmarks…",
     "menuItem": "Message bookmarks…",
     "name": "Bookmark name",
+    "newerVersion": "Bookmarks on {{host}} were saved by a newer Orca. Update Orca there to use them.",
     "noMatches": "No bookmarks match",
     "quickActionDescription": "Find and open the messages you bookmarked in any chat",
     "remove": "Remove bookmark",

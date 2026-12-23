@@ -1,4 +1,6 @@
 import { subscribeRuntimeRpc } from '@/runtime/rpc/subscriptions/runtime-rpc-subscribe'
+import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
+import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
@@ -9,7 +11,7 @@ import {
 } from '../../../../shared/message-bookmarks/message-bookmark-contract'
 
 const RETRY_MS = 5_000
-/** A host that answers this way has no bookmarks to offer, so asking again would not change it. */
+/** A host that answers this way has no bookmarks to offer until it reconnects, perhaps updated. */
 const UNSUPPORTED_CODES = new Set(['method_not_found', 'forbidden', 'unsupported_method'])
 
 export type MessageBookmarkFeedState = {
@@ -20,13 +22,16 @@ export type MessageBookmarkFeedState = {
   chats: ReadonlyMap<string, MessageBookmarkChat> | null
   /** Ids of bookmarks whose message is gone, as of the last check. */
   missing: ReadonlySet<string>
+  /** The host's file is from a newer Orca, so it can't be read there. */
+  newerVersion: boolean
 }
 
 const INITIAL: MessageBookmarkFeedState = {
   status: 'loading',
   bookmarks: [],
   chats: null,
-  missing: new Set()
+  missing: new Set(),
+  newerVersion: false
 }
 
 function chatsById(
@@ -45,6 +50,9 @@ export class MessageBookmarkFeed {
   private readonly listeners = new Set<() => void>()
   private release: (() => void) | undefined
   private retry: ReturnType<typeof setTimeout> | undefined
+  private retryAt = 0
+  /** The connection that refused; the same one would refuse again. */
+  private refusedBy: string | null = null
   private generation = 0
   private frames = 0
   private active = false
@@ -131,15 +139,35 @@ export class MessageBookmarkFeed {
     this.generation += 1
     this.active = false
     clearTimeout(this.retry)
+    this.retry = undefined
     this.release?.()
     this.release = undefined
+  }
+
+  private connection(): string {
+    const { target } = this
+    return target.kind === 'local'
+      ? 'local'
+      : `${getRuntimeEnvironmentRevision(target.environmentId)}:${getRuntimeEnvironmentConnectionGeneration(target.environmentId)}`
   }
 
   private open(): void {
     if (this.active || this.listeners.size === 0) {
       return
     }
-    clearTimeout(this.retry)
+    const connection = this.connection()
+    if (this.refusedBy === connection) {
+      return
+    }
+    // Every message row that mounts lands here, so only the timer may end the wait.
+    const wait = this.retryAt - performance.now()
+    if (wait > 0) {
+      this.retry ??= setTimeout(() => {
+        this.retry = undefined
+        this.open()
+      }, wait)
+      return
+    }
     this.active = true
     this.generation += 1
     const generation = this.generation
@@ -149,10 +177,10 @@ export class MessageBookmarkFeed {
       }
       this.end()
       const unsupported = UNSUPPORTED_CODES.has(String(errorCode(error)))
+      this.refusedBy = unsupported ? connection : null
+      this.retryAt = unsupported ? 0 : performance.now() + RETRY_MS
       this.publish({ status: unsupported ? 'unsupported' : 'offline' })
-      if (!unsupported) {
-        this.retry = setTimeout(() => this.open(), RETRY_MS)
-      }
+      this.open()
     }
     void subscribeRuntimeRpc(
       this.target,
@@ -173,7 +201,8 @@ export class MessageBookmarkFeed {
           this.publish({
             status: 'ready',
             bookmarks: frame.data.bookmarks,
-            chats: chatsById(frame.data.chats)
+            chats: chatsById(frame.data.chats),
+            newerVersion: frame.data.problem === 'newer_version'
           })
         },
         onError: lose,

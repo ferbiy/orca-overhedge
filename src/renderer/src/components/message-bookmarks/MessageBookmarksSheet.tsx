@@ -147,6 +147,15 @@ function MessageBookmarksSheetContent(): React.JSX.Element {
     [lists, query, unnamed]
   )
   const offline = hosts.filter((_, index) => states[index]?.status === 'offline')
+  const newer = hosts.filter((_, index) => states[index]?.newerVersion)
+  const newerText =
+    newer.length > 0
+      ? t(
+          'messageBookmarks.newerVersion',
+          'Bookmarks on {{host}} were saved by a newer Orca. Update Orca there to use them.',
+          { host: newer.map(({ name }) => name).join(', ') }
+        )
+      : null
   const empty = lists.every((list) => list.bookmarks.length === 0)
   const loading = empty && states.some((state) => state.status === 'loading')
   return (
@@ -164,10 +173,11 @@ function MessageBookmarksSheetContent(): React.JSX.Element {
         <p className="px-4 py-8 text-center text-sm text-muted-foreground">
           {loading
             ? t('messageBookmarks.loading', 'Loading bookmarks…')
-            : t(
+            : (newerText ??
+              t(
                 'messageBookmarks.empty',
                 'No bookmarks yet. Use the bookmark button under a message to keep it here.'
-              )}
+              ))}
         </p>
       ) : (
         <>
@@ -184,6 +194,11 @@ function MessageBookmarksSheetContent(): React.JSX.Element {
           </div>
         </>
       )}
+      {newerText && !empty ? (
+        <p className="shrink-0 border-t border-border px-4 py-2 text-xs text-muted-foreground">
+          {newerText}
+        </p>
+      ) : null}
       {offline.length > 0 ? (
         <p className="shrink-0 border-t border-border px-4 py-2 text-xs text-muted-foreground">
           {t('messageBookmarks.hostUnreachable', "Couldn't reach {{host}}", {
