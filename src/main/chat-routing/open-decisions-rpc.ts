@@ -7,7 +7,6 @@ import { requireInstalledStructuredHost } from '../runtime/rpc/methods/structure
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { AgentSessionJournalReads } from '../native-chat/agent-session-journal/journal-reads'
 import { projectStructuredAgentSessionMessages } from '../../shared/agent-session/view/structured-agent-session-message-projection'
-import { openSessionDecisions } from '../../shared/overhedge-decisions/decision-session'
 import { decisionMessageWords } from '../../shared/overhedge-decisions/decision-words'
 import {
   OVERHEDGE_OPEN_DECISION_QUESTION_MAX,
@@ -53,6 +52,8 @@ export async function readOpenDecisions(
   }
   const context = await reads.continuationContext()
   const messages = projectStructuredAgentSessionMessages(context.items, [], context.submissions)
+  // Lazy: the decision grammar's markdown parser stays out of the startup and worker chunks.
+  const { openSessionDecisions } = await import('../../shared/overhedge-decisions/decision-session')
   const value: OverhedgeOpenDecisions = {
     sessionId,
     open: openSessionDecisions(messages, decisionMessageWords).map((decision) => ({

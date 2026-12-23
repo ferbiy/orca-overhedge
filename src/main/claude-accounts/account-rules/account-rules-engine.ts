@@ -297,9 +297,14 @@ export function accountRulesEngine(): AccountRulesEngine {
   return engine
 }
 
-/** Runtime construction slot: hands over the runtime and starts the tick. */
+/** Runtime construction slot: hands over the runtime. The tick starts with the app's runtime
+ *  (startAccountRulesTick), so a runtime a test builds leaves no interval behind. */
 export function installAccountRules(runtime: unknown): void {
   setAccountRulesRuntime(runtime)
   setAccountRulesSlotTarget(accountRulesEngine())
+}
+
+/** Slot in createSharedOrcaRuntime (desktop and headless): time, cron and usage rules tick. */
+export function startAccountRulesTick(): void {
   accountRulesEngine().start()
 }

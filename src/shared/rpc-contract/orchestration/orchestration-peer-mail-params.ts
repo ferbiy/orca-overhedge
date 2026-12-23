@@ -1,7 +1,7 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { OptionalFiniteNumber, OptionalString, requiredString } from '../rpc-param-primitives'
-import { ClientChatRosterWire } from '../../chat-routing/client-chat-roster-contract' // overhedge
+import { ClientChatRosterWire } from '../../chat-routing/client-chat-roster-wire' // overhedge
 
 export const PeerMailMessageType = lazyZodSchema(() =>
   z.enum(['status', 'handoff', 'question', 'dispatch', 'merge_ready'])

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { newPrincipalKey, principalKeyHash } from '../../../shared/chat-routing/external-inbox-key'
 import type { NativeChatMessage } from '../../../shared/native-chat/native-chat-types'
 import { teamChatMessageFacts } from '../../../shared/overhedge-team/team-chat-facts'
+import { openSessionDecisions } from '../../../shared/overhedge-decisions/decision-session'
 import {
   BINDING,
   createInboxRig,
@@ -68,7 +69,7 @@ function ports(): TeamStatusPorts {
     chatFacts: async () => ({
       lastActivityAt: T0 - 60_000,
       turnRunning: true,
-      ...teamChatMessageFacts(CHAT, words)
+      ...teamChatMessageFacts(CHAT, words, openSessionDecisions)
     }),
     runWork: () => null
   }

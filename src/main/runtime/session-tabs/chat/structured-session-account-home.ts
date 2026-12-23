@@ -5,21 +5,16 @@ import { resolveHostStructuredAgentLaunchEnvironment } from '../../agent-session
 import { structuredAgentConfiguredArgs } from '../../../native-chat/agent-launch/structured-agent-configured-args'
 import { structuredChatWorkspaceTrustDecision } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import { OrcaRuntimeWithStructuredSessionCliWriterHost } from './structured-session-cli-writer-host'
-import {
-  isLegacyAgentSessionAccountHome,
-  type AgentSessionAccountHome
-} from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import {
-  classifyPreparedCodexLaunchAccount,
-  type CodexPreparedLaunchAccount
-} from '../../../codex/structured/launch/codex-structured-launch-account'
+import * as accountHome from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+type AgentSessionAccountHome = accountHome.AgentSessionAccountHome
+import * as codexAccount from '../../../codex/structured/launch/codex-structured-launch-account'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { normalizeCodexRuntimeSelection } from '../../../codex-accounts/account-management/runtime-selection'
 import { getCompatibleSelectedCodexHomePath } from '../../../ipc/pty/host-env/codex-home'
 import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import { pinnedClaudeLaunchAccountHome } from '../../../claude-accounts/chat-pins/claude-chat-account-pin-home'
-import { installClaudeChatPinWiring } from '../../../claude-accounts/chat-pins/claude-chat-account-commands'
+import { installClaudeChatPinWiring as installPins } from '../../../claude-accounts/chat-pins/claude-chat-account-commands'
 
 export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRuntimeWithStructuredSessionCliWriterHost {
   // Single-flight and memoized per host Codex selection so concurrent/repeated non-Codex spawns prepare once.
@@ -38,16 +33,15 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
   private lastObservedCodexSelectionKey: string | null = null
   /** Overhedge: orchestration workers inherit their coordinator's pinned Claude account, and pins
    *  follow a chat across /clear; installed with the runtime. */
-  protected readonly uninstallClaudeChatPinWiring = installClaudeChatPinWiring(
-    () => this.getOrchestrationDbIfAvailable?.() ?? null
-  )
+  protected readonly pinWiring = installPins(() => this.getOrchestrationDbIfAvailable?.() ?? null)
 
   /** Resolve account home through this host's agent registration; null means unregistered and create refuses. */
   protected structuredAgentAccountHomeResolver(
     agent: StructuredAgentId,
     worktree: string,
     purpose: 'launch' | 'read' | 'identity' | 'catalog',
-    hostLaunchDirectory?: string
+    hostLaunchDirectory?: string,
+    accountFence?: AgentSessionAccountHome
   ) {
     const registration = structuredAgentRuntimeMetadata(agent)
     if (!registration) {
@@ -59,6 +53,7 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
           launchEnv,
           location: location ?? null,
           purpose,
+          ...(accountFence ? { accountFence } : {}),
           ...(permissionMode ? { permissionMode } : {}),
           workspacePath:
             purpose === 'launch'
@@ -69,7 +64,10 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
         },
         {
           getClaudeConfigDirectory: (target) => this.accounts.getClaudeConfigDirectory(target),
-          prepareCodexLaunchHome: this.prepareCodexStructuredLaunchFn,
+          prepareCodexLaunchHome: codexAccount.fencedCodexLaunchPreparer(
+            this.prepareCodexStructuredLaunchFn,
+            agent === 'codex' ? accountFence : undefined
+          ),
           readCodexLaunchHome: this.resolveCodexStructuredLaunchHomeFn,
           workspaceTrustSettings: () => this.requireStore().getSettings(),
           workspaceTrustRepoDecision: (launchLocation) =>
@@ -102,16 +100,11 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
     }
     // Overhedge: a pinned chat compares against its pin, so the global switch leaves it alone.
     const pinned = provider === 'claude' ? pinnedClaudeLaunchAccountHome(record.sessionId) : null
-    if (pinned) {
-      return pinned
-    }
-    const read = this.structuredAgentAccountHomeResolver(
-      provider,
-      '',
-      beforeFirstTurn ? 'catalog' : purpose
-    )
+    const read = pinned
+      ? undefined
+      : this.structuredAgentAccountHomeResolver(provider, '', beforeFirstTurn ? 'catalog' : purpose)
     const launchEnv = this.structuredAgentLaunchEnv(provider, this.requireStore().getSettings())
-    return (await read?.({ launchEnv, location })) ?? null
+    return pinned ?? (await read?.({ launchEnv, location })) ?? null
   }
 
   /** This desktop selects the real System Default for Codex now: no managed account, and the
@@ -141,14 +134,18 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
   /** The same account, prepared for a start in `launchDirectory` as a create prepares it. */
   async prepareStructuredAgentLaunchAccountHome(
     record: AgentSessionRecord,
-    launchDirectory: string
-  ): Promise<AgentSessionAccountHome | CodexPreparedLaunchAccount | null> {
+    directory: string,
+    fence?: AgentSessionAccountHome
+  ): Promise<AgentSessionAccountHome | codexAccount.CodexPreparedLaunchAccount | null> {
     const { provider, location } = record
     if (!structuredAgentRuntimeMetadata(provider)?.launchFollowsSelection?.()) {
       return null
     }
-    const prepare = this.structuredAgentAccountHomeResolver(provider, '', 'launch', launchDirectory)
-    await this.accounts.prepareHostAgentLaunch(provider)
+    const resolveHome = this.structuredAgentAccountHomeResolver
+    const prepare = resolveHome.call(this, provider, '', 'launch', directory, fence)
+    if (!fence) {
+      await this.accounts.prepareHostAgentLaunch(provider)
+    }
     const hostIdBefore =
       provider === 'codex' && location.wslDistro === null
         ? normalizeCodexRuntimeSelection(this.requireStore().getSettings()).host
@@ -159,11 +156,12 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
       !home ||
       provider !== 'codex' ||
       location.wslDistro !== null ||
-      !isLegacyAgentSessionAccountHome(home)
+      !accountHome.isLegacyAgentSessionAccountHome(home)
     ) {
       return home
     }
-    return classifyPreparedCodexLaunchAccount(home, hostIdBefore, this.requireStore().getSettings())
+    const settings = this.requireStore().getSettings()
+    return codexAccount.classifyPreparedCodexLaunchAccount(home, hostIdBefore, settings)
   }
 
   /** Prepare the host's selected managed Codex account home for a non-Codex chat; null leaves CODEX_HOME untouched. */

@@ -44,9 +44,9 @@ const guardFiles = group(
 const stopGate = group('python3 /kit/flow-gate.py')
 const userStop = group('python3 /home/founder-cmd-length.py')
 
-it('keeps a tool’s hooks in the profile when the default home’s hooks change on a restart', () => {
+it('keeps a tool’s hooks in the profile when the default home’s hooks change on a restart', async () => {
   write(source, { model: 'opus', hooks: { PreToolUse: [oldManaged], Stop: [userStop] } })
-  expect(syncClaudeProfileSettings(source, target, record)).toBe('synced')
+  expect(await syncClaudeProfileSettings(source, target, record)).toBe('synced')
 
   // A kit registers its guards in the profile's settings.json, beside keys it does not own.
   const synced = read(target)
@@ -61,7 +61,7 @@ it('keeps a tool’s hooks in the profile when the default home’s hooks change
 
   // The next Orca build rewrites its own managed hook in the default home, then restarts.
   write(source, { model: 'opus', hooks: { PreToolUse: [newManaged], Stop: [userStop] } })
-  expect(syncClaudeProfileSettings(source, target, record)).toBe('synced')
+  expect(await syncClaudeProfileSettings(source, target, record)).toBe('synced')
 
   expect(read(target)).toEqual({
     model: 'opus',
@@ -72,22 +72,22 @@ it('keeps a tool’s hooks in the profile when the default home’s hooks change
     }
   })
   // And a second restart changes nothing.
-  expect(syncClaudeProfileSettings(source, target, record)).toBe('unchanged')
+  expect(await syncClaudeProfileSettings(source, target, record)).toBe('unchanged')
 })
 
-it('still drops a hook the person removed from the default home', () => {
+it('still drops a hook the person removed from the default home', async () => {
   write(source, { hooks: { Stop: [userStop, stopGate] } })
-  syncClaudeProfileSettings(source, target, record)
+  await syncClaudeProfileSettings(source, target, record)
   write(source, { hooks: { Stop: [userStop] } })
-  syncClaudeProfileSettings(source, target, record)
+  await syncClaudeProfileSettings(source, target, record)
   expect(read(target).hooks).toEqual({ Stop: [userStop] })
 })
 
-it('keeps the profile’s own hooks with no record of the last sync, and drops stale Orca forms', () => {
+it('keeps the profile’s own hooks with no record of the last sync, and drops stale Orca forms', async () => {
   // The first start after the upgrade (no hook record), and a profile never synced with records.
   write(target, { hooks: { PreToolUse: [oldManaged, guardBash] } })
   write(source, { theme: 'dark', hooks: { PreToolUse: [newManaged] } })
-  expect(syncClaudeProfileSettings(source, target, record)).toBe('synced')
+  expect(await syncClaudeProfileSettings(source, target, record)).toBe('synced')
   expect(read(target)).toEqual({
     theme: 'dark',
     hooks: { PreToolUse: [newManaged, guardBash] }
@@ -95,11 +95,11 @@ it('keeps the profile’s own hooks with no record of the last sync, and drops s
   expect(read(profileHooksRecordPath(record))).toHaveProperty('PreToolUse')
 })
 
-it('keeps the profile’s hooks when the default home has none any more', () => {
+it('keeps the profile’s hooks when the default home has none any more', async () => {
   write(source, { hooks: { Stop: [userStop] } })
-  syncClaudeProfileSettings(source, target, record)
+  await syncClaudeProfileSettings(source, target, record)
   write(target, { hooks: { Stop: [userStop, stopGate] } })
   write(source, {})
-  syncClaudeProfileSettings(source, target, record)
+  await syncClaudeProfileSettings(source, target, record)
   expect(read(target)).toEqual({ hooks: { Stop: [stopGate] } })
 })

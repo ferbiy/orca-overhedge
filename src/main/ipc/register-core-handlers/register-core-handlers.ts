@@ -141,7 +141,7 @@ export async function registerCoreHandlers(
     provideOverhedgeDecisionSound()
     provideOverhedgeSelfUpdateInstaller(runtime)
     registerSettingsHandlers(store, agentAwakeService)
-    registerAgentCliAutoUpdate(runtime)
+    registerAgentCliAutoUpdate(runtime, store)
     registerDesktopReceipts(runtime)
     registerLazySkillsHandlers(store, runtime)
     registerLazySkillDeleteIpcHandlers(store, runtime)

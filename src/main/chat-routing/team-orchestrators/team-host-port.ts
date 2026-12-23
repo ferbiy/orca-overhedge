@@ -40,9 +40,12 @@ async function chatFacts(sessionId: string): Promise<TeamChatFacts | null> {
   const lastActivityAt = await reads.lastActivityAt().catch(() => 0)
   const context = await reads.continuationContext()
   const messages = projectStructuredAgentSessionMessages(context.items, [], context.submissions)
+  // Lazy: the decision grammar's markdown parser stays out of the startup and worker chunks.
+  const { openSessionDecisions } =
+    await import('../../../shared/overhedge-decisions/decision-session')
   const facts = {
     lastActivityAt: lastActivityAt > 0 ? lastActivityAt : null,
-    ...teamChatMessageFacts(messages, textOf)
+    ...teamChatMessageFacts(messages, textOf, openSessionDecisions)
   }
   cache.delete(sessionId)
   cache.set(sessionId, { key, facts })
