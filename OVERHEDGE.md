@@ -67,6 +67,17 @@ page is back at 107 chunks / 235 assets. Keep fork imports out of modules the ph
 check `node config/scripts/build/mobile-web-app/verify-mobile-web-app-bundle.mjs` after a build:
 upstream leaves no headroom.
 
+Found by CI (round 2 of 2): upstream's chunk budget guard failed on the `journal-sql-reader-entry`
+worker (static closure 2,685,024 bytes, budget 2,662,400; pristine 319 is at 2,580,343). Measured
+with a local build: no fork module is in that closure. The worker reaches upstream's markdown
+parser (`unified`, `micromark`, `mdast-util-from-markdown`) only through a dynamic import
+(`native-chat-find-text.ts`), but our decision grammar (`decision-grammar.ts`, via
+`decision-session.ts`) made the parser desktop-static: `team-chat-facts.ts` (team host port, from
+the runtime RPC server) and `open-decisions-rpc.ts` (from the Claude chat status RPC) imported it
+statically. So the parser moved into `node-workers-zod-desktop`, which the worker loads
+(+104 KB). Both now load `decision-session` with a dynamic import in main (the team host port passes
+`openSessionDecisions` into `teamChatMessageFacts`; same facts and answers). `node-workers-zod-desktop` is back at pristine 319's size.
+
 Port 311 -> 316 (2026-12-20, supervised; upstream 312-316): the squashed
 `v1.4.311..overhedge/main` diff (`c56e03195b`, tag `v1.4.311-overhedge.78`, with the team
 orchestrators) applied onto v1.4.316 with 15 conflicts, none generated, no behavior change of the

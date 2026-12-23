@@ -3,7 +3,7 @@
 // scheduled. Never a transcript: everything else of the chat stays on the server. See OVERHEDGE.md,
 // "Team orchestrators".
 import type { NativeChatMessage } from '../native-chat/native-chat-types'
-import { openSessionDecisions } from '../overhedge-decisions/decision-session'
+import type { openSessionDecisions } from '../overhedge-decisions/decision-session'
 import { TEAM_LIMITS } from './team-contract'
 
 export type TeamChatMessageFacts = {
@@ -104,11 +104,13 @@ export function lastSummaryLine(markdown: string): string | null {
   return last ? teamSafeLine(last) : null
 }
 
+/** `openDecisions` is decision-session's, passed in so callers can load its markdown parser lazily. */
 export function teamChatMessageFacts(
   messages: readonly NativeChatMessage[],
-  wordsOf: (message: NativeChatMessage) => string
+  wordsOf: (message: NativeChatMessage) => string,
+  openDecisions: typeof openSessionDecisions
 ): TeamChatMessageFacts {
-  const openDecisions = openSessionDecisions(messages, wordsOf)
+  const decisions = openDecisions(messages, wordsOf)
     .slice(-TEAM_LIMITS.maxDecisions)
     .map((decision) => teamSafeLine(decision.question, 300))
   let summaryLine: string | null = null
@@ -125,5 +127,5 @@ export function teamChatMessageFacts(
       break
     }
   }
-  return { openDecisions, summaryLine, scheduled: scheduled ?? [] }
+  return { openDecisions: decisions, summaryLine, scheduled: scheduled ?? [] }
 }
