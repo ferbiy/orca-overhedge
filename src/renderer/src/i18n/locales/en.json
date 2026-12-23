@@ -400,6 +400,8 @@
       "chipLabel": "{{label}}, show decisions",
       "chipNew_one": "{{count}} new",
       "chipNew_other": "{{count}} new",
+      "foldCard": "Hide decision \"{{value0}}\"",
+      "foldCardTooltip": "Hide decision",
       "hide": "Hide decisions",
       "other": "Other…",
       "otherLabel": "Other answer to \"{{value0}}\"",
@@ -411,7 +413,9 @@
       "showLabel": "Show where decision {{value0}} was asked",
       "showMissing": "Couldn't find where this was asked.",
       "showTooltip": "Show where this was asked",
-      "typeAnswer": "Type your answer"
+      "typeAnswer": "Type your answer",
+      "unfoldCard": "Show decision \"{{value0}}\"",
+      "unfoldCardAnswered": "Show decision \"{{value0}}\", answered \"{{value1}}\""
     },
     "stats": {
       "computers": {

@@ -68,6 +68,13 @@ export function useOpenDecisions(scope: string | null): readonly SessionDecision
   )
 }
 
+/** Whether the chat's open decisions are known yet: until then a card cannot tell open from past. */
+export function useOpenDecisionsKnown(scope: string | null): boolean {
+  return useSyncExternalStore(useScopeSubscription(scope), () =>
+    scope ? openByScope.has(scope) : false
+  )
+}
+
 /** Open decisions asked again later in the chat: old id -> the newer id. */
 export function useSupersededDecisions(scope: string | null): ReadonlyMap<string, string> {
   return useSyncExternalStore(useScopeSubscription(scope), () =>

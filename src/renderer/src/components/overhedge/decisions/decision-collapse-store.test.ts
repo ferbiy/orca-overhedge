@@ -1,11 +1,14 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it } from 'vitest'
 import {
+  CARD_FOLDS_MAX,
   COLLAPSED_CHATS_MAX,
   collapseDecisions,
   expandDecisions,
+  readDecisionCardFold,
   readDecisionsCollapse,
   resetDecisionsCollapseForTests,
+  setDecisionCardFold,
   unseenDecisionIds
 } from './decision-collapse-store'
 
@@ -60,4 +63,31 @@ it('keeps saved folds bounded: folding one more chat forgets the one folded long
   expect(readDecisionsCollapse('chat-2').collapsed).toBe(false)
   expect(readDecisionsCollapse('chat-1').collapsed).toBe(true)
   expect(readDecisionsCollapse('chat-extra').collapsed).toBe(true)
+})
+
+it('keeps a card fold chosen by hand across a reload, per decision and bounded', () => {
+  setDecisionCardFold('chat-1', 'm1#0', 'folded', 'open')
+  setDecisionCardFold('chat-1', 'm1#1', 'open', 'folded')
+  resetDecisionsCollapseForTests()
+  expect(readDecisionCardFold('chat-1', 'm1#0')).toBe('folded')
+  expect(readDecisionCardFold('chat-1', 'm1#1')).toBe('open')
+  expect(readDecisionCardFold('chat-2', 'm1#0')).toBeNull()
+  // The panel's own fold is another kind: a folded card never folds it.
+  expect(readDecisionsCollapse('chat-1').collapsed).toBe(false)
+
+  // Back to its default: nothing is kept.
+  setDecisionCardFold('chat-1', 'm1#0', 'open', 'open')
+  resetDecisionsCollapseForTests()
+  expect(readDecisionCardFold('chat-1', 'm1#0')).toBeNull()
+
+  for (let index = 0; index < CARD_FOLDS_MAX; index++) {
+    setDecisionCardFold('chat-3', `m${index}#0`, 'folded', 'open')
+  }
+  resetDecisionsCollapseForTests()
+  expect(readDecisionCardFold('chat-1', 'm1#1')).toBeNull()
+  expect(readDecisionCardFold('chat-3', 'm0#0')).toBe('folded')
+  const saved = Object.keys(window.localStorage).filter((key) =>
+    key.startsWith('overhedge.decisionCardFold.')
+  )
+  expect(saved).toHaveLength(CARD_FOLDS_MAX)
 })

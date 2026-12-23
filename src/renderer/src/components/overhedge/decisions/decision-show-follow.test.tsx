@@ -4,6 +4,7 @@
 // follow-the-end mode, and the running turn's next growth pinned the view back to the bottom.
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import {
   NativeChatTranscriptScrollContext,
   type NativeChatToolRunScroll
@@ -43,14 +44,16 @@ function followingTranscript(): {
 
 function Card({ id }: { id: string }): React.JSX.Element {
   return (
-    <OverhedgeDecisionCard
-      decisionId={id}
-      number={1}
-      question="Ship it?"
-      questionText="Ship it?"
-      options={['Yes', 'No']}
-      draftScopeKey="follow-test"
-    />
+    <TooltipProvider>
+      <OverhedgeDecisionCard
+        decisionId={id}
+        number={1}
+        question="Ship it?"
+        questionText="Ship it?"
+        options={['Yes', 'No']}
+        draftScopeKey="follow-test"
+      />
+    </TooltipProvider>
   )
 }
 
