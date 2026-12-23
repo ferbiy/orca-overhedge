@@ -56,7 +56,7 @@ export function PluginTaskProperties({
   ): void => editor.edit({ field, change: selected ? 'remove' : 'add', option })
 
   return (
-    <dl className="flex-none space-y-1 border-b border-border/50 px-4 py-2 text-xs">
+    <dl className="flex-none space-y-1 border-b border-border/50 px-4 py-3 text-xs">
       {assignees ? (
         <PropertyRow
           label={t('overhedge.taskSources.edit.assignees', 'Assignees')}

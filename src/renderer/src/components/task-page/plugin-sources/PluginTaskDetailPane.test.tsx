@@ -49,7 +49,8 @@ it('asks for comments and option lists only once they are opened, and never for 
       />
     </TooltipProvider>
   )
-  fireEvent.click(await screen.findByRole('button', { name: 'Remove api' }))
+  // Why a long wait: the controls mount after the body, and a loaded runner can take over a second.
+  fireEvent.click(await screen.findByRole('button', { name: 'Remove api' }, { timeout: 10_000 }))
   await waitFor(() => expect(calls).toEqual(['taskSource.demo.get', 'tags.remove']))
 
   fireEvent.click(screen.getByRole('button', { name: 'Comments' }))

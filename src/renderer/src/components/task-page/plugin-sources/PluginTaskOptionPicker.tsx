@@ -111,12 +111,7 @@ function PluginTaskOptionList({
     ![...options, ...selected].some((option) => option.label.toLowerCase() === wanted)
   return (
     <Command shouldFilter={false} density="menu">
-      <CommandInput
-        autoFocus
-        value={query}
-        onValueChange={setQuery}
-        placeholder={searchLabel}
-      />
+      <CommandInput autoFocus value={query} onValueChange={setQuery} placeholder={searchLabel} />
       <CommandList className="max-h-64">
         {options === undefined ? (
           <div className="flex items-center gap-2 p-3 text-xs text-muted-foreground">

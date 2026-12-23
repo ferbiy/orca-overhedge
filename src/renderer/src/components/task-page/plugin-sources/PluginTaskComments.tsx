@@ -49,7 +49,7 @@ export function PluginTaskComments({
     })
   )
   return (
-    <div className="mt-4 border-t border-border/50 pt-2">
+    <div className="mt-5 border-t border-border/50 pt-3">
       <Button
         variant="ghost"
         size="xs"

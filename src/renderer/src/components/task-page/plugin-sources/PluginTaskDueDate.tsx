@@ -59,11 +59,7 @@ export function PluginTaskDueDate({
         ...(due?.time ? [uiDateTimeFormat(TIME, locale).format(at)] : [])
       ].join(', ')
     : t('overhedge.taskSources.edit.noDue', 'No due date')
-  const tone = overdue
-    ? 'text-destructive'
-    : at
-      ? 'text-foreground'
-      : 'text-muted-foreground'
+  const tone = overdue ? 'text-destructive' : at ? 'text-foreground' : 'text-muted-foreground'
   const content = (
     <span className={cn('flex items-center gap-1', tone)}>
       <Icon aria-hidden className="size-3" />
