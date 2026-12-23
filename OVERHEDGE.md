@@ -2036,6 +2036,40 @@ Limits: the fold is per device (localStorage), not synced across the Mac and the
 shows the decisions as quotes, so it has no panel to fold. Not verified live in a real chat
 (fixtures and the store test).
 
+## Decision cards in messages fold to one line (branch `overhedge/fold-cards`)
+
+Built 2026-12-23 (the founder's screenshot: a card in a message and the decisions panel together
+filled half the screen; both should be small).
+
+**What it does.**
+
+- A `[!DECISION]` card in a message folds to one 24px line drawn like the panel's chip
+  (`WORKER_DOCK_SURFACE_CLASS`, `rounded-xl`): number badge, the question cut with an ellipsis, a
+  chevron. A click anywhere on the line opens it; the chevron in the open card's header folds it. One
+  button in both states (`aria-expanded`, `aria-controls`), so focus stays on it.
+- Defaults: a card waiting for an answer is open. A card with an answer (picked, typed or queued) and
+  one that is no longer open (the person replied since, or it was asked again below) is folded. The
+  line shows a chosen answer after a check mark and a queued one after a clock; in a narrow line only
+  the mark stays. Once delivered, the answer is no longer known to the card, so the line has none.
+- Picking an answer folds the card at once, with keyboard focus moved to the line. "Other..." folds
+  only after the field is left (Enter, Escape, or a press elsewhere, which lands first).
+- A fold or unfold by hand wins over the default and is remembered per decision in localStorage
+  (`overhedge.decisionCardFold.<chat>/<decision>`), the newest 300 (index
+  `overhedge.decisionCardFolds`, oldest forgotten). Only a choice that differs from the default is
+  kept. Until the composer has published the chat's open decisions, cards stay open.
+- Answers, sending, numbering and the panel's and chip's counts do not read the fold. "Show where
+  this was asked" scrolls to and pulses a folded card without opening it.
+
+**Files.** `src/renderer/src/components/overhedge/decisions/`: `OverhedgeDecisionCardFold.tsx` (line
+and toggle), `use-decision-typing.ts`, `OverhedgeDecisionCard.tsx`, `decision-collapse-store.ts` (one
+bounded remembered store, now shared by the panel's fold and the cards'; + test),
+`decision-session-store.ts` (`useOpenDecisionsKnown`), fixture `OverhedgeDecisionCardFold.fixture.tsx`
+(240 to 1240px).
+
+Upstream files touched: `en.json` (`overhedge.decisions` keys `foldCard`, `foldCardTooltip`,
+`unfoldCard`, `unfoldCardAnswered`; 4 lines). No RPC. Limits: the fold is per device; the phone app
+shows decisions as quotes, so it has no card to fold.
+
 ## Decision alerts: notify and highlight chats that wait for a decision (branch `overhedge/decision-alerts`)
 
 Built 2026-12-07 (the founder's ask: a notification only when a chat sends a decision, its own

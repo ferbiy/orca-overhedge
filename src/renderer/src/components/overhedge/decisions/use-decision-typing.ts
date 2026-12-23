@@ -15,24 +15,27 @@ export function useDecisionTyping(): {
     if (!typing) {
       return undefined
     }
-    let timer: number | undefined
     const onDown = (): void => {
       pressed.current = true
     }
     const onUp = (): void => {
       pressed.current = false
+    }
+    // On the window, so whatever was pressed has handled its click first.
+    const onClick = (): void => {
       if (left.current) {
-        timer = window.setTimeout(() => setTyping(false), 0)
+        setTyping(false)
       }
     }
     window.addEventListener('mousedown', onDown, true)
     window.addEventListener('mouseup', onUp, true)
+    window.addEventListener('click', onClick)
     return () => {
       pressed.current = false
       left.current = false
-      window.clearTimeout(timer)
       window.removeEventListener('mousedown', onDown, true)
       window.removeEventListener('mouseup', onUp, true)
+      window.removeEventListener('click', onClick)
     }
   }, [typing])
   return {
