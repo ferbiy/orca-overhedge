@@ -1,12 +1,12 @@
-// Overhedge: finding a decision's card or answer field in the same chat pane, from a card or the
-// panel. Walks up from the starting element so a second pane of the same chat is never picked.
+// Overhedge: walks up from the starting element, so a second pane of the same chat is never picked.
 const FLASH_MS = 1200
 
-/** Fired on a card to show it. A card in a transcript answers (`preventDefault`) by scrolling with
- *  the transcript's own jump, which ends follow-the-end and holds its target while rows measure and
- *  arrive. The browser's smooth scroll must not be used there: the transcript's next scroll write
- *  cancels it partway. */
+/** A card in a transcript answers with `preventDefault` and the transcript's own jump: the
+ *  transcript's next scroll write would cancel a smooth browser scroll partway. */
 export const DECISION_REVEAL_EVENT = 'overhedge-decision-reveal'
+
+/** Fired on a transcript's scroller when the reader or another jump takes over the view. */
+export const TRANSCRIPT_NAVIGATION_EVENT = 'overhedge-transcript-navigation'
 
 export function attributeValue(value: string): string {
   return typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
@@ -41,11 +41,13 @@ export function scrollTranscriptToCard(
 }
 
 /** Scrolls a mounted card into view and pulses its border once. */
-export function revealDecisionCard(card: HTMLElement): void {
+export function revealDecisionCard(card: HTMLElement, takeFocus = true): void {
   if (card.dispatchEvent(new Event(DECISION_REVEAL_EVENT, { cancelable: true }))) {
     card.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }
-  card.focus({ preventScroll: true })
+  if (takeFocus) {
+    card.focus({ preventScroll: true })
+  }
   card.removeAttribute('data-flash')
   // Restarts the pulse when the same card is shown twice in a row.
   void card.offsetWidth

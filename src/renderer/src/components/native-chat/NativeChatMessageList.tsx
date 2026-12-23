@@ -157,6 +157,7 @@ export function NativeChatMessageList({
     messages: rows,
     turnKeys,
     completedByTurn: turnStatuses.completedByTurn,
+    receipts,
     expandedTurns
   })
   // Only unshown prompts need a waiting tail row; prompt cards explain their own wait.
@@ -256,7 +257,6 @@ export function NativeChatMessageList({
   })
   const { showJump, onScroll, scrollToBottom, readerAtEnd, scrollMessageToTop, readerLeavesEnd } =
     transcriptScroll
-  const toolRunScroll = useToolRunScroll(scrollRef, isVisible, transcriptWindow, transcriptScroll)
   const olderHistory = useNativeChatOlderHistoryAutoload({
     scrollRef,
     contentRef,
@@ -298,6 +298,10 @@ export function NativeChatMessageList({
     readerLeavesEnd,
     readerAtEnd,
     scrollToBottom
+  })
+  const toolRunScroll = useToolRunScroll(scrollRef, isVisible, transcriptWindow, {
+    ...transcriptScroll,
+    beginNavigation: navigation.beginNavigation
   })
   const onReaderScroll = useCallback(() => {
     navigation.beginNavigation()

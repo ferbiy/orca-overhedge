@@ -2090,8 +2090,12 @@ question inside a finished turn's "Worked for..." fold has no row, so the jump n
 - A card in a transcript is scrolled by upstream's `scrollMessageToTop` with an inset that centers it:
   the jump ends follow-the-end and holds its row while others measure and arrive. It is instant, not
   animated. A card outside a transcript (fixtures) keeps the browser scroll.
-- The wait lasts until the transcript settles its own jump (60 s at most), then 4 s for the card to
-  draw. Pressing the same arrow again joins the jump under way; another arrow replaces it.
+- The wait lasts until the transcript reports its own jump landed (60 s at most), then 4 s for the card
+  to draw. Pressing the same arrow again joins the jump under way.
+- A jump that was replaced or given up is ended in the transcript too, so it never lands later: another
+  arrow (also one to a card already drawn), the 60 s limit, the reader scrolling, or any other jump
+  (rail, Find, a link). A card shown after a wait takes the focus only if it is still where the press
+  left it, never from a text field.
 - `use-linked-turn-open.ts`: a jump to a loaded message hidden by its finished turn opens that turn
   in the same render, and it stays open. This also covers bot links and decision alerts.
 
@@ -2099,9 +2103,12 @@ question inside a finished turn's "Worked for..." fold has no row, so the jump n
 `use-linked-turn-open.ts`, tests, and `OverhedgeDecisionsJump.fixture.tsx`: the real transcript with
 240 rows; each fixture presses the arrow once and fails unless the card is in view and stays there.
 
-Upstream files touched: `native-chat-transcript-scroll-context.ts` (optional `scrollMessageToTop`)
-and `NativeChatMessageList.tsx` (`useLinkedTurnOpen` around the expanded turns). No RPC. A reader who
-scrolls while older history loads still cancels the jump, as with upstream's own jumps.
+Upstream files touched: `native-chat-transcript-scroll-context.ts` (optional `scrollMessageToTop` and
+`beginNavigation`), `NativeChatMessageList.tsx` (`useLinkedTurnOpen` around the expanded turns; the
+scroll context is built after the navigation), `bot-link-item-target.ts` and
+`use-native-chat-bot-link-jump.ts` (optional `started` and `settled` on a target), and
+`use-native-chat-transcript-navigation.ts` (`beginNavigation` announces itself on the scroller). No
+RPC.
 
 These fixtures take about 8 s each per theme, which took the gate's single request for all shots past
 Node `fetch`'s 300 s wait for headers ("fetch failed"). Upstream file touched for it:

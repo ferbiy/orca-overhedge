@@ -1,11 +1,5 @@
-// Overhedge: what is folded among a chat's decisions, kept in localStorage so a reload or a restart
-// keeps it. Two kinds share one bounded store:
-// - The decisions panel folded into its chip, per chat (its composer draft scope). A folded chat also
-//   remembers the decisions it held when folded: any decision open now and not among them is new, so
-//   the chip stands out until the panel is opened again. A new decision never unfolds it.
-// - One decision's card in a message folded to a line, per decision. Only a choice that differs from
-//   the card's default (answered: folded, waiting: open) is saved.
-// Each kind keeps only its most recent entries (an index of them, oldest first); older are forgotten.
+// Overhedge: folded decision panels (per chat) and cards (per decision), in localStorage; oldest go first.
+// A folded panel keeps the ids it held, so a newer decision makes its chip stand out.
 import { useCallback, useSyncExternalStore } from 'react'
 
 /** Folded chats remembered; folding one more forgets the one folded longest ago. */
