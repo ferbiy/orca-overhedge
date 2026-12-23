@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
-// The arrow "did nothing" while a turn ran: the card was already mounted near the end, so the
-// arrow scrolled to it directly, but a programmatic scroll never ends the transcript's
-// follow-the-end mode, and the running turn's next growth pinned the view back to the bottom.
+// The arrow needed several presses: it used the browser's smooth scroll, which the transcript's next
+// scroll write cancels. Inside a transcript the card must be scrolled by the transcript's own jump.
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -20,26 +19,15 @@ const deps: ShowDecisionDeps = {
   notFound: () => {}
 }
 
-/** A stand-in for the transcript's follow policy: following until the reader leaves the end, and
- *  a running turn's growth pins a following view back to the bottom. */
-function followingTranscript(): {
-  scroll: NativeChatToolRunScroll
-  readerLeavesEnd: ReturnType<typeof vi.fn>
-  turnGrows: () => 'pinned to end' | 'left alone'
-} {
-  let following = true
-  const readerLeavesEnd = vi.fn(() => {
-    following = false
-  })
-  return {
-    scroll: {
-      canAdjustToolRunScroll: () => !following,
-      adjustToolRunScroll: () => {},
-      readerLeavesEnd
-    },
-    readerLeavesEnd,
-    turnGrows: () => (following ? 'pinned to end' : 'left alone')
+function transcriptScroll() {
+  const scrollMessageToTop = vi.fn<NonNullable<NativeChatToolRunScroll['scrollMessageToTop']>>()
+  const scroll: NativeChatToolRunScroll = {
+    canAdjustToolRunScroll: () => true,
+    adjustToolRunScroll: () => {},
+    readerLeavesEnd: () => {},
+    scrollMessageToTop
   }
+  return { scroll, scrollMessageToTop }
 }
 
 function Card({ id }: { id: string }): React.JSX.Element {
@@ -72,41 +60,33 @@ afterEach(() => {
   Element.prototype.scrollIntoView = originalScrollIntoView
 })
 
-describe('Show where this was asked, while the transcript follows a running turn', () => {
-  it('stops following the end before scrolling to a mounted card', async () => {
-    const transcript = followingTranscript()
+describe('Show where this was asked', () => {
+  it("scrolls a mounted card by its transcript row, with the transcript's own jump", async () => {
+    const transcript = transcriptScroll()
     const view = render(
       <div>
         <NativeChatTranscriptScrollContext.Provider value={transcript.scroll}>
-          <Card id="m1#0" />
-          <Card id="m1#1" />
-          <Card id="m1#2" />
+          <div data-native-chat-window="">
+            <div data-index="7" data-testid="row">
+              <Card id="m1#0" />
+              <Card id="m1#1" />
+            </div>
+          </div>
         </NativeChatTranscriptScrollContext.Provider>
         <section data-testid="panel" />
       </div>
     )
     const result = await showDecisionInChat(
-      {
-        from: view.getByTestId('panel'),
-        decisionId: 'm1#1',
-        messageId: 'm1',
-        sessionId: 's1'
-      },
+      { from: view.getByTestId('panel'), decisionId: 'm1#1', messageId: 'm1', sessionId: 's1' },
       deps
     )
     expect(result).toBe('shown')
-    expect(transcript.readerLeavesEnd).toHaveBeenCalledTimes(1)
-    expect(transcript.readerLeavesEnd.mock.invocationCallOrder[0]).toBeLessThan(
-      scrollIntoView.mock.invocationCallOrder[0]
-    )
-    expect(scrollIntoView.mock.contexts[0]).toBe(
-      view.container.querySelector('[data-overhedge-decision="m1#1"]')
-    )
-    // The running turn appends: the view stays on the card.
-    expect(transcript.turnGrows()).toBe('left alone')
+    expect(transcript.scrollMessageToTop).toHaveBeenCalledTimes(1)
+    expect(transcript.scrollMessageToTop.mock.calls[0]?.[0]).toBe(view.getByTestId('row'))
+    expect(scrollIntoView).not.toHaveBeenCalled()
   })
 
-  it('leaves following alone for cards outside a transcript (fixtures, previews)', async () => {
+  it('uses the browser scroll for a card outside a transcript (fixtures, previews)', async () => {
     const view = render(
       <div>
         <Card id="m2#0" />

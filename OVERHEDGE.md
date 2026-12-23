@@ -1901,7 +1901,8 @@ draw differently in a native (structured) chat:
   answer in an editable field, and a remove button. The arrow scrolls to a mounted card at once;
   the transcript is virtualized, so for a card in an older message it hands the message to the
   transcript's own jump (upstream's link target, `useBotLinkItemTarget`: pages history in and lands
-  the message), waits for the card, scrolls it into view and pulses its border. A message the
+  the message), waits for the card, scrolls it into view and pulses its border (reworked, see "The
+  decisions panel's arrow lands on the first press"). A message the
   transcript can no longer find gets upstream's "Couldn't find that message." toast; any other
   miss gets ours ("Couldn't find where this was asked."). (`decision-show.ts`, branch
   `overhedge/decisions-show-fix`.)
@@ -2069,6 +2070,34 @@ bounded remembered store, now shared by the panel's fold and the cards'; + test)
 Upstream files touched: `en.json` (`overhedge.decisions` keys `foldCard`, `foldCardTooltip`,
 `unfoldCard`, `unfoldCardAnswered`; 4 lines). No RPC. Limits: the fold is per device; the phone app
 shows decisions as quotes, so it has no card to fold.
+
+## The decisions panel's arrow lands on the first press (branch `overhedge/fold-cards`)
+
+Built 2026-12-23 (the founder: "Show where this was asked" needed 5 to 10 clicks in a long chat).
+
+**Why it missed.** The arrow scrolled with the browser's smooth `scrollIntoView`, and any scroll the
+transcript writes meanwhile (rows arriving or measuring above the view, a jump still settling)
+cancels it partway, so each press moved a little or not at all. Two more cases: the wait gave up 4 s
+after the press while older history was still loading and each new press started the jump over; and a
+question inside a finished turn's "Worked for..." fold has no row, so the jump never found it.
+
+**What it does now.**
+
+- A card in a transcript is scrolled by upstream's `scrollMessageToTop` with an inset that centers it:
+  the jump ends follow-the-end and holds its row while others measure and arrive. It is instant, not
+  animated. A card outside a transcript (fixtures) keeps the browser scroll.
+- The wait lasts until the transcript settles its own jump (60 s at most), then 4 s for the card to
+  draw. Pressing the same arrow again joins the jump under way; another arrow replaces it.
+- `use-linked-turn-open.ts`: a jump to a loaded message hidden by its finished turn opens that turn
+  in the same render, and it stays open. This also covers bot links and decision alerts.
+
+**Files.** `decisions/`: `decision-show.ts`, `decision-pane-dom.ts`, `OverhedgeDecisionCard.tsx`,
+`use-linked-turn-open.ts`, tests, and `OverhedgeDecisionsJump.fixture.tsx`: the real transcript with
+240 rows; each fixture presses the arrow once and fails unless the card is in view and stays there.
+
+Upstream files touched: `native-chat-transcript-scroll-context.ts` (optional `scrollMessageToTop`)
+and `NativeChatMessageList.tsx` (`useLinkedTurnOpen` around the expanded turns). No RPC. A reader who
+scrolls while older history loads still cancels the jump, as with upstream's own jumps.
 
 ## Decision alerts: notify and highlight chats that wait for a decision (branch `overhedge/decision-alerts`)
 

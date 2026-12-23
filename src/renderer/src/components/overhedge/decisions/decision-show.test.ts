@@ -11,7 +11,7 @@ let clock = 0
 function deps(): ShowDecisionDeps & { notFound: Mock<() => void> } {
   return {
     now: () => clock,
-    // Each frame advances 100 ms, so the 4 s wait is about 40 frames.
+    // Each frame advances 100 ms.
     nextFrame: (callback) => {
       setTimeout(() => {
         clock += 100
@@ -96,6 +96,26 @@ describe('showDecisionInChat', () => {
     const shown = transcript.querySelector<HTMLElement>('[data-overhedge-decision="old#1"]')
     expect(shown?.scrollIntoView).toHaveBeenCalled()
     expect(shown?.hasAttribute('data-flash')).toBe(true)
+  })
+
+  it('waits out slow history, and a second press joins the jump instead of restarting it', async () => {
+    const used = deps()
+    const press = () =>
+      showDecisionInChat(
+        { from: panel, decisionId: 'old#0', messageId: 'old', sessionId: 's1' },
+        used
+      )
+    const first = press()
+    const target = useBotLinkItemTarget.getState().target
+    await vi.waitFor(() => expect(clock).toBeGreaterThan(10_000))
+    const second = press()
+    expect(useBotLinkItemTarget.getState().target).toBe(target)
+    const old = card('old#0')
+    transcript.append(old)
+    useBotLinkItemTarget.setState({ target: null })
+    expect(await Promise.all([first, second])).toEqual(['shown', 'shown'])
+    expect(old.scrollIntoView).toHaveBeenCalledTimes(1)
+    expect(used.notFound).not.toHaveBeenCalled()
   })
 
   it('toasts when the chat has no session to jump in', async () => {

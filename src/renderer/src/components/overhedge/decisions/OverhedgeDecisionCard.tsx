@@ -20,7 +20,7 @@ import {
 } from './decision-answers-store'
 import { NativeChatTranscriptScrollContext } from '../../native-chat/viewport/scroll/native-chat-transcript-scroll-context'
 import { WORKER_DOCK_SURFACE_CLASS } from '../../native-chat/tools/tasks/dock/WorkerDockPill'
-import { DECISION_REVEAL_EVENT } from './decision-pane-dom'
+import { DECISION_REVEAL_EVENT, scrollTranscriptToCard } from './decision-pane-dom'
 import { setDecisionCardFold, useDecisionCardFold } from './decision-collapse-store'
 import { useOpenDecisionsKnown } from './decision-session-store'
 import { useDecisionTyping } from './use-decision-typing'
@@ -44,18 +44,20 @@ export type OverhedgeDecisionCardProps = {
 // Chips keep upstream's pill shape; only layout is ours. A long answer wraps, never shortens.
 const CHIP = 'h-auto min-h-7 min-w-0 max-w-full whitespace-normal text-left'
 
-/** "Show where this was asked" scrolls to this card: the transcript stops following its end first,
- *  or a running turn's next growth pins the view back to the bottom. */
-function useLeaveEndOnReveal(): React.RefObject<HTMLDivElement | null> {
+/** "Show where this was asked" scrolls to this card with the transcript's own jump. */
+function useTranscriptReveal(): React.RefObject<HTMLDivElement | null> {
   const ref = useRef<HTMLDivElement | null>(null)
   const transcriptScroll = useContext(NativeChatTranscriptScrollContext)
   useEffect(() => {
     const element = ref.current
-    const leaveEnd = transcriptScroll?.readerLeavesEnd
-    if (!element || !leaveEnd) {
+    const scrollMessageToTop = transcriptScroll?.scrollMessageToTop
+    if (!element || !scrollMessageToTop) {
       return undefined
     }
-    const onReveal = (): void => leaveEnd()
+    const onReveal = (event: Event): void => {
+      event.preventDefault()
+      scrollTranscriptToCard(element, scrollMessageToTop)
+    }
     element.addEventListener(DECISION_REVEAL_EVENT, onReveal)
     return () => element.removeEventListener(DECISION_REVEAL_EVENT, onReveal)
   }, [transcriptScroll])
@@ -73,7 +75,7 @@ export function OverhedgeDecisionCard({
 }: OverhedgeDecisionCardProps): React.JSX.Element {
   const t = useTranslate()
   const questionId = useId()
-  const rootRef = useLeaveEndOnReveal()
+  const rootRef = useTranscriptReveal()
   const answers = useDecisionAnswers(draftScopeKey)
   const queuedAnswers = useQueuedDecisionAnswers(draftScopeKey)
   const open = number !== null

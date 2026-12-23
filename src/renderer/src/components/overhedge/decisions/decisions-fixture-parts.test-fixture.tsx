@@ -214,9 +214,12 @@ export function Reply({
 /** The real panel, wired to the stores as the composer wires it (sending is a no-op here). */
 export function Panel({
   scopeKey,
+  sessionId = null,
   defaultOpen
 }: {
   scopeKey: string
+  /** The structured session its transcript shows, for jumps to messages not drawn. */
+  sessionId?: string | null
   /** With three or more decisions: the popover starts open. */
   defaultOpen?: boolean
 }): React.JSX.Element | null {
@@ -250,7 +253,7 @@ export function Panel({
             from,
             decisionId: decision.id,
             messageId: decision.messageId,
-            sessionId: null
+            sessionId
           })
         }}
       />
