@@ -1,0 +1,28 @@
+// Overhedge: the fork's own lazy RPC groups, spread into DEFAULT_LAZY_RPC_METHOD_GROUPS
+// (OVERHEDGE.md: Stats & Usage, decision alerts, fork self-update, team orchestrators).
+import { prefixRpcMethodGroup as group, type LazyRpcMethodGroup } from '../lazy-rpc-method-group'
+
+export const OVERHEDGE_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
+  group(
+    ['overhedge.usage.'],
+    async () => (await import('./host-management/overhedge-usage-range')).OVERHEDGE_USAGE_METHODS
+  ),
+  // The decision alerts' sound, read from this computer's own Orca.
+  group(
+    [],
+    async () => (await import('../../../chat-routing/decision-sound-rpc')).DECISION_SOUND_METHODS,
+    { exactNames: ['overhedge.decisionSound'] }
+  ),
+  // The fork's own update check and one-click install (OVERHEDGE.md, "Fork self-update").
+  group(
+    ['overhedge.selfUpdate.'],
+    async () =>
+      (await import('../../../overhedge-self-update/self-update-rpc')).OVERHEDGE_SELF_UPDATE_METHODS
+  ),
+  // This computer's team servers.
+  group(
+    ['overhedge.team.'],
+    async () =>
+      (await import('../../../overhedge-team/team-client-methods')).OVERHEDGE_TEAM_CLIENT_METHODS
+  )
+]

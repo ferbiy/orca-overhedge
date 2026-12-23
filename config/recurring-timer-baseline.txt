@@ -13,6 +13,7 @@
 1 src/main/bots/bot-access-request-watch.ts
 1 src/main/browser/extensions/native-messaging/browser-extension-native-ports.ts
 1 src/main/browser/extensions/web-store/browser-extension-webstore-updater.ts
+1 src/main/claude-accounts/account-rules/account-rules-engine.ts # overhedge fork: account rules tick (OVERHEDGE.md "Account rules"): time and cron rules fire on the minute, so a fixed 60 s cadence is the feature; unref'd, one per process
 1 src/main/cli/appimage/appimage-serve-preparation.ts
 1 src/main/codex-accounts/login/codex-login-session.ts
 1 src/main/codex/configuration/homes/codex-windows-sandbox-read-grant.ts
@@ -77,6 +78,8 @@
 1 src/renderer/src/components/contextual-tours/use-contextual-tour.ts
 1 src/renderer/src/components/feature-tips/FeatureTipRotatingSlot.tsx
 1 src/renderer/src/components/maintenance/terminal-daemon/StalledTerminalDaemonBanner.tsx
+1 src/renderer/src/components/overhedge/chat-account/OverhedgeAccountSwitchAlerts.tsx # overhedge fork: account switch notifications (OVERHEDGE.md "Account rules"): reads each host's switch events once a minute, also while the window is hidden, because announcing a switch while Orca sits in the background is the feature; no push channel for them exists
+1 src/renderer/src/components/overhedge/team/OverhedgeTeamOwnerAlerts.tsx # overhedge fork: team orchestrators owner notification (OVERHEDGE.md "Team orchestrators"): reads the team servers once a minute, also while the window is hidden, because announcing a teammate's message while Orca sits in the background is the feature; no push channel exists from a team server
 1 src/renderer/src/components/right-sidebar/plugin-panels/health/plugin-panel-watchdog.ts
 1 src/renderer/src/components/sidebar/workspace-card/activity/prompt-cache-countdown-clock.ts
 1 src/renderer/src/components/status-bar/host-connections/use-runtime-host-resources.ts
