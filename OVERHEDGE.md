@@ -2,7 +2,7 @@
 
 The server (`orca-ide`, Ubuntu 24.04, headless `orca serve` from the `orca-ide` .deb) runs patched
 code; from 1.4.273 on the fork also builds an ad-hoc-signed macOS app from the same branch (see
-"macOS app" below). Base: upstream tag `v1.4.319`; the patched code is `overhedge/main`, the
+"macOS app" below). Base: upstream tag `v1.4.321`; the patched code is `overhedge/main`, the
 fork's default branch.
 
 Branches, tags and releases (since 2026-11-26):
@@ -15,12 +15,38 @@ Branches, tags and releases (since 2026-11-26):
 - `overhedge/ci`: the CI workflows and the update tooling (`tools/overhedge/`,
   `docs/overhedge/UPDATE-RUNBOOK.md`). `main` mirrors upstream `main` and is never pushed by us.
 - Tags: `overhedge-port/vX.Y.Z` = the head of each port (linear history on the upstream tag:
-  `overhedge-port/v1.4.319`, `v1.4.316`, `v1.4.311`, `v1.4.295`, `v1.4.291`, `v1.4.287`, `v1.4.285`, `v1.4.282`, `v1.4.280`, `v1.4.278`, `v1.4.273`, `v1.4.266`); `vX.Y.Z-overhedge.<n>` = a GitHub Release
+  `overhedge-port/v1.4.321`, `v1.4.319`, `v1.4.316`, `v1.4.311`, `v1.4.295`, `v1.4.291`, `v1.4.287`, `v1.4.285`, `v1.4.282`, `v1.4.280`, `v1.4.278`, `v1.4.273`, `v1.4.266`); `vX.Y.Z-overhedge.<n>` = a GitHub Release
   (<https://github.com/ferbiy/orca-overhedge/releases>), `<n>` = the server deb's build number;
   `archive/overhedge/<name>` = every former branch (`base-*`, `patch-*`, `patch` for 1.4.251,
   `peers`, `accounts-migration`, `remote-control`, `task-sources`, `status-colors`,
   `task-board`, `chat-send`), so `git log archive/overhedge/patch-273` still works. Branch names
   in the port notes below are the names those branches had at the time.
+
+Port 319 -> 321 (2026-12-23, scheduled; upstream 320-321): the squashed
+`v1.4.319..overhedge/main` diff (`b6b47002a9`) applied onto v1.4.321 with 7 conflicts, none
+generated:
+
+- `README.md`: the fork's README taken whole.
+- `claude-structured-launch-resolution.ts` (and `claude-launch-account.ts`): upstream can bind a
+  launch to a named account (`targetAccount`, #76653) and moved the probe into
+  `claudeAccountProbe`. The chat id still goes into the probe and the launch, so a pinned chat uses
+  its pin; a bound launch skips the pin, but nothing upstream passes `targetAccount` yet.
+- `automatic-pane-move.ts`: upstream shares `noteRestarted` with its manual pane move; the pin
+  lookup moved into it, so both record the pin as the restarted pane's account.
+- `electron-sidecar-launch.ts`: upstream now keeps the sidecar's exit code and stderr itself
+  (#76632), so `drainSidecarOutput` is gone. Upstream prints stderr raw into the journal, so ours
+  still masks URLs and token-like runs (`sanitizeSidecarStderr`).
+- `structured-agent-session-usage-limit-continue.ts`, `peer-mail-relay.ts`,
+  `structured-agent-session-send-compatibility.ts`: imports, both sides kept.
+
+Behavior added for pins, not a conflict: since 320 (#74405) a manual host account switch continues
+the chats and terminals that stopped on the old account's usage limit.
+- `structured-agent-session-usage-limit-account-hold.ts` read one launch home per provider and
+  pass, so the first Claude chat decided for all: a pinned chat could be continued on its spent
+  account, or an unpinned one missed. The key now includes the pin
+  (`claude-chat-pin-limit-attribution.test.ts`).
+- `manual-switch-limited-agents.ts` leaves out terminals pinned to another account: they restart on
+  their pin, so the switch cannot free them.
 
 Port 316 -> 319 (2026-12-23, scheduled; upstream 317-319): the squashed
 `v1.4.316..overhedge/main` diff (`bc1b6b91c1`, build 91, with build-next's decisions collapse,
@@ -654,7 +680,20 @@ Remote Control test. Then the `overhedge/peers` code commits were cherry-picked 
   (checksum, data backup, one previous build kept, relaunch), servers only show it. Upstream's
   updater stays off. See "Fork self-update" below.
 
-## Overlap with upstream (checked against v1.4.319)
+## Overlap with upstream (checked against v1.4.321)
+
+Re-checked for 1.4.321 (2026-12-23): no `enableRemoteControl` in upstream `src`; `--account`
+upstream is still `account select|rm`, the Google and bot commands; `contributes.taskSources` still
+reserved and empty, #26282 still open (updated 2026-12-23); no `/rc`, `/remote-control`,
+`/orca-account` or `/orca-migrate` entries upstream; `claude-profile-history.ts` unchanged; updater
+gates unchanged. **Watch per-chat accounts:** #76653 and #76678 ("Prepare per-chat account choices",
+"Prepare a specific Codex account for one chat launch") add a `targetAccount` to chat launches. In
+321 it has no caller, setting, command or UI, so our pins are still needed; when upstream wires it
+up, the founder decides whether pins move onto it. #74405 (continue limited chats and terminals
+after a manual switch) follows the host-wide selection; pinned chats and terminals stay on their
+pin (port 319 -> 321 notes). #76707 refuses to resume a conversation the launch account cannot
+read; with the shared history folder every managed account can. The other account work is WSL
+address checks (#77202, #77215) and personal skills linked one by one (#76604).
 
 Re-checked for 1.4.319 (2026-12-23): no `enableRemoteControl` in upstream `src`; no per-chat Claude
 account pins (`--account` upstream is still `account select|rm`, the Google and bot commands);
@@ -2723,12 +2762,12 @@ gh run watch <run-id> -R ferbiy/orca-overhedge --exit-status
 - It runs upstream's `qualified-orcad-template.yml` (the same server-template qualification
   release-cut uses, on GitHub-hosted runners), then builds and packages the deb only. That reusable
   workflow, `node-server-tests.yml` and `.github/actions` are taken from `overhedge/ci`, which is
-  synced to v1.4.319; keep them in step with the base when it moves again.
+  synced to v1.4.321; keep them in step with the base when it moves again.
 - No secrets are needed. The build is unsigned and has telemetry compiled to null.
 - Package version: `<package.json version>+overhedge.<run number>.g<sha10>`, e.g.
-  `1.4.319+overhedge.21.g0123456789`. dpkg sorts it above `1.4.319`. The app's own version checks
+  `1.4.321+overhedge.21.g0123456789`. dpkg sorts it above `1.4.321`. The app's own version checks
   ignore the `+...` part (`src/shared/app-lifecycle/identity/app-version.ts`), so the app still
-  counts as 1.4.319 (also for the chat store's old-journal retirement, which waits for a later
+  counts as 1.4.321 (also for the chat store's old-journal retirement, which waits for a later
   version than the one that copied the profile).
 - Use a full 40-character SHA for `-f ref=<sha>`: actions/checkout cannot fetch a short one.
 - Pushing an edit of the workflow file to an `overhedge/**` branch starts a run that skips every
@@ -2838,7 +2877,7 @@ A CI run's artifact (builds that were not released):
 
 ```bash
 gh run download <run-id> -R ferbiy/orca-overhedge -D ~/orca-debs/
-# -> ~/orca-debs/orca-ide_1.4.319+overhedge.N.g<sha>_amd64/orca-ide_..._amd64.deb (+ .sha256)
+# -> ~/orca-debs/orca-ide_1.4.321+overhedge.N.g<sha>_amd64/orca-ide_..._amd64.deb (+ .sha256)
 scp ~/orca-debs/orca-ide_*overhedge*/orca-ide_*_amd64.deb orca-ide-ts:/tmp/
 ```
 
@@ -2902,9 +2941,10 @@ so the log never said why. Findings:
   and the temporary profile fails too: Chromium's zygote cannot enter its sandbox
   ("Failed to move to new namespace ... Operation not permitted"). So a host where the Chromium
   sandbox cannot start gives exactly this log; the profile is not the cause there.
-- Fix: `drainSidecarOutput` (`orcad/browser-providers/electron/overhedge-sidecar-exit-detail.ts`)
-  keeps the sidecar's exit code and last stderr lines, and the error now ends with them, e.g.
-  `no runtime metadata (exit 133); stderr: ... Zygote process exited prematurely`.
+- Fix: the start error names the exit code and the last stderr lines, e.g. `exited with code 133;
+  stderr: ... Zygote process exited prematurely`. Upstream captures them itself since 1.4.320
+  (#76632); `sanitizeSidecarStderr` (`orcad/browser-providers/electron/overhedge-sidecar-exit-detail.ts`)
+  keeps the last four lines and masks them.
   URLs in those lines are cut to scheme and host, and runs of 24+ token characters are masked.
 - Cause on team-server (found later by the workflow chat, read-only): Ubuntu 24.04's
   `kernel.apparmor_restrict_unprivileged_userns=1`. The kernel audit log shows
@@ -2969,6 +3009,22 @@ existing slot), `cli/runtime/launch.ts` (3), `serve-orcad-launch.ts` (3), `serve
 - Desktop and mobile clients drop the websocket for the few seconds of the restart and then
   reconnect. A structured-chat turn that is streaming during the restart may be interrupted
   (inferred, not tested).
+
+## What changes between 1.4.319 and 1.4.321 (server and Mac)
+
+- Daemon protocol stays 75 and the `orchestration.db` schema stays 58; one additive column
+  (`bot_conversation_acts_for.automation_id`). A rollback to 1.4.319 (build 95) keeps terminals and
+  data.
+- Behavior to expect: sidebar sections that can be hidden and resized, terminal panes dragged
+  between tabs, usage-limited chats and terminals continued after a manual account switch,
+  pinch-to-zoom in browser tabs, `/compact` in group chats, redesigned phone Home and Tasks,
+  `orca bot chats close`, agent logos on worker rows. Fork features: unchanged; pinned chats and
+  terminals are left alone by the new continue step.
+- Bun AOT runtime: upstream turned it on for Linux (`platforms.linux` 100 in
+  `config/bun-aot-policy/stable.json`, `next.json` and `v2/`; macOS and Windows 0, no kill switch).
+  Our builds still do not bundle it. A Linux install is therefore enrolled but finds no binary: it
+  asks GitHub for `v<our +overhedge version>/orca-runtime-linux-x64`, which does not exist, and
+  keeps running on Electron/Node as before. Whether to bundle it is the founder's decision.
 
 ## What changes between 1.4.316 and 1.4.319 (server and Mac)
 
@@ -3215,7 +3271,7 @@ ts=$(date +%Y%m%d-%H%M%S)
 tar -C ~/.config -czf ~/orca-debs/orca-config-$ts.tgz \
   --exclude='orca/orcad-artifacts' --exclude='orca/Cache' --exclude='orca/Code Cache' --exclude='*.sock' orca
 tar -C ~ -czf ~/orca-debs/dot-orca-$ts.tgz .orca
-sudo apt-get install -y ~/overhedge-build/artifacts/orca-ide_1.4.319+overhedge.N.g<sha>_amd64.deb
+sudo apt-get install -y ~/overhedge-build/artifacts/orca-ide_1.4.321+overhedge.N.g<sha>_amd64.deb
 sudo systemctl start orca-serve
 dpkg-query -W orca-ide
 journalctl -u orca-serve -n 100 --no-pager
@@ -3223,10 +3279,13 @@ journalctl -u orca-serve -n 100 --no-pager
 
 ## Rollback
 
-- To the official 1.4.319 (same data format, nothing to undo): `deploy.sh` fetches
-  `orca-ide_1.4.319_amd64.deb` from the release into `artifacts/`; install it with
+- To the official 1.4.321 (same data format, nothing to undo): `deploy.sh` fetches
+  `orca-ide_1.4.321_amd64.deb` from the release into `artifacts/`; install it with
   `sudo apt-get install -y --allow-downgrades <deb>` between `systemctl stop` and `start`. Pins
   (`claude-profiles/`) are ignored by the official build.
+- To 1.4.319, `artifacts/orca-ide_1.4.319+overhedge.95.gdc07a1236a_amd64.deb` (build 95), or the
+  official `orca-ide_1.4.319_amd64.deb`: possible, nothing to undo (see "What changes between
+  1.4.319 and 1.4.321": same daemon protocol and schema version, one additive column).
 - To 1.4.316, `artifacts/orca-ide_1.4.316+overhedge.91.gbc1b6b91c1_amd64.deb` (build 91), or the
   official `orca-ide_1.4.316_amd64.deb`: possible, nothing to undo (see "What changes between
   1.4.316 and 1.4.319": same daemon protocol and schema).
