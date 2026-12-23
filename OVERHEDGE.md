@@ -43,6 +43,19 @@ generated, no behavior change of the patch. The unreleased 317 port (`overhedge/
 - `config/main-blocking-helper-baseline.txt`: upstream's new settings and setup rows (the
   setup-worker row is gone) plus our +2 on settings and the `overhedge-profile-hooks.ts` row.
 
+Found by the checks (two fix rounds, no behavior change for users):
+- Upstream moved profile setup into `ClaudeProfileSetup` and launches through
+  `prepareManagedLaunch` (setup plus the copied-address check of #77051); our
+  `prepareLaunchForAccount` (a pinned chat's launch) now calls that member instead of copying the
+  old call, so pinned accounts get the same check. The router-members ratchet row drops to 0.
+- `syncClaudeProfileSettings` is async since 319; `overhedge-profile-hooks.test.ts` awaits it.
+- `structured-session-account-home.ts` is at upstream's 300-line cap: our pin wiring and pin check
+  fold into its existing lines.
+- The account rules' 60 s tick (build-next, after the 316 port's checks) started inside runtime
+  construction, so upstream's `session-tabs-inventory-stream.performance.test.ts` found a pending
+  timer (the same start is on build 91; the gate's neighbours step skips performance tests). It now starts
+  in `createSharedOrcaRuntime` right after construction; same moment for the app.
+
 Port 311 -> 316 (2026-12-20, supervised; upstream 312-316): the squashed
 `v1.4.311..overhedge/main` diff (`c56e03195b`, tag `v1.4.311-overhedge.78`, with the team
 orchestrators) applied onto v1.4.316 with 15 conflicts, none generated, no behavior change of the
@@ -1397,7 +1410,10 @@ Built 2026-12-21 (plan: `decisions/account-switching/plan.md` phases 1-4, causes
   claude-account-rules-client.ts,OverhedgeAccountSwitchAlerts.tsx}`.
 - Upstream files touched (slots only, all additions):
   `structured-agent-session-usage-limit-continue.ts` +3,
-  `terminal-usage-limit.ts` +2, `deferred-external-conversations.ts` +2,
+  `terminal-usage-limit.ts` +2, `deferred-external-conversations.ts` +2 (hands over the
+  runtime), `shared-runtime-construction.ts` +2 (starts the 60 s tick right after the app's
+  runtime is built; since 1.4.319, so a runtime a test builds under fake timers leaves no interval
+  behind, which upstream's `session-tabs-inventory-stream.performance.test.ts` checks),
   `teammate-method-classes.json` +4, `AppBackgroundServices.tsx` +2,
   `rpc-params-catalog.generated.ts` +10 (generated), `en.json` +19 (keys).
   Ratchet rows (`# overhedge fork:`): `config/recurring-timer-baseline.txt` +2 (the engine's
