@@ -1,15 +1,15 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, rename } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import * as z from 'zod'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
-import { renameFileWithWindowsRetryAsync } from '../../shared/file-write/windows-retry-file-operations'
 import {
   MESSAGE_BOOKMARK_LIMITS,
   MessageBookmarkSchema,
   type MessageBookmark
 } from '../../shared/message-bookmarks/message-bookmark-contract'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-file-write'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 
 export const MESSAGE_BOOKMARKS_FILE = 'message-bookmarks.json'
@@ -36,6 +36,8 @@ function isMissingFile(error: unknown): boolean {
 
 export class MessageBookmarkStore {
   private saved: readonly MessageBookmark[] | null = null
+  /** The file holds entries this version can't read, which the next write would drop. */
+  private dropsEntries = false
   private readonly queue = new Map<string, Promise<void>>()
   private readonly listeners = new Set<() => void>()
 
@@ -153,25 +155,34 @@ export class MessageBookmarkStore {
         'These bookmarks were saved by a newer Orca. Update Orca to use them.'
       )
     }
-    return file.data.bookmarks.flatMap((entry) => {
+    const bookmarks = file.data.bookmarks.flatMap((entry) => {
       const bookmark = MessageBookmarkSchema.safeParse(entry)
       return bookmark.success ? [bookmark.data] : []
     })
+    const dropped = file.data.bookmarks.length - bookmarks.length
+    if (dropped > 0) {
+      this.dropsEntries = true
+      console.warn(`[message-bookmarks] ${dropped} saved bookmark(s) could not be read`)
+    }
+    return bookmarks
   }
 
   private async write(bookmarks: readonly MessageBookmark[]): Promise<void> {
     await mkdir(dirname(this.path), { recursive: true })
-    const staged = `${this.path}.${randomUUID()}.tmp`
-    try {
-      await writeFile(
-        staged,
-        `${JSON.stringify({ version: FILE_VERSION, bookmarks }, null, 2)}\n`,
-        { flag: 'wx', mode: 0o600 }
-      )
-      await renameFileWithWindowsRetryAsync(staged, this.path)
-    } finally {
-      await rm(staged, { force: true }).catch(() => undefined)
+    if (this.dropsEntries) {
+      await copyFile(this.path, `${this.path}.corrupt-${Date.now()}`).catch((error: unknown) => {
+        if (!isMissingFile(error)) {
+          throw error
+        }
+      })
+      this.dropsEntries = false
     }
+    await writeFileDurable(
+      durableWriteTempPath(this.path),
+      this.path,
+      `${JSON.stringify({ version: FILE_VERSION, bookmarks }, null, 2)}\n`,
+      0o600
+    )
   }
 }
 
