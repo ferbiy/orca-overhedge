@@ -24,5 +24,12 @@ export const OVERHEDGE_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     ['overhedge.team.'],
     async () =>
       (await import('../../../overhedge-team/team-client-methods')).OVERHEDGE_TEAM_CLIENT_METHODS
+  ),
+  // Bookmarked chat messages, kept on this host for every client.
+  group(
+    ['messageBookmarks.'],
+    async () =>
+      (await import('../../../message-bookmarks/message-bookmark-rpc')).MESSAGE_BOOKMARK_METHODS,
+    { streamingNames: ['messageBookmarks.subscribe'] }
   )
 ]

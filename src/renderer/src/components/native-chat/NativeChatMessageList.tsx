@@ -8,6 +8,7 @@ import { useNativeChatNewRowsMarker } from './viewport/new-rows/native-chat-new-
 import { useNativeChatRowTypography } from './viewport/virtualization/use-native-chat-row-typography'
 import { useNativeChatShownRows } from './conversation/slots/use-native-chat-shown-rows'
 import { useCallback, useMemo, useRef } from 'react'
+import { ChatMessageBookmarks } from '../message-bookmarks/ChatMessageBookmarks'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { nativeChatShowsTurnDiffSummary } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { useNativeChatTranscriptProjection } from './conversation/projection/use-native-chat-transcript-projection'
@@ -350,6 +351,7 @@ export function NativeChatMessageList({
                   pendingId={navigation.pendingRailId}
                   listEnabled={isVisible}
                 />
+                {subagentId === null ? <ChatMessageBookmarks /> : null}
                 <NativeChatNewRowsAnnouncement marked={newRows.marker !== undefined} />
               </>
             }

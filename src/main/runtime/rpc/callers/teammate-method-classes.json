@@ -1406,7 +1406,13 @@
     "overhedge.team.removeServer",
     "overhedge.team.status",
     "overhedge.team.thread",
-    "overhedge.team.send"
+    "overhedge.team.send",
+    "messageBookmarks.list",
+    "messageBookmarks.add",
+    "messageBookmarks.rename",
+    "messageBookmarks.remove",
+    "messageBookmarks.subscribe",
+    "messageBookmarks.unsubscribe"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],

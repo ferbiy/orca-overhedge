@@ -13,6 +13,37 @@
     "limits": "The queued messages exceed the limits for one message.",
     "incomplete": "The full queue must be loaded to send all messages."
   },
+  "messageBookmarks": {
+    "add": "Bookmark message",
+    "addFailed": "Couldn't bookmark this message",
+    "all": "All bookmarks",
+    "chatGone": "Chat no longer available",
+    "description": "Messages you bookmarked, by chat. Open one to go to it.",
+    "edit": "Edit bookmark",
+    "empty": "No bookmarks yet. Use the bookmark button under a message to keep it here.",
+    "hostUnreachable": "Couldn't reach {{host}}",
+    "inChat": "Bookmarks in this chat ({{count}})",
+    "loading": "Loading bookmarks…",
+    "menuItem": "Message bookmarks…",
+    "name": "Bookmark name",
+    "noMatches": "No bookmarks match",
+    "quickActionDescription": "Find and open the messages you bookmarked in any chat",
+    "remove": "Remove bookmark",
+    "removeFailed": "Couldn't remove this bookmark",
+    "rename": "Rename bookmark",
+    "renameFailed": "Couldn't rename this bookmark",
+    "save": "Save",
+    "search": "Search bookmarks",
+    "thisComputer": "This computer",
+    "title": "Message bookmarks",
+    "unavailable": "No longer available",
+    "unnamed": "Message",
+    "untitledChat": "Untitled chat",
+    "verbs": {
+      "pinned": "pinned messages",
+      "saved": "saved messages"
+    }
+  },
   "overhedge": {
     "claudePanels": {
       "export": {

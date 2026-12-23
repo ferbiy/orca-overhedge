@@ -15,6 +15,10 @@ import type { NativeChatRewindSurface } from '../actions/use-native-chat-rewind-
 import { NativeChatUserMessageBody } from './NativeChatUserMessageBody'
 import { NativeChatCopyButton } from '../actions/NativeChatCopyButton'
 import { NativeChatReplyAction } from '../actions/NativeChatReplyAction'
+import {
+  MessageBookmarkAction,
+  MessageBookmarkMarker
+} from '../../../message-bookmarks/MessageBookmarkAction'
 import { NativeChatReplyQuoteChip } from '../../composer/reply/NativeChatReplyQuoteChip'
 import { nativeChatReplyQuoteOf } from '../../composer/reply/native-chat-reply-quote'
 import { NativeChatMessageTimestamp } from './NativeChatMessageTimestamp'
@@ -57,17 +61,25 @@ function UserMessageMeta({
   rewind?: { itemId: string; surface: NativeChatRewindSurface }
 }): React.JSX.Element {
   return (
-    <div
-      // Hover-only, so find skips it.
-      data-native-chat-find-skip
-      className={cn('mt-0.5 flex h-6 select-none items-center gap-1', USER_META_REVEAL)}
-    >
-      {markdown ? <NativeChatCopyButton text={markdown} /> : null}
+    <div className="relative">
+      <div
+        // Hover-only, so find skips it.
+        data-native-chat-find-skip
+        className={cn('mt-0.5 flex h-6 select-none items-center gap-1', USER_META_REVEAL)}
+      >
+        {markdown ? <NativeChatCopyButton text={markdown} /> : null}
+        {markdown && replyable ? (
+          <>
+            <NativeChatReplyAction source={{ messageId, author: 'user', text: markdown }} />
+            <MessageBookmarkAction itemId={messageId} />
+          </>
+        ) : null}
+        <NativeChatMessageTimestamp timestamp={timestamp} focusable />
+        {rewind ? <NativeChatRewindAction itemId={rewind.itemId} rewind={rewind.surface} /> : null}
+      </div>
       {markdown && replyable ? (
-        <NativeChatReplyAction source={{ messageId, author: 'user', text: markdown }} />
+        <MessageBookmarkMarker itemId={messageId} className="right-1 bottom-0 h-6" />
       ) : null}
-      <NativeChatMessageTimestamp timestamp={timestamp} focusable />
-      {rewind ? <NativeChatRewindAction itemId={rewind.itemId} rewind={rewind.surface} /> : null}
     </div>
   )
 }
