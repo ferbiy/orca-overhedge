@@ -56,6 +56,17 @@ Found by the checks (two fix rounds, no behavior change for users):
   timer (the same start is on build 91; the gate's neighbours step skips performance tests). It now starts
   in `createSharedOrcaRuntime` right after construction; same moment for the app.
 
+Found by CI (round 1 of 2): the orcad template's phone page check (`verify-mobile-web-app-bundle`)
+counted 246 assets over its 235 budget (118 chunks; pristine 319 and build 91 are at 107, exactly
+the ceiling). Cause: upstream's `orchestration-peer-mail-params.ts` reaches the phone page and
+imported our `ClientChatRosterWire` from `client-chat-roster-contract.ts`, which also pulls in
+`open-chat-contracts.ts` and its agent-session helpers; that re-split esbuild's shared chunks. The
+wire schema and `CLIENT_CHAT_ROSTER_MAX` now live in the zod-only leaf
+`client-chat-roster-wire.ts` (re-exported from the contract, so other callers are unchanged); the
+page is back at 107 chunks / 235 assets. Keep fork imports out of modules the phone page loads, or
+check `node config/scripts/build/mobile-web-app/verify-mobile-web-app-bundle.mjs` after a build:
+upstream leaves no headroom.
+
 Port 311 -> 316 (2026-12-20, supervised; upstream 312-316): the squashed
 `v1.4.311..overhedge/main` diff (`c56e03195b`, tag `v1.4.311-overhedge.78`, with the team
 orchestrators) applied onto v1.4.316 with 15 conflicts, none generated, no behavior change of the
