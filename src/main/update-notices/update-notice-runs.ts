@@ -1,62 +1,52 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, readdir, rm } from 'node:fs/promises'
-import { join } from 'node:path'
+import { mkdir } from 'node:fs/promises'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../shared/workspace/identity/floating-workspace-id'
 import {
-  updateNoticeOutcome,
-  UPDATE_NOTICE_ID,
+  updateNoticeEnd,
   type UpdateNotice,
   type UpdateNoticeProgress,
   type UpdateNoticeRun,
   type UpdateNoticeStartResult,
   type UpdateNoticeTool
 } from '../../shared/update-notices/update-notice-contract'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { readProcessStartTimeMs } from '../runtime/agent-session/ownership/agent-session-process-identity-probe'
 import type { UpdateNoticeFiles } from './update-notice-files'
 import {
+  recordedRunIds,
+  removeRunFiles,
+  sweepRunFiles,
+  updateRunPaths
+} from './update-notice-run-files'
+import { readExitCode, START_GRACE_MS, updateRunAlive } from './update-notice-run-process'
+import {
   readRunRecord,
-  readText,
   writeRunFile,
   writeRunRecord,
   type RunRecord
 } from './update-notice-run-record'
-import { updateRunScript, updateRunTerminalCommand } from './update-notice-run-script'
+import {
+  updateCommandProblem,
+  updateRunScript,
+  updateRunTerminalCommand
+} from './update-notice-run-script'
+import {
+  runTerminal,
+  runTerminalConnected,
+  type UpdateRunTerminals
+} from './update-notice-run-terminal'
 
-export type UpdateRunTerminals = Pick<
-  OrcaRuntimeService,
-  'createTerminal' | 'closeTerminal' | 'resolveTerminalPane'
->
-
-/** A busy host can take this long to bring a shell up. */
-const START_GRACE_MS = 120_000
-/** Process start times are rounded, and on Linux derived from the boot time. */
-const START_CLOCK_SLACK_MS = 10_000
-
-async function readInteger(path: string): Promise<number | null> {
-  const text = (await readText(path))?.replace(/^\ufeff/, '').trim() ?? ''
-  return /^-?\d+$/.test(text) ? Number(text) : null
-}
-
-function processExists(pid: number): boolean {
-  try {
-    process.kill(pid, 0)
-    return true
-  } catch (error) {
-    return error instanceof Error && 'code' in error && error.code === 'EPERM'
-  }
-}
-
-/** Without an init process (a container), a killed script keeps its pid for good. */
-async function isZombie(pid: number): Promise<boolean> {
-  const stat = process.platform === 'linux' ? await readText(`/proc/${pid}/stat`) : null
-  return stat !== null && /^[ZX]/.test(stat.slice(stat.lastIndexOf(') ') + 2))
+/** For a tool that removed its notice while updating: what the click knew, brought up to date. */
+function noticeAfter({ notice, ended }: RunRecord): UpdateNotice {
+  const { command: _command, ...rest } = notice
+  const installed = ended && ended.outcome !== 'failed' ? notice.available : notice.installed
+  return { ...rest, installed, updateAvailable: false }
 }
 
 /** Runs of tools' update commands, kept as files so they read the same after Orca restarts. */
 export class UpdateNoticeRuns {
   private readonly queue = new Map<string, Promise<void>>()
+  private readonly logged = new Map<string, string>()
+  private swept: Promise<void> | undefined
 
   constructor(
     readonly folder: string,
@@ -66,14 +56,16 @@ export class UpdateNoticeRuns {
 
   async tools(terminals: UpdateRunTerminals): Promise<UpdateNoticeTool[]> {
     const notices = new Map((await this.files.notices()).map((notice) => [notice.id, notice]))
-    const names = await readdir(this.folder).catch(() => [])
-    const runIds = names.flatMap((name) => {
-      const id = name.endsWith('.json') ? name.slice(0, -'.json'.length) : ''
-      return UPDATE_NOTICE_ID.test(id) ? [id] : []
-    })
-    const ids = [...new Set([...notices.keys(), ...runIds])].sort()
+    const ids = [...new Set([...notices.keys(), ...(await recordedRunIds(this.folder))])].sort()
     const tools = await Promise.all(
-      ids.map((id) => this.serialized(id, () => this.tool(id, notices.get(id) ?? null, terminals)))
+      ids.map((id) =>
+        this.serialized(id, () => this.tool(id, notices.get(id) ?? null, terminals)).catch(
+          (error: unknown) => {
+            this.logOnce(id, error)
+            return null
+          }
+        )
+      )
     )
     return tools.filter((tool) => tool !== null)
   }
@@ -96,7 +88,14 @@ export class UpdateNoticeRuns {
           message: 'This update changed since it was shown. Look at it again before you start it.'
         }
       }
-      const previous = await this.settled(seen.id)
+      if (updateCommandProblem(notice.command)) {
+        return {
+          ok: false,
+          reason: 'failed',
+          message: 'Orca cannot run this command exactly as written on Windows.'
+        }
+      }
+      const previous = await this.settled(seen.id, terminals)
       if (previous && !previous.ended) {
         return { ok: false, reason: 'running', message: 'This update is already running.' }
       }
@@ -109,7 +108,7 @@ export class UpdateNoticeRuns {
 
   dismiss(id: string, runId: string, terminals: UpdateRunTerminals): Promise<boolean> {
     return this.serialized(id, async () => {
-      const record = await this.settled(id)
+      const record = await this.settled(id, terminals)
       if (!record?.ended || record.runId !== runId) {
         return false
       }
@@ -118,7 +117,9 @@ export class UpdateNoticeRuns {
     })
   }
 
-  private serialized<T>(id: string, run: () => Promise<T>): Promise<T> {
+  private async serialized<T>(id: string, run: () => Promise<T>): Promise<T> {
+    this.swept ??= sweepRunFiles(this.folder).catch((error: unknown) => this.logOnce('', error))
+    await this.swept
     return runKeyedSerializedOperation(this.queue, id, run)
   }
 
@@ -134,10 +135,13 @@ export class UpdateNoticeRuns {
       terminal: null,
       ended: null
     }
-    const paths = this.paths(record.runId)
+    const paths = updateRunPaths(this.folder, record.runId)
     try {
       await mkdir(this.folder, { recursive: true, mode: 0o700 })
-      await writeRunFile(paths.script, updateRunScript(command, paths))
+      await writeRunFile(
+        paths.script,
+        updateRunScript(command, this.files.progressPath(notice.id), paths)
+      )
       await writeRunRecord(this.folder, record)
       const terminal = await terminals.createTerminal(`id:${FLOATING_TERMINAL_WORKTREE_ID}`, {
         command: updateRunTerminalCommand(paths.script),
@@ -167,16 +171,40 @@ export class UpdateNoticeRuns {
     notice: UpdateNotice | null,
     terminals: UpdateRunTerminals
   ): Promise<UpdateNoticeTool | null> {
-    const record = await this.settled(id)
-    const shown = notice ?? record?.notice
-    if (!shown) {
-      return null
+    const record = await this.settled(id, terminals)
+    const superseded = record?.ended != null && (await this.superseded(record, notice))
+    const run = record && !superseded ? record : null
+    if (!notice) {
+      return run && { ...noticeAfter(run), run: await this.view(run, terminals) }
     }
-    return { ...shown, run: record ? await this.view(record, terminals) : null }
+    const commandProblem = notice.command && updateCommandProblem(notice.command)
+    return {
+      ...notice,
+      ...(commandProblem ? { commandProblem } : {}),
+      run: run && (await this.view(run, terminals))
+    }
+  }
+
+  /** An ended run is history once the tool offers another version, unless it left steps to do. */
+  private async superseded(record: RunRecord, notice: UpdateNotice | null): Promise<boolean> {
+    if (record.ended?.outcome === 'action-required') {
+      return false
+    }
+    if (
+      !record.superseded &&
+      notice?.updateAvailable &&
+      notice.available !== record.notice.available
+    ) {
+      record.superseded = true
+      await this.save(record)
+    }
+    return record.superseded === true
   }
 
   private async view(record: RunRecord, terminals: UpdateRunTerminals): Promise<UpdateNoticeRun> {
-    const running = record.ended ? null : await this.progress(record)
+    const running = record.ended
+      ? null
+      : await this.progress(record, this.files.progressPath(record.notice.id))
     return {
       runId: record.runId,
       version: record.notice.available,
@@ -187,106 +215,101 @@ export class UpdateNoticeRuns {
         ? record.ended.progress
         : running && { step: running.step, steps: running.steps, label: running.label },
       manualSteps: record.ended?.manualSteps ?? [],
-      terminal: this.terminal(record, terminals)
+      terminal: runTerminal(record, terminals)
     }
   }
 
-  /** Handles are minted anew after a restart; the pane keeps its key. */
-  private terminal(record: RunRecord, terminals: UpdateRunTerminals): UpdateNoticeRun['terminal'] {
-    if (!record.terminal) {
-      return null
-    }
-    const { handle, paneKey, ptyId } = record.terminal
-    try {
-      const pane = paneKey ? terminals.resolveTerminalPane(paneKey) : null
-      return pane ? { handle: pane.handle, ptyId: pane.ptyId ?? ptyId } : { handle, ptyId }
-    } catch {
-      return { handle, ptyId }
-    }
-  }
-
-  /** The run's record, with its end written down the first time anyone sees that it ended. */
-  private async settled(id: string): Promise<RunRecord | null> {
+  /**
+   * The run's record, with its end. An exit code is final and written down; without one the run only
+   * looks ended (a slow shell, a closed terminal), so each read works it out again.
+   */
+  private async settled(id: string, terminals: UpdateRunTerminals): Promise<RunRecord | null> {
     const record = await readRunRecord(this.folder, id)
     if (!record || record.ended) {
       return record
     }
-    const paths = this.paths(record.runId)
-    let exitCode = await readInteger(paths.exit)
-    const alive = exitCode === null && (await this.alive(record, paths.pid))
-    if (exitCode === null && !alive) {
+    const paths = updateRunPaths(this.folder, record.runId)
+    let exitCode = await readExitCode(paths.exit)
+    if (exitCode === null) {
+      if (await this.alive(record, paths.pid, terminals)) {
+        return record
+      }
       // It may have ended between the two reads.
-      exitCode = await readInteger(paths.exit)
+      exitCode = await readExitCode(paths.exit)
     }
-    const progress = await this.progress(record)
-    const outcome = updateNoticeOutcome({ exitCode, alive, progress })
-    if (outcome === 'running') {
-      return record
-    }
+    const progress = await this.progress(
+      record,
+      exitCode === null ? this.files.progressPath(id) : paths.progress
+    )
     const notice = await this.files.notice(id)
+    const noticeSteps =
+      (notice?.available === record.notice.available ? notice.manualSteps : undefined) ??
+      record.notice.manualSteps ??
+      []
     const ended: RunRecord = {
       ...record,
       ended: {
-        outcome,
+        ...updateNoticeEnd({ exitCode, progress, noticeSteps }),
         exitCode,
         progress: progress && {
           step: progress.step,
           steps: progress.steps,
           label: progress.label
-        },
-        manualSteps:
-          outcome === 'action-required'
-            ? (progress?.manualSteps ?? notice?.manualSteps ?? record.notice.manualSteps ?? [])
-            : []
+        }
       }
     }
-    await writeRunRecord(this.folder, ended)
+    await this.save(ended)
     return ended
   }
 
+  /** What is shown doesn't wait for the disk: the run's own files still say the same. */
+  private async save(record: RunRecord): Promise<void> {
+    const ended = record.ended?.exitCode === null ? null : record.ended
+    if (ended || record.superseded) {
+      await writeRunRecord(this.folder, { ...record, ended }).catch((error: unknown) =>
+        this.logOnce(record.notice.id, error)
+      )
+    }
+  }
+
+  private logOnce(id: string, error: unknown): void {
+    const reason = error instanceof Error ? error.message : String(error)
+    if (this.logged.get(id) !== reason) {
+      this.logged.set(id, reason)
+      console.warn(`[update-notices] could not read or save the run of ${id || 'any tool'}:`, error)
+    }
+  }
+
   /** This run's own progress: a file from an earlier run is older than its start. */
-  private async progress(record: RunRecord): Promise<UpdateNoticeProgress | null> {
-    const progress = await this.files.progress(record.notice.id)
+  private async progress(record: RunRecord, path: string): Promise<UpdateNoticeProgress | null> {
+    const progress = await this.files.progress(path)
     // `date` in a shell script writes whole seconds.
     const startedAt = Math.floor(record.startedAt / 1_000) * 1_000
     return progress && Date.parse(progress.updatedAt) >= startedAt ? progress : null
   }
 
-  private async alive(record: RunRecord, pidFile: string): Promise<boolean> {
-    const pid = await readInteger(pidFile)
-    if (pid === null) {
-      return this.now() - record.startedAt < START_GRACE_MS
+  private async alive(
+    record: RunRecord,
+    pidFile: string,
+    terminals: UpdateRunTerminals
+  ): Promise<boolean> {
+    const alive = await updateRunAlive(pidFile, record.startedAt)
+    if (alive !== null) {
+      return alive
     }
-    if (pid <= 0 || !processExists(pid) || (await isZombie(pid).catch(() => false))) {
-      return false
+    if (this.now() - record.startedAt < START_GRACE_MS) {
+      return true
     }
-    const startedAt = await readProcessStartTimeMs(pid).catch(() => null)
-    // Outside this window another process took over the number.
-    return (
-      startedAt === null ||
-      (startedAt >= record.startedAt - START_CLOCK_SLACK_MS &&
-        startedAt <= record.startedAt + START_GRACE_MS + START_CLOCK_SLACK_MS)
-    )
+    // The shell may still be waiting for the person, before it reaches the script.
+    return runTerminalConnected(record, terminals)
   }
 
   private async remove(record: RunRecord, terminals: UpdateRunTerminals): Promise<void> {
-    const terminal = this.terminal(record, terminals)
+    const terminal = runTerminal(record, terminals)
     if (terminal) {
       // The person may have closed it already.
       await terminals.closeTerminal(terminal.handle).catch(() => {})
     }
-    const { script, pid, exit } = this.paths(record.runId)
-    for (const path of [join(this.folder, `${record.notice.id}.json`), script, pid, exit]) {
-      await rm(path, { force: true })
-    }
-  }
-
-  private paths(runId: string): { script: string; pid: string; exit: string } {
-    const extension = process.platform === 'win32' ? 'ps1' : 'sh'
-    return {
-      script: join(this.folder, `${runId}.${extension}`),
-      pid: join(this.folder, `${runId}.pid`),
-      exit: join(this.folder, `${runId}.exit`)
-    }
+    await removeRunFiles(this.folder, record.notice.id, record.runId)
   }
 }

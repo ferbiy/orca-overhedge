@@ -12,32 +12,49 @@ export const UPDATE_NOTICE_METHOD = {
 
 export const UPDATE_NOTICE_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/
 
-// Control and bidi characters could make the shown command differ from the one that runs.
-// oxlint-disable-next-line no-control-regex -- these are the characters being refused.
-const UNSAFE_TEXT = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/
+// Unseen or reordering characters could make the shown command differ from the one that runs.
+const UNSAFE_TEXT = /[\p{Cc}\p{Cs}\p{Bidi_Control}\p{Default_Ignorable_Code_Point}\u2028\u2029]/u
+/** They only choose how the emoji before them looks. */
+const EMOJI_STYLE = /[\ufe0e\ufe0f]/g
 
-const line = (max: number) =>
+const text = (max: number) =>
   z
     .string()
     .trim()
-    .min(1)
     .max(max)
-    .refine((value) => !UNSAFE_TEXT.test(value), 'must be one line of plain text')
+    .refine(
+      (value) => !UNSAFE_TEXT.test(value.replace(EMOJI_STYLE, '')),
+      'must be one line of plain text'
+    )
+
+const line = (max: number) => text(max).min(1)
 
 const manualSteps = () => z.array(line(500)).max(20)
+
+/** Short enough to read in full on the card before clicking. */
+const MAX_COMMAND_CHARACTERS = 1_000
 
 export const UpdateNoticeCommandSchema = lazyZodSchema(() =>
   z
     .array(
       z
         .string()
-        .max(4_096)
-        .refine((value) => !UNSAFE_TEXT.test(value), 'must not hold control characters')
+        .refine((value) => !UNSAFE_TEXT.test(value), 'must not hold control or unseen characters')
     )
     .min(1)
-    .max(64)
+    .max(32)
     .refine((command) => command[0] !== '', 'must name a program')
+    .refine(
+      (command) => command.join(' ').length <= MAX_COMMAND_CHARACTERS,
+      `must be at most ${MAX_COMMAND_CHARACTERS} characters in all`
+    )
 )
+
+/** Why a Windows host won't run a command: PowerShell could hand these over changed. */
+const UpdateNoticeCommandProblemSchema = lazyZodSchema(() =>
+  z.enum(['windows-program', 'windows-arguments'])
+)
+export type UpdateNoticeCommandProblem = z.infer<typeof UpdateNoticeCommandProblemSchema>
 
 export const UpdateNoticeFileSchema = lazyZodSchema(() =>
   z.object({
@@ -63,7 +80,7 @@ export const UpdateNoticeProgressSchema = lazyZodSchema(() =>
   z.object({
     step: z.number().int().min(0).max(10_000),
     steps: z.number().int().min(1).max(10_000),
-    label: z.string().trim().max(200),
+    label: text(200),
     state: z.enum(['running', 'done', 'action-required', 'failed']),
     updatedAt: z.iso.datetime({ offset: true }),
     manualSteps: manualSteps().optional()
@@ -98,6 +115,8 @@ const UpdateNoticeToolSchema = lazyZodSchema(() =>
     notes: z.string(),
     releaseUrl: z.string().optional(),
     command: z.array(z.string()).optional(),
+    /** Set when this host refuses to run `command`. */
+    commandProblem: UpdateNoticeCommandProblemSchema.optional(),
     manualSteps: z.array(z.string()).optional(),
     run: UpdateNoticeRunSchema.nullable()
   })
@@ -117,17 +136,22 @@ export type UpdateNoticeStartResult =
       message: string
     }
 
-/** The exit code decides; the progress file only says whether a clean exit still needs a person. */
-export function updateNoticeOutcome(input: {
+/** The exit code decides; the files only say whether a clean exit still needs a person. */
+export function updateNoticeEnd(input: {
   exitCode: number | null
-  alive: boolean
-  progress: Pick<UpdateNoticeProgress, 'state'> | null
-}): UpdateNoticeRun['outcome'] {
-  if (input.exitCode === null) {
-    return input.alive ? 'running' : 'failed'
-  }
+  progress: UpdateNoticeProgress | null
+  /** The notice's own steps, for a run whose progress file lists none. */
+  noticeSteps: readonly string[]
+}): { outcome: Exclude<UpdateNoticeRun['outcome'], 'running'>; manualSteps: string[] } {
   if (input.exitCode !== 0) {
-    return 'failed'
+    return { outcome: 'failed', manualSteps: [] }
   }
-  return input.progress?.state === 'action-required' ? 'action-required' : 'succeeded'
+  const manualSteps = [...(input.progress?.manualSteps ?? input.noticeSteps)]
+  return {
+    outcome:
+      manualSteps.length > 0 || input.progress?.state === 'action-required'
+        ? 'action-required'
+        : 'succeeded',
+    manualSteps
+  }
 }

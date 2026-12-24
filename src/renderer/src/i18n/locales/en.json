@@ -656,7 +656,9 @@
       "buildAvailable": "build {{build}} is available",
       "cardLabel": "{{name}} update on {{host}}",
       "changed": "This update changed since it was shown. Look at it again before you start it.",
+      "changedOpen": "This update changed while it was open. Check the version and the command again.",
       "command": "Update runs this command on {{host}}:",
+      "commandByHand": "The tool's update command on {{host}}:",
       "detail": "On {{host}}, you have {{installed}}",
       "detailAction": "{{name}} {{version}} on {{host}}",
       "detailHost": "On {{host}}",
@@ -691,6 +693,8 @@
       "titleRunning": "Updating {{name}} to {{version}}",
       "update": "Update",
       "versions": "({{count}} versions)",
+      "windowsArguments": "On Windows, Orca cannot pass these arguments exactly as written. Run this command yourself.",
+      "windowsProgram": "On Windows, Orca runs only .exe programs. Run this command yourself.",
       "working": "Working..."
     }
   },

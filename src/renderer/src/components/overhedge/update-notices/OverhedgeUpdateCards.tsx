@@ -9,7 +9,7 @@ export function OverhedgeUpdateCards({ autoOpen }: { autoOpen: boolean }): React
   const cards = useUpdateCards()
   return (
     <>
-      <OverhedgeSelfUpdateCardHost autoOpen={autoOpen} />
+      {autoOpen ? <OverhedgeSelfUpdateCardHost /> : null}
       {hosts.flatMap((host) =>
         host.state.tools.flatMap((tool) => {
           const key = toolCardKey(host.key, tool.id)

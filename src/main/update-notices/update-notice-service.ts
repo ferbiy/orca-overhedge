@@ -5,7 +5,8 @@ import { updateNoticesFolder } from '../../shared/update-notices/update-notice-f
 import type { UpdateNoticeSnapshot } from '../../shared/update-notices/update-notice-contract'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 import { UpdateNoticeFiles } from './update-notice-files'
-import { UpdateNoticeRuns, type UpdateRunTerminals } from './update-notice-runs'
+import type { UpdateRunTerminals } from './update-notice-run-terminal'
+import { UpdateNoticeRuns } from './update-notice-runs'
 
 const SETTLE_MS = 100
 /** Covers a watch the system dropped, and a folder that was replaced. */
@@ -18,6 +19,7 @@ export class UpdateNoticeService {
   private readonly listeners = new Set<(snapshot: UpdateNoticeSnapshot) => void>()
   private watcher: FSWatcher | null = null
   private timer: ReturnType<typeof setTimeout> | undefined
+  private dueAt = 0
   private terminals: UpdateRunTerminals | null = null
   private last = ''
   private reading = false
@@ -83,11 +85,18 @@ export class UpdateNoticeService {
     }
   }
 
+  /** Never puts an earlier read off, or a tool that keeps writing would stop them all. */
   private schedule(ms: number): void {
+    const dueAt = performance.now() + ms
+    if (this.timer && this.dueAt <= dueAt) {
+      return
+    }
     clearTimeout(this.timer)
     this.timer = undefined
     if (this.listeners.size > 0) {
+      this.dueAt = dueAt
       this.timer = setTimeout(() => {
+        this.timer = undefined
         void this.watch()
         void this.publish()
       }, ms)

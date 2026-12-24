@@ -71,11 +71,14 @@ export class UpdateNoticeFeed {
     }
   }
 
-  start(tool: UpdateNoticeTool): Promise<UpdateNoticeStartResult> {
+  /** `seen` is what the person read, which may be older than the last frame. */
+  start(
+    seen: Pick<UpdateNoticeTool, 'id' | 'available' | 'command'>
+  ): Promise<UpdateNoticeStartResult> {
     return callRuntimeRpc<UpdateNoticeStartResult>(
       this.target,
       METHOD.start,
-      { id: tool.id, available: tool.available, command: tool.command ?? [] },
+      { id: seen.id, available: seen.available, command: seen.command ?? [] },
       { timeoutMs: START_TIMEOUT_MS }
     )
   }

@@ -1,3 +1,4 @@
+import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import { openUpdateCard, SELF_UPDATE_CARD } from '@/lib/update-notices/update-notice-cards'
 import type { OverhedgeSelfUpdateStatus } from '../../../../../shared/overhedge-self-update/self-update-contract'
 import { LOCAL_TARGET } from '../self-update/self-update-client'
@@ -34,7 +35,10 @@ function HostSection({
       offline={false}
       overhedge={overhedgeBuild(status)}
       tools={host.state.tools}
-      onShowOverhedge={host.key === 'local' ? () => show(SELF_UPDATE_CARD) : null}
+      onShowOverhedge={
+        // Its card is only in the main window.
+        host.key === 'local' && isMainWindow() ? () => show(SELF_UPDATE_CARD) : null
+      }
       onShowTool={(id) => show(toolCardKey(host.key, id))}
     />
   )

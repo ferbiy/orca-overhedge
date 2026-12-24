@@ -20,6 +20,7 @@ export class SelfUpdateStatusFeed {
   private timer: ReturnType<typeof setTimeout> | undefined
   /** A newer read or `set` wins over a slower, older read. */
   private turn = 0
+  private readingTurn = -1
 
   constructor(private readonly target: RuntimeClientTarget) {}
 
@@ -27,7 +28,8 @@ export class SelfUpdateStatusFeed {
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener)
-    if (this.listeners.size === 1) {
+    // Opening Settings or the badge shows the host's present status, not the last half hour's.
+    if (this.readingTurn !== this.turn) {
       this.poll()
     }
     return () => {
@@ -55,6 +57,7 @@ export class SelfUpdateStatusFeed {
   private poll(): void {
     this.turn += 1
     const turn = this.turn
+    this.readingTurn = turn
     this.schedule()
     readSelfUpdateStatus(this.target, selfUpdateBusy(this.status) ? undefined : 'if-due')
       .then((next) => {
@@ -62,7 +65,11 @@ export class SelfUpdateStatusFeed {
           this.set(next)
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        if (turn === this.turn) {
+          this.turn += 1
+        }
+      })
   }
 
   private schedule(): void {

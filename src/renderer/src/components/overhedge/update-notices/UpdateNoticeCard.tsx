@@ -11,7 +11,8 @@ const NOTES_WITHOUT_LINKS: CommentMarkdownExtension = {
   remarkPlugins: [],
   extraFlowSyntaxMarkers: [],
   sanitizeAttributes: {},
-  components: { a: ({ children }) => <>{children}</> }
+  // An image would show as a link to its address.
+  components: { a: ({ children }) => <>{children}</>, img: ({ alt }) => <>{alt}</> }
 }
 
 export function UpdateNoticeCard({

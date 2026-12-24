@@ -1,5 +1,5 @@
-// Overhedge: this computer's fork update notice in the notification stack. It opens by itself in the
-// main window until dismissed for that build, and from the badge in any; only the button installs.
+// Overhedge: this computer's fork update notice in the notification stack (main window only). "Later"
+// hides it until a newer build or the badge's Show; the install runs only on the button.
 import { useState } from 'react'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import {
@@ -21,11 +21,7 @@ function readDismissed(): string | null {
   }
 }
 
-export function OverhedgeSelfUpdateCardHost({
-  autoOpen
-}: {
-  autoOpen: boolean
-}): React.JSX.Element | null {
+export function OverhedgeSelfUpdateCardHost(): React.JSX.Element | null {
   const opened = useUpdateCards().opened.has(SELF_UPDATE_CARD)
   const { status, setStatus } = useSelfUpdateStatus(LOCAL_TARGET, 'local')
   const [dismissed, setDismissed] = useState(readDismissed)
@@ -34,8 +30,7 @@ export function OverhedgeSelfUpdateCardHost({
   if (!status?.forkBuild || !status.checkEnabled || !release) {
     return null
   }
-  const autoOpened = autoOpen && (dismissed !== release.tag || selfUpdateBusy(status))
-  if (!opened && !autoOpened) {
+  if (!opened && dismissed === release.tag && !selfUpdateBusy(status)) {
     return null
   }
 

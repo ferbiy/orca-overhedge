@@ -34,7 +34,7 @@ const TOOL: UpdateNoticeTool = {
     '',
     '- **Faster sync**: a large folder now takes seconds.',
     '- Reports keep their filters after a restart.',
-    '- Read more in the [guide](https://acme.example/guide).'
+    '- Read more in the [guide](https://acme.example/guide) ![and the release page](https://acme.example/page).'
   ].join('\n'),
   releaseUrl: 'https://acme.example/releases/2026-12-24.2',
   command: ['/opt/acme/bin/acme', 'update', '--to', '2026-12-24.2', '--channel', 'early access']
@@ -72,7 +72,10 @@ const terminal = (): ReactNode => (
   </pre>
 )
 
-function card(tool: UpdateNoticeTool, more: { offline?: boolean; error?: string } = {}) {
+function card(
+  tool: UpdateNoticeTool,
+  more: { offline?: boolean; error?: string; changed?: boolean } = {}
+) {
   return (
     <div className="p-4">
       <ToolUpdateCard
@@ -80,6 +83,8 @@ function card(tool: UpdateNoticeTool, more: { offline?: boolean; error?: string 
         host="build-server"
         offline={more.offline ?? false}
         starting={false}
+        changed={more.changed ?? false}
+        ready={!more.changed}
         error={more.error ?? null}
         terminal={more.offline || !tool.run?.terminal ? null : terminal}
         onStart={noop}
@@ -110,6 +115,33 @@ export const cardRefused = defineFixture({
   render: () =>
     card(TOOL, {
       error: 'This update changed since it was shown. Look at it again before you start it.'
+    })
+})
+export const cardChanged = defineFixture({
+  width: 392,
+  interact: notesRendered,
+  render: () => card(TOOL, { changed: true })
+})
+export const cardWindowsRefused = defineFixture({
+  width: 392,
+  interact: notesRendered,
+  render: () =>
+    card({
+      ...TOOL,
+      command: ['C:\\Program Files\\Acme\\acme.cmd', 'update', '--to', '2026-12-24.2'],
+      commandProblem: 'windows-program'
+    })
+})
+export const cardLongCommand = defineFixture({
+  width: 392,
+  interact: notesRendered,
+  render: () =>
+    card({
+      ...TOOL,
+      command: [
+        ...TOOL.command!,
+        ...Array.from({ length: 12 }, (_, i) => `--option-${i}=value ${i}`)
+      ]
     })
 })
 export const cardRunning = defineFixture({ width: 392, render: () => card({ ...TOOL, run: RUN }) })

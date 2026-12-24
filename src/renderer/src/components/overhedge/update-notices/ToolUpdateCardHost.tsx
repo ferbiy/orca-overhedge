@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
+import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { dismissUpdateCard } from '@/lib/update-notices/update-notice-cards'
@@ -8,9 +9,15 @@ import type {
   UpdateNoticeStartResult,
   UpdateNoticeTool
 } from '../../../../../shared/update-notices/update-notice-contract'
-import { AgentTerminalPreview } from '../../dashboard/terminal-preview/AgentTerminalPreview'
 import { ToolUpdateCard } from './ToolUpdateCard'
 import type { UpdateNoticeHost } from './use-update-notice-hosts'
+import { useSeenUpdate } from './use-seen-update'
+
+const AgentTerminalPreview = lazy(() =>
+  import('../../dashboard/terminal-preview/AgentTerminalPreview').then((module) => ({
+    default: module.AgentTerminalPreview
+  }))
+)
 
 function runPtyId(host: UpdateNoticeHost, run: UpdateNoticeRun | null): string | null {
   if (!run?.terminal) {
@@ -54,12 +61,13 @@ export function ToolUpdateCardHost({
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { run, releaseUrl } = tool
+  const { seen, ready, changed } = useSeenUpdate(tool)
   const ptyId = runPtyId(host, run)
   const start = (): void => {
     setStarting(true)
     setError(null)
     void host.feed
-      .start(tool)
+      .start(seen)
       .then((result) => setError(result.ok ? null : refusal(result, t)))
       .catch((failure: unknown) =>
         setError(failure instanceof Error ? failure.message : String(failure))
@@ -72,16 +80,20 @@ export function ToolUpdateCardHost({
       host={host.name}
       offline={host.state.status === 'offline'}
       starting={starting}
+      changed={changed}
+      ready={ready}
       error={error}
       terminal={
         ptyId && host.state.status !== 'offline'
           ? (opened) => (
-              <AgentTerminalPreview
-                key={ptyId}
-                ptyId={ptyId}
-                className="h-full"
-                autoFocus={opened}
-              />
+              <Suspense fallback={null}>
+                <AgentTerminalPreview
+                  key={ptyId}
+                  ptyId={ptyId}
+                  className="h-full"
+                  autoFocus={opened}
+                />
+              </Suspense>
             )
           : null
       }

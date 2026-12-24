@@ -25,7 +25,7 @@ const RecordSchema = lazyZodSchema(() =>
     terminal: z
       .object({ handle: z.string(), paneKey: z.string().nullable(), ptyId: z.string().nullable() })
       .nullable(),
-    /** Set once it ended, so a later progress file can't change what the person is shown. */
+    /** Set once it left an exit code, so a later file can't change what the person is shown. */
     ended: z
       .object({
         outcome: z.enum(['succeeded', 'action-required', 'failed']),
@@ -33,7 +33,9 @@ const RecordSchema = lazyZodSchema(() =>
         progress: z.object({ step: z.number(), steps: z.number(), label: z.string() }).nullable(),
         manualSteps: z.array(z.string())
       })
-      .nullable()
+      .nullable(),
+    /** The tool offered another version since it ended, so there is nothing left to show. */
+    superseded: z.boolean().optional()
   })
 )
 export type RunRecord = z.infer<typeof RecordSchema>

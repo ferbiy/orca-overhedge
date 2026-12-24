@@ -33,6 +33,13 @@ function refuseForeign(stats: { uid: number; mode: number }, what: string): void
   }
 }
 
+/** An absolute path is never a shell's own word, such as `exec`, and never depends on Orca's PATH. */
+function isAbsoluteProgram(program: string): boolean {
+  return process.platform === 'win32'
+    ? /^(?:[a-z]:[\\/]|\\\\[^\\/])/i.test(program)
+    : program.startsWith('/')
+}
+
 /** Checks the opened file, not its path, so it can't be swapped in between. */
 async function readOwnFile(path: string): Promise<string> {
   // A link is refused as it opens; O_NONBLOCK keeps a named pipe from holding the open.
@@ -86,11 +93,7 @@ export class UpdateNoticeFiles {
 
   async notices(): Promise<UpdateNotice[]> {
     const names = await this.read(this.folder, async () => {
-      const stats = await lstat(this.folder)
-      if (!stats.isDirectory()) {
-        throw new RefusedFile('it is not a folder')
-      }
-      refuseForeign(stats, 'the folder')
+      await this.checkFolder()
       return readdir(this.folder)
     })
     const ids = (names ?? []).flatMap((name) => NOTICE_FILE.exec(name)?.[1] ?? []).sort()
@@ -101,17 +104,41 @@ export class UpdateNoticeFiles {
   notice(id: string): Promise<UpdateNotice | null> {
     const path = join(this.folder, `${id}.json`)
     return this.read(path, async () => {
+      await this.checkFolder()
       const { schema: _schema, ...notice } = parse(UpdateNoticeFileSchema, await readOwnFile(path))
       if (notice.id !== id || !UPDATE_NOTICE_ID.test(id)) {
         throw new RefusedFile(`its id must match the file name (${id})`)
+      }
+      if (notice.command?.[0] !== undefined && !isAbsoluteProgram(notice.command[0])) {
+        throw new RefusedFile('command: the program must be an absolute path')
       }
       return notice
     })
   }
 
-  progress(id: string): Promise<UpdateNoticeProgress | null> {
-    const path = join(this.folder, `${id}.progress.json`)
-    return this.read(path, async () => parse(UpdateNoticeProgressSchema, await readOwnFile(path)))
+  progressPath(id: string): string {
+    return join(this.folder, `${id}.progress.json`)
+  }
+
+  /** `path` is the tool's own file, or a run's copy of it. */
+  progress(path: string): Promise<UpdateNoticeProgress | null> {
+    return this.read(path, async () => {
+      await this.checkFolder().catch((error: unknown) => {
+        // A run's copy outlives the folder.
+        if (!isMissing(error)) {
+          throw error
+        }
+      })
+      return parse(UpdateNoticeProgressSchema, await readOwnFile(path))
+    })
+  }
+
+  private async checkFolder(): Promise<void> {
+    const stats = await lstat(this.folder)
+    if (!stats.isDirectory()) {
+      throw new RefusedFile('the folder is a link or not a folder')
+    }
+    refuseForeign(stats, 'the folder')
   }
 
   private async read<T>(path: string, load: () => Promise<T>): Promise<T | null> {

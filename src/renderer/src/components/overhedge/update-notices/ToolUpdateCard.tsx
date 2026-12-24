@@ -1,8 +1,10 @@
 // Overhedge: another tool's update on one host, from "is available" to how it ended. Presentational.
 import { useState, type ReactNode } from 'react'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { quotePowerShellLiteral } from '../../../../../shared/shell/launch/powershell-native-argument'
 import { quotePosixShellUnlessPlain } from '../../../../../shared/shell/launch/shell-argument-quoting'
 import type {
+  UpdateNoticeCommandProblem,
   UpdateNoticeRun,
   UpdateNoticeTool
 } from '../../../../../shared/update-notices/update-notice-contract'
@@ -94,10 +96,38 @@ function failureText(run: UpdateNoticeRun, t: Translate): string {
       })
 }
 
+function commandProblemText(problem: UpdateNoticeCommandProblem, t: Translate): string {
+  return problem === 'windows-program'
+    ? t(
+        'overhedge.updateNotices.windowsProgram',
+        'On Windows, Orca runs only .exe programs. Run this command yourself.'
+      )
+    : t(
+        'overhedge.updateNotices.windowsArguments',
+        'On Windows, Orca cannot pass these arguments exactly as written. Run this command yourself.'
+      )
+}
+
+/** Quoted as the shell of the host that runs it would need. */
+function commandText(command: readonly string[]): string {
+  const windows = /^(?:[a-z]:|\\\\)/i.test(command[0] ?? '')
+  return command
+    .map((word) =>
+      windows
+        ? /^[\w./:\\-]+$/.test(word)
+          ? word
+          : quotePowerShellLiteral(word)
+        : quotePosixShellUnlessPlain(word)
+    )
+    .join(' ')
+}
+
 function CommandNote({
+  tool,
   command,
   host
 }: {
+  tool: UpdateNoticeTool
   command: readonly string[]
   host: string
 }): React.JSX.Element {
@@ -105,11 +135,23 @@ function CommandNote({
   return (
     <div className="flex flex-col gap-1">
       <p className="text-xs text-muted-foreground">
-        {t('overhedge.updateNotices.command', 'Update runs this command on {{host}}:', { host })}
+        {tool.commandProblem
+          ? t('overhedge.updateNotices.commandByHand', "The tool's update command on {{host}}:", {
+              host
+            })
+          : t('overhedge.updateNotices.command', 'Update runs this command on {{host}}:', {
+              host
+            })}
       </p>
-      <code className="max-h-24 overflow-y-auto rounded-md border border-border bg-muted/30 px-2 py-1.5 font-mono text-xs whitespace-pre-wrap wrap-anywhere select-text scrollbar-sleek">
-        {command.map(quotePosixShellUnlessPlain).join(' ')}
+      <code
+        dir="ltr"
+        className="rounded-md border border-border bg-muted/30 px-2 py-1.5 font-mono text-xs whitespace-pre-wrap wrap-anywhere select-text"
+      >
+        {commandText(command)}
       </code>
+      {tool.commandProblem ? (
+        <p className="text-xs text-foreground">{commandProblemText(tool.commandProblem, t)}</p>
+      ) : null}
     </div>
   )
 }
@@ -119,6 +161,8 @@ export function ToolUpdateCard({
   host,
   offline,
   starting,
+  changed,
+  ready,
   error,
   terminal,
   onStart,
@@ -129,6 +173,10 @@ export function ToolUpdateCard({
   host: string
   offline: boolean
   starting: boolean
+  /** The version or command was replaced while this card was open. */
+  changed: boolean
+  /** False right after that, so a click meant for the old one does nothing. */
+  ready: boolean
   /** Why the last click on Update did nothing. */
   error: string | null
   /** The run's terminal; `opened` when the person asked for it, so it may take the keyboard. */
@@ -145,7 +193,8 @@ export function ToolUpdateCard({
   const chosen = details?.view === view ? details.open : null
   const detailsOpen = chosen ?? run?.outcome === 'failed'
   const startable = command !== undefined && tool.updateAvailable
-  const offersStart = startable && (run === null || run.outcome === 'failed')
+  const showsCommand = startable && (run === null || run.outcome === 'failed')
+  const offersStart = showsCommand && !tool.commandProblem
   const upcomingSteps = run === null ? (tool.manualSteps ?? []) : []
   return (
     <UpdateNoticeCard
@@ -200,7 +249,15 @@ export function ToolUpdateCard({
             : t('overhedge.updateNotices.offlineCard', '{{host}} is not connected.', { host })}
         </p>
       ) : null}
-      {offersStart ? <CommandNote command={command} host={host} /> : null}
+      {offersStart && changed ? (
+        <p role="status" className="text-xs text-status-warning-text">
+          {t(
+            'overhedge.updateNotices.changedOpen',
+            'This update changed while it was open. Check the version and the command again.'
+          )}
+        </p>
+      ) : null}
+      {showsCommand ? <CommandNote tool={tool} command={command} host={host} /> : null}
       {error ? (
         <p role="alert" className="text-xs text-destructive wrap-anywhere">
           {error}
@@ -231,7 +288,7 @@ export function ToolUpdateCard({
           variant="default"
           size="sm"
           className="w-full"
-          disabled={starting || offline}
+          disabled={starting || offline || !ready}
           onClick={onStart}
         >
           {run

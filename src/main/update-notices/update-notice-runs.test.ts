@@ -1,18 +1,20 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { once } from 'node:events'
-import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { UpdateNoticeTool } from '../../shared/update-notices/update-notice-contract'
 import { UpdateNoticeFiles } from './update-notice-files'
-import { UpdateNoticeRuns, type UpdateRunTerminals } from './update-notice-runs'
+import type { UpdateRunTerminals } from './update-notice-run-terminal'
+import { UpdateNoticeRuns } from './update-notice-runs'
 
 const posix = it.skipIf(process.platform === 'win32')
 
 let root: string
 let notices: string
 let shells: ChildProcess[]
+let shellConnected: boolean
 /** A stand-in for the terminal host: the command really runs, in a shell of its own. */
 let terminals: UpdateRunTerminals
 beforeEach(async () => {
@@ -20,18 +22,20 @@ beforeEach(async () => {
   notices = join(root, 'notices')
   await mkdir(notices, { mode: 0o700 })
   shells = []
+  shellConnected = false
   const fake = {
     createTerminal: async (_workspace: string, { command }: { command: string }) => {
       shells.push(spawn('sh', ['-c', command], { stdio: 'ignore', detached: true }))
       return { handle: `t${shells.length}`, paneKey: null, ptyId: `p${shells.length}` }
     },
     closeTerminal: async () => {},
-    resolveTerminalPane: () => null
+    resolveTerminalPane: () => ({ handle: 't1', ptyId: 'p1', connected: shellConnected })
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only what a run uses.
   terminals = fake as unknown as UpdateRunTerminals
 })
 afterEach(async () => {
+  vi.restoreAllMocks()
   for (const shell of shells) {
     if (shell.pid && shell.exitCode === null && shell.signalCode === null) {
       process.kill(-shell.pid, 'SIGKILL')
@@ -54,6 +58,10 @@ const progress = (state: string, more: object = {}) => ({
   ...more
 })
 
+/** Shell text that writes a file as a tool's command would. */
+const writes = (name: string, value: unknown): string =>
+  `umask 077; printf '%s' '${JSON.stringify(value)}' > '${join(notices, name)}'; `
+
 async function offer(script: string, more: object = {}) {
   const command = ['/bin/sh', '-c', script, 'acme', "it's $HOME"]
   await put('acme-tools.json', {
@@ -72,8 +80,8 @@ async function offer(script: string, more: object = {}) {
 }
 
 /** A new instance each time, as after an Orca restart. */
-const open = (): UpdateNoticeRuns =>
-  new UpdateNoticeRuns(join(root, 'runs'), new UpdateNoticeFiles(notices, () => {}))
+const open = (now?: () => number): UpdateNoticeRuns =>
+  new UpdateNoticeRuns(join(root, 'runs'), new UpdateNoticeFiles(notices, () => {}), now)
 
 async function ended(): Promise<void> {
   const shell = shells.at(-1)!
@@ -95,17 +103,15 @@ posix('takes a clean exit as success, passing arguments through untouched', asyn
 })
 
 posix('a failing exit code wins over a progress file that says done', async () => {
-  const seen = await offer('exit 3')
+  const seen = await offer(`${writes('acme-tools.progress.json', progress('done'))} exit 3`)
   await open().start(seen, terminals)
-  await put('acme-tools.progress.json', progress('done'))
   await ended()
   expect((await tool()).run).toMatchObject({ outcome: 'failed', exitCode: 3 })
 })
 
 posix('a clean exit wins over a progress file that says failed or running', async () => {
-  const seen = await offer('exit 0')
+  const seen = await offer(writes('acme-tools.progress.json', progress('running')))
   await open().start(seen, terminals)
-  await put('acme-tools.progress.json', progress('running'))
   await ended()
   expect((await tool()).run).toMatchObject({ outcome: 'succeeded' })
 })
@@ -127,31 +133,89 @@ posix('a killed terminal is a failure even while progress says running', async (
 })
 
 posix('steps for a person are not plain done, and stay until dismissed', async () => {
-  const seen = await offer('exit 0', { manualSteps: ['from the notice'] })
+  const steps = progress('action-required', { manualSteps: ['from the progress file'] })
+  const seen = await offer(writes('acme-tools.progress.json', steps), {
+    manualSteps: ['from the notice']
+  })
   await open().start(seen, terminals)
-  await put(
-    'acme-tools.progress.json',
-    progress('action-required', { manualSteps: ['from the progress file'] })
-  )
   await ended()
-  const { run } = await tool()
+  // The tool cleans up after itself before any window asks how the run ended.
+  await rm(join(notices, 'acme-tools.progress.json'))
+  await rm(join(notices, 'acme-tools.json'))
+  const { run, ...shown } = await tool()
   expect(run).toMatchObject({
     outcome: 'action-required',
     manualSteps: ['from the progress file']
   })
-  // The tool cleans up after itself, and Orca restarts.
-  await rm(join(notices, 'acme-tools.progress.json'))
-  await rm(join(notices, 'acme-tools.json'))
+  expect(shown).toMatchObject({ installed: '2', updateAvailable: false })
+  expect(shown).not.toHaveProperty('command')
   expect((await tool()).run).toEqual(run)
   expect(await open().dismiss('acme-tools', run!.runId, terminals)).toBe(true)
   expect(await open().tools(terminals)).toEqual([])
   expect(await readdir(join(root, 'runs'))).toEqual([])
 })
 
-posix('steps after a failing exit are still a failure', async () => {
-  const seen = await offer('exit 1')
+posix('steps given only in the notice are left after a clean exit', async () => {
+  const seen = await offer('exit 0', { manualSteps: ['Restart Acme.'] })
   await open().start(seen, terminals)
-  await put('acme-tools.progress.json', progress('action-required'))
+  await ended()
+  expect((await tool()).run).toMatchObject({
+    outcome: 'action-required',
+    manualSteps: ['Restart Acme.']
+  })
+})
+
+posix('an empty list in the progress file says that no steps are left', async () => {
+  const none = progress('done', { manualSteps: [] })
+  const seen = await offer(writes('acme-tools.progress.json', none), {
+    manualSteps: ['Restart Acme.']
+  })
+  await open().start(seen, terminals)
+  await ended()
+  expect((await tool()).run).toMatchObject({ outcome: 'succeeded', manualSteps: [] })
+})
+
+posix('a run that looked lost is taken back when its script starts after all', async () => {
+  const seen = await offer('exit 0')
+  let typed = ''
+  const slow = {
+    ...terminals,
+    createTerminal: async (_workspace: string, { command }: { command: string }) => {
+      typed = command
+      return { handle: 't1', paneKey: 'tab:leaf', ptyId: 'p1' }
+    }
+  }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only what a run uses.
+  terminals = slow as unknown as UpdateRunTerminals
+  await open().start(seen, terminals)
+  const outcome = async () => {
+    const late = (await stat(join(root, 'runs', 'acme-tools.json'))).mtimeMs + 200_000
+    return (await open(() => late).tools(terminals))[0]?.run?.outcome
+  }
+  shellConnected = true
+  expect(await outcome()).toBe('running')
+  shellConnected = false
+  expect(await outcome()).toBe('failed')
+  shells.push(spawn('sh', ['-c', typed], { stdio: 'ignore', detached: true }))
+  await ended()
+  expect(await outcome()).toBe('succeeded')
+})
+
+it.runIf(process.platform === 'linux')('setting the clock does not end a live run', async () => {
+  const seen = await offer('sleep 60')
+  await open(() => 1_000_000).start(seen, terminals)
+  await expect
+    .poll(async () => (await readdir(join(root, 'runs'))).some((name) => name.endsWith('.pid')))
+    .toBe(true)
+  expect((await tool()).run?.outcome).toBe('running')
+})
+
+posix('steps after a failing exit are still a failure', async () => {
+  const seen = await offer(
+    `${writes('acme-tools.progress.json', progress('action-required'))} exit 1`,
+    { manualSteps: ['from the notice'] }
+  )
+  await open().start(seen, terminals)
   await ended()
   expect((await tool()).run).toMatchObject({ outcome: 'failed', manualSteps: [] })
 })
@@ -181,4 +245,25 @@ posix('runs only what the person saw, once at a time', async () => {
   const results = await Promise.all([runs.start(seen, terminals), runs.start(seen, terminals)])
   expect(results.map((result) => result.ok)).toEqual([true, false])
   expect(shells).toHaveLength(1)
+})
+
+posix(
+  'a newer version makes an ended run history, also after the tool installs it itself',
+  async () => {
+    const seen = await offer('exit 0')
+    await open().start(seen, terminals)
+    await ended()
+    expect((await tool()).run).toMatchObject({ outcome: 'succeeded' })
+    await offer('exit 0', { available: '3' })
+    expect(await tool()).toMatchObject({ available: '3', run: null })
+    await offer('exit 0', { installed: '3', available: '3', updateAvailable: false })
+    expect(await tool()).toMatchObject({ installed: '3', run: null })
+  }
+)
+
+posix('one unreadable run does not hide the other tools', async () => {
+  await offer('exit 0')
+  await mkdir(join(root, 'runs', 'broken.json'), { recursive: true })
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  expect((await open().tools(terminals)).map(({ id }) => id)).toEqual(['acme-tools'])
 })

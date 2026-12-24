@@ -17,6 +17,8 @@ dir="$(orca update-notices path)"
 - The command prints one path and creates the folder (mode 0700). Orca does not have to be running.
 - Ask for the path every time. Do not store it or build it yourself: it is
   `<Orca data folder>/update-notices`, and the data folder differs by system and install.
+- The data folder also depends on `ORCA_USER_DATA_PATH`. If Orca runs with it set, your timer or
+  service must have the same value, or the command prints a folder that Orca does not read.
 - Everything is per user: the folder, the notice and the command. Write the files as the user who
   runs Orca on that host.
 - `--json` prints `{"ok": true, "result": {"path": "..."}}`.
@@ -47,16 +49,33 @@ dir="$(orca update-notices path)"
 | `installed`, `available` | yes      | Free text of up to 80 characters, such as `2.4.0` or a date with a counter. Orca only shows them.         |
 | `updateAvailable`        | yes      | Your tool decides. `false` still shows the installed version.                                             |
 | `important`              | yes      | `true` opens the card by itself, once per `available` version. `false` only lights the dot.               |
-| `notes`                  | yes      | Short markdown, up to 16 KB; may be empty. Links show as plain text.                                      |
+| `notes`                  | yes      | Short markdown, up to 16 KB; may be empty. Links and images show as plain text.                           |
 | `releaseUrl`             | no       | `https` only.                                                                                             |
-| `command`                | no       | A list: the program, then its arguments. Not a shell string. Without it the card has no Update button.    |
-| `manualSteps`            | no       | Up to 20 lines of plain text that the person must do after the install. Shown before the update too.      |
+| `command`                | no       | A list: the program as an absolute path, then its arguments. Without it the card has no Update button.    |
+| `manualSteps`            | no       | Up to 20 lines of plain text that the person must do after the install. Shown before and after it.        |
 
-Give the program as an absolute path: Orca's `PATH` may differ from yours. Need a shell? Write the
-list for one: `["/bin/sh", "-c", "..."]`. Orca shows the exact command on the card before it runs.
+### The command
 
-Control characters, line breaks and invisible text-direction characters are refused in every field
-except `notes`. The file may be up to 64 KB. Unknown fields are ignored.
+- **The program must be an absolute path**, such as `/opt/acme/bin/acme`, or `C:\\acme\\acme.exe` in
+  JSON on Windows. With a bare name such as `acme`, Orca ignores the whole file.
+- It is a list, not a shell string. Need a shell? Write the list for one: `["/bin/sh", "-c", "..."]`.
+- Up to 32 entries, and up to 1,000 characters in all, counting one space between entries. The card
+  shows the whole command before it runs, so put anything longer in a script.
+- If you change `available` or `command` while the card is open, the card says so, and the person
+  has to look and click again.
+
+**On Windows** Orca refuses what PowerShell could pass on changed. The card then shows the command,
+says why Orca will not run it, and has no Update button. Refused are:
+
+- a program that is not an `.exe` file, such as `.cmd`, `.bat` or `.ps1`;
+- an empty argument, an argument with a double quote (`"`), and the argument `--%`.
+
+### Text
+
+Control characters, line breaks, and characters that are invisible or change the text direction are
+refused in every field except `notes`, and in the progress `label`. That includes the zero-width
+joiner in some emoji. A plain emoji is fine in shown text, but its style character (U+FE0F) is
+refused in `command`. The file may be up to 64 KB. Unknown fields are ignored.
 
 Keep the file while the tool is installed, and delete it when the tool is removed.
 
@@ -70,6 +89,23 @@ there. When it fails, the terminal opens by itself.
 A command whose terminal is closed or killed leaves no exit code and counts as failed.
 
 Rewrite `<id>.json` before you exit, with the new `installed` version and `updateAvailable: false`.
+
+### Steps left for the person
+
+After exit code 0 the card says "Installed, now do these steps" when there are steps to do. Orca takes
+`manualSteps` from the first of these that has the field:
+
+1. the progress file, as this run left it;
+2. the notice, if its `available` is still the version that was installed;
+3. the notice as it was at the click.
+
+So steps given only in the notice are shown after the install too. If the install turned out not to
+need them, write `"manualSteps": []` in the progress file. After any other exit code, no steps are
+shown.
+
+Orca copies the progress file right after your command exits, even when no window is open. **Write its
+last state before you exit.** After that you may delete or rewrite both files. The steps stay after a
+reconnect or an Orca restart, until the person dismisses them.
 
 ## Progress: `<id>.progress.json`
 
@@ -91,12 +127,10 @@ Optional. Without it the card says "Working...".
 | `label`         | What happens now. Plain text, up to 200 characters.                                  |
 | `state`         | `running`, `done`, `failed` or `action-required`.                                    |
 | `updatedAt`     | ISO 8601 time with a time zone. Orca ignores a file older than the start of the run. |
-| `manualSteps`   | Optional, as in the notice. When both files have it, this one wins.                  |
+| `manualSteps`   | Optional, as in the notice. When both files have it, this one wins, even if empty.   |
 
-`action-required` means: installed, but a person must do something. With exit code 0 the card then
-says "Installed, now do these steps" and lists `manualSteps`. Orca keeps its own copy of the steps, so
-they stay after a reconnect or an Orca restart, until the person dismisses them. Write this state
-before you exit.
+`action-required` means: installed, but a person must do something. List what in `manualSteps`. The
+other states only describe the progress; the exit code decides how the update ended.
 
 ## Rules for the files
 
