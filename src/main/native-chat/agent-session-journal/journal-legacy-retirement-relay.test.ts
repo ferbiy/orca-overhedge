@@ -1,3 +1,4 @@
+// @orca-isolated-worker -- telemetry/client reads the stubbed build globals once, on import, so a cached copy ignores them.
 import { expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { setAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
