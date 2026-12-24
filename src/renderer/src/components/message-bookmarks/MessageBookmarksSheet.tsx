@@ -8,6 +8,7 @@ import {
   SheetHeader,
   SheetTitle
 } from '@/components/ui/sheet'
+import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { useTranslate } from '@/i18n/use-translate'
 import { translate } from '@/i18n/i18n'
 import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
@@ -42,11 +43,16 @@ function useBookmarkHosts(): BookmarkHost[] {
   const environments = useAppStoreKey('runtimeEnvironments')
   return useMemo(
     () => [
-      {
-        key: 'local',
-        name: t('messageBookmarks.thisComputer', 'This computer'),
-        feed: messageBookmarkFeed({ kind: 'local' })
-      },
+      // In a browser "local" is the paired server, which the environments already list.
+      ...(isPairedWebClientWindow() && environments.length > 0
+        ? []
+        : [
+            {
+              key: 'local',
+              name: t('messageBookmarks.thisComputer', 'This computer'),
+              feed: messageBookmarkFeed({ kind: 'local' as const })
+            }
+          ]),
       ...environments.map(({ id, name }) => ({
         key: `environment:${id}`,
         name: name || id,

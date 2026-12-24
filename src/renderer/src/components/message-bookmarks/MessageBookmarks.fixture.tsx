@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { PortalContainerContext } from '../ui/portal-container-context'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { NativeChatMessageList } from '../native-chat/NativeChatMessageList'
+import { NativeChatPaneHeader } from '../native-chat/pane/actions/NativeChatPaneHeader'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import type {
   MessageBookmark,
@@ -21,6 +22,8 @@ import { MessageBookmarksSheetHost } from './MessageBookmarksSheet'
 const CHAT = 'fixture-chat'
 const HOUR = 3_600_000
 const NOW = Date.now()
+// The transcript prints clock times, so a moving start would change every shot.
+const CHAT_START = Date.UTC(2026, 0, 15, 9)
 
 const TURNS = [
   [
@@ -41,7 +44,7 @@ function chatRows(filler: number): NativeChatMessage[] {
     (_, index) => [`Follow-up ${index + 1}`, 'Noted, and added to the plan.'] as const
   )
   return [...TURNS, ...later].flatMap(([ask, reply], index): NativeChatMessage[] => {
-    const timestamp = NOW - (TURNS.length - index) * HOUR
+    const timestamp = CHAT_START + index * HOUR
     return [
       {
         id: `u${index}`,
@@ -137,7 +140,16 @@ function serve(snapshot: MessageBookmarkSnapshot): void {
 function Chat({ filler = 0 }: { filler?: number }): React.JSX.Element {
   return (
     <MessageBookmarkScope target={{ kind: 'local' }} sessionId={CHAT}>
-      <div className="flex flex-col" style={{ height: 620 }}>
+      <div className="native-chat-appearance relative flex flex-col" style={{ height: 620 }}>
+        <NativeChatPaneHeader
+          tabId="fixture-tab"
+          worktreeId="fixture-workspace"
+          groupId="fixture-group"
+          nativeChat={{ sessionId: CHAT, agent: 'claude' }}
+          focused
+          colorScheme={undefined}
+          handOff={{ open: () => {}, disabled: false }}
+        />
         <NativeChatMessageList
           session={{
             messages: chatRows(filler),

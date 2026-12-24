@@ -2794,9 +2794,11 @@ in that chat or from one list of every chat.
 - **In a chat:** the bookmark button in a message's action row, or "Bookmark message" in its
   right-click menu. The button bookmarks at once and then offers a name; without one the lists show
   the message's first line. A bookmarked message keeps a small filled mark (and its name) where its
-  action row appears. The bookmark button at the top of the message rail opens this chat's list.
+  action row appears. The bookmark button at the top of the message rail, under the chat header's
+  icons, opens this chat's list.
 - **Everywhere:** Cmd+J, "Message bookmarks...", or "All bookmarks" under a chat's list: a sheet of
-  this computer's and every paired server's bookmarks, grouped by chat, with search.
+  this computer's and every paired server's bookmarks, grouped by chat, with search. A browser
+  client has no computer of its own, so there it lists the servers only.
 - **Phone page:** Bookmark / Remove bookmark in a message's long-press sheet. No list there yet: the
   phone has no jump to a message to open one with.
 - **Storage:** the host that keeps the chat, `<userData>/message-bookmarks.json`

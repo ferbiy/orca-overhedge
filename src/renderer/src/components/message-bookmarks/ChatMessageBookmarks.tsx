@@ -31,8 +31,9 @@ export function ChatMessageBookmarks(): React.JSX.Element | null {
   })
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      {/* In a narrow pane the button can cross message text, so it carries the pane's fill. */}
-      <div className="absolute top-2 right-2.5 z-10 rounded-md bg-chat-pane">
+      {/* Below the pane header's icons, which paint over the transcript. In a narrow pane the button
+          can cross message text, so it carries the pane's fill. */}
+      <div className="absolute top-[calc(var(--orca-pane-title-height)+8px)] right-2.5 z-10 rounded-md bg-chat-pane">
         <PopoverTrigger asChild>
           <Button
             type="button"
