@@ -216,6 +216,8 @@ it('takes the nearest folder named before the file, then one named after it', ()
 })
 
 it('never looks outside the named folder, or anywhere new when no folder is named', () => {
+  const inside = ['/srv/out/a/x.mp4']
+  expect(linkMessage('In `/srv/out/`: `a/x.mp4`', inside).hrefs).toHaveLength(1)
   for (const path of ['../x.mp4', 'a/../../x.mp4', './x.mp4', '~/x.mp4', 'D:x.mp4', 'file:x.mp4']) {
     const { asked } = linkMessage(`In \`/srv/out/\`: \`${path}\``, [])
     expect(asked.filter((askedPath) => /^\/srv\/out\/./.test(askedPath))).toEqual([])

@@ -27,6 +27,15 @@ function isNamedFolder(path: string): boolean {
   )
 }
 
+// Why not a `$`-anchored regex: that rescans a long run of dots from every dot.
+function trimProsePunctuation(path: string): string {
+  let end = path.length
+  while (end > 0 && '.:!?)]}_'.includes(path[end - 1]!)) {
+    end -= 1
+  }
+  return path.slice(0, end)
+}
+
 /** Absolute folders in Markdown source, in prose or inline code, with where each one starts. */
 export function findNativeChatNamedFolders(source: string): { path: string; index: number }[] {
   if (!/[\\/]/.test(source)) {
@@ -34,7 +43,7 @@ export function findNativeChatNamedFolders(source: string): { path: string; inde
   }
   const prose = source.replace(FENCED_CODE_PATTERN, (fence) => ' '.repeat(fence.length))
   return [...prose.matchAll(NAMED_PATH_PATTERN)].flatMap((match) => {
-    const path = match[1]?.trim() ?? match[2]!.replace(/[.:!?)\]}_]+$/, '')
+    const path = match[1]?.trim() ?? trimProsePunctuation(match[2]!)
     return isNamedFolder(path) ? [{ path, index: match.index }] : []
   })
 }
