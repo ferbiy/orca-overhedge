@@ -8,6 +8,7 @@ import type {
 } from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
 import { invokePluginTaskSource, type PluginTaskSourceTarget } from './plugin-task-source-client'
 import type { PluginTaskItemsUpdate } from './plugin-task-board-move'
+import type { PluginTaskFieldEditor } from './plugin-task-field-editor'
 import { effectivePluginTaskFilters } from './plugin-task-filter-selection'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 
@@ -219,14 +220,16 @@ export type PluginTaskDetailState = {
   detail: PluginTaskDetail | null
   loading: boolean
   error: string | null
-  setDetail: (detail: PluginTaskDetail) => void
+  /** `mark`: the editor's, taken before the source was asked for this detail. */
+  setDetail: (detail: PluginTaskDetail, mark: number) => void
   reload: () => void
 }
 
 export function usePluginTaskDetail(
   target: PluginTaskSourceTarget,
   itemId: string | null,
-  canGet: boolean
+  canGet: boolean,
+  editor: PluginTaskFieldEditor
 ): PluginTaskDetailState {
   const [detail, setDetail] = useState<PluginTaskDetail | null>(null)
   const [loading, setLoading] = useState(false)
@@ -234,6 +237,14 @@ export function usePluginTaskDetail(
   const [revision, setRevision] = useState(0)
   const generation = useRef(0)
   const { pluginKey, sourceId } = target
+
+  const applyDetail = useCallback(
+    (next: PluginTaskDetail, mark: number) => {
+      editor.rebase(next.fields ?? null, mark)
+      setDetail(next)
+    },
+    [editor]
+  )
 
   // Why revision in the deps: reload() bumps it to fetch the same item again.
   useEffect(() => {
@@ -245,10 +256,11 @@ export function usePluginTaskDetail(
       return
     }
     setLoading(true)
+    const mark = editor.mark()
     invokePluginTaskSource({ pluginKey, sourceId }, 'get', { itemId })
       .then((result) => {
         if (current === generation.current) {
-          setDetail(result)
+          applyDetail(result, mark)
         }
       })
       .catch((caught: unknown) => {
@@ -261,8 +273,8 @@ export function usePluginTaskDetail(
           setLoading(false)
         }
       })
-  }, [pluginKey, sourceId, itemId, canGet, revision])
+  }, [pluginKey, sourceId, itemId, canGet, revision, editor, applyDetail])
 
   const reload = useCallback(() => setRevision((value) => value + 1), [])
-  return { detail, loading, error, setDetail, reload }
+  return { detail, loading, error, setDetail: applyDetail, reload }
 }

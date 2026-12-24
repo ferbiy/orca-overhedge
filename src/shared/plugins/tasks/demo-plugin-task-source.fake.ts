@@ -1,3 +1,8 @@
+import {
+  demoTaskEditDetail,
+  runDemoTaskEdit,
+  type DemoTaskEdits
+} from './demo-plugin-task-edits.fake'
 import { pluginTaskSourceCommandId } from './plugin-task-source-commands'
 
 /**
@@ -32,12 +37,19 @@ function text(args: unknown, key: string): string | undefined {
   return typeof value === 'string' ? value : undefined
 }
 
+function hasFeature(args: unknown, feature: string): boolean {
+  const features = field(args, 'features')
+  return Array.isArray(features) && features.includes(feature)
+}
+
 export type DemoTask = {
   id: string
   title: string
   status: (typeof STATUSES)[number]['value']
   priority?: string
   owner?: string
+  /** Editable on a page that sends the `detail-edit` feature. */
+  edits?: DemoTaskEdits
 }
 
 type CommandHandler = (args: unknown) => unknown
@@ -72,7 +84,8 @@ export function registerDemoTaskSource(
       url: `https://app.clickup.example/t/${task.id}`
     }
   }
-  const detail = (task: DemoTask) => ({
+  const detail = (task: DemoTask, args?: unknown) => ({
+    ...(task.edits && hasFeature(args, 'detail-edit') ? demoTaskEditDetail(task.edits) : {}),
     item: toItem(task),
     bodyMarkdown: `Task **${task.id}**`,
     actions: [
@@ -107,8 +120,7 @@ export function registerDemoTaskSource(
     const cursor = text(args, 'cursor')
     const column = text(args, 'column')
     const status = column ?? text(field(args, 'filters'), 'status') ?? 'open'
-    const features = field(args, 'features')
-    const board = Array.isArray(features) && features.includes('board')
+    const board = hasFeature(args, 'board')
     const matching = tasks.filter(
       (task) =>
         task.title.toLowerCase().includes(query.toLowerCase()) &&
@@ -147,24 +159,31 @@ export function registerDemoTaskSource(
         : {})
     }
   })
-  register(DEMO_TASK_SOURCE_COMMANDS[1].id, (args) => detail(find(field(args, 'itemId'))))
+  register(DEMO_TASK_SOURCE_COMMANDS[1].id, (args) => detail(find(field(args, 'itemId')), args))
   register(DEMO_TASK_SOURCE_COMMANDS[2].id, (args) => {
     const task = find(field(args, 'itemId'))
     const actionId = text(args, 'actionId')
     const value = text(args, 'value')
+    const edited =
+      task.edits && args && typeof args === 'object'
+        ? runDemoTaskEdit(task.edits, { ...args })
+        : undefined
+    if (edited !== undefined) {
+      return edited
+    }
     if (actionId === 'set-status') {
       const status = STATUSES.find((entry) => entry.value === value)
       if (!status || status.value === options.refuseStatus) {
         throw new Error(`unknown status ${String(value)}`)
       }
       task.status = status.value
-      return { message: `${task.id}: ${status.label}`, detail: detail(task) }
+      return { message: `${task.id}: ${status.label}`, detail: detail(task, args) }
     }
     if (actionId === 'start') {
       // A real source calls workspace.create({ projectId, hostId, name, agent, prompt, open }).
       started.push({ taskId: task.id, projectId: String(value) })
       task.status = 'in-progress'
-      return { message: `Started ${task.id}`, detail: detail(task) }
+      return { message: `Started ${task.id}`, detail: detail(task, args) }
     }
     throw new Error(`unknown action ${String(actionId)}`)
   })

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { parsePluginTaskSourceResult } from './plugin-task-source-schema'
+import {
+  parsePluginTaskOperationResult,
+  parsePluginTaskSourceResult
+} from './plugin-task-source-schema'
 
 describe('plugin task source results', () => {
   it('accepts a list and drops fields it does not know, such as a #26282 start recipe', () => {
@@ -118,5 +121,36 @@ describe('plugin task source results', () => {
         parsePluginTaskSourceResult('list', { items: [{ id: '1', title: 'One' }], board })
       ).toEqual({ ok: true, value: { items: [{ id: '1', title: 'One' }] } })
     }
+  })
+})
+
+describe('plugin task editing', () => {
+  it('drops a malformed field or edit entry alone and keeps the rest of the detail', () => {
+    const parsed = parsePluginTaskSourceResult('get', {
+      item: { id: '1', title: 'One' },
+      fields: {
+        tags: [{ value: 'api', label: 'api', color: 'url(x)' }],
+        assignees: [{ value: '', label: 'Nobody' }],
+        priority: null,
+        due: { date: '2026-02-30' }
+      },
+      edit: { tags: { scope: 'space:1' }, priority: { options: [] }, due: {}, comments: 'yes' }
+    })
+    expect(parsed).toEqual({
+      ok: true,
+      value: {
+        item: { id: '1', title: 'One' },
+        fields: { tags: [{ value: 'api', label: 'api' }], priority: null },
+        edit: { tags: { scope: 'space:1' }, due: {} }
+      }
+    })
+  })
+
+  it('checks operation answers: any answer accepts an edit, a page of comments must be whole', () => {
+    expect(parsePluginTaskOperationResult('tags.add', undefined)).toEqual({ ok: true, value: null })
+    expect(
+      parsePluginTaskOperationResult('comments.list', { comments: [{ id: 'c1' }] })
+    ).toMatchObject({ ok: false, error: expect.stringMatching(/^comments\.0\.bodyMarkdown: /) })
+    expect(parsePluginTaskOperationResult('comments.add', {}).ok).toBe(false)
   })
 })

@@ -96,7 +96,7 @@ describe('runPluginTaskBoardMove', () => {
         itemId: 'CU-1',
         actionId: 'set-status',
         value: 'in-review',
-        features: ['status-color', 'board']
+        features: ['status-color', 'board', 'detail-edit']
       }
     ])
     expect(store.current().find((entry) => entry.id === 'CU-1')).toMatchObject({

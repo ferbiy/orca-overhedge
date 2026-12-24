@@ -933,6 +933,28 @@ Upstream files touched: `en.json` only (new keys inside our `overhedge` block). 
 our task-source files and new files. Not reused: Jira's lane reorder (`useJiraBoardColumnOrder`):
 columns keep the source's order.
 
+## Plugin task editing (branch `overhedge/task-detail-edit`)
+
+The detail pane of a plugin task source edits tags, assignees, priority and due date, and reads and
+writes comments (made for our ClickUp plugin 0.6.0). The contract is in one place,
+`docs/reference/plugin-authoring.md`, "Editing a task"; #26282 has no editing (checked 2026-12-23), so
+`fields`, `edit` and the dotted `action` ids are ours. The page sends the feature `detail-edit`.
+
+- `plugin-task-edit-schema.ts`: fields, edit support, operations and their answers.
+- `plugin-task-field-editor.ts`: the source's values and the unconfirmed edits are kept apart, so a
+  refused edit is only dropped. One queue per field. An answer asked for before an edit was accepted
+  gets that edit applied again (`mark` / `rebase`).
+- `plugin-task-option-cache.ts` (session cache by scope) and `plugin-task-comment-thread.ts` (pages,
+  sending, drafts kept per task in memory).
+- An accepted edit changes the list row in place; nothing is fetched. The pane stays open when its task
+  leaves the list (an unassigned task in "Assigned to me"), so a comment being written is not lost.
+- The body paints before the controls (`useDeferredValue`), and a picker mounts on its first press
+  (`PluginTaskOverlayButton`): closed Radix roots doubled the detail's first render.
+- Fixtures: `pnpm fixtures:shot 'task-page/plugin-sources/PluginTaskDetailPane*' --theme both`.
+
+Upstream files touched: `month-calendar.tsx` (`unset`, for a date not picked yet: 5 lines), `en.json`
+(keys inside our `overhedge` block) and `plugin-authoring.md`.
+
 ## Plugin chat send (former branch `overhedge/chat-send`)
 
 A plugin with the `chat:send` capability can list the open Orca chats (native chats, not terminal
