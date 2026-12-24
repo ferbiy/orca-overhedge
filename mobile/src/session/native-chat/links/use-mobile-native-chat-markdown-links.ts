@@ -113,7 +113,9 @@ export function createMobileNativeChatFileLinkExistence(
       }
       // Why: the host checks only its workspace; outside paths link as the old detector linked them.
       if (relativePath === null || !hostChecks) {
-        return isFilePathCodeSpan(link.pathText) ? { kind: 'linked' } : { kind: 'plain' }
+        return !link.inferred && isFilePathCodeSpan(link.pathText)
+          ? { kind: 'linked' }
+          : { kind: 'plain' }
       }
       return { kind: 'ask', key: relativePath, target: relativePath }
     },

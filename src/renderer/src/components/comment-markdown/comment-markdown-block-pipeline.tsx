@@ -6,6 +6,7 @@ import { unified, type Processor } from 'unified'
 import remarkParse from 'remark-parse'
 import type { CommentMarkdownExtension } from './CommentMarkdown'
 import { useChatMathRendering } from './chat-markdown-math-rendering'
+import { remarkNamedFolders } from './comment-markdown-named-folders'
 import { rehypeWordFade } from './comment-markdown-word-fade'
 import {
   CommentMarkdownClosingFenceContext,
@@ -35,6 +36,8 @@ type MemoizedMarkdownProps = React.ComponentProps<typeof Markdown> & {
   /** Where this block starts in the whole content. */
   fadeBase?: number
   block?: MarkdownBlock
+  /** Folders the rest of the content names (`namedFoldersAroundBlock`), for this block's file links. */
+  namedFolders?: string
   authoredCodeFenceSource?: string
 }
 
@@ -76,6 +79,7 @@ export const MemoizedMarkdown = React.memo(function DeferredMarkdown({
   fadeHoldTo,
   fadeBase = 0,
   block,
+  namedFolders,
   authoredCodeFenceSource,
   ...props
 }: MemoizedMarkdownProps) {
@@ -102,8 +106,12 @@ export const MemoizedMarkdown = React.memo(function DeferredMarkdown({
     [props.rehypePlugins, math, renderMath, fadeFrom, fadeHoldFrom, fadeHoldTo, fadeBase]
   )
   const parsedPlugins = React.useMemo<RemarkPlugins>(() => {
+    const plugins: RemarkPlugins = [
+      ...(namedFolders ? [[remarkNamedFolders, namedFolders] satisfies RemarkPlugins[number]] : []),
+      ...(props.remarkPlugins ?? [])
+    ]
     if (!block?.tree) {
-      return props.remarkPlugins ?? []
+      return plugins
     }
     const tree = block.tree
     const source = markdownBlockContent(block)
@@ -115,8 +123,8 @@ export const MemoizedMarkdown = React.memo(function DeferredMarkdown({
       }
       this.parser = (value, file) => (value === source ? structuredClone(tree) : parse(value, file))
     }
-    return [...(props.remarkPlugins ?? []), reuseParsedBlock]
-  }, [block, props.remarkPlugins])
+    return [...plugins, reuseParsedBlock]
+  }, [block, namedFolders, props.remarkPlugins])
   const drawn = props.children ?? ''
   const checkClosingFence = React.useMemo(
     () =>
