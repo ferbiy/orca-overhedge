@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
+import * as z from 'zod'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { runtimePathsExist } from './runtime-path-existence-batch'
 
@@ -14,7 +15,9 @@ it('asks a paired host about scratch and workspace files each in their own folde
   const scratch = '/home/me/.config/orca/chat-scratch/0123456789abcdef0123456789abcdef'
   const files = new Set([`path:${scratch}|`, `path:${scratch}|film-a.mp4`, 'id:wt-1|notes.md'])
   vi.mocked(callRuntimeRpc).mockImplementation(async (_target, _method, params) => {
-    const { worktree, relativePaths } = params as { worktree: string; relativePaths: string[] }
+    const { worktree, relativePaths } = z
+      .object({ worktree: z.string(), relativePaths: z.array(z.string()) })
+      .parse(params)
     return relativePaths.map((path) => ({ exists: files.has(`${worktree}|${path}`) }))
   })
   const context = {

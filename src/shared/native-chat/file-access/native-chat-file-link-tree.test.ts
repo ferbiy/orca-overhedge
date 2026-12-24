@@ -1,4 +1,4 @@
-import type { Root } from 'mdast'
+import type { Nodes, Root } from 'mdast'
 import remarkGfm from 'remark-gfm'
 import remarkParse from 'remark-parse'
 import { unified } from 'unified'
@@ -173,11 +173,13 @@ function linkMessage(
     undefined,
     { before: [], after: [] }
   )
-  const visit = (node: { type: string; url?: string; children?: object[] }): void => {
-    if (node.type === 'link' && node.url) {
+  const visit = (node: Nodes): void => {
+    if (node.type === 'link') {
       hrefs.push(node.url)
     }
-    node.children?.forEach((child) => visit(child as typeof node))
+    if ('children' in node) {
+      node.children.forEach(visit)
+    }
   }
   visit(tree)
   return { hrefs, asked }
