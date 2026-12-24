@@ -1,7 +1,6 @@
 import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { setTimeout as delay } from 'node:timers/promises'
 import { expect, it } from 'vitest'
 import type { UpdateRunTerminals } from './update-notice-run-terminal'
 import { UpdateNoticeService } from './update-notice-service'
@@ -33,11 +32,15 @@ it('tells its listeners while a tool keeps writing without a pause', async () =>
     ({ tools }) => seen.add(tools[0]?.available)
   )
   await expect.poll(() => seen.has('first')).toBe(true)
-  for (let write = 0; write < 150 && seen.size < 3; write += 1) {
-    await put(`write ${write}`)
-    await delay(20)
-  }
+  let writes = 0
+  const seenWhileWriting = expect.poll(
+    async () => {
+      await put(`write ${(writes += 1)}`)
+      return seen.size
+    },
+    { interval: 20, timeout: 5_000 }
+  )
+  await seenWhileWriting.toBeGreaterThanOrEqual(3)
   stop()
   await rm(root, { recursive: true, force: true })
-  expect(seen.size).toBeGreaterThanOrEqual(3)
 })
