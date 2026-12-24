@@ -4,6 +4,7 @@ import {
   FileText,
   Globe,
   History,
+  Plug,
   Quote,
   Reply,
   Search,
@@ -17,6 +18,7 @@ import { startNativeChatReply } from '../../composer/reply/native-chat-reply-con
 import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu'
 import { formatOptionalPrimaryShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { PluginContributionIcon } from '@/components/plugins/PluginContributionIcon'
 import type { LinkAction } from '@/components/link-actions/link-action-request'
 import { useTranslate } from '@/i18n/use-translate'
 import { formatKeybindingList } from '../../../../../../shared/keybindings/formatting'
@@ -161,6 +163,9 @@ function NativeChatRewindMenuItem({
 }
 
 function LinkActionIcon({ action }: { action: LinkAction }): React.JSX.Element {
+  if (action.plugin) {
+    return <PluginContributionIcon url={action.plugin.iconUrl} fallback={Plug} className="size-4" />
+  }
   if (action.external === true) {
     return <ExternalLink />
   }

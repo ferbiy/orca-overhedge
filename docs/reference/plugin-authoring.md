@@ -484,6 +484,80 @@ ones the user added themselves. Each one has a `name` and either a `url` (a remo
   update again. Disabling or uninstalling the plugin removes them and signs them out.
 - When a name is already taken on that host, Orca gives yours a free one (`acme-2`).
 
+### Links the plugin opens
+
+`contributes.linkHandlers` lets a `trusted-worker` plugin open links clicked in chats, terminals and
+the dashboard preview (`engines.orca` `>=1.4.322`):
+
+```json
+"execution": "trusted-worker",
+"main": "worker.ts",
+"capabilities": [{ "kind": "settings:own" }],
+"contributes": {
+  "panels": [{ "id": "tasks", "title": "Tasks", "entry": "panel.tsx", "ui": "components" }],
+  "settings": [
+    {
+      "key": "openLinksByDefault",
+      "type": "boolean",
+      "title": "Open task links here on Cmd/Ctrl+click",
+      "default": true
+    }
+  ],
+  "linkHandlers": [
+    {
+      "id": "task",
+      "title": "Acme Tasks",
+      "match": ["https://tasks.example.com/t/*", "https://tasks.example.com/*/t/*"],
+      "panel": "tasks",
+      "defaultSetting": "openLinksByDefault"
+    }
+  ]
+}
+```
+
+The worker registers `linkHandler.<id>` and only says whether the link is yours. The id does not go
+in `contributes.commands`, so it never shows in the palette:
+
+```ts
+export default function activate(orca: OrcaWorkerApi) {
+  orca.commands.register('linkHandler.task', (args) => {
+    const { url } = args as { url: string; workspaceId: string | null }
+    return { opened: taskIdFrom(url) !== null }
+  })
+}
+```
+
+Orca then reveals `panel` and sends it the link as `link.opened`:
+
+```ts
+import { on } from 'orca' // an HTML panel calls orca.on
+export function setup() {
+  on('link.opened', ({ url, workspaceId, handlerId }) => void openTask(taskIdFrom(url)))
+}
+```
+
+- **Patterns.** `https://`, one exact lowercase host (no wildcard, port or sign-in), then a path in
+  which `*` stands for one whole segment. Longer paths match too: `/t/*` opens `/t/42` and
+  `/t/42/comments`. Orca ignores the query and fragment when matching and passes them on in `url`.
+- **The click.** The link menu gets a row with your `title`. While the boolean named by
+  `defaultSetting` is on, Cmd+click (Ctrl+click on Windows and Linux) opens the link in your plugin
+  too. Without `defaultSetting`, or when several plugins open the same link, the plugin is only a
+  row and the browser keeps the click.
+- **The answer.** Reply `{ opened: true }` within 3 seconds, worker start included; the command's
+  `signal` aborts after that. Load the rest in the panel. On `{ opened: false }`, an error or no
+  answer, a Cmd/Ctrl+click opens the browser instead and says so; a menu row only says it failed.
+- **`link.opened`** needs no capability. It arrives once, only in the window that was clicked, when
+  the panel has loaded and is showing; if the panel does not listen yet, the link waits for its first
+  `link.opened` handler. If another link is clicked before the panel is ready, the panel gets the
+  newest. A handler without `panel` gets no event.
+- **`workspaceId`** is the id `workspace.list` gives the workspace the link was clicked in, or null.
+  `handlerId` is the `id` of the link handler.
+- The patterns, and whether a handler can take the click, are part of what the user approves: an
+  update that changes either asks again.
+- **Older Orca.** With `>=1.4.322`, Orca without link handlers up to 1.4.321 refuses the plugin with
+  "requires Orca >=1.4.322". Link handlers are still an Overhedge addition, so a later stock Orca
+  that lacks them reports `contributes: unknown key "linkHandlers"` instead.
+
 ## 2. Load it while you work
 
 From the plugin folder, run:

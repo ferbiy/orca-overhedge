@@ -86,6 +86,9 @@ const contributionGrowthLabel = (point: PluginContributionPoint, t: Translate): 
   if (point === 'settings') {
     return t('auto.components.settings.PluginUpdateAllDialog.newSettings', 'A settings page')
   }
+  if (point === 'linkHandlers') {
+    return t('overhedge.linkHandlers.updateGrows', 'Changes which links it opens')
+  }
   if (point === 'statusBarItems') {
     return t('auto.components.settings.PluginUpdateAllDialog.newStatusBarItems', 'Status bar items')
   }

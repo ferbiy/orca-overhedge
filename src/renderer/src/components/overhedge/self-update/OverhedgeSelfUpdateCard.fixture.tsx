@@ -7,6 +7,8 @@ import { OverhedgeSelfUpdateSettingsView } from './OverhedgeSelfUpdateSettings'
 import { OverhedgeServerSelfUpdateNoticeView } from './OverhedgeServerSelfUpdateNotice'
 
 const NOTES = [
+  'Orca **1.4.316** (upstream [v1.4.316](https://github.com/stablyai/orca/releases/tag/v1.4.316)) with the Overhedge patch, build 83, commit [`0123456789`](https://github.com/ferbiy/orca-overhedge/commit/0123456789).',
+  '',
   '## Overhedge changes',
   '',
   '- **Account switching**: pin a chat to an account and move it at a usage limit.',
@@ -60,17 +62,46 @@ function card(status: OverhedgeSelfUpdateStatus, workingAgents: number | null = 
   )
 }
 
+/** The markdown chunk loads lazily; until then the card shows the notes' source. */
+function notesRendered(frame: HTMLElement): Promise<void> {
+  return new Promise((resolve) => {
+    const check = (): void => {
+      if (frame.querySelector('li')) {
+        observer.disconnect()
+        resolve()
+      }
+    }
+    const observer = new MutationObserver(check)
+    observer.observe(frame, { childList: true, subtree: true })
+    check()
+  })
+}
+
 const TAG = 'v1.4.316-overhedge.83'
 
-export const available = defineFixture({ width: 380, render: () => card(BASE) })
-export const availableWide = defineFixture({ width: 520, render: () => card(BASE) })
+export const available = defineFixture({
+  width: 380,
+  interact: notesRendered,
+  render: () => card(BASE)
+})
+export const availableWide = defineFixture({
+  width: 520,
+  interact: notesRendered,
+  render: () => card(BASE)
+})
 export const downloading = defineFixture({
   width: 380,
+  interact: notesRendered,
   render: () => card({ ...BASE, install: { state: 'downloading', tag: TAG, percent: 42 } })
 })
-export const workingAgents = defineFixture({ width: 380, render: () => card(BASE, 3) })
+export const workingAgents = defineFixture({
+  width: 380,
+  interact: notesRendered,
+  render: () => card(BASE, 3)
+})
 export const failed = defineFixture({
   width: 380,
+  interact: notesRendered,
   render: () =>
     card({
       ...BASE,
@@ -83,6 +114,7 @@ export const failed = defineFixture({
 })
 export const debNoticeOnly = defineFixture({
   width: 380,
+  interact: notesRendered,
   render: () =>
     card({
       ...BASE,

@@ -7,8 +7,17 @@ import { Button } from '../../ui/button'
 import { Card } from '../../ui/card'
 import { NoticeCloseButton } from '../../ui/notice-close-button'
 import { Progress } from '../../ui/progress'
+import type { CommentMarkdownExtension } from '../../comment-markdown/CommentMarkdown'
 import { CommentMarkdownAsync } from '../../comment-markdown/comment-markdown-lazy'
 import { SelfUpdateNoticeOnlyNote } from './self-update-copy'
+
+// The notes' header links upstream's release, easily taken for this build's own page.
+const NOTES_WITHOUT_LINKS: CommentMarkdownExtension = {
+  remarkPlugins: [],
+  extraFlowSyntaxMarkers: [],
+  sanitizeAttributes: {},
+  components: { a: ({ children }) => <>{children}</> }
+}
 
 export type SelfUpdateCardProps = {
   status: OverhedgeSelfUpdateStatus
@@ -123,6 +132,7 @@ export function OverhedgeSelfUpdateCard({
             <CommentMarkdownAsync
               content={release.notes}
               variant="compact"
+              extension={NOTES_WITHOUT_LINKS}
               className="text-xs leading-relaxed text-foreground [&_h2]:text-xs [&_h2]:font-semibold"
               fallbackClassName="whitespace-pre-wrap text-xs"
             />
