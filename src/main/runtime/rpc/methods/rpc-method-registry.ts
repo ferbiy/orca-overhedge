@@ -69,6 +69,7 @@ import { DECISION_SOUND_METHODS } from '../../../chat-routing/decision-sound-rpc
 import { OVERHEDGE_SELF_UPDATE_METHODS } from '../../../overhedge-self-update/self-update-rpc'
 import { OVERHEDGE_TEAM_CLIENT_METHODS } from '../../../overhedge-team/team-client-methods'
 import { MESSAGE_BOOKMARK_METHODS } from '../../../message-bookmarks/message-bookmark-rpc'
+import { UPDATE_NOTICE_METHODS } from '../../../update-notices/update-notice-rpc'
 import { ACCOUNT_METHODS } from './accounts/accounts'
 import { CLAUDE_CHAT_ACCOUNT_METHODS } from './accounts/claude-chat-account-rpc'
 import { ANTIGRAVITY_ACCOUNT_METHODS } from './accounts/antigravity-accounts'
@@ -196,6 +197,7 @@ const SERVICE_RPC_METHODS = [
   ...OVERHEDGE_SELF_UPDATE_METHODS,
   ...OVERHEDGE_TEAM_CLIENT_METHODS,
   ...MESSAGE_BOOKMARK_METHODS,
+  ...UPDATE_NOTICE_METHODS,
   ...ACCOUNT_METHODS,
   ...CLAUDE_CHAT_ACCOUNT_METHODS,
   ...ANTIGRAVITY_ACCOUNT_METHODS,

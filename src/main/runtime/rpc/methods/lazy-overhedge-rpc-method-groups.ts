@@ -31,5 +31,11 @@ export const OVERHEDGE_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     async () =>
       (await import('../../../message-bookmarks/message-bookmark-rpc')).MESSAGE_BOOKMARK_METHODS,
     { streamingNames: ['messageBookmarks.subscribe'] }
+  ),
+  // Updates that other tools on this host announce.
+  group(
+    ['updateNotices.'],
+    async () => (await import('../../../update-notices/update-notice-rpc')).UPDATE_NOTICE_METHODS,
+    { streamingNames: ['updateNotices.subscribe'] }
   )
 ]

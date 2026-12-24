@@ -1412,7 +1412,12 @@
     "messageBookmarks.rename",
     "messageBookmarks.remove",
     "messageBookmarks.subscribe",
-    "messageBookmarks.unsubscribe"
+    "messageBookmarks.unsubscribe",
+    "updateNotices.list",
+    "updateNotices.subscribe",
+    "updateNotices.unsubscribe",
+    "updateNotices.start",
+    "updateNotices.dismissRun"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],

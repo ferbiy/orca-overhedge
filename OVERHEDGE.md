@@ -2882,6 +2882,47 @@ fixture's use of `overhedge/fixture-support`. It follows stablyai/orca#78585 in 
 `sessionId` + message id and in placing the button after Reply; that PR keeps its pins in
 localStorage, so its Home list could read this store instead.
 
+## Update notices from other tools (branch `overhedge/update-notices`)
+
+A tool on an Orca host writes `<userData>/update-notices/<id>.json`; Orca shows its version, its
+update and its own update command. Author contract: `docs/reference/update-notices.md`. The fork
+knows no such tool by name: examples, tests and fixtures use a made-up "Acme Tools".
+
+- **Host** (`src/main/update-notices/`): `UpdateNoticeFiles` reads and checks the files (regular, own,
+  not writable by group or others, no links), `UpdateNoticeRuns` keeps one run per tool in
+  `<userData>/update-notice-runs/`, `UpdateNoticeService` watches the folder while someone listens.
+  RPC `updateNotices.list|subscribe|unsubscribe|start|dismissRun`.
+- **A run** is a script in a background terminal of the floating workspace. The script writes its pid
+  and the exit code to files, so the result survives an Orca server restart. Before the exit code it
+  copies the tool's progress file, so the steps left for a person survive with no window open. An exit
+  code is final; without one the run only looks failed and is worked out again at every read. On Linux
+  a pid is matched by boot id and start ticks, not by the clock.
+- **Windows** runs only an absolute `.exe` whose arguments PowerShell passes on unchanged
+  (`updateCommandProblem`); the card explains a refusal. Not tried on a real Windows host.
+- **Who**: `start` and `dismissRun` take only `isConsentDesktop` callers (a person's window here, or a
+  paired desktop window). The CLI, plugins, phones, browsers and teammates are refused, and
+  `start` refuses when the version or command differs from what the person saw. An agent on the host
+  has the same OS user, so it can still run the tool's command itself.
+- **Window** (`components/overhedge/update-notices/`): `UpdateNoticeCard` is the one card, for this
+  build's own update and for tools; `OverhedgeUpdateBadge` is in the status bar. Only the main window
+  opens cards by itself, and only it has the self-update card. Update sends the version and command
+  the card has shown, and is off for two seconds after they change (`useSeenUpdate`). Dismissals are in localStorage per host, tool and `available`. A host is
+  asked only while it is connected. Not on the phone or the web client.
+- `use-self-update-status.ts` is now one shared reader per host, so the badge, card and settings agree.
+- CLI: `orca update-notices path` (`src/cli/update-notices/`).
+
+Upstream files touched (lines):
+
+- `src/main/runtime/rpc/callers/teammate-method-classes.json`: the five methods refused (6).
+- `src/main/runtime/rpc/methods/rpc-method-registry.ts`: import + spread (2).
+- `src/renderer/src/app-shell/root-surfaces/AppNotificationCards.tsx`: the self-update host became `OverhedgeUpdateCards` (2).
+- `src/renderer/src/components/dashboard/terminal-preview/AgentTerminalPreview.tsx`: `autoFocus` prop, default as before (8).
+- `src/renderer/src/components/status-bar/StatusBarSurface.tsx`: import, the badge, and the bar as a named container (3).
+- `src/renderer/src/i18n/locales/en.json`: `overhedge.updateNotices` keys (46); `en-runtime-required.json` regenerated.
+- `src/renderer/src/web/runtime/client/web-runtime-subscription-contract.ts`: the stream (1).
+- `src/shared/remote-runtime/relay/client/relay-stream-unsubscribe.ts`: the stream and its unsubscribe (5).
+- `src/shared/rpc-contract/rpc-params-catalog.generated.ts`: regenerated (12).
+
 ## Build a commit
 
 Workflow: `.github/workflows/overhedge-server-deb.yml` (Actions tab: "Overhedge server deb").
