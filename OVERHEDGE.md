@@ -2580,6 +2580,27 @@ opens the links it declares. Author contract: "Links the plugin opens" in
   `plugin-link-handler-listing.ts` (main), `plugin-link-handlers.ts` (renderer),
   `LinkActionPopover.fixture.tsx`.
 
+### Chat file names in a folder the message names (branch `overhedge/chat-folder-links`)
+
+A relative path the chat's folder does not have is tried in the absolute folders the same settled
+message names, extending upstream's `<folder name>/<file>` fallback (stablyai/orca#69481). Written to
+be offered upstream; drop it on the port that brings the same behaviour.
+
+- Order: the path as written, the root-name reading, then the nearest folder named before the file,
+  then later ones; at most four folders per file. The link carries the absolute path the host confirmed.
+- A folder is an absolute path with a trailing separator, or one with two or more segments that does
+  not look like a file. Not `~/`, fenced code or authored links. A run of prose that names several
+  folders gives none to its own paths.
+- The phone can only check its own workspace, so a named folder outside it adds no links there.
+- `runtimePathsExist` now splits a batch by the folder it addresses. Before, one chat-scratch path
+  in front made a paired host look up every workspace name in the scratch folder, so missing names
+  were underlined and opened nothing.
+- New files: `native-chat-named-folders.ts` (shared), `comment-markdown-named-folders.ts` (renderer),
+  `runtime-path-existence-batch.test.ts`.
+- Upstream files touched: `native-chat-file-link-{tree,existence}.ts`, `native-chat-root-name.ts`,
+  `runtime-path-existence-batch.ts`, `CommentMarkdown.tsx`, `comment-markdown-block-pipeline.tsx`,
+  `use-mobile-markdown-tree.ts`, `use-mobile-native-chat-markdown-links.ts`, two tests.
+
 ## External inbox
 
 Branch `overhedge/external-inbox`. Durable external messages (Slack mentions that the kit helper
