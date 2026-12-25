@@ -19,9 +19,9 @@ Every build is published on this fork's
 [Releases page](https://github.com/ferbiy/orca-overhedge/releases). Nothing else is an official
 source of the fork's builds.
 
-- Tag: `v<upstream version>-overhedge.<n>`, for example `v1.4.278-overhedge.30`.
+- Tag: `v<upstream version>-overhedge.<n>`, for example `v1.4.322-overhedge.108`.
 - Version inside the app or package: `<upstream version>+overhedge.<n>.g<commit>`, for example
-  `1.4.278+overhedge.30.gbce58c734d`. The `+overhedge` part tells you it is this fork's build.
+  `1.4.322+overhedge.108.g<commit>`. The `+overhedge` part tells you it is this fork's build.
 
 Files in a release:
 
@@ -42,10 +42,13 @@ Always check the download against `SHA256SUMS` (each guide shows the command).
 
 The fork's desktop apps (macOS and Linux) have Orca's built-in updater turned off, so they never
 replace themselves with an official release, which would drop the patch. "Check for updates" in
-the app reports nothing; that is expected. A server package is never updated by Orca either.
+the app finds nothing; that is expected.
 
-To update, download the newer build from the Releases page and install it the same way as the
-first time. Do not install an official Orca over the fork unless you mean to leave the fork (see
+The macOS app and the Linux AppImage show a new build of the fork and install it when you click
+**Update and restart**. A `.deb`, on a desktop or a server, only tells you about it: download the
+newer build from the Releases page and install it the same way as the first time.
+
+Do not install an official Orca over the fork unless you mean to leave the fork (see
 "Rollback" in each guide): your chats and settings stay, but the fork's features go away.
 
 Releases never contain updater metadata (`latest*.yml`), and Orca's updater only reads

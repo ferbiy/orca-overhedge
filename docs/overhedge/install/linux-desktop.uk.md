@@ -24,7 +24,7 @@
 
 ```bash
 mkdir -p ~/orca-overhedge && cd ~/orca-overhedge
-TAG=v1.4.278-overhedge.30            # найновіший реліз зі сторінки Releases
+TAG=v1.4.322-overhedge.108            # найновіший реліз зі сторінки Releases
 gh release download "$TAG" -R ferbiy/orca-overhedge -p '*_amd64.deb' -p 'SHA256SUMS'
 # для AppImage: -p '*-linux-x86_64.AppImage' -p 'SHA256SUMS'
 # без gh: curl -LO https://github.com/ferbiy/orca-overhedge/releases/download/$TAG/<ім'я файлу>
@@ -83,15 +83,19 @@ install -m 755 ~/orca-overhedge/Orca-*-linux-x86_64.AppImage ~/Applications/
 
 ## Оновлення на новішу збірку
 
-Закрийте Orca, завантажте новіший файл (крок 1), потім:
+**AppImage, у застосунку:** картка показує нову збірку; натисніть **Update and restart**. Orca
+перевірить файл, зробить копію ваших даних і збереже старий файл як `<name>-previous.AppImage`.
+
+**Пакет .deb або вручну:** про нову збірку застосунок лише повідомляє. Закрийте Orca, завантажте
+новіший файл (крок 1), потім:
 
 ```bash
 sudo apt install ./orca-ide_<нова версія>+overhedge.*_amd64.deb     # .deb
 # AppImage: покладіть новий файл у ~/Applications, старий видаліть
 ```
 
-«Check for updates» в Orca нічого не знаходить. Так і має бути: офіційний канал оновлень у форку
-вимкнений, оновлення є лише на сторінці Releases форку.
+Власна «Check for updates» в Orca нічого не знаходить. Так і має бути: офіційний канал оновлень у
+форку вимкнений.
 
 ## Відкат
 
