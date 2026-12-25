@@ -11,9 +11,9 @@ What to know first:
 - **Apple silicon only** (arm64). There is no Intel build.
 - **Ad-hoc signed, not notarised.** The fork has no Apple Developer ID, so macOS treats the app as
   coming from an unidentified developer. You remove the quarantine flag once per install (step 4).
-- **Updates are off.** The app never updates itself, and never to an official release. New builds
-  come only from this fork's [Releases page](https://github.com/ferbiy/orca-overhedge/releases);
-  you install each one by hand, as below.
+- **Updates come only from this fork.** The app shows a new build from the fork's
+  [Releases page](https://github.com/ferbiy/orca-overhedge/releases) and installs it when you click
+  **Update and restart**. It never takes an official release.
 - **Keychain prompt.** On first launch macOS asks for access to the "Orca Safe Storage" keychain
   item. Choose **Always Allow**. Each new build asks once more, because an ad-hoc signature changes
   with every build.
@@ -27,7 +27,7 @@ the GitHub CLI:
 
 ```bash
 mkdir -p ~/Downloads/orca-overhedge && cd ~/Downloads/orca-overhedge
-TAG=v1.4.278-overhedge.28          # the release you picked
+TAG=v1.4.323-overhedge.109          # the release you picked
 gh release download "$TAG" -R ferbiy/orca-overhedge -p '*-mac-arm64.zip' -p 'SHA256SUMS'
 # without gh: curl -LO https://github.com/ferbiy/orca-overhedge/releases/download/$TAG/<file name>
 ```
@@ -57,7 +57,7 @@ Do not install a file that does not print `OK`.
    mv /Applications/Orca.app "/Applications/Orca-previous.app"
    ```
 
-   If you are coming from the official app, a name like `Orca-official-1.4.278.app` helps later.
+   If you are coming from the official app, a name like `Orca-official-1.4.323.app` helps later.
 
 3. Optional, but recommended before switching between upstream versions: back up your data
    (it can be several GB):
@@ -90,12 +90,16 @@ If there is more than one zip in the folder, use its full name instead of `Orca-
 
 ## Update to a newer build
 
-Repeat steps 1 to 5 with the newer zip. Keep the build you are replacing (for example as
+**In the app:** a card shows the new build and what changed. Click **Update and restart**: Orca checks
+the download, backs up your data, keeps the old app as `Orca-previous.app` and starts the new one.
+"Check now", and installing on quit, are in Settings > General > Updates.
+
+**By hand:** repeat steps 1 to 5 with the newer zip. Keep the build you are replacing (for example as
 `Orca-previous.app`) until the new one works, then delete the old copy. Expect the keychain prompt
 again.
 
-"Check for updates" in the app reports nothing. That is expected: the official update channel is
-off in the fork, and updates come only from this fork's Releases page.
+Orca's own "Check for updates" finds nothing. That is expected: the official update channel is off in
+the fork.
 
 ## Rollback
 

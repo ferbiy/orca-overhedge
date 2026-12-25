@@ -5,63 +5,110 @@
 <h1 align="center">Orca, Overhedge fork</h1>
 
 <p align="center">
-  <b>Several Claude subscriptions on one Orca server, one command to move work between them,<br />and your ClickUp tasks inside Orca.</b>
+  <b>Several Claude subscriptions in one Orca, chats that ask you for decisions and talk to each other,<br />and your ClickUp tasks inside Orca.</b>
 </p>
 
 <p align="center">
-  <a href="https://github.com/stablyai/orca/releases/tag/v1.4.278"><img src="https://img.shields.io/badge/upstream-Orca%20v1.4.278-08C?style=flat-square" alt="Based on upstream Orca v1.4.278" /></a>
+  <a href="https://github.com/stablyai/orca/releases/tag/v1.4.323"><img src="https://img.shields.io/badge/upstream-Orca%20v1.4.323-08C?style=flat-square" alt="Based on upstream Orca v1.4.323" /></a>
   <a href="https://github.com/ferbiy/orca-overhedge/releases/latest"><img src="https://img.shields.io/github/v/release/ferbiy/orca-overhedge?style=flat-square&label=release" alt="Latest fork release" /></a>
   <img src="https://img.shields.io/badge/patch-re--ported%20each%20release-6f42c1?style=flat-square" alt="Patch: re-ported onto each upstream release" />
   <a href="https://github.com/ferbiy/orca-clickup-tasks"><img src="https://img.shields.io/badge/plugin-ClickUp%20Tasks-7B68EE?style=flat-square" alt="Plugin: ClickUp Tasks" /></a>
-  <img src="https://img.shields.io/badge/builds-Linux%20server%20.deb%20%7C%20macOS%20arm64-4493F8?style=flat-square" alt="Builds: Linux server .deb and macOS arm64 app" />
+  <img src="https://img.shields.io/badge/builds-macOS%20arm64%20%7C%20Linux%20.deb%20%7C%20AppImage-4493F8?style=flat-square" alt="Builds: macOS arm64 app, Linux .deb and AppImage" />
   <a href="OVERHEDGE.md"><img src="https://img.shields.io/badge/docs-OVERHEDGE.md-555?style=flat-square" alt="Fork documentation: OVERHEDGE.md" /></a>
 </p>
 
-This is official [Orca](https://github.com/stablyai/orca) plus a small patch, re-applied onto each
-upstream release we adopt. It is built for one setup: a headless Orca server that runs a
-coordinator chat and its workers on several Claude accounts, for a team that tracks its work in
-ClickUp.
-
-**Why**
-
-- **A usage limit no longer stops the team.** Move a coordinator and all its workers to another
-  Claude account in one command. Same tabs, same sessions, same history.
-- **Pin each chat to the account it should use**, instead of one host-wide account for everything.
-- **Drive Orca chats from your phone.** Claude Code Remote Control works in Orca's native chats.
-- **Agents on different accounts can talk.** Chats see and message each other across accounts,
-  while every account keeps its own login.
-- **ClickUp tasks inside Orca.** With our ClickUp plugin, a ClickUp tab on the Tasks page starts a
-  task in its own worktree with an agent, or sends it into a chat that is already working.
-- **Plugins can do more.** A plugin can add its own tab to the Tasks page and send a message into
-  an open chat, on this computer or a paired server.
-- **It stays current by itself.** The patch is re-ported onto each new upstream release and
-  deployed to our servers at night, when no chat is busy.
+This is official [Orca](https://github.com/stablyai/orca) plus our own features, re-applied onto each
+upstream release we adopt. It is built for people who run many Claude chats at once: on several
+Claude accounts, on their own computer and on Orca servers, with tasks in ClickUp.
 
 <p align="center">
-  <img src="docs/overhedge/slash-menu.svg" alt="Mockup of the slash menu in an Orca Claude chat listing /rc, /remote-control, /orca-account and /orca-migrate" />
-  <br /><sub>Every command is in the chat's slash menu. All mockups use placeholder data.</sub>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/decisions.dark.webp" />
+    <img src="docs/overhedge/shots/decisions.light.webp" alt="A Claude chat with two decision cards; the answers panel above the message box shows one of two answered and a Send answers button" width="860" />
+  </picture>
 </p>
 
-### Move a team of chats to another account
+## What the fork adds
 
-`/orca-migrate` re-pins a chat, and with `--with-workers` every worker it dispatched. Workers move
-first and the coordinator last; each chat switches at its next message, after its current turn
-ends, in the same tab with the same session and history.
+| Area                                                | Features                                                                                                                                                                                                 |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Decisions](#decisions)                             | decision cards with quick answers · answers panel above the message box · cards and panel fold to one line · an alert with its own sound · chats that wait for you stand out in the sidebar              |
+| [Claude accounts](#claude-accounts)                 | an account for each chat · automatic switching rules · "Move this chat to" at a usage limit · move many chats at once · `/orca-account`, `/orca-migrate`, `orca account migrate` · `--account` at launch |
+| [Chats that talk](#chats-that-talk-to-each-other)   | `@` any open chat · Send to chat · `orca chat send` by name, on any paired server · messages from a server to your computer · Claude peers across accounts · team orchestrators · external inbox         |
+| [Reading a long chat](#reading-a-long-chat)         | chats stop at your message · chats open where you left them · a glow when there is more below · message bookmarks · bigger header buttons                                                                |
+| [Claude Code in the chat](#claude-code-in-the-chat) | Remote Control with a QR code · `/status`, `/help`, `/memory`, `/hooks`, `/add-dir`, `/export` as panels · a clear answer for terminal-only commands                                                     |
+| [ClickUp and plugins](#clickup-and-plugins)         | a ClickUp tab with list, board and editing · send a task into a working chat · plugins open their own links · plugin projects on paired servers                                                          |
+| [Usage](#usage-across-computers-and-accounts)       | any period · all your computers together · usage of each Claude account                                                                                                                                  |
+| [Updates and servers](#updates-and-servers)         | one-click update · updates of other tools · safer servers · links to files in a folder the message names                                                                                                 |
+
+Pictures are real renders of the app with made-up data. They follow your GitHub theme.
+
+## Decisions
+
+An agent marks what it needs from you, and keeps working on the rest. Each question becomes a card
+with a number and quick answers. Pick or type an answer, and send them all with your next message.
+Orca teaches Claude chats to do this; you set up nothing.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/decision-cards.dark.webp" />
+    <img src="docs/overhedge/shots/decision-cards.light.webp" alt="Answered decision cards folded to one line, one open card, and a folded "3 decisions" chip" width="560" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/decision-alerts.dark.webp" />
+    <img src="docs/overhedge/shots/decision-alerts.light.webp" alt="Sidebar chats with open decisions, tinted and with a count badge" width="330" />
+  </picture>
+</p>
+
+- **Numbered across the chat**, so an answer never lands on the wrong question. The arrow in the
+  panel shows where a question was asked.
+- **Answers wait their turn.** While the agent works they queue like any message and never interrupt it.
+- **Fold anything.** An answered card folds by itself, and the panel folds to a small chip.
+- **Alerts.** One notification for each new decision, with its own sound if you like. With "Only
+  decisions from chats", a chat that just finished a turn stays quiet.
+
+## Claude accounts
+
+Stock Orca has one Claude account for the whole computer or server. Here every chat can have its own.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/account-menu.dark.webp" />
+    <img src="docs/overhedge/shots/account-menu.light.webp" alt="The account menu of a chat: accounts, follow host default, and switching rules" width="360" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/account-limit.dark.webp" />
+    <img src="docs/overhedge/shots/account-limit.light.webp" alt="A chat that hit its usage limit, with a Move this chat to menu" width="420" />
+  </picture>
+</p>
+
+- **Account button** in the chat's header: which account the chat uses, why, and how much of it is
+  used. Pick another one and the chat moves at its next message: same tab, same history.
+- **Switching rules.** Move a chat, or every chat, to a named or the next account when it hits a
+  limit, reaches a usage level, or at a set time. Just ask in words ("switch this chat to work at
+  18:00"), or use `orca account rule`. A chat stopped by a limit continues on the new account.
+- **At a usage limit** the chat itself offers "Move this chat to".
+- **Safe switches.** A move is refused when the target account lacks hooks the current one has, and
+  Claude's timers are carried over.
+- **Move many chats** with one dialog: right-click a workspace, "Move Claude chats to account…".
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/move-chats.dark.webp" />
+    <img src="docs/overhedge/shots/move-chats.light.webp" alt="The Move Claude chats to account dialog with a preview of what happens to every chat" width="620" />
+  </picture>
+</p>
+
+The same as chat commands:
 
 ```text
-/orca-migrate team@example.com --with-workers
+/orca-account                                    # which account this chat uses, and why
+/orca-account team@example.com                   # pin it; "auto" removes the pin
+/orca-migrate team@example.com --with-workers    # move a coordinator and all its workers
 ```
 
-<p align="center">
-  <img src="docs/overhedge/migrate-with-workers.svg" alt="Mockup: /orca-migrate team@example.com --with-workers moves three workers, then the coordinator, to another account" />
-</p>
-
-```mermaid
-flowchart LR
-  cmd["/orca-migrate #lt;account#gt;<br/>--with-workers"] --> w["Workers re-pinned first"]
-  w --> c["Coordinator re-pinned last"]
-  c --> next["Each chat's next message runs on the new account<br/>same tab, same session, same history"]
-```
+Workers use their coordinator's account. Workers move first and the coordinator last; each chat
+switches after its current turn ends.
 
 <details>
 <summary><b>The same from the CLI</b> (<code>orca account migrate</code>)</summary>
@@ -86,21 +133,6 @@ orca account migrate --unpin --chat 0f3c...                                   # 
 
 </details>
 
-### Pin a chat to an account
-
-`/orca-account` shows which account a chat uses and why; `/orca-account <id|email>` pins it and
-`/orca-account auto` removes the pin. A pinned chat ignores the global account switch. Workers
-inherit their coordinator's pin.
-
-```text
-/orca-account
-/orca-account team@example.com
-```
-
-<p align="center">
-  <img src="docs/overhedge/account-pin.svg" alt="Mockup: /orca-account shows the chat's account, then pins the chat to team@example.com" />
-</p>
-
 <details>
 <summary><b>Pin at launch</b> (<code>--account</code>)</summary>
 
@@ -117,29 +149,52 @@ the host-wide selection for every later launch.
 
 </details>
 
-### Remote Control from your phone
-
-`/rc` (or `/remote-control`) turns Claude Code Remote Control on for the chat. Prompts you send from
-claude.ai or the Claude phone app show up in the Orca chat together with their replies. If the
-chat's Claude process restarts, Remote Control is turned back on.
-
-```text
-/rc                  # same as /rc on
-/rc on [name]        # or /rc <name>: name the Remote Control session
-/rc off
-/rc status
-```
+## Chats that talk to each other
 
 <p align="center">
-  <img src="docs/overhedge/remote-control.svg" alt="Mockup: /rc on turns Remote Control on, a prompt sent from the phone appears in the chat with its reply, and Remote Control comes back after Claude restarts" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/chat-mentions.dark.webp" />
+    <img src="docs/overhedge/shots/chat-mentions.light.webp" alt="The @ menu listing open chats on this Mac and on a server" width="400" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/chat-chips.dark.webp" />
+    <img src="docs/overhedge/shots/chat-chips.light.webp" alt="Sent messages that show mentioned chats as small chips" width="480" />
+  </picture>
 </p>
 
-### Agents on different accounts talk to each other
+- **`@` any open chat**, on this computer or a paired server, by the name you gave it. The agent
+  learns how to reach that chat; you see a chip, and a click opens it.
+- **Send to chat**: a message, question or handoff from the chat you are in to any other. You see
+  whether it was delivered, queued or refused.
 
-Claude Code finds its peers through its `sessions` folder. Upstream gives every managed account a
-private one, so a chat only sees chats on the same account. The fork links each account's
-`sessions` to one shared folder, so every Claude chat or terminal on the host lists and messages
-every other one (ListAgents / SendMessage). Only that registry is shared, never credentials.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/send-to-chat.dark.webp" />
+    <img src="docs/overhedge/shots/send-to-chat.light.webp" alt="The Send to chat dialog with a message, question or handoff to another chat" width="520" />
+  </picture>
+</p>
+
+- **By name from the command line**, for you and your agents:
+
+  ```bash
+  orca chat list
+  orca chat send --to "reviewer@my-server" --type question --body "Is the build green?"
+  ```
+
+- **From a server to your computer.** Once you allow a server, its chats can write to chats on your
+  computer; mail waits up to 24 hours while the computer is off. Two servers that are not paired can
+  talk through your computer after you allow it.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/server-relay.dark.webp" />
+    <img src="docs/overhedge/shots/server-relay.light.webp" alt="A card asking to allow a message between two servers once, always, or never" width="620" />
+  </picture>
+</p>
+
+- **Claude peers across accounts.** Claude Code finds other sessions only on the same account. Here
+  every Claude chat and terminal on a computer sees and messages every other one. Only the list of
+  sessions is shared, never a login.
 
 ```mermaid
 flowchart LR
@@ -155,7 +210,95 @@ flowchart LR
   S --> P["Every Claude chat and terminal on the host<br/>sees and messages every other one"]
 ```
 
-### ClickUp tasks on the Tasks page
+- **Team orchestrators.** Teammates see how each other's main project chats are doing (current work,
+  open decisions, what is scheduled) and can write to them. They cannot stop a chat, read it or
+  change its account, and the chat asks its owner before it acts on anything that matters.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/team.dark.webp" />
+    <img src="docs/overhedge/shots/team.light.webp" alt="The team panel: project chats with their state, and a conversation with one of them" width="820" />
+  </picture>
+</p>
+
+- **External inbox.** A helper on your server can queue outside messages, such as Slack mentions,
+  into one chat you chose (`orca chat enqueue-external`). Nothing is lost or delivered twice.
+
+## Reading a long chat
+
+- **Chats stop at your message.** Send, walk away, come back: your message is at the top with the
+  reply under it. Prefer the old scrolling? Settings > Chat & voice > "Follow new messages".
+- **Chats open where you left them.** Switch to another chat and back, and you are at the same line.
+- **A glow behind the message box** shows there is more below. It stands still if your system asks
+  for less motion.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/reading-glow.dark.webp" />
+    <img src="docs/overhedge/shots/reading-glow.light.webp" alt="A chat with a soft coloured glow behind the message box and a down arrow" width="760" />
+  </picture>
+</p>
+
+- **Message bookmarks.** Mark any message, name it if you like, and find it in the chat's list or in
+  one list of all chats and servers (Cmd+J, "Message bookmarks...").
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/bookmarks.dark.webp" />
+    <img src="docs/overhedge/shots/bookmarks.light.webp" alt="The list of bookmarks of one chat, opened over the chat" width="500" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/bookmarks-all.dark.webp" />
+    <img src="docs/overhedge/shots/bookmarks-all.light.webp" alt="The sheet with bookmarks of every chat, with search" width="380" />
+  </picture>
+</p>
+
+- **Header buttons** you can hit: larger, with space between them.
+
+## Claude Code in the chat
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/remote-control.dark.webp" />
+    <img src="docs/overhedge/shots/remote-control.light.webp" alt="The Remote Control popover with a switch, a link and a QR code" width="330" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/slash-menu.dark.webp" />
+    <img src="docs/overhedge/shots/slash-menu.light.webp" alt="The slash menu with /help, /status and other Claude Code commands" width="520" />
+  </picture>
+</p>
+
+- **Remote Control.** Click the phone icon or type `/rc`, scan the code, and go on from the Claude app
+  or claude.ai. What you write there appears in the Orca chat with the reply, and Remote Control
+  comes back if Claude restarts.
+
+  ```text
+  /rc                  # same as /rc on
+  /rc on [name]        # or /rc <name>: name the session
+  /rc off
+  /rc status
+  ```
+
+- **Terminal commands as panels:** `/status`, `/help`, `/memory`, `/hooks`, `/add-dir` and `/export`.
+- **Other terminal-only commands** tell you where to find the same thing in Orca, and nothing is sent
+  to Claude.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/claude-status.dark.webp" />
+    <img src="docs/overhedge/shots/claude-status.light.webp" alt="The Status panel" width="290" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/claude-memory.dark.webp" />
+    <img src="docs/overhedge/shots/claude-memory.light.webp" alt="The Memory panel" width="290" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/claude-hooks.dark.webp" />
+    <img src="docs/overhedge/shots/claude-hooks.light.webp" alt="The Hooks panel" width="290" />
+  </picture>
+</p>
+
+## ClickUp and plugins
 
 Our plugin [ClickUp Tasks](https://github.com/ferbiy/orca-clickup-tasks) (a fork of
 [gthjnk/orca-clickup-tasks](https://github.com/gthjnk/orca-clickup-tasks), audited: see its
@@ -164,7 +307,10 @@ brings ClickUp into Orca. On this fork it adds a **ClickUp** tab to the Tasks pa
 GitHub, GitLab, Linear and Jira.
 
 <p align="center">
-  <img src="docs/overhedge/tasks-page-clickup.svg" alt="Mockup of Orca's Tasks page with a ClickUp tab: a task list with coloured status badges and a task detail with Start Claude, Status and an open Send to chat menu" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/task-board.dark.webp" />
+    <img src="docs/overhedge/shots/task-board.light.webp" alt="The Tasks page with a board of tasks by status and an open task" width="860" />
+  </picture>
 </p>
 
 - **Your tasks, from the Lists you choose.** Sign in with OAuth and pick the Spaces, Folders or
@@ -180,44 +326,30 @@ GitHub, GitLab, Linear and Jira.
   assignees. Drag a card to another column to change its status; it moves at once and goes back if
   ClickUp refuses. With all chosen Lists, statuses of the same name share a column, as on
   ClickUp's own board. Each column has its own **Load more**.
-- **Send to chat ▾** hands the task to a chat that is already open (below).
-
-<p align="center">
-  <img src="docs/overhedge/tasks-board-clickup.svg" alt="Mockup of Orca's Tasks page with the ClickUp tab in Board view: status columns to do, in progress, in review and complete in ClickUp's colours, task cards with id, title, priority and assignee, and a card being dragged from in progress to in review" />
-</p>
-
-- **A sidebar panel** has the same tasks with full editing: status, assignees, comments and more.
+- **Edit in place:** assignees, priority, due date, tags and comments, right in the task.
+- **Send to chat ▾** hands the task to a chat that is already working. Save message templates with
+  `{task_url}`, `{task_id}` and `{title}`, check the text, pick a chat, send. The chat you used is
+  remembered for each template.
+- **Task links open in the plugin.** Click a ClickUp link in a chat and pick the plugin, or make it
+  the default for Cmd/Ctrl+click.
 - Task text is untrusted: in every prompt it sits inside a random fence, marked as data, not
   instructions.
-- **For agents in terminals**, the same repo has a small `clickup` command and a Claude Code skill
-  ([`agent-cli/`](https://github.com/ferbiy/orca-clickup-tasks/tree/overhedge/agent-cli)), limited
-  to an allow-list of Spaces, Folders and Lists.
-
-On stock Orca the plugin's sidebar panel works, but there is no Tasks page tab and no Send to
-chat.
-
-### Send a task into a chat that is already working
-
-Save message templates once (Settings, Send to chat), with placeholders such as `{task_url}`,
-`{task_id}` and `{title}`. From a task: pick a template, read and edit the filled-in message, pick
-an open chat (shown as `server › workspace › chat`), and send. A busy chat takes the message after
-its current turn. The chat you used is remembered per template, so the Tasks page menu sends in one
-click.
 
 <p align="center">
-  <img src="docs/overhedge/send-to-chat.svg" alt="Mockup of Send to chat: pick a template, edit the filled-in message, pick an open chat shown as server › workspace › chat, press Send, and the message lands in that Orca chat" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/task-detail.dark.webp" />
+    <img src="docs/overhedge/shots/task-detail.light.webp" alt="A task with assignees, priority, due date, tags and comments" width="480" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/link-menu.dark.webp" />
+    <img src="docs/overhedge/shots/link-menu.light.webp" alt="The link menu: system browser, Orca browser and two plugins" width="380" />
+  </picture>
 </p>
 
-```mermaid
-flowchart LR
-  P["ClickUp Tasks plugin<br/>(in the desktop app)"] -- "chat.list" --> L["Open chats<br/>names only, never messages"]
-  P -- "chat.send(chat, text)" --> G{"chat:send capability<br/>approved?"}
-  G -- "yes, audited" --> D["Chat on this computer"]
-  G -- "yes, audited" --> S["Chat on a paired Orca server"]
-```
-
-The plugin cannot read messages, open new chats or type into terminals. Every send is in Orca's
-plugin audit log.
+Any plugin can use the same extension points: a tab on the Tasks page, status colours, a board, task
+editing, sending to chats, opening links, and projects on paired servers. The plugin cannot read
+your messages; every send is in Orca's plugin audit log. On stock Orca the sidebar panel may still
+work, but these points do not exist.
 
 <details>
 <summary><b>For plugin authors</b>: task sources and chat send</summary>
@@ -241,56 +373,55 @@ The full contract: [OVERHEDGE.md](OVERHEDGE.md), "Plugin task sources" and "Plug
 
 </details>
 
-### The same features in the desktop app
+## Usage across computers and accounts
 
-The chat and account features live in Orca's main process, which the server and the desktop app
-share. Plugins run in the desktop app. So:
+Settings > Stats & usage, with a period you choose (or your own dates), one computer or **all my
+computers**, and a row for each Claude account. The cost is what the API would charge, not your bill.
 
-| What                       | What you need                                                        | What you get                                     |
-| -------------------------- | -------------------------------------------------------------------- | ------------------------------------------------ |
-| Chats on a remote server   | the fork's server .deb; the official desktop or mobile app is enough | the chat and account features                    |
-| Chats on your own computer | the fork's macOS app                                                 | the same, for local chats                        |
-| ClickUp in Orca            | the fork's macOS app and the ClickUp Tasks plugin                    | the Tasks tab; Send to chat, local or on servers |
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/usage.dark.webp" />
+    <img src="docs/overhedge/shots/usage.light.webp" alt="The usage overview: period, totals, tokens per day, providers, computers and Claude accounts" width="860" />
+  </picture>
+</p>
 
-The chat features are chat commands (listed in the slash menu) and `orca` CLI commands; the only
-new desktop UI is a plugin's tab on the Tasks page. Per-chat accounts and migration need
-Orca-managed Claude accounts on that machine (Settings, Claude, Add account). On a desktop,
-`orca account migrate --restart` prints the resume command instead of restarting the terminal
-itself.
+## Updates and servers
 
-The fork's macOS app is ad-hoc signed and never updates itself to an official release, so it keeps
-the patch; each new build asks once for keychain access to "Orca Safe Storage" (choose Always
-Allow). The fork's Linux desktop app does not update itself either; a server .deb is updated by
-hand. How to install each: [install guides](docs/overhedge/install/README.md).
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/self-update.dark.webp" />
+    <img src="docs/overhedge/shots/self-update.light.webp" alt="The card of a new Overhedge build with what changed and an Update and restart button" width="330" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/tool-update.dark.webp" />
+    <img src="docs/overhedge/shots/tool-update.light.webp" alt="The card of an update of another tool, with its steps and command" width="330" />
+  </picture>
+</p>
 
-### Left to upstream
+- **One-click update.** The macOS app and the Linux AppImage check this fork's releases, show what
+  changed, and update with **Update and restart**. The file is checked first, your data is backed up,
+  and the previous build stays. Nothing installs without your click, unless you turn on installing
+  on quit. Fork builds never take an official release by themselves.
+- **Updates of other tools.** A tool on your computer or server can show its version, its update and
+  the progress in Orca ([how](docs/reference/update-notices.md)).
+- **Safer servers.** A server never replaces itself with an official build, and its pairing link stays
+  out of the system log.
+- **File links that work.** When a message names a folder and then files in it, the links open those
+  files.
+- **One closed page cannot take the app down.**
 
-Host-wide account switching and restarting running terminal Claude tabs on a switch (Settings,
-Claude) are upstream's. `orca account migrate --restart` reuses upstream's restart-in-place.
+## What you need
 
-### How the fork stays current
+| You want                                                         | You need                                                                     |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Everything, on your own computer                                 | the fork's desktop app: macOS (Apple silicon) or Linux                       |
+| The same for chats on a server                                   | the fork's desktop app, and the fork's `.deb` on the server                  |
+| Only the chat commands (`/orca-account`, `/orca-migrate`, `/rc`) | the fork's `.deb` on the server; the official desktop or phone app is enough |
+| ClickUp in Orca                                                  | the fork's desktop app and the ClickUp Tasks plugin                          |
 
-Upstream releases about every five days. A scheduled job on our build server notices each new
-release, re-ports the patch onto it, runs the tests, and builds the server .deb and the macOS app.
-It stops and asks a person when upstream changed something the patch relies on, or shipped one of
-our features itself. A verified build is deployed to our servers at night, only when no chat is
-busy, and rolled back by itself if the new version is not healthy. Each verified build is published
-on the [Releases page](https://github.com/ferbiy/orca-overhedge/releases). The macOS app is installed by
-hand. The runbook: `docs/overhedge/UPDATE-RUNBOOK.md` on branch `overhedge/ci`.
-
-### Versions, branches and builds
-
-| What                   | Name                                                                                     |
-| ---------------------- | ---------------------------------------------------------------------------------------- |
-| Patched Orca (default) | branch `overhedge/main`                                                                  |
-| Upstream base          | the upstream tag, e.g. `v1.4.278`; each port's head is kept as `overhedge-port/v1.4.278` |
-| Releases               | tag `<upstream version>-overhedge.<n>`, e.g. `v1.4.278-overhedge.28`                     |
-| CI workflows, tooling  | branch `overhedge/ci`                                                                    |
-| Upstream mirror        | branch `main`, unchanged                                                                 |
-| Build version          | `<upstream version>+overhedge.<n>.g<sha>`, e.g. `1.4.278+overhedge.28.g7cc005ec10`       |
-| Server build           | `orca-ide_<version>+overhedge.<n>.g<sha>_amd64.deb`                                      |
-| macOS build            | `Orca-<version>_overhedge.<n>.g<sha>-mac-arm64.zip` (ad-hoc signed)                      |
-| Former branches        | tags `archive/overhedge/<name>`, e.g. `archive/overhedge/patch-273`                      |
+Accounts for each chat need Claude accounts added in Orca (Settings, Claude, Add account). There is
+no Windows or Intel Mac build. The macOS app is signed ad hoc, so each new build asks once for
+keychain access to "Orca Safe Storage" (choose Always Allow).
 
 **Get a build:** download it from the [latest release](https://github.com/ferbiy/orca-overhedge/releases/latest)
 (server .deb, macOS zip, Linux AppImage, `SHA256SUMS`), then follow the
@@ -299,6 +430,28 @@ hand. The runbook: `docs/overhedge/UPDATE-RUNBOOK.md` on branch `overhedge/ci`.
 [server](docs/overhedge/install/server.md) and the [ClickUp plugin](docs/overhedge/install/clickup-plugin.md),
 each with checksum check, update and rollback. Updates come only from this fork's Releases page,
 never from the official channel.
+
+## How the fork stays current
+
+A scheduled job notices each new upstream release, re-ports our changes onto it and runs the checks.
+It stops and asks a person when upstream changed something we rely on, or shipped one of our
+features itself. Every build passes the full checks and a person's approval, then appears on the
+[Releases page](https://github.com/ferbiy/orca-overhedge/releases). The runbook:
+`docs/overhedge/UPDATE-RUNBOOK.md` on branch `overhedge/ci`.
+
+### Versions, branches and builds
+
+| What                   | Name                                                                                     |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| Patched Orca (default) | branch `overhedge/main`                                                                  |
+| Upstream base          | the upstream tag, e.g. `v1.4.323`; each port's head is kept as `overhedge-port/v1.4.323` |
+| Releases               | tag `<upstream version>-overhedge.<n>`, e.g. `v1.4.323-overhedge.109`                    |
+| CI workflows, tooling  | branch `overhedge/ci`                                                                    |
+| Upstream mirror        | branch `main`, unchanged                                                                 |
+| Build version          | `<upstream version>+overhedge.<n>.g<sha>`, e.g. `1.4.323+overhedge.109.g<sha>`           |
+| Server build           | `orca-ide_<version>+overhedge.<n>.g<sha>_amd64.deb`                                      |
+| macOS build            | `Orca-<version>_overhedge.<n>.g<sha>-mac-arm64.zip` (ad-hoc signed)                      |
+| Former branches        | tags `archive/overhedge/<name>`, e.g. `archive/overhedge/patch-273`                      |
 
 <details>
 <summary><b>Build one yourself</b></summary>

@@ -24,7 +24,7 @@ Take the newest release that has the Linux files:
 
 ```bash
 mkdir -p ~/orca-overhedge && cd ~/orca-overhedge
-TAG=v1.4.278-overhedge.30            # the newest release on the Releases page
+TAG=v1.4.323-overhedge.109            # the newest release on the Releases page
 gh release download "$TAG" -R ferbiy/orca-overhedge -p '*_amd64.deb' -p 'SHA256SUMS'
 # AppImage instead: -p '*-linux-x86_64.AppImage' -p 'SHA256SUMS'
 # without gh: curl -LO https://github.com/ferbiy/orca-overhedge/releases/download/$TAG/<file name>
@@ -82,15 +82,19 @@ install -m 755 ~/orca-overhedge/Orca-*-linux-x86_64.AppImage ~/Applications/
 
 ## Update to a newer build
 
-Quit Orca, download the newer file (step 1), then:
+**AppImage, in the app:** a card shows the new build; click **Update and restart**. Orca checks the
+download, backs up your data and keeps the old file as `<name>-previous.AppImage`.
+
+**The .deb, or by hand:** the app only tells you about a new build. Quit Orca, download the newer file
+(step 1), then:
 
 ```bash
 sudo apt install ./orca-ide_<new version>+overhedge.*_amd64.deb     # .deb
 # AppImage: put the new file in ~/Applications and delete the old one
 ```
 
-"Check for updates" in Orca reports nothing. That is expected: the official update channel is off
-in the fork, and updates come only from this fork's Releases page.
+Orca's own "Check for updates" finds nothing. That is expected: the official update channel is off in
+the fork.
 
 ## Rollback
 
