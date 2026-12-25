@@ -52,11 +52,11 @@ Orca teaches Claude chats to do this; you set up nothing.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/decision-cards.dark.webp" />
-    <img src="docs/overhedge/shots/decision-cards.light.webp" alt="Answered decision cards folded to one line, one open card, and a folded "3 decisions" chip" width="560" />
+    <img src="docs/overhedge/shots/decision-cards.light.webp" alt="Answered decision cards folded to one line, one open card, and a folded "3 decisions" chip" width="503" />
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/decision-alerts.dark.webp" />
-    <img src="docs/overhedge/shots/decision-alerts.light.webp" alt="Sidebar chats with open decisions, tinted and with a count badge" width="330" />
+    <img src="docs/overhedge/shots/decision-alerts.light.webp" alt="Sidebar chats with open decisions, tinted and with a count badge" width="296" />
   </picture>
 </p>
 
@@ -73,11 +73,11 @@ Orca teaches Claude chats to do this; you set up nothing.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/decision-list.dark.webp" />
-    <img src="docs/overhedge/shots/decision-list.light.webp" alt="Seven decisions in one list with quick answers and a Send answers button" width="430" />
+    <img src="docs/overhedge/shots/decision-list.light.webp" alt="Seven decisions in one list with quick answers and a Send answers button" width="395" />
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/decision-settings.dark.webp" />
-    <img src="docs/overhedge/shots/decision-settings.light.webp" alt="Settings for decision alerts: on or off, only decisions from chats, and the decision sound" width="440" />
+    <img src="docs/overhedge/shots/decision-settings.light.webp" alt="Settings for decision alerts: on or off, only decisions from chats, and the decision sound" width="404" />
   </picture>
 </p>
 
@@ -168,11 +168,11 @@ the host-wide selection for every later launch.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/chat-mentions.dark.webp" />
-    <img src="docs/overhedge/shots/chat-mentions.light.webp" alt="The @ menu listing open chats on this Mac and on a server" width="400" />
+    <img src="docs/overhedge/shots/chat-mentions.light.webp" alt="The @ menu listing open chats on this Mac and on a server" width="363" />
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/chat-chips.dark.webp" />
-    <img src="docs/overhedge/shots/chat-chips.light.webp" alt="Sent messages that show mentioned chats as small chips" width="480" />
+    <img src="docs/overhedge/shots/chat-chips.light.webp" alt="Sent messages that show mentioned chats as small chips" width="436" />
   </picture>
 </p>
 
@@ -260,11 +260,11 @@ flowchart LR
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/bookmarks.dark.webp" />
-    <img src="docs/overhedge/shots/bookmarks.light.webp" alt="The list of bookmarks of one chat, opened over the chat" width="500" />
+    <img src="docs/overhedge/shots/bookmarks.light.webp" alt="The list of bookmarks of one chat, opened over the chat" width="454" />
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/bookmarks-all.dark.webp" />
-    <img src="docs/overhedge/shots/bookmarks-all.light.webp" alt="The sheet with bookmarks of every chat, with search" width="380" />
+    <img src="docs/overhedge/shots/bookmarks-all.light.webp" alt="The sheet with bookmarks of every chat, with search" width="345" />
   </picture>
 </p>
 
@@ -283,11 +283,11 @@ flowchart LR
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/remote-control.dark.webp" />
-    <img src="docs/overhedge/shots/remote-control.light.webp" alt="The Remote Control popover with a switch, a link and a QR code" width="330" />
+    <img src="docs/overhedge/shots/remote-control.light.webp" alt="The Remote Control popover with a switch, a link and a QR code" width="310" />
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/slash-menu.dark.webp" />
-    <img src="docs/overhedge/shots/slash-menu.light.webp" alt="The slash menu with /help, /status and other Claude Code commands" width="520" />
+    <img src="docs/overhedge/shots/slash-menu.light.webp" alt="The slash menu with /help, /status and other Claude Code commands" width="489" />
   </picture>
 </p>
 
@@ -309,15 +309,15 @@ flowchart LR
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/claude-status.dark.webp" />
-    <img src="docs/overhedge/shots/claude-status.light.webp" alt="The Status panel" width="290" />
+    <img src="docs/overhedge/shots/claude-status.light.webp" alt="The Status panel" width="266" />
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/claude-memory.dark.webp" />
-    <img src="docs/overhedge/shots/claude-memory.light.webp" alt="The Memory panel" width="290" />
+    <img src="docs/overhedge/shots/claude-memory.light.webp" alt="The Memory panel" width="266" />
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/claude-hooks.dark.webp" />
-    <img src="docs/overhedge/shots/claude-hooks.light.webp" alt="The Hooks panel" width="290" />
+    <img src="docs/overhedge/shots/claude-hooks.light.webp" alt="The Hooks panel" width="266" />
   </picture>
 </p>
 
@@ -361,11 +361,11 @@ GitHub, GitLab, Linear and Jira.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/task-detail.dark.webp" />
-    <img src="docs/overhedge/shots/task-detail.light.webp" alt="A task with assignees, priority, due date, tags and comments" width="480" />
+    <img src="docs/overhedge/shots/task-detail.light.webp" alt="A task with assignees, priority, due date, tags and comments" width="446" />
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/link-menu.dark.webp" />
-    <img src="docs/overhedge/shots/link-menu.light.webp" alt="The link menu: system browser, Orca browser and two plugins" width="380" />
+    <img src="docs/overhedge/shots/link-menu.light.webp" alt="The link menu: system browser, Orca browser and two plugins" width="353" />
   </picture>
 </p>
 
@@ -413,15 +413,15 @@ computers**, and a row for each Claude account. The cost is what the API would c
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/self-update.dark.webp" />
-    <img src="docs/overhedge/shots/self-update.light.webp" alt="The card of a new Overhedge build with what changed and an Update and restart button" width="270" />
+    <img src="docs/overhedge/shots/self-update.light.webp" alt="The card of a new Overhedge build with what changed and an Update and restart button" width="257" />
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/tool-update.dark.webp" />
-    <img src="docs/overhedge/shots/tool-update.light.webp" alt="The card of an update of another tool, with its steps and command" width="270" />
+    <img src="docs/overhedge/shots/tool-update.light.webp" alt="The card of an update of another tool, with its steps and command" width="257" />
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/versions.dark.webp" />
-    <img src="docs/overhedge/shots/versions.light.webp" alt="The list of versions and updates for this computer and two servers" width="300" />
+    <img src="docs/overhedge/shots/versions.light.webp" alt="The list of versions and updates for this computer and two servers" width="285" />
   </picture>
 </p>
 
