@@ -446,7 +446,7 @@ import {
   ClaudeAccountRuleSettingsParams,
   ClaudeAccountRulesParams
 } from './claude-account-rules-params'
-import { ClaudeChatAccountsParams } from './claude-chat-accounts-params'
+import { ClaudeChatAccountsParams, ClaudeChatMigrationParams } from './claude-chat-accounts-params'
 import {
   ClaimLegacyJournalRetirementParams,
   ClientEventsSubscribeParams,
@@ -1438,6 +1438,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.hostSignInWait': HostAccountSignInWaitParams,
   'accounts.list': ListAccountsParams,
   'accounts.listData': null,
+  'accounts.migrateClaudeChats': ClaudeChatMigrationParams,
   'accounts.minimaxClearApiKey': null,
   'accounts.minimaxClearSessionCookie': null,
   'accounts.minimaxCredentialsStatus': null,
@@ -2847,7 +2848,6 @@ export const RPC_PARAMS_BY_METHOD = {
 // Why: these methods bind a schema the shared contract cannot hold because its value
 // graph reaches into src/main. Listing them keeps the gap visible instead of absent.
 export const RPC_METHODS_WITHOUT_SHARED_PARAMS: readonly string[] = [
-  'accounts.migrateClaudeChats',
   'emulator.install',
   'orchestration.send',
   'orchestration.taskUpdate'

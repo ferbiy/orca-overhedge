@@ -115,7 +115,10 @@ function HelpPanel({ request }: { request: OverhedgeClaudePanelRequest }): React
 }
 
 /** One read of a panel's RPC for this open request. */
-function usePanelRead<T>(method: RpcMethodName, request: OverhedgeClaudePanelRequest): ClaudePanelRead<T> {
+function usePanelRead<T>(
+  method: RpcMethodName,
+  request: OverhedgeClaudePanelRequest
+): ClaudePanelRead<T> {
   const [view, setView] = useState<ClaudePanelRead<T>>({ kind: 'loading' })
   useEffect(() => {
     let current = true

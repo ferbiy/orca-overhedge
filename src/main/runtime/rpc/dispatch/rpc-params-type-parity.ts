@@ -6,10 +6,7 @@ import type { RpcAnyMethodDeclaration } from '../core'
 import type { RegisteredRpcMethod } from '../methods/rpc-method-registry'
 
 // These schemas reach into src/main and have no shared catalog entry.
-type UncataloguedMethod =
-  | 'emulator.install'
-  | 'orchestration.send'
-  | 'orchestration.taskUpdate'
+type UncataloguedMethod = 'emulator.install' | 'orchestration.send' | 'orchestration.taskUpdate'
 
 type IsAny<T> = 0 extends 1 & T ? true : false
 
