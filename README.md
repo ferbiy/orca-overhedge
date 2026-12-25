@@ -32,14 +32,14 @@ Claude accounts, on their own computer and on Orca servers, with tasks in ClickU
 
 | Area                                                | Features                                                                                                                                                                                                 |
 | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Decisions](#decisions)                             | decision cards with quick answers · answers panel above the message box · cards and panel fold to one line · an alert with its own sound · chats that wait for you stand out in the sidebar              |
+| [Decisions](#decisions)                             | decision cards with quick answers · answers panel above the message box · one list for many decisions · cards and panel fold to one line · an alert with its own sound · chats that wait for you stand out in the sidebar              |
 | [Claude accounts](#claude-accounts)                 | an account for each chat · automatic switching rules · "Move this chat to" at a usage limit · move many chats at once · `/orca-account`, `/orca-migrate`, `orca account migrate` · `--account` at launch |
 | [Chats that talk](#chats-that-talk-to-each-other)   | `@` any open chat · Send to chat · `orca chat send` by name, on any paired server · messages from a server to your computer · Claude peers across accounts · team orchestrators · external inbox         |
-| [Reading a long chat](#reading-a-long-chat)         | chats stop at your message · chats open where you left them · a glow when there is more below · message bookmarks · bigger header buttons                                                                |
+| [Reading a long chat](#reading-a-long-chat)         | chats stop at your message · chats open where you left them · a glow when there is more below · message bookmarks · bigger header buttons and new ones                                                                |
 | [Claude Code in the chat](#claude-code-in-the-chat) | Remote Control with a QR code · `/status`, `/help`, `/memory`, `/hooks`, `/add-dir`, `/export` as panels · a clear answer for terminal-only commands                                                     |
 | [ClickUp and plugins](#clickup-and-plugins)         | a ClickUp tab with list, board and editing · send a task into a working chat · plugins open their own links · plugin projects on paired servers                                                          |
 | [Usage](#usage-across-computers-and-accounts)       | any period · all your computers together · usage of each Claude account                                                                                                                                  |
-| [Updates and servers](#updates-and-servers)         | one-click update · updates of other tools · safer servers · links to files in a folder the message names                                                                                                 |
+| [Updates and servers](#updates-and-servers)         | one-click update · versions at the bottom of the window · updates of other tools · safer servers · links to files in a folder the message names                                                                                                 |
 
 Pictures are real renders of the app with made-up data. They follow your GitHub theme.
 
@@ -63,9 +63,23 @@ Orca teaches Claude chats to do this; you set up nothing.
 - **Numbered across the chat**, so an answer never lands on the wrong question. The arrow in the
   panel shows where a question was asked.
 - **Answers wait their turn.** While the agent works they queue like any message and never interrupt it.
+- **Three or more** open as one list with quick answers, from a single bar above the message box.
 - **Fold anything.** An answered card folds by itself, and the panel folds to a small chip.
+- **Your words.** Suggested answers are written as you would say them, and "Other…" lets you type
+  your own right in the card.
 - **Alerts.** One notification for each new decision, with its own sound if you like. With "Only
   decisions from chats", a chat that just finished a turn stays quiet.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/decision-list.dark.webp" />
+    <img src="docs/overhedge/shots/decision-list.light.webp" alt="Seven decisions in one list with quick answers and a Send answers button" width="430" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/decision-settings.dark.webp" />
+    <img src="docs/overhedge/shots/decision-settings.light.webp" alt="Settings for decision alerts: on or off, only decisions from chats, and the decision sound" width="440" />
+  </picture>
+</p>
 
 ## Claude accounts
 
@@ -107,7 +121,7 @@ The same as chat commands:
 /orca-migrate team@example.com --with-workers    # move a coordinator and all its workers
 ```
 
-Workers use their coordinator's account. Workers move first and the coordinator last; each chat
+The `/` menu completes the account names. Workers use their coordinator's account. Workers move first and the coordinator last; each chat
 switches after its current turn ends.
 
 <details>
@@ -165,7 +179,8 @@ the host-wide selection for every later launch.
 - **`@` any open chat**, on this computer or a paired server, by the name you gave it. The agent
   learns how to reach that chat; you see a chip, and a click opens it.
 - **Send to chat**: a message, question or handoff from the chat you are in to any other. You see
-  whether it was delivered, queued or refused.
+  whether it was delivered, queued or refused, and which account each chat uses. Send limits keep
+  two agents from writing to each other forever.
 
 <p align="center">
   <picture>
@@ -253,7 +268,15 @@ flowchart LR
   </picture>
 </p>
 
-- **Header buttons** you can hit: larger, with space between them.
+- **Header buttons** you can hit: larger, with space between them, and new ones for the account,
+  Remote Control and Send to chat.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/header-buttons.dark.webp" />
+    <img src="docs/overhedge/shots/header-buttons.light.webp" alt="The chat header buttons: hand off, terminal, split, account, Remote Control, Send to chat, settings" width="420" />
+  </picture>
+</p>
 
 ## Claude Code in the chat
 
@@ -390,11 +413,15 @@ computers**, and a row for each Claude account. The cost is what the API would c
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/self-update.dark.webp" />
-    <img src="docs/overhedge/shots/self-update.light.webp" alt="The card of a new Overhedge build with what changed and an Update and restart button" width="330" />
+    <img src="docs/overhedge/shots/self-update.light.webp" alt="The card of a new Overhedge build with what changed and an Update and restart button" width="270" />
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/tool-update.dark.webp" />
-    <img src="docs/overhedge/shots/tool-update.light.webp" alt="The card of an update of another tool, with its steps and command" width="330" />
+    <img src="docs/overhedge/shots/tool-update.light.webp" alt="The card of an update of another tool, with its steps and command" width="270" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/overhedge/shots/versions.dark.webp" />
+    <img src="docs/overhedge/shots/versions.light.webp" alt="The list of versions and updates for this computer and two servers" width="300" />
   </picture>
 </p>
 
@@ -402,6 +429,7 @@ computers**, and a row for each Claude account. The cost is what the API would c
   changed, and update with **Update and restart**. The file is checked first, your data is backed up,
   and the previous build stays. Nothing installs without your click, unless you turn on installing
   on quit. Fork builds never take an official release by themselves.
+- **Versions at the bottom of the window**, for this computer and every connected server.
 - **Updates of other tools.** A tool on your computer or server can show its version, its update and
   the progress in Orca ([how](docs/reference/update-notices.md)).
 - **Safer servers.** A server never replaces itself with an official build, and its pairing link stays
