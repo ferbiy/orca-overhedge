@@ -40,6 +40,7 @@ import {
   useNativeChatSideChatForkOffer,
   useNativeChatSideChatForkPointReport
 } from './messages/actions/use-native-chat-side-chat'
+import { foldedItemOpener } from '../overhedge/decisions/folded-item-opener'
 import { useReadingTranscriptScroll } from '../overhedge/chat-scroll/use-reading-transcript-scroll'
 import { useNativeChatOlderHistoryAutoload } from './viewport/history/use-native-chat-older-history-autoload'
 import { NativeChatOlderHistoryRow } from './viewport/history/NativeChatOlderHistoryRow'
@@ -292,14 +293,7 @@ export function NativeChatMessageList({
     readerLeavesEnd,
     readerAtEnd: transcriptScroll.leavesFromEnd,
     scrollToBottom,
-    expandFoldedItem: (itemId) => {
-      const turnKey = foldedTurnOf(itemId)
-      if (turnKey === undefined) {
-        return false
-      }
-      expandTurn(turnKey)
-      return true
-    }
+    expandFoldedItem: foldedItemOpener(foldedTurnOf, expandTurn)
   })
   const toolRunScroll = useToolRunScroll(scrollRef, isVisible, transcriptWindow, {
     ...transcriptScroll,

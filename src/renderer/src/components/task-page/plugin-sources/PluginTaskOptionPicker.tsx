@@ -82,8 +82,7 @@ function PluginTaskOptionList({
     setError(null)
     loadPluginTaskOptions({ target, itemId, field, scope }).then(
       (loaded) => current && setOptions(loaded),
-      (caught: unknown) =>
-        current && setError(errorMessage(caught))
+      (caught: unknown) => current && setError(errorMessage(caught))
     )
     return () => {
       current = false

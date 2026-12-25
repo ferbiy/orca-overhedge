@@ -70,9 +70,7 @@ export function ToolUpdateCardHost({
     void host.feed
       .start(seen)
       .then((result) => setError(result.ok ? null : refusal(result, t)))
-      .catch((failure: unknown) =>
-        setError(errorMessage(failure))
-      )
+      .catch((failure: unknown) => setError(errorMessage(failure)))
       .finally(() => setStarting(false))
   }
   return (

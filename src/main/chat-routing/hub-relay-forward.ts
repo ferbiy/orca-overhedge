@@ -124,10 +124,7 @@ export async function forwardHubRelayRow(
       return
     }
     if (!queued) {
-      decline(
-        `${serverName} did not take it: ${errorMessage(error)}`,
-        'delivery_failed'
-      )
+      decline(`${serverName} did not take it: ${errorMessage(error)}`, 'delivery_failed')
     }
     return
   }

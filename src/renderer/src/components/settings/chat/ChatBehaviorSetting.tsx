@@ -16,9 +16,7 @@ import { getNativeChatSendShortcutLabel } from '@/lib/keyboard/native-chat-send-
 import { nativeChatSendShortcut } from '../../../../../shared/native-chat/input/composer/native-chat-send-shortcut'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { nativeChatQueueFollowUps } from '../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
-import {
-  nativeChatMarksNewMessages
-} from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import { nativeChatMarksNewMessages } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { ChatScrollSettings } from '../../overhedge/chat-scroll/ChatScrollSettings'
 import { ChatPromptSuggestionsSetting } from './ChatPromptSuggestionsSetting'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'

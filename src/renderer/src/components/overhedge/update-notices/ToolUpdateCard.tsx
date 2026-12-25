@@ -277,9 +277,7 @@ export function ToolUpdateCard({
               : t('overhedge.updateNotices.showDetails', 'Show details')}
           </Button>
           {detailsOpen ? (
-            <div className="h-52 overflow-hidden rounded-md border border-border">
-              {terminal()}
-            </div>
+            <div className="h-52 overflow-hidden rounded-md border border-border">{terminal()}</div>
           ) : null}
         </div>
       ) : null}

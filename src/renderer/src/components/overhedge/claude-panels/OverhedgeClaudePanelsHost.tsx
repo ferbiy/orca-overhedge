@@ -23,6 +23,7 @@ import {
   OVERHEDGE_CLAUDE_HOOKS_METHOD,
   type OverhedgeClaudeHooks
 } from '../../../../../shared/rpc-contract/overhedge-claude-hooks-params'
+import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import { callClaudePanel, readClaudePanel, type ClaudePanelRead } from './claude-panel-read'
 import { OverhedgeClaudeFoldersView } from './OverhedgeClaudeFoldersView'
 import {
@@ -114,7 +115,7 @@ function HelpPanel({ request }: { request: OverhedgeClaudePanelRequest }): React
 }
 
 /** One read of a panel's RPC for this open request. */
-function usePanelRead<T>(method: string, request: OverhedgeClaudePanelRequest): ClaudePanelRead<T> {
+function usePanelRead<T>(method: RpcMethodName, request: OverhedgeClaudePanelRequest): ClaudePanelRead<T> {
   const [view, setView] = useState<ClaudePanelRead<T>>({ kind: 'loading' })
   useEffect(() => {
     let current = true

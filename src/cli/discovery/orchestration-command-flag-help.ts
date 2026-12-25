@@ -2,7 +2,7 @@
 export const CLAUDE_LAUNCH_ACCOUNT_HELP =
   '--account <id|email>   Start Claude under this Orca-managed Claude account (pinned before it starts)'
 
-export const ORCHESTRATION_COMMAND_SCOPED_FLAG_HELP:Record<string, Record<string, string>> = {
+export const ORCHESTRATION_COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'orchestration check': {
     format: '--format               Also render the returned rows as local text'
   },

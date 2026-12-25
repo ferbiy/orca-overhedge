@@ -75,7 +75,7 @@ export abstract class RuntimeStructuredChatServices extends RuntimeStructuredAge
     this.getOrchestrationDbIfAvailable()
   )
 
-  readonly selectedCodexHomeForChat =new SelectedCodexHomeForChat({
+  readonly selectedCodexHomeForChat = new SelectedCodexHomeForChat({
     getAccounts: () => this.accounts,
     getCodexLaunchPreparer: () => this.prepareCodexStructuredLaunchFn,
     getCodexLaunchHomeReader: () => this.resolveCodexStructuredLaunchHomeFn,

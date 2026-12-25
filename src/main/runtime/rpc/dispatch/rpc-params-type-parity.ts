@@ -10,8 +10,6 @@ type UncataloguedMethod =
   | 'emulator.install'
   | 'orchestration.send'
   | 'orchestration.taskUpdate'
-  // Overhedge fork-only method (claude-chat-account-rpc.ts).
-  | 'accounts.migrateClaudeChats'
 
 type IsAny<T> = 0 extends 1 & T ? true : false
 
