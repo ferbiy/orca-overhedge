@@ -2816,6 +2816,15 @@ fixture's use of `overhedge/fixture-support`. It follows stablyai/orca#78585 in 
 `sessionId` + message id and in placing the button after Reply; that PR keeps its pins in
 localStorage, so its Home list could read this store instead.
 
+## A closed page cannot end the app
+
+An uncaught "Object has been destroyed" in the main process (a late event reaching a page or window
+that is already gone) is recorded as `main_destroyed_object_access` and the app keeps running. Any
+other uncaught error still quits, as upstream does. Upstream file touched:
+`startup/process-failure/main-process-error-guards.ts`. The case seen on 2026-12-25 (the debugger
+`detach` listener in `guest-cdp-input-scale.ts`) is fixed by upstream's own #76855, cherry-picked from
+1.4.321; drop that pick when porting.
+
 ## Build a commit
 
 Workflow: `.github/workflows/overhedge-server-deb.yml` (Actions tab: "Overhedge server deb").
