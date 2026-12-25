@@ -1,6 +1,7 @@
 import type { RefObject } from 'react'
 import { structuredAgentSessionDraftScopeKey } from '@/components/native-chat/drafts/native-chat-draft-scope'
-import { NativeChatComposer } from '../../composer/NativeChatComposer'
+import type { NativeChatComposer } from '../../composer/NativeChatComposer'
+import { OverhedgeDecisionComposer } from '@/components/overhedge/decisions/OverhedgeDecisionComposer'
 import type { NativeChatComposerHandle } from '../../composer/native-chat-composer-types'
 import { NativeChatInstallSlot } from '../../host-access/NativeChatInstallSlot'
 import type { NativeChatStructuredViewProps } from '../../native-chat-view-types'
@@ -42,7 +43,7 @@ export function NativeChatStructuredDockFooter({
       <NativeChatDockStandaloneJoinedCardSlot />
       {composerShown && <NativeChatInstallSlot install={install} inCard={setupFailedInCard} />}
       {composerShown ? (
-        <NativeChatComposer
+        <OverhedgeDecisionComposer
           ref={composerRef}
           terminalTabId={pane.tabId}
           paneKey={paneKey}

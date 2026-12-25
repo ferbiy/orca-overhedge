@@ -1,0 +1,90 @@
+/* The glow lies between the pane's own canvas and everything on it. The strips clear the way they do
+   over a theme image (native-chat-appearance.css). */
+[data-native-chat-root] {
+  isolation: isolate;
+  --chat-pane: transparent;
+  /* The dark scheme's message box is see-through: typed text would sit on the colour. */
+  --chat-composer-base: var(--chat-canvas);
+}
+
+[data-overhedge-scroll-glow] {
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  top: calc(100% - 4rem);
+  bottom: calc(-1 * var(--below, 0px));
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 350ms var(--ease-out),
+    visibility 0s 350ms;
+}
+
+[data-overhedge-scroll-glow][data-shown='true'] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 350ms var(--ease-out);
+}
+
+[data-overhedge-scroll-glow] > span {
+  position: absolute;
+  bottom: -45%;
+  width: 75%;
+  height: 145%;
+  border-radius: 50%;
+  opacity: 0.5;
+  animation: 9s ease-in-out infinite alternate paused;
+}
+
+[data-overhedge-scroll-glow][data-shown='true'] > span {
+  animation-play-state: running;
+}
+
+[data-overhedge-scroll-glow] > span:nth-child(1) {
+  left: -15%;
+  background: radial-gradient(closest-side, var(--color-theme-accent), transparent);
+  animation-name: overhedge-scroll-glow-start;
+}
+
+[data-overhedge-scroll-glow] > span:nth-child(2) {
+  left: 20%;
+  background: radial-gradient(closest-side, var(--ai-action-accent), transparent);
+  animation-name: overhedge-scroll-glow-middle;
+  animation-duration: 11s;
+}
+
+[data-overhedge-scroll-glow] > span:nth-child(3) {
+  left: 50%;
+  background: radial-gradient(closest-side, var(--color-teal-500), transparent);
+  animation-name: overhedge-scroll-glow-end;
+  animation-duration: 13s;
+}
+
+@keyframes overhedge-scroll-glow-start {
+  to {
+    transform: translate(55%, -4%) scale(1.1);
+  }
+}
+
+@keyframes overhedge-scroll-glow-middle {
+  from {
+    transform: translate(-20%, -3%);
+  }
+  to {
+    transform: translate(35%, 3%) scale(1.1);
+  }
+}
+
+@keyframes overhedge-scroll-glow-end {
+  to {
+    transform: translate(-60%, -4%) scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-overhedge-scroll-glow] > span {
+    animation: none;
+  }
+}

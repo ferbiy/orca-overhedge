@@ -1,5 +1,4 @@
-import type { ParsedTerminalFileLink } from '../../terminal/links/terminal-links'
-import type { FileLinkExists } from './native-chat-file-link-tree'
+import type { FileLinkExists, NativeChatFileLinkCandidate } from './native-chat-file-link-tree'
 import { readRecentPathAnswer, writeRecentPathAnswer } from '../../file-links/recent-path-answers'
 
 // Why: a host that could not answer is retried a few times, then waits for the next recheck.
@@ -37,7 +36,7 @@ export type NativeChatFileLinkLookup<Target> =
   | { kind: 'ask'; key: string; target: Target }
 
 export type NativeChatFileLinkHostAccess<Target> = {
-  lookup: (link: ParsedTerminalFileLink) => NativeChatFileLinkLookup<Target>
+  lookup: (link: NativeChatFileLinkCandidate) => NativeChatFileLinkLookup<Target>
   /** Rejects when the host cannot answer, so an outage is never taken as a missing file. */
   ask: (target: Target) => Promise<boolean>
 }
@@ -189,7 +188,7 @@ export function createNativeChatFileLinkChecker<Target>(
   }
 
   const lookup = (
-    link: ParsedTerminalFileLink,
+    link: NativeChatFileLinkCandidate,
     watcher: WatcherState<Target>,
     mayAsk: boolean
   ): boolean => {

@@ -151,6 +151,7 @@ export function useNativeChatLinkClick(
         ...resolveNativeChatHttpLinkRouting(state, source.worktreeId, route.url),
         actionsEnabled: plainClickBehavior === 'actions',
         plainClickBehavior,
+        pluginLinks: true,
         restoreFocus: () =>
           (anchor.isConnected ? anchor : rootRef.current)?.focus({ preventScroll: true }),
         request

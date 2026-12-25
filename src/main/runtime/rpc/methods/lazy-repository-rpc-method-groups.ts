@@ -6,13 +6,24 @@ export const LAZY_REPOSITORY_RPC_METHOD_GROUPS = [
   group(
     ['accounts.'],
     async () => {
-      const [{ ACCOUNT_METHODS }, { ANTIGRAVITY_ACCOUNT_METHODS }, { USAGE_CREDENTIAL_METHODS }] =
-        await Promise.all([
-          import('./accounts/accounts'),
-          import('./accounts/antigravity-accounts'),
-          import('./accounts/usage-credentials')
-        ])
-      return [...ACCOUNT_METHODS, ...ANTIGRAVITY_ACCOUNT_METHODS, ...USAGE_CREDENTIAL_METHODS]
+      const [
+        { ACCOUNT_METHODS },
+        { ANTIGRAVITY_ACCOUNT_METHODS },
+        { USAGE_CREDENTIAL_METHODS },
+        // Overhedge: per-chat Claude account migration (orca account migrate), see OVERHEDGE.md.
+        { CLAUDE_CHAT_ACCOUNT_METHODS }
+      ] = await Promise.all([
+        import('./accounts/accounts'),
+        import('./accounts/antigravity-accounts'),
+        import('./accounts/usage-credentials'),
+        import('./accounts/claude-chat-account-rpc')
+      ])
+      return [
+        ...ACCOUNT_METHODS,
+        ...CLAUDE_CHAT_ACCOUNT_METHODS,
+        ...ANTIGRAVITY_ACCOUNT_METHODS,
+        ...USAGE_CREDENTIAL_METHODS
+      ]
     },
     { streamingNames: ACCOUNT_STREAMING_METHOD_NAMES }
   ),

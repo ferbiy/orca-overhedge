@@ -6,6 +6,10 @@ import {
   linkNativeChatFilePaths,
   type FileLinkExists
 } from '../../../../../src/shared/native-chat/file-access/native-chat-file-link-tree'
+import {
+  findNativeChatNamedFolders,
+  type NativeChatNamedFolders
+} from '../../../../../src/shared/native-chat/file-access/native-chat-named-folders'
 import type { NativeChatVisualDirective } from '../../../../../src/shared/native-chat/visuals/native-chat-visual-directive'
 import type { NativeChatDirectiveBotCard } from '../../../../../src/shared/native-chat/bot-cards/native-chat-bot-card-kind'
 import {
@@ -23,6 +27,8 @@ import { showSlackMentionTokens } from '../../../../../src/shared/connectors/sla
 
 const NO_DIRECTIVES: NativeChatVisualDirective[] = []
 const NO_CARDS: NativeChatDirectiveBotCard[] = []
+/** A settled message is one tree (up to MAX_SETTLED_TREE_ENTRY_CHARS), so its folders are read from it. */
+const FOLDERS_IN_TREE: NativeChatNamedFolders = { before: [], after: [] }
 
 const MAX_SETTLED_TREE_ENTRIES = 256
 const MAX_SETTLED_TREE_CHARS = 1_500_000
@@ -122,6 +128,11 @@ export function useMobileMarkdownTree(
     [text, visuals]
   )
   const source = visualLines?.text ?? text
+  // Growing text can end inside a folder's name, and its paths are not checked yet.
+  const namesFolder = useMemo(
+    () => !growing && fileLinkExists !== undefined && findNativeChatNamedFolders(source).length > 0,
+    [source, growing, fileLinkExists]
+  )
   const link = useMemo(
     () => (tree: Root) => {
       drawMobileMarkdownBotMentions(tree)
@@ -132,13 +143,19 @@ export function useMobileMarkdownTree(
       }
       // Same order as desktop: file links first, so a path's `#` never becomes an issue link.
       if (fileLinkExists) {
-        linkNativeChatFilePaths(tree, fileLinkExists, false, fileLinkRootName)
+        linkNativeChatFilePaths(
+          tree,
+          fileLinkExists,
+          false,
+          fileLinkRootName,
+          namesFolder ? FOLDERS_IN_TREE : undefined
+        )
       }
       if (githubRepo) {
         linkGitHubReferences(tree, githubRepo === 'qualified-only' ? null : githubRepo)
       }
     },
-    [fileLinkExists, fileLinkRootName, githubRepo, slackMentions, slackPeople]
+    [fileLinkExists, fileLinkRootName, githubRepo, namesFolder, slackMentions, slackPeople]
   )
   // Streaming text grows a little each frame; blocks it finished earlier are not parsed again.
   const cache = useRef<MobileMarkdownTreeCache | null>(null)
@@ -154,7 +171,8 @@ export function useMobileMarkdownTree(
         return cloned
       }
       // react-doctor-disable-next-line react-doctor/no-ref-current-in-render
-      if (cache.current === null) {
+      if (cache.current === null || namesFolder) {
+        cache.current = null
         const base = parseMobileMarkdownTree(source, false, chatMath, undefined, documentImages)
         writeSettledTree(settledKey, base, source.length)
         const cloned = cloneMdastRoot(base)
@@ -174,7 +192,7 @@ export function useMobileMarkdownTree(
     // react-doctor-disable-next-line react-doctor/no-ref-current-in-render
     cache.current = parsed.cache
     return parsed.root
-  }, [source, growing, chatMath, link, documentImages])
+  }, [source, growing, chatMath, link, namesFolder, documentImages])
   return {
     root,
     directives: visualLines?.directives ?? NO_DIRECTIVES,

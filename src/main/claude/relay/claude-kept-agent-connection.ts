@@ -18,7 +18,7 @@ import {
 import { claudeStreamJsonExitError } from '../sdk-transport/claude-stream-json-exit-error'
 import { withLostProviderOutcome } from '../../provider-process/provider-process-exit-status'
 import { withObservedProviderExit } from '../../native-chat/agent-session-wire/startup/structured-agent-session-failure-text'
-import { createClaudeControlSurface } from '../sdk-transport/claude-agent-sdk-control-requests'
+import { createOverhedgeClaudeControlSurface } from '../remote-control/claude-remote-control-surface'
 import { relayedClaudeChildTree } from './claude-relayed-child-tree'
 import {
   claudeKeptLaunchOutgrown,
@@ -294,7 +294,7 @@ export async function openKeptClaudeAgentConnection(
     })
 
   return {
-    ...createClaudeControlSurface(keptQuery),
+    ...createOverhedgeClaudeControlSurface(keptQuery),
     kept: {
       releaseOutput: () => child.releaseOutput(),
       taskIds: claudeRelayAttachTaskIds(child.attachResult),

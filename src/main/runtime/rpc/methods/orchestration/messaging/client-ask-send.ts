@@ -22,7 +22,7 @@ import {
 import { clientEnvironmentId } from '../../../../orchestration/federation/client-asks/client-ask-environment'
 import {
   lastClientAskName,
-  requireListeningClient
+  type requireListeningClient
 } from '../../../../orchestration/federation/client-asks/client-ask-listeners'
 import { queueClientItem } from '../../../../orchestration/federation/client-asks/client-ask-queue'
 import {
@@ -39,6 +39,10 @@ import type { SendRecipientWarning } from './recipient-routing'
 import { peerMailLocalCaller } from './peer-mail-local-caller'
 import { peerMailSendingAskers } from './peer-mail-sending-askers'
 import { clientAskCard } from './client-ask-card'
+import {
+  clientChatQueuedReceipt,
+  requireClientForAsk
+} from '../../../../../chat-routing/client-chat-ask' // overhedge
 
 const NOTHING_SENT = { effectsApplied: false } as const
 
@@ -64,7 +68,7 @@ export async function sendClientAsk(args: {
   if (!to || /^(run|dispatch|task):/.test(to) || to.startsWith('@')) {
     throw new OrchestrationError(
       'invalid_argument',
-      `--on-client sends to one agent on that computer: --to bot:<name>${to ? `, not ${to}` : ''}. Nothing was sent.`,
+      `--on-client sends to one agent on that computer: --to bot:<name>, orca_session_id:<id> or term_<handle>${to ? `, not ${to}` : ''}. Nothing was sent.`,
       NOTHING_SENT
     )
   }
@@ -100,9 +104,11 @@ export async function sendClientAsk(args: {
     })
   let client: ReturnType<typeof requireListeningClient>
   try {
-    client = requireListeningClient(
+    // overhedge: chats too (requireListeningClient for a bot address).
+    client = requireClientForAsk(
       runtime,
       params.onClient,
+      to,
       'Nothing was sent.',
       clientAskCallerBotId(runtime, caller.address)
     )
@@ -184,6 +190,7 @@ export async function sendClientAsk(args: {
       ...(parseBotAddress(to) !== null && sentRequestAwaitsWord(type.data)
         ? { next: BOT_REQUEST_UNREAD_NOTE_PAIRED }
         : {}),
+      ...clientChatQueuedReceipt(client), // overhedge: waits for an away computer
       ...(warnings.length > 0 ? { warnings } : {})
     },
     () => notifyPeerMailQueued(db.db),

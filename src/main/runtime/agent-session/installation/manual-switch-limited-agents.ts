@@ -17,6 +17,7 @@ import { awaitWithinDeadline } from '../../../../shared/concurrency/promise-time
 import * as limits from '../../terminal/recovery/terminal-usage-limit-detect'
 import { isLocalLivePty } from '../../terminal/identity/terminal-pane-account-match'
 import { isOwnerFiled } from '../../terminal/records/pty-audience'
+import { claudeRestartLaunchAccount } from '../../../claude-accounts/chat-pins/claude-terminal-restart-account'
 
 type Selection = { provider: limited.SwitchProvider; accountId: string | null }
 type Choice = { switchedAt: number; cutIds?: string[] }
@@ -46,7 +47,9 @@ async function stoppedTerminals(
       row.mainAgent?.outcome !== 'failure' ||
       row.turnEndDisposition === 'ambiguous' ||
       !idle(phaseOf(paneKey)) ||
-      !isOwnerFiled(pty.worktreeId)
+      !isOwnerFiled(pty.worktreeId) ||
+      // Overhedge: a pinned terminal restarts on its pin, so a host switch cannot free it.
+      claudeRestartLaunchAccount(provider, paneKey, target) !== target
     ) {
       return []
     }

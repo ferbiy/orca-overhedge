@@ -3,6 +3,7 @@ import {
   httpLinkActionDestinationsFor,
   type HttpLinkActionDestinations
 } from '@/lib/browser/navigation/http-link-destinations'
+import { withPluginLinkActions } from '@/lib/browser/navigation/plugin-link-handlers'
 import type { HttpLinkSourceOwner } from '@/lib/browser/navigation/http-link-routing'
 import type { AppState } from '@/store/types'
 import {
@@ -98,15 +99,22 @@ export function nativeChatLinkActions(
   return {
     destination: route.url,
     kind: 'url',
-    ...buildHttpLinkActions(
-      destinations,
-      (destination) => openNativeChatWebLink(route.url, source, destination),
+    ...withPluginLinkActions(
+      buildHttpLinkActions(
+        destinations,
+        (destination) => openNativeChatWebLink(route.url, source, destination),
+        {
+          ...source,
+          url: route.url,
+          openInSourceGroup: () => openNativeChatWebLink(route.url, source, 'orca', true)
+        },
+        t
+      ),
       {
-        ...source,
         url: route.url,
-        openInSourceGroup: () => openNativeChatWebLink(route.url, source, 'orca', true)
-      },
-      t
+        worktreeId,
+        openInBrowser: () => openNativeChatWebLink(route.url, source, destinations.primary)
+      }
     )
   }
 }

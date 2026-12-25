@@ -1,8 +1,11 @@
 import { translate } from '@/i18n/i18n'
 import { searchKeywords } from '../search/settings-search-keywords'
+import { getChatFollowSettingEntry } from '../../overhedge/chat-scroll/chat-follow-setting-search'
 
 export function getChatBehaviorCompactionEntries() {
   return {
+    // Overhedge: added here because chat-behavior-search.ts is at its line limit.
+    followNewMessages: getChatFollowSettingEntry(),
     idleCompaction: {
       targetSectionId: 'chat-idle-compaction',
       title: translate(

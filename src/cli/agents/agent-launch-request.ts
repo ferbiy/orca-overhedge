@@ -24,9 +24,11 @@ import { parseAgentSessionOperationTimestamp } from '#shared/agent-session/lifec
 import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
+import { CLAUDE_LAUNCH_ACCOUNT_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/account-runtime-capabilities'
 import {
   getOptionalPromptFlag,
   getOptionalStringFlag,
+  getPresentStringFlag,
   getRequiredStringFlag,
   getRequiredStringFlagAllowingEmpty
 } from '../arguments/flags'
@@ -49,6 +51,38 @@ export type CliAgentLaunch = {
   sessionOptions?: Record<string, string>
   operationId?: string
   surface?: AgentLaunchSurface
+  /** Overhedge: `--account`, the Orca-managed Claude account the new chat starts under. */
+  claudeAccount?: string
+}
+
+export const CLAUDE_ACCOUNT_AGENT_ONLY_MESSAGE =
+  '--account applies only to --agent claude: it names an Orca-managed Claude account.'
+
+export const CLAUDE_ACCOUNT_UNSUPPORTED_MESSAGE =
+  'This Orca host cannot start a Claude chat on a chosen account (--account). Update Orca on the execution host, or omit --account.'
+
+/** `--account <id|email>`: only for Claude, refused before anything is sent otherwise. */
+export function readCliClaudeAccount(flags: Flags, agent: string | undefined): string | undefined {
+  const account = getPresentStringFlag(flags, 'account')?.trim()
+  if (account === undefined) {
+    return undefined
+  }
+  if (!account) {
+    throw new RuntimeClientError('invalid_argument', 'Missing value for --account')
+  }
+  if (agent !== undefined && agent !== 'claude') {
+    throw new RuntimeClientError('invalid_argument', CLAUDE_ACCOUNT_AGENT_ONLY_MESSAGE)
+  }
+  return account
+}
+
+export function assertClaudeAccountSupported(
+  account: string | undefined,
+  capabilities: readonly string[] | null | undefined
+): void {
+  if (account !== undefined && !capabilities?.includes(CLAUDE_LAUNCH_ACCOUNT_RUNTIME_CAPABILITY)) {
+    throw new RuntimeClientError('incompatible_runtime', CLAUDE_ACCOUNT_UNSUPPORTED_MESSAGE)
+  }
 }
 
 function readSurfaceFlag(flags: Flags): AgentLaunchSurface | undefined {
@@ -95,9 +129,11 @@ export function readCliAgentLaunch(
   if (operationId !== undefined && parseAgentSessionOperationTimestamp(operationId) === null) {
     throw new RuntimeClientError('invalid_argument', 'Malformed --retry-launch operation ID')
   }
+  const claudeAccount = readCliClaudeAccount(flags, agent)
   return {
     agent,
     ...(surface ? { surface } : {}),
+    ...(claudeAccount ? { claudeAccount } : {}),
     ...(operationId ? { operationId } : {}),
     ...(prompt !== undefined ? { prompt: { text: prompt, delivery: 'submit' as const } } : {}),
     ...(checked.preferences ? { sessionOptions: { ...checked.preferences } } : {})
@@ -163,6 +199,7 @@ export async function callAgentLaunch(
       'This Orca host cannot start DeepSeek Harness on a chosen model. Update Orca on the execution host, or omit --model.'
     )
   }
+  assertClaudeAccountSupported(launch.claudeAccount, capabilities)
   if (!capabilities.includes(AGENT_LAUNCH_LOCAL_PRESENTATION_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',

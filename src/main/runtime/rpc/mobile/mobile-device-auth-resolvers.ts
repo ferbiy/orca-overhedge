@@ -3,6 +3,7 @@ import type { E2EEAuthenticatedDevice } from '../server/mobile-e2ee-authenticate
 import type { DeviceKeyResolution } from './e2ee/mobile-e2ee-auth-validation'
 import { resolveSocketDeviceKey, type SocketDeviceStores } from './mobile-socket-device-key'
 import type { MobileSocketTransportMetadata } from './mobile-socket-wiring'
+import { resolveTeamAccessDevice } from '../../../chat-routing/team-orchestrators/team-access-auth'
 
 export function createMobileDeviceAuthResolvers(
   stores: SocketDeviceStores,
@@ -19,7 +20,8 @@ export function createMobileDeviceAuthResolvers(
       }
       const device = stores.registry.validateToken(token)
       if (!device) {
-        return null
+        // Overhedge: a team access key, direct connections only (OVERHEDGE.md "Team orchestrators").
+        return metadata.transport === 'direct' ? resolveTeamAccessDevice(token) : null
       }
       // Outer relay authorization cannot choose Orca identity; E2EE resolves the device before readiness.
       if (metadata.transport === 'relay' && metadata.relayDeviceId !== device.deviceId) {

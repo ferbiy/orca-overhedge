@@ -21,6 +21,7 @@ import { ConversationInOtherTerminal } from '../../terminal/launch/conversation-
 import { SavedTerminalLaunchResults } from '../../terminal/launch/saved-terminal-launch-results'
 import { mainSurfacesPtysForPane } from '../../terminal/surface/main-terminal-surfaces'
 import { RuntimeStructuredAgentHost } from './runtime-structured-agent-host'
+import { installClaudeChatPinWiring } from '../../../claude-accounts/chat-pins/claude-chat-account-commands'
 
 /** What the structured-chat host borrows from this runtime's accounts, terminals and Runs. */
 export abstract class RuntimeStructuredChatServices extends RuntimeStructuredAgentHost {
@@ -68,7 +69,13 @@ export abstract class RuntimeStructuredChatServices extends RuntimeStructuredAge
       (await this.resolveRuntimeFileTarget(selector)).worktree.path
   })
 
-  readonly selectedCodexHomeForChat = new SelectedCodexHomeForChat({
+  /** Overhedge: orchestration workers inherit their coordinator's pinned Claude account, and pins
+   *  follow a chat across /clear; installed with the runtime. */
+  protected readonly pinWiring = installClaudeChatPinWiring(() =>
+    this.getOrchestrationDbIfAvailable()
+  )
+
+  readonly selectedCodexHomeForChat =new SelectedCodexHomeForChat({
     getAccounts: () => this.accounts,
     getCodexLaunchPreparer: () => this.prepareCodexStructuredLaunchFn,
     getCodexLaunchHomeReader: () => this.resolveCodexStructuredLaunchHomeFn,

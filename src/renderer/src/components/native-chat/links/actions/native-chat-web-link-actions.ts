@@ -12,6 +12,10 @@ import {
   type HttpLinkActionDestinations,
   type HttpLinkDestination
 } from '@/lib/browser/navigation/http-link-destinations'
+import {
+  openLinkInDefaultPlugin,
+  withPluginLinkActions
+} from '@/lib/browser/navigation/plugin-link-handlers'
 import type { HttpLinkSourceOwner } from '@/lib/browser/navigation/http-link-routing'
 import { beginLinkOpenRequest } from '@/lib/links/link-open-request'
 import type { NativeChatFileLinkContext } from './native-chat-file-link-context'
@@ -25,6 +29,8 @@ export type NativeChatWebLinkDeps = {
   /** Off: a plain click opens the routed destination outright, as it did before actions existed. */
   actionsEnabled: boolean
   plainClickBehavior?: TerminalLinkClickBehavior
+  /** Offer plugins that open this link; off on surfaces that are not chat. */
+  pluginLinks?: boolean
   restoreFocus: () => void
   request: (request: LinkActionRequest) => void
 }
@@ -70,10 +76,24 @@ export function handleNativeChatWebLink(
 ): boolean {
   const open = (destination: HttpLinkDestination | undefined): void =>
     openNativeChatWebLink(url, deps, destination)
+  const click = {
+    url,
+    worktreeId: deps.worktreeId,
+    openInBrowser: () => open(deps.destinations.primary)
+  }
+  const openDefault = (): void => {
+    if (!deps.pluginLinks || !openLinkInDefaultPlugin(click)) {
+      open(deps.destinations.primary)
+    }
+  }
 
   if (isTerminalLinkDirectActivation(event)) {
     event.preventDefault()
-    open(httpLinkDirectClickDestination(deps.destinations, event.shiftKey))
+    if (event.shiftKey) {
+      open(httpLinkDirectClickDestination(deps.destinations, true))
+    } else {
+      openDefault()
+    }
     return true
   }
   if (!isTerminalLinkActionActivation(event)) {
@@ -85,10 +105,15 @@ export function handleNativeChatWebLink(
       return false
     }
     event.preventDefault()
-    open(deps.destinations.primary)
+    openDefault()
     return true
   }
   event.preventDefault()
+  const actions = buildHttpLinkActions(deps.destinations, open, {
+    ...deps,
+    url,
+    openInSourceGroup: () => openNativeChatWebLink(url, deps, 'orca', true)
+  })
   const keyboardAnchor = event.detail === 0 ? event.currentTarget?.getBoundingClientRect() : null
   deps.request({
     anchorX: keyboardAnchor?.left ?? event.clientX,
@@ -96,11 +121,7 @@ export function handleNativeChatWebLink(
     destination: url,
     kind: 'url',
     restoreFocus: deps.restoreFocus,
-    ...buildHttpLinkActions(deps.destinations, open, {
-      ...deps,
-      url,
-      openInSourceGroup: () => openNativeChatWebLink(url, deps, 'orca', true)
-    })
+    ...(deps.pluginLinks ? withPluginLinkActions(actions, click) : actions)
   })
   return true
 }

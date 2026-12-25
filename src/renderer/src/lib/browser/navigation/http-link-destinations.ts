@@ -58,8 +58,18 @@ export type HttpLinkActionDestinations = {
 
 export type HttpLinkAction = {
   external?: boolean
+  /** A plugin opens the link; its icon, when it has one. */
+  plugin?: { iconUrl?: string }
   label: string
   run: () => void | Promise<void>
+  /** Runs instead of `run` for a click that never showed the menu. */
+  runDirect?: () => void | Promise<void>
+}
+
+export type HttpLinkActions = {
+  primary: HttpLinkAction
+  alternate?: HttpLinkAction
+  secondaryActions?: HttpLinkAction[]
 }
 
 export function canSourceOwnerOpenInOrca(
@@ -116,7 +126,7 @@ export function buildHttpLinkActions(
     openInSourceGroup: () => void | Promise<void>
   },
   t: Translate = translate
-): { primary: HttpLinkAction; alternate?: HttpLinkAction; secondaryActions?: HttpLinkAction[] } {
+): HttpLinkActions {
   const primaryDestination = destinations?.primary
   const primary: HttpLinkAction = {
     external: primaryDestination === 'system',

@@ -4302,6 +4302,9 @@
       "moreActions": "More actions"
     },
     "messageActionsSheet": {
+      "bookmark": "Bookmark message",
+      "bookmarkFailed": "Couldn't change bookmark",
+      "removeBookmark": "Remove bookmark",
       "title": "Message",
       "copyMessage": "Copy message",
       "copyFailed": "Copy failed",

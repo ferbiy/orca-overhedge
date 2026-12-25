@@ -75,6 +75,30 @@ keep their value and `visible: false` hides it. Bind a key to the same command w
 `contributes.keybindings` (`{ "command", "key": "Mod+Shift+K" }`).
 `ORCA plugin shot <plugin-key> --status-bar` saves a PNG of the status bar with the item drawn.
 
+## Opening links clicked in Orca
+
+Declare `contributes.linkHandlers` (`{ "id": "task", "title", "match": ["https://tasks.example.com/t/*"],
+"panel"?, "defaultSetting"? }`, `trusted-worker` with `main`, `engines.orca` `>=1.4.322`). `*` is one
+whole path segment, longer paths match, and hosts are exact. `defaultSetting` names a boolean in
+`contributes.settings`: while it is on, Cmd/Ctrl+click opens the plugin instead of the browser.
+
+```ts
+export default function activate(orca: OrcaWorkerApi) {
+  // Not listed in contributes.commands. Only says whether the link is this plugin's.
+  orca.commands.register('linkHandler.task', (args) => {
+    const { url } = args as { url: string; workspaceId: string | null }
+    return { opened: isTaskUrl(url) }
+  })
+}
+```
+
+Answer within 3 seconds, worker start included; anything but `{ opened: true }` sends the click to
+the browser. Orca then reveals `panel` and, once it has loaded, sends the clicked window's panel
+`link.opened` (no capability): `on('link.opened', ({ url, workspaceId, handlerId }) => …)` in the
+panel's `setup()`, or `orca.on` in an HTML panel. No storage or `panels.post` is needed. Test both
+sides with `worker.command('linkHandler.task', { url, workspaceId: null })` and
+`panel.emit('link.opened', { url, workspaceId: null, handlerId: 'task' })`.
+
 ## Changing or refusing what Orca does (hooks)
 
 `trusted-worker` with `main`; list each hook in `contributes.hooks` (`{ "event": "terminal.send" }`)

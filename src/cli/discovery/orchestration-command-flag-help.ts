@@ -1,4 +1,8 @@
-export const ORCHESTRATION_COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
+// Overhedge: --account on the commands that start a Claude agent.
+export const CLAUDE_LAUNCH_ACCOUNT_HELP =
+  '--account <id|email>   Start Claude under this Orca-managed Claude account (pinned before it starts)'
+
+export const ORCHESTRATION_COMMAND_SCOPED_FLAG_HELP:Record<string, Record<string, string>> = {
   'orchestration check': {
     format: '--format               Also render the returned rows as local text'
   },
@@ -31,7 +35,8 @@ export const ORCHESTRATION_COMMAND_SCOPED_FLAG_HELP: Record<string, Record<strin
   'orchestration worker-start': {
     for: '--for <message_id>     Link the worker to a question you are starting it to answer',
     'retry-of':
-      '--retry-of <dispatch_id> Retry a failed Dispatch in its workspace unless --worktree or --terminal is set'
+      '--retry-of <dispatch_id> Retry a failed Dispatch in its workspace unless --worktree or --terminal is set',
+    account: CLAUDE_LAUNCH_ACCOUNT_HELP
   },
   'orchestration run-show': {
     removed: '--removed              List the Tasks, Dispatches and workers removed from this Run',

@@ -40,6 +40,9 @@ export function nativeChatRowDrawnAbove(element: HTMLElement, rowTop?: number): 
 
 export type NativeChatAlignEdge = 'start' | 'end'
 
+/** Clears the header's icons, which float over the transcript's top. */
+const READING_TOP_ROOM_PX = 44
+
 /** Fallback when layout provides no offset-parent chain. */
 function rectOffsetWithin(element: HTMLElement, container: HTMLElement): number {
   return (
@@ -80,6 +83,10 @@ export function useNativeChatViewportAlign({
   /** `end` brings the row's end to the viewport's bottom instead, for the newest of a run. */
   /** `inset` lands that many pixels into the row, for a reader returning mid-message. */
   alignToViewportTop: (element: HTMLElement, edge?: NativeChatAlignEdge, inset?: number) => void
+  /** Overhedge: brings a row, drawn or not, to `READING_TOP_ROOM_PX` below the top. */
+  alignRowToTop: (index: number) => void
+  /** The offset `alignRowToTop` lands on; null for a row that isn't there. */
+  rowTop: (index: number) => number | null
   isAlignPending: () => boolean
   /** Another write, or the reader, took the scroll. */
   endAlign: () => void
@@ -198,6 +205,25 @@ export function useNativeChatViewportAlign({
     [finishReaderTakeover, holdJumpDrawnAbove, programmaticScrollMarks, scrollRef, virtualizer]
   )
 
+  const rowTop = useCallback(
+    (index: number) => {
+      const row = virtualizer.measurementsCache[index]
+      return row ? Math.max(0, row.start - READING_TOP_ROOM_PX) : null
+    },
+    [virtualizer]
+  )
+  const alignRowToTop = useCallback(
+    (index: number) => {
+      finishReaderTakeover()
+      virtualizer.setOptions({ ...virtualizer.options, scrollPaddingStart: READING_TOP_ROOM_PX })
+      holdJumpDrawnAbove(READING_TOP_ROOM_PX)
+      const key = virtualizer.options.getItemKey(index)
+      alignRef.current = { index, edge: 'start', key, arrived: false }
+      virtualizer.scrollToIndex(index, { align: 'start', behavior: 'auto' })
+    },
+    [finishReaderTakeover, holdJumpDrawnAbove, virtualizer]
+  )
+
   const isAlignPending = useCallback(() => {
     const pending = alignRef.current
     const container = scrollRef.current
@@ -236,6 +262,8 @@ export function useNativeChatViewportAlign({
 
   return {
     alignToViewportTop,
+    alignRowToTop,
+    rowTop,
     isAlignPending,
     endAlign,
     isAlignHeld,
