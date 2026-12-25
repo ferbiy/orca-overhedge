@@ -93,7 +93,7 @@ export function OverhedgeUsageOverview({
     void fetchUsageRangeAnswers(
       hosts,
       { from: period.from, to: period.to, scope: view.scope, refresh },
-      (target, method, params, options) => callRuntimeRpc(target, method, params, options)
+      (target, method, params, options) => callRuntimeRpc<unknown>(target, method, params, options)
     ).then((next) => {
       if (current) {
         setAnswers({ key: requestKey, answers: next })

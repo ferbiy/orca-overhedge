@@ -6,10 +6,11 @@ import {
   openChatRowsOfLegacyAgentList,
   type OpenChatHostListing
 } from './open-chat-contracts'
+import type { RpcMethodName } from '../rpc-contract/rpc-params-catalog.generated'
 
 export type OpenChatPairedServers = {
   servers: () => Promise<readonly { environmentId: string; label: string | null }[]>
-  call: (environmentId: string, method: string, params: unknown) => Promise<unknown>
+  call: (environmentId: string, method: RpcMethodName, params: unknown) => Promise<unknown>
 }
 
 function errorCode(error: unknown): string | null {

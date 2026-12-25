@@ -154,7 +154,9 @@ function fakes(router: ReturnType<typeof fixtureRouter>) {
   const db = {
     recordWorkerStage: vi.fn(),
     retainWorkerLaunchObservation: vi.fn(),
-    getDispatchContextById: vi.fn(() => undefined)
+    getDispatchContextById: vi.fn(() => undefined),
+    // No earlier worker of the same name.
+    db: { prepare: () => ({ all: () => [] }) }
   }
   return { runtime, db, pinnedAtSpawn }
 }

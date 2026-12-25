@@ -52,8 +52,7 @@ export function AgentTerminalPreview({
   className,
   onRequestClose,
   linkSource,
-  onBrowserForeground,
-  autoFocus = true
+  onBrowserForeground
 }: {
   ptyId: string
   /** Host-input facts relayed with the card; null routes bytes by client OS. */
@@ -62,8 +61,6 @@ export function AgentTerminalPreview({
   onRequestClose?: () => void
   linkSource?: DashboardPreviewLinkSource
   onBrowserForeground?: () => void
-  /** False for a preview that opens by itself, so it can't take the person's typing. */
-  autoFocus?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const containerRef = useRef<HTMLDivElement>(null)
@@ -82,7 +79,6 @@ export function AgentTerminalPreview({
   const macOptionAsAltRef = useRef(macOptionAsAlt)
   const terminalInputRef = useRef(terminalInput)
   const onRequestCloseRef = useRef(onRequestClose)
-  const autoFocusRef = useRef(autoFocus)
   const forcedColors = useForcedColorsPalette()
   const {
     terminalTheme: composedTheme,
@@ -261,9 +257,6 @@ export function AgentTerminalPreview({
       })
       boxFit.schedule()
       gridClaim.schedule()
-      if (autoFocusRef.current) {
-        terminal.focus()
-      }
     }
 
     const releaseTerminal = (): void => {
@@ -326,7 +319,7 @@ export function AgentTerminalPreview({
     <div
       data-agent-terminal-preview
       className={cn(
-        'relative h-[calc(100vh-140px)] w-full overflow-hidden bg-background p-1.5',
+        'relative h-[calc(100vh-140px)] w-full overflow-hidden bg-background p-1.5 focus-within:ring-1 focus-within:ring-ring focus-within:ring-inset',
         className
       )}
       style={terminalTheme?.background ? { backgroundColor: terminalTheme.background } : undefined}

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/stablyai/orca/releases/tag/v1.4.322"><img src="https://img.shields.io/badge/upstream-Orca%20v1.4.322-08C?style=flat-square" alt="Based on upstream Orca v1.4.322" /></a>
+  <a href="https://github.com/stablyai/orca/releases/tag/v1.4.323"><img src="https://img.shields.io/badge/upstream-Orca%20v1.4.323-08C?style=flat-square" alt="Based on upstream Orca v1.4.323" /></a>
   <a href="https://github.com/ferbiy/orca-overhedge/releases/latest"><img src="https://img.shields.io/github/v/release/ferbiy/orca-overhedge?style=flat-square&label=release" alt="Latest fork release" /></a>
   <img src="https://img.shields.io/badge/patch-re--ported%20each%20release-6f42c1?style=flat-square" alt="Patch: re-ported onto each upstream release" />
   <a href="https://github.com/ferbiy/orca-clickup-tasks"><img src="https://img.shields.io/badge/plugin-ClickUp%20Tasks-7B68EE?style=flat-square" alt="Plugin: ClickUp Tasks" /></a>
@@ -35,7 +35,7 @@ Claude accounts, on their own computer and on Orca servers, with tasks in ClickU
 | [Decisions](#decisions)                             | decision cards with quick answers · answers panel above the message box · one list for many decisions · cards and panel fold to one line · an alert with its own sound · chats that wait for you stand out in the sidebar |
 | [Claude accounts](#claude-accounts)                 | an account for each chat · automatic switching rules · "Move this chat to" at a usage limit · move many chats at once · `/orca-account`, `/orca-migrate`, `orca account migrate` · `--account` at launch                  |
 | [Chats that talk](#chats-that-talk-to-each-other)   | `@` any open chat · Send to chat · `orca chat send` by name, on any paired server · messages from a server to your computer · Claude peers across accounts · team orchestrators · external inbox                          |
-| [Reading a long chat](#reading-a-long-chat)         | chats stop at your message · a glow when there is more below · message bookmarks · bigger header buttons and new ones                                                                    |
+| [Reading a long chat](#reading-a-long-chat)         | chats stop at your message · chats open where you left them · a glow when there is more below · message bookmarks · bigger header buttons and new ones                                                                    |
 | [Claude Code in the chat](#claude-code-in-the-chat) | Remote Control with a QR code · `/status`, `/help`, `/memory`, `/hooks`, `/add-dir`, `/export` as panels · a clear answer for terminal-only commands                                                                      |
 | [ClickUp and plugins](#clickup-and-plugins)         | a ClickUp tab with list, board and editing · send a task into a working chat · plugins open their own links · plugin projects on paired servers                                                                           |
 | [Usage](#usage-across-computers-and-accounts)       | any period · all your computers together · usage of each Claude account                                                                                                                                                   |
@@ -243,6 +243,7 @@ flowchart LR
 
 - **Chats stop at your message.** Send, walk away, come back: your message is at the top with the
   reply under it. Prefer the old scrolling? Settings > Chat & voice > "Follow new messages".
+- **Chats open where you left them.** Switch to another chat and back, and you are at the same line.
 - **A glow behind the message box** shows there is more below. It stands still if your system asks
   for less motion.
 
@@ -471,11 +472,11 @@ features itself. Every build passes the full checks and a person's approval, the
 | What                   | Name                                                                                     |
 | ---------------------- | ---------------------------------------------------------------------------------------- |
 | Patched Orca (default) | branch `overhedge/main`                                                                  |
-| Upstream base          | the upstream tag, e.g. `v1.4.322`; each port's head is kept as `overhedge-port/v1.4.322` |
-| Releases               | tag `<upstream version>-overhedge.<n>`, e.g. `v1.4.322-overhedge.108`                    |
+| Upstream base          | the upstream tag, e.g. `v1.4.323`; each port's head is kept as `overhedge-port/v1.4.323` |
+| Releases               | tag `<upstream version>-overhedge.<n>`, e.g. `v1.4.323-overhedge.109`                    |
 | CI workflows, tooling  | branch `overhedge/ci`                                                                    |
 | Upstream mirror        | branch `main`, unchanged                                                                 |
-| Build version          | `<upstream version>+overhedge.<n>.g<sha>`, e.g. `1.4.322+overhedge.108.g<sha>`           |
+| Build version          | `<upstream version>+overhedge.<n>.g<sha>`, e.g. `1.4.323+overhedge.109.g<sha>`           |
 | Server build           | `orca-ide_<version>+overhedge.<n>.g<sha>_amd64.deb`                                      |
 | macOS build            | `Orca-<version>_overhedge.<n>.g<sha>-mac-arm64.zip` (ad-hoc signed)                      |
 | Former branches        | tags `archive/overhedge/<name>`, e.g. `archive/overhedge/patch-273`                      |

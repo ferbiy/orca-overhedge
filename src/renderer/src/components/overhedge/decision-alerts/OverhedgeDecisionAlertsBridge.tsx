@@ -7,7 +7,7 @@
 // See OVERHEDGE.md, "Decision alerts".
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
-import { ownerInputs as TAB_OWNER_FIELDS } from '@/components/native-chat/session/status/structured-agent-session-tab-owner-cache'
+import { ownerInputs as TAB_OWNER_FIELDS } from '@/runtime/native-chat/tab-inventory/structured-agent-session-tab-owner-cache'
 import {
   structuredAgentSessionOwnerForTab,
   structuredAgentSessionTargetForHost
@@ -18,7 +18,7 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import {
   getStructuredAgentSessionTabs,
   type StructuredTab
-} from '../../native-chat/session/status/structured-agent-session-tabs'
+} from '@/runtime/native-chat/tab-inventory/structured-agent-session-tabs'
 import {
   readBotBackgroundSessionTabs,
   subscribeBotBackgroundSessionTabs

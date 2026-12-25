@@ -11,6 +11,7 @@ import type { PluginTaskItemsUpdate } from './plugin-task-board-move'
 import type { PluginTaskFieldEditor } from './plugin-task-field-editor'
 import { effectivePluginTaskFilters } from './plugin-task-filter-selection'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 /** Overhedge fork: list and detail state for one plugin task source. */
 
@@ -28,10 +29,6 @@ function parseFiltersKey(key: string): Record<string, string> {
     }
   }
   return result
-}
-
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 function appendNew(previous: PluginTaskItem[], more: readonly PluginTaskItem[]): PluginTaskItem[] {
@@ -110,7 +107,7 @@ export function usePluginTaskList(
       })
       .catch((caught: unknown) => {
         if (current === generation.current) {
-          setError(errorText(caught))
+          setError(errorMessage(caught))
         }
       })
       .finally(() => {
@@ -152,7 +149,7 @@ export function usePluginTaskList(
       })
       .catch((caught: unknown) => {
         if (current === generation.current) {
-          setError(errorText(caught))
+          setError(errorMessage(caught))
         }
       })
       .finally(() => setLoadingMore(false))
@@ -184,7 +181,7 @@ export function usePluginTaskList(
         .catch((caught: unknown) => {
           // Why a toast: the board and its other columns stay usable.
           if (current === generation.current) {
-            toast.error(errorText(caught))
+            toast.error(errorMessage(caught))
           }
         })
         .finally(() => setLoadingColumn(null))
@@ -262,7 +259,7 @@ export function usePluginTaskDetail(
       })
       .catch((caught: unknown) => {
         if (current === generation.current) {
-          setError(errorText(caught))
+          setError(errorMessage(caught))
         }
       })
       .finally(() => {

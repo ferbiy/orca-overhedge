@@ -34,6 +34,7 @@ import {
   runTerminalConnected,
   type UpdateRunTerminals
 } from './update-notice-run-terminal'
+import { errorMessage } from '../../shared/errors/error-message'
 
 /** For a tool that removed its notice while updating: what the click knew, brought up to date. */
 function noticeAfter({ notice, ended }: RunRecord): UpdateNotice {
@@ -161,7 +162,7 @@ export class UpdateNoticeRuns {
       return {
         ok: false,
         reason: 'failed',
-        message: error instanceof Error ? error.message : String(error)
+        message: errorMessage(error)
       }
     }
   }
@@ -273,7 +274,7 @@ export class UpdateNoticeRuns {
   }
 
   private logOnce(id: string, error: unknown): void {
-    const reason = error instanceof Error ? error.message : String(error)
+    const reason = errorMessage(error)
     if (this.logged.get(id) !== reason) {
       this.logged.set(id, reason)
       console.warn(`[update-notices] could not read or save the run of ${id || 'any tool'}:`, error)

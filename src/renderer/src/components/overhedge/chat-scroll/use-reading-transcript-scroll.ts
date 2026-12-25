@@ -47,6 +47,8 @@ function useChatReadingHoldRows(
   }, [alignRowToTop, follows, ready, rowTop, slots])
 }
 
+const neverAtEnd = (): boolean => false
+
 /** The transcript's scroll, holding still at the reader's own message unless the chat follows. */
 export function useReadingTranscriptScroll(
   [slots, session, window]: [
@@ -55,7 +57,11 @@ export function useReadingTranscriptScroll(
     NativeChatTranscriptWindow
   ],
   options: NativeChatTranscriptScrollOptions
-): NativeChatTranscriptScroll {
+): NativeChatTranscriptScroll & {
+  /** Whether a leaving reader's place is the end itself, and not worth remembering. */
+  leavesFromEnd: () => boolean
+} {
   const readingHold = useChatReadingHoldRows(slots, session.readCurrent === true, window)
-  return useNativeChatTranscriptScroll({ ...options, readingHold })
+  const scroll = useNativeChatTranscriptScroll({ ...options, readingHold })
+  return { ...scroll, leavesFromEnd: readingHold ? neverAtEnd : scroll.readerAtEnd }
 }

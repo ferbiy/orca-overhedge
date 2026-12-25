@@ -23,6 +23,7 @@ import { PluginTaskStatusPill } from './PluginTaskStatusPill'
 import { createPluginTaskFieldEditor, withPluginTaskFields } from './plugin-task-field-editor'
 import { PluginStatusColorDot } from '@/components/plugins/status-color/PluginStatusColorDot'
 import { usePluginTaskDetail } from './use-plugin-task-source-data'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 /** Overhedge fork: the selected plugin task, its body and the actions its source offers. */
 export function PluginTaskDetailPane({
@@ -103,7 +104,7 @@ export function PluginTaskDetailPane({
         toast.error(
           t('overhedge.taskSources.actionFailed', '{{value0}} failed: {{value1}}', {
             value0: action.label,
-            value1: caught instanceof Error ? caught.message : String(caught)
+            value1: errorMessage(caught)
           })
         )
       })

@@ -14,7 +14,7 @@ import {
   hookDefinitionHasManagedCommand
 } from '../../../agent-hooks/installation/commands/managed-hook-command-matching'
 import type { HookDefinition } from '../../../agent-hooks/installation/configuration/hook-config-schema'
-import { isPlainObject } from '../../../agent-hooks/installation/configuration/hooks-json-read'
+import { isPlainRecord } from '../../../../shared/validation/plain-record'
 import { readClaudeProfileObject, type ClaudeProfileRead } from '../claude-profile-paths'
 
 type EntryDigests = Record<string, string[]>
@@ -28,7 +28,7 @@ export function profileHooksRecordPath(record: string): string {
 
 /** Orca's own hook entry, in any form it has written; Orca installs the current one itself. */
 function isOrcaManagedEntry(entry: unknown): boolean {
-  if (!isPlainObject(entry)) {
+  if (!isPlainRecord(entry)) {
     return false
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: settings.json is user-editable JSON, and hookDefinitionHasManagedCommand checks every field it reads (plain object, string commands, a `hooks` array) before use.
@@ -40,7 +40,7 @@ function digest(entry: unknown): string {
 }
 
 function hookTable(settings: unknown): Record<string, unknown[]> {
-  if (!isPlainObject(settings) || !isPlainObject(settings.hooks)) {
+  if (!isPlainRecord(settings) || !isPlainRecord(settings.hooks)) {
     return {}
   }
   return Object.fromEntries(
@@ -90,14 +90,14 @@ export function keepProfileOwnHooks(
   current: ClaudeProfileRead<Record<string, unknown>>,
   record: string
 ): Record<string, unknown> {
-  if (current.kind !== 'present' || !isPlainObject(current.value.hooks)) {
+  if (current.kind !== 'present' || !isPlainRecord(current.value.hooks)) {
     return settings
   }
   if (JSON.stringify(settings.hooks) === JSON.stringify(current.value.hooks)) {
     return settings
   }
   const synced = readEntryDigests(profileHooksRecordPath(record))
-  const next: Record<string, unknown> = isPlainObject(settings.hooks) ? { ...settings.hooks } : {}
+  const next: Record<string, unknown> = isPlainRecord(settings.hooks) ? { ...settings.hooks } : {}
   const merged = hookTable(settings)
   let kept = false
   for (const [event, entries] of Object.entries(hookTable(current.value))) {

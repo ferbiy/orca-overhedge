@@ -1,7 +1,7 @@
 // Overhedge: this window's decision-alert tracker: reads on each chat's own host, the persisted
 // seen-set, the sidebar store and the notification.
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { StructuredTab } from '../../native-chat/session/status/structured-agent-session-tabs'
+import type { StructuredTab } from '@/runtime/native-chat/tab-inventory/structured-agent-session-tabs'
 import { createDecisionAlertsTracker, type DecisionAlertsTracker } from './decision-alerts-tracker'
 import { browserSeenStorage, createDecisionSeenSet } from './decision-alerts-seen'
 import { publishHostDecisions } from './decision-alerts-store'

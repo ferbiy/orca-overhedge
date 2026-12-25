@@ -29,7 +29,7 @@ On the server, take the newest `.deb` from this fork's
 
 ```bash
 mkdir -p ~/orca-debs && cd ~/orca-debs
-TAG=v1.4.322-overhedge.108            # the newest release on the Releases page
+TAG=v1.4.323-overhedge.109            # the newest release on the Releases page
 gh release download "$TAG" -R ferbiy/orca-overhedge -p '*_amd64.deb' -p 'SHA256SUMS'
 # without gh: curl -LO https://github.com/ferbiy/orca-overhedge/releases/download/$TAG/<file name>
 sha256sum -c --ignore-missing SHA256SUMS
@@ -38,7 +38,7 @@ sha256sum -c --ignore-missing SHA256SUMS
 Also keep the official package of the same upstream version, for a rollback:
 
 ```bash
-VER=1.4.322                           # the upstream version in the tag
+VER=1.4.323                           # the upstream version in the tag
 gh release download "v$VER" -R stablyai/orca -p "orca-ide_${VER}_amd64.deb"
 ```
 

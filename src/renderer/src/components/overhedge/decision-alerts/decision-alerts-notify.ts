@@ -23,7 +23,7 @@ import { isTabOnScreen } from '@/attention/agent-auto-ack-targets'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { showBlockedNotificationFallbackToast } from '@/lib/notifications/blocked-notification-fallback'
 import { readStructuredChatTabName } from '@/runtime/native-chat/naming/structured-chat-tab-name'
-import type { StructuredTab } from '../../native-chat/session/status/structured-agent-session-tabs'
+import type { StructuredTab } from '@/runtime/native-chat/tab-inventory/structured-agent-session-tabs'
 import { playDecisionSound } from './decision-sound'
 import { noteDecisionNotified } from './decision-alerts-click'
 

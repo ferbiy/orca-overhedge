@@ -12,6 +12,7 @@ import type {
 import { ToolUpdateCard } from './ToolUpdateCard'
 import type { UpdateNoticeHost } from './use-update-notice-hosts'
 import { useSeenUpdate } from './use-seen-update'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 const AgentTerminalPreview = lazy(() =>
   import('../../dashboard/terminal-preview/AgentTerminalPreview').then((module) => ({
@@ -69,9 +70,7 @@ export function ToolUpdateCardHost({
     void host.feed
       .start(seen)
       .then((result) => setError(result.ok ? null : refusal(result, t)))
-      .catch((failure: unknown) =>
-        setError(failure instanceof Error ? failure.message : String(failure))
-      )
+      .catch((failure: unknown) => setError(errorMessage(failure)))
       .finally(() => setStarting(false))
   }
   return (
@@ -85,14 +84,9 @@ export function ToolUpdateCardHost({
       error={error}
       terminal={
         ptyId && host.state.status !== 'offline'
-          ? (opened) => (
+          ? () => (
               <Suspense fallback={null}>
-                <AgentTerminalPreview
-                  key={ptyId}
-                  ptyId={ptyId}
-                  className="h-full"
-                  autoFocus={opened}
-                />
+                <AgentTerminalPreview key={ptyId} ptyId={ptyId} className="h-full" />
               </Suspense>
             )
           : null

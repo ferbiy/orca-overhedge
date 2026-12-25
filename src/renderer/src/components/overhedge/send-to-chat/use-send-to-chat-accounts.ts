@@ -70,7 +70,9 @@ export function useSendToChatAccounts(
   // Only a new chat or host changes the key; `requests` is then read from the latest render.
   const requestKey = JSON.stringify(requests)
   const latestRequests = useRef(requests)
-  latestRequests.current = requests
+  useEffect(() => {
+    latestRequests.current = requests
+  }, [requests])
   const [accounts, setAccounts] = useState<SendToChatAccounts>(() => new Map())
   useEffect(() => {
     let live = true

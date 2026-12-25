@@ -27,7 +27,7 @@ the GitHub CLI:
 
 ```bash
 mkdir -p ~/Downloads/orca-overhedge && cd ~/Downloads/orca-overhedge
-TAG=v1.4.322-overhedge.108          # the release you picked
+TAG=v1.4.323-overhedge.109          # the release you picked
 gh release download "$TAG" -R ferbiy/orca-overhedge -p '*-mac-arm64.zip' -p 'SHA256SUMS'
 # without gh: curl -LO https://github.com/ferbiy/orca-overhedge/releases/download/$TAG/<file name>
 ```
@@ -57,7 +57,7 @@ Do not install a file that does not print `OK`.
    mv /Applications/Orca.app "/Applications/Orca-previous.app"
    ```
 
-   If you are coming from the official app, a name like `Orca-official-1.4.322.app` helps later.
+   If you are coming from the official app, a name like `Orca-official-1.4.323.app` helps later.
 
 3. Optional, but recommended before switching between upstream versions: back up your data
    (it can be several GB):

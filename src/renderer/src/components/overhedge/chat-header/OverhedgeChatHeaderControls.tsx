@@ -4,7 +4,7 @@
 // "Send to chat".
 import { useMemo } from 'react'
 import { useAppStoreEntry, useAppStoreFields } from '@/store/use-app-store-keys'
-import { ownerInputs as TAB_OWNER_FIELDS } from '@/components/native-chat/session/status/structured-agent-session-tab-owner-cache'
+import { ownerInputs as TAB_OWNER_FIELDS } from '@/runtime/native-chat/tab-inventory/structured-agent-session-tab-owner-cache'
 import {
   structuredAgentSessionOwnerForTab,
   structuredAgentSessionTargetForHost

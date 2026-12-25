@@ -179,8 +179,8 @@ export function ToolUpdateCard({
   ready: boolean
   /** Why the last click on Update did nothing. */
   error: string | null
-  /** The run's terminal; `opened` when the person asked for it, so it may take the keyboard. */
-  terminal: ((opened: boolean) => ReactNode) | null
+  /** The run's terminal; it takes the keyboard only when clicked. */
+  terminal: (() => ReactNode) | null
   onStart: () => void
   onDismiss: () => void
   onOpenRelease: ((event: React.MouseEvent) => void) | null
@@ -277,9 +277,7 @@ export function ToolUpdateCard({
               : t('overhedge.updateNotices.showDetails', 'Show details')}
           </Button>
           {detailsOpen ? (
-            <div className="h-52 overflow-hidden rounded-md border border-border">
-              {terminal(chosen === true)}
-            </div>
+            <div className="h-52 overflow-hidden rounded-md border border-border">{terminal()}</div>
           ) : null}
         </div>
       ) : null}

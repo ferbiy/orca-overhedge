@@ -9,16 +9,14 @@ import {
   type UpdateNotice,
   type UpdateNoticeProgress
 } from '../../shared/update-notices/update-notice-contract'
+import { errorMessage } from '../../shared/errors/error-message'
+import { isFileMissing } from '../../shared/errors/errno-code'
 
 const MAX_FILE_BYTES = 64 * 1024
 const MAX_TOOLS = 50
 const NOTICE_FILE = /^([a-z0-9][a-z0-9_-]*)\.json$/
 
 class RefusedFile extends Error {}
-
-function isMissing(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
-}
 
 /** Windows has no uid or mode here; the profile folder's own access list protects these files. */
 function refuseForeign(stats: { uid: number; mode: number }, what: string): void {
@@ -125,7 +123,7 @@ export class UpdateNoticeFiles {
     return this.read(path, async () => {
       await this.checkFolder().catch((error: unknown) => {
         // A run's copy outlives the folder.
-        if (!isMissing(error)) {
+        if (!isFileMissing(error)) {
           throw error
         }
       })
@@ -147,8 +145,8 @@ export class UpdateNoticeFiles {
       this.logged.delete(path)
       return value
     } catch (error) {
-      if (!isMissing(error)) {
-        const reason = error instanceof Error ? error.message : String(error)
+      if (!isFileMissing(error)) {
+        const reason = errorMessage(error)
         if (this.logged.get(path) !== reason) {
           this.logged.set(path, reason)
           this.log(`[update-notices] ignored ${path}: ${reason}`)

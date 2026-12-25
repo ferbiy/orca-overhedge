@@ -77,8 +77,7 @@ export function useNativeChatComposerMentions(
     caret: caretAt,
     notices = NO_NOTICES,
     openChatSelf,
-    // Overhedge: a structured composer passes its transport as `openChatSelf` instead.
-    structuredWorktreeId = openChatSelf?.worktreeId,
+    structuredWorktreeId: ownWorktreeId,
     ...files
   }: {
     terminalTabId: string
@@ -92,6 +91,8 @@ export function useNativeChatComposerMentions(
 ) {
   const t = useTranslate()
   const caret = caretAt ?? draft.length
+  // Overhedge: a structured composer passes its transport as `openChatSelf` instead.
+  const structuredWorktreeId = ownWorktreeId ?? openChatSelf?.worktreeId
   const { completeMention } = picker
   const typedQuery =
     picker.autocomplete.mode === 'mention' ? (picker.autocomplete.query ?? null) : null

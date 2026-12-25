@@ -9,6 +9,7 @@ import {
   OVERHEDGE_CLAUDE_EXPORT_NAME_MAX,
   type OverhedgeClaudeExport
 } from '../../shared/rpc-contract/overhedge-claude-export-params'
+import { errorMessage } from '../../shared/errors/error-message'
 
 /** Larger exports are saved, not sent to the panel for Copy. */
 export const CLAUDE_EXPORT_TEXT_MAX_BYTES = 2 * 1024 * 1024
@@ -134,7 +135,7 @@ export async function saveClaudeExport(
     return refuse(
       code === 'EEXIST'
         ? `${name} already exists in this chat's folder. Pick another name.`
-        : `Orca could not save ${name}: ${error instanceof Error ? error.message : String(error)}`
+        : `Orca could not save ${name}: ${errorMessage(error)}`
     )
   }
   return { ...preview, savedPath: path, message: `Saved this conversation to ${path}.` }

@@ -1,5 +1,5 @@
 import { isUnnamedAgyLogin } from '../../../antigravity/agy-login-key'
-import { pinnedClaudeLaunchAccountHome } from '../../../claude-accounts/chat-pins/claude-chat-account-pin-home'
+import { pinnedLaunchHome } from '../../../claude-accounts/chat-pins/claude-chat-account-pin-home'
 import {
   isSignedOutReSignInMove,
   signedOutCutFence
@@ -39,8 +39,8 @@ import {
   type UsageLimitAccountMove
 } from './structured-agent-session-usage-limit-account-cache'
 import {
+  accountHoldReadiness,
   accountHoldVerdict,
-  isAccountHoldReady,
   recordQuotaDemand,
   type UsageLimitAccountHold
 } from './structured-agent-session-usage-limit-account-verdict'
@@ -120,12 +120,7 @@ export class UsageLimitAccountHolds {
       // WSL readings never reach this host, so a WSL launch keeps the cut's own reset.
       if (record && record.location.wslDistro === null) {
         // Off WSL a launch home follows only the provider's selection, or (Overhedge) the chat's pin.
-        const pin = record.provider === 'claude' ? pinnedClaudeLaunchAccountHome(id)?.path : null
-        const target = JSON.stringify([binding.witness, record.provider, pin ?? null])
-        const launch =
-          this.launchHomes.get(target) ??
-          Promise.resolve(host.launchAccountHome?.(record)).then((h) => h ?? null)
-        this.launchHomes.set(target, launch)
+        const launch = pinnedLaunchHome(this.launchHomes, binding.witness, record, host)
         let home = (await launch) ?? record.accountHome
         movedTo = hit.home && !sameAccountHome(home, hit.home) ? home : null
         // In the same home, the selected account or sign-in method may differ from the cut's.
@@ -235,7 +230,8 @@ export class UsageLimitAccountHolds {
     accountSwitchRoom(id, cut, this.providers, this.scopes, this.relaunched, now, this.demands)
   verdict(
     id: string,
-    limited: { turnItemId: string; resetsAt: number; turnEndedAt?: number } & SwitchReset,
+    limited: { turnItemId: string; resetsAt: number; turnEndedAt?: number } & SwitchReset &
+      Pick<HostUsageLimitCut, 'window'>,
     now: number
   ): UsageLimitAccountVerdict {
     const { cut, movedCut, blocked, outOfQuota } = accountMoveSchedule(
@@ -294,15 +290,15 @@ export class UsageLimitAccountHolds {
     return Boolean(hold && !hold.unknownReset && !hold.awaitingRoom && hold.resetsAt <= now)
   }
 
-  ready(
+  readiness(
     id: string,
-    cut: Pick<HostUsageLimitCut, 'turnItemId' | 'turnEndedAt' | 'signedOut'> & {
+    cut: Pick<HostUsageLimitCut, 'turnItemId' | 'turnEndedAt' | 'signedOut' | 'window'> & {
       resetsAt: number
     } & SwitchReset,
     now: number,
     notBefore = 0
-  ): boolean {
-    return isAccountHoldReady({
+  ) {
+    return accountHoldReadiness({
       hold: this.verdict(id, cut, now),
       record: this.holds.get(id),
       scope: this.scopes.get(id),
@@ -313,4 +309,6 @@ export class UsageLimitAccountHolds {
         isFreeMove(this.movedSince.get(id), cut)
     })
   }
+  ready = (...args: Parameters<UsageLimitAccountHolds['readiness']>) =>
+    this.readiness(...args) === 'ready'
 }

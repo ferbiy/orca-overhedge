@@ -1,6 +1,4 @@
 // Overhedge: wires the Claude per-chat account commands into the runtime RPC surface.
-import { z } from 'zod'
-import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import {
   describeChatAccount,
   NO_MANAGED_ACCOUNTS,
@@ -27,9 +25,13 @@ import { claudeChatDirectory, depsFor } from './claude-chat-account-deps'
 import { CLAUDE_ACCOUNT_RULE_METHODS } from './claude-account-rules-rpc'
 import { denyRpcMethodForCaller, OWNER_RPC_CALLER_SCOPE } from '../../callers/rpc-caller-scope'
 import { claudeChatAccountsView } from '../../../../claude-accounts/chat-pins/claude-chat-account-view'
-import { ClaudeChatAccountsParams } from '../../../../../shared/rpc-contract/claude-chat-accounts-params'
+import {
+  ClaudeChatAccountsParams,
+  ClaudeChatMigrationParams
+} from '../../../../../shared/rpc-contract/claude-chat-accounts-params'
 import type { ClaudeChatAccountsResult } from '../../../../../shared/claude-accounts/claude-chat-accounts-view'
 import { gateClaudeChatMigration } from '../../../../claude-accounts/account-rules/account-switch-manual-gate'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 const MIGRATE_METHOD = 'accounts.migrateClaudeChats'
 
@@ -123,7 +125,7 @@ export async function interceptClaudeAccountSlashCommand(
     try {
       text = await runAccountCommand(command, sessionId, ctx, host)
     } catch (error) {
-      text = `Orca could not finish changing this chat's Claude account (${error instanceof Error ? error.message : String(error)}). Run /orca-account to see where it stands.`
+      text = `Orca could not finish changing this chat's Claude account (${errorMessage(error)}). Run /orca-account to see where it stands.`
     }
     // Never leave the interim "Changing ..." row as the last word: retry once, then a short final row.
     const settled =
@@ -136,23 +138,6 @@ export async function interceptClaudeAccountSlashCommand(
     return acceptedOrcaCommandReply(clientOperationId, settled ?? notice)
   })
 }
-
-const MigrateParams = lazyZodSchema(() =>
-  z
-    .object({
-      to: z.string().min(1).max(512).optional(),
-      unpin: z.boolean().optional(),
-      chatIds: z.array(z.string().min(1).max(512)).max(512).optional(),
-      withWorkersOf: z.array(z.string().min(1).max(512)).max(64).optional(),
-      allOn: z.string().min(1).max(512).optional(),
-      inWorkspaces: z.array(z.string().min(1).max(1024)).max(256).optional(),
-      dryRun: z.boolean().optional(),
-      restart: z.boolean().optional(),
-      yes: z.boolean().optional(),
-      timeoutSeconds: z.number().int().min(0).max(3600).optional()
-    })
-    .strict()
-)
 
 const CLAUDE_CHAT_ACCOUNT_METHOD_DEFINITIONS = [
   // Read-only: the chat header's Account pill. `canChange` says whether this caller may move them.
@@ -172,7 +157,7 @@ const CLAUDE_CHAT_ACCOUNT_METHOD_DEFINITIONS = [
     name: 'accounts.migrateClaudeChats',
     permission: 'accounts-admin',
     share: 'not-shared',
-    params: MigrateParams,
+    params: ClaudeChatMigrationParams,
     handler: async (params, ctx) => {
       const host = getStructuredAgentSessionHost()
       const deps = host ? depsFor(ctx, host) : null

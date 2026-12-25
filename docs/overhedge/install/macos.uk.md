@@ -26,7 +26,7 @@
 
 ```bash
 mkdir -p ~/Downloads/orca-overhedge && cd ~/Downloads/orca-overhedge
-TAG=v1.4.322-overhedge.108          # обраний реліз
+TAG=v1.4.323-overhedge.109          # обраний реліз
 gh release download "$TAG" -R ferbiy/orca-overhedge -p '*-mac-arm64.zip' -p 'SHA256SUMS'
 # без gh: curl -LO https://github.com/ferbiy/orca-overhedge/releases/download/$TAG/<ім'я файлу>
 ```
@@ -56,7 +56,7 @@ shasum -a 256 -c SHA256SUMS --ignore-missing
    mv /Applications/Orca.app "/Applications/Orca-previous.app"
    ```
 
-   Якщо переходите з офіційного, зручно назвати його, наприклад, `Orca-official-1.4.322.app`.
+   Якщо переходите з офіційного, зручно назвати його, наприклад, `Orca-official-1.4.323.app`.
 
 3. Необов'язково, але бажано перед переходом між версіями апстриму: резервна копія даних (може
    займати кілька ГБ):

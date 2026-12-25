@@ -89,9 +89,8 @@ function OverhedgeServerChatMailDialog(): React.JSX.Element {
           ? error.message
           : t('overhedge.serverChatMail.failed', 'Orca did not change it.')
       )
-    } finally {
-      setBusy(null)
     }
+    setBusy(null)
   }
 
   return (

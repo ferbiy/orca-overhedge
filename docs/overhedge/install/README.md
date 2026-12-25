@@ -19,9 +19,9 @@ Every build is published on this fork's
 [Releases page](https://github.com/ferbiy/orca-overhedge/releases). Nothing else is an official
 source of the fork's builds.
 
-- Tag: `v<upstream version>-overhedge.<n>`, for example `v1.4.322-overhedge.108`.
+- Tag: `v<upstream version>-overhedge.<n>`, for example `v1.4.323-overhedge.109`.
 - Version inside the app or package: `<upstream version>+overhedge.<n>.g<commit>`, for example
-  `1.4.322+overhedge.108.g<commit>`. The `+overhedge` part tells you it is this fork's build.
+  `1.4.323+overhedge.109.g<commit>`. The `+overhedge` part tells you it is this fork's build.
 
 Files in a release:
 

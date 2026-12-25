@@ -13,6 +13,7 @@ import {
   parseHubRelayCardList,
   type HubRelayCard
 } from '../../../../../shared/chat-routing/hub-relay-card-contract'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 export type HubRelayDecision = 'once' | 'always' | 'deny'
 
@@ -97,7 +98,7 @@ export async function decideHubRelay(messageId: string, decision: HubRelayDecisi
       decision
     })
   } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error))
+    toast.error(errorMessage(error))
   } finally {
     readCards()
   }

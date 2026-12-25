@@ -2,7 +2,7 @@
 // (OVERHEDGE.md: Stats & Usage, decision alerts, fork self-update, team orchestrators).
 import { prefixRpcMethodGroup as group, type LazyRpcMethodGroup } from '../lazy-rpc-method-group'
 
-export const OVERHEDGE_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
+export const OVERHEDGE_LAZY_RPC_METHOD_GROUPS = [
   group(
     ['overhedge.usage.'],
     async () => (await import('./host-management/overhedge-usage-range')).OVERHEDGE_USAGE_METHODS
@@ -38,4 +38,4 @@ export const OVERHEDGE_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     async () => (await import('../../../update-notices/update-notice-rpc')).UPDATE_NOTICE_METHODS,
     { streamingNames: ['updateNotices.subscribe'] }
   )
-]
+] as const satisfies readonly LazyRpcMethodGroup[]

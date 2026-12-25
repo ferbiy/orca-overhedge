@@ -2,7 +2,7 @@
 
 The server (`orca-ide`, Ubuntu 24.04, headless `orca serve` from the `orca-ide` .deb) runs patched
 code; from 1.4.273 on the fork also builds an ad-hoc-signed macOS app from the same branch (see
-"macOS app" below). Base: upstream tag `v1.4.322`; the patched code is `overhedge/main`, the
+"macOS app" below). Base: upstream tag `v1.4.323`; the patched code is `overhedge/main`, the
 fork's default branch.
 
 Branches, tags and releases (since 2026-11-26):
@@ -15,12 +15,46 @@ Branches, tags and releases (since 2026-11-26):
 - `overhedge/ci`: the CI workflows and the update tooling (`tools/overhedge/`,
   `docs/overhedge/UPDATE-RUNBOOK.md`). `main` mirrors upstream `main` and is never pushed by us.
 - Tags: `overhedge-port/vX.Y.Z` = the head of each port (linear history on the upstream tag:
-  `overhedge-port/v1.4.322`, `v1.4.319`, `v1.4.316`, `v1.4.311`, `v1.4.295`, `v1.4.291`, `v1.4.287`, `v1.4.285`, `v1.4.282`, `v1.4.280`, `v1.4.278`, `v1.4.273`, `v1.4.266`); `vX.Y.Z-overhedge.<n>` = a GitHub Release
+  `overhedge-port/v1.4.323`, `v1.4.322`, `v1.4.319`, `v1.4.316`, `v1.4.311`, `v1.4.295`, `v1.4.291`, `v1.4.287`, `v1.4.285`, `v1.4.282`, `v1.4.280`, `v1.4.278`, `v1.4.273`, `v1.4.266`); `vX.Y.Z-overhedge.<n>` = a GitHub Release
   (<https://github.com/ferbiy/orca-overhedge/releases>), `<n>` = the server deb's build number;
   `archive/overhedge/<name>` = every former branch (`base-*`, `patch-*`, `patch` for 1.4.251,
   `peers`, `accounts-migration`, `remote-control`, `task-sources`, `status-colors`,
   `task-board`, `chat-send`), so `git log archive/overhedge/patch-273` still works. Branch names
   in the port notes below are the names those branches had at the time.
+
+Port 322 -> 323 (2026-12-25, scheduled; upstream 323): the squashed `v1.4.322..overhedge/main` diff
+(`170f521453`) cherry-picked onto v1.4.323, because `git apply` refuses files upstream deleted. 26
+conflicts:
+
+- `README.md`: the fork's README taken whole.
+- `main-blocking-helper-baseline.txt`: upstream's renamed kitty reader, our startup slot kept.
+- `agent-launch-request.ts`, `automatic-pane-move.ts`, `claude-profile-settings.ts`,
+  `chat-behavior-compaction-search.ts`, `App.tsx`: imports, both sides kept.
+- `command-scoped-flag-help.ts`: orchestration help moved to its own file; the `--account` help
+  follows.
+- `root-help-text-primary.ts` (deleted upstream): commands declare `rootHelp` in their spec, so
+  `account migrate` does too.
+- `orchestration-worker-specs.ts`, `worker-start-agent-placement.ts`: both sides kept.
+- `server-ingest-normalization.ts`, `claude-stream-json-connection.ts`: our transcript observer and
+  control surface in upstream's new shape.
+- `lazy-rpc-method-groups.ts`, `rpc-method-registry.ts`: upstream registers methods once, in the lazy
+  groups. Ours are a typed list of such groups; the static list is gone.
+- `structured-session-account-home.ts`: the runtime link became `StructuredAgentAccountHomes`; the
+  pin check moved with it, the pin wiring to `RuntimeStructuredChatServices`.
+- `CommentMarkdown.tsx`: upstream dropped the fading component set; named folders kept.
+- `AgentTerminalPreview.tsx`: upstream no longer takes focus, so our `autoFocus` prop is gone. The
+  update card's terminal needs a click before typing.
+- `NativeChatMessageList.tsx`: upstream's `expandTurn` next to our linked-turn opening.
+- `portable-settings.ts`: every portable setting has a settings.json name now; ours is
+  `chat.followNewMessages`.
+- `use-linked-turn-open.ts` is gone: upstream opens the closed turn of a jump target now.
+- `ChatBehaviorSetting.tsx`: its scroll-on-send row moved to our `ChatScrollSettings.tsx` next to
+  "Follow new messages", for the line limit.
+- RPC method names are typed (`RpcMethodName`); error text and file codes come from `shared/errors`.
+- Five test files that upstream's test prune (#81904) deleted are gone here too. Our named-folder
+  cases from `native-chat-file-link-tree.test.ts` are in `native-chat-named-folder-links.test.ts`.
+
+Left out: `.chk/from.sha` and `.chk/prev.patch`, committed by accident in the 1.4.322 port.
 
 Port 321 -> 322 (2026-12-25, by hand; upstream 322): build 102 plus plugin link handlers, plugin task
 editing, update notices, chat file names in a named folder and the journal relay fix. The 319 -> 321
@@ -714,7 +748,16 @@ Remote Control test. Then the `overhedge/peers` code commits were cherry-picked 
   (checksum, data backup, one previous build kept, relaunch), servers only show it. Upstream's
   updater stays off. See "Fork self-update" below.
 
-## Overlap with upstream (checked against v1.4.322)
+## Overlap with upstream (checked against v1.4.323)
+
+Re-checked for 1.4.323 (2026-12-25): no `enableRemoteControl` in upstream `src`;
+`contributes.taskSources` still reserved, #26282 still open. **Per-chat accounts are getting
+closer:** #76775 adds the queue and ownership checks for moving one chat to another account
+(`structured-agent-session-account-move-*.ts`), but only its own test imports them, and
+`targetAccount` still has no caller, setting, command or UI, so our pins are still needed. Next to
+our account code: #81854 removes copied project MCP servers the default config dropped, #80421 says
+when an environment credential replaced the saved account, #80420 names the account a failed turn
+ran on, #78134 lets Claude finish saving a renewed login before a chat stops.
 
 Re-checked for 1.4.322 (2026-12-25): no `enableRemoteControl`, bookmarks or plugin link handlers in
 upstream `src`; `contributes.taskSources` still reserved; `targetAccount` still has no caller, so
@@ -2193,16 +2236,17 @@ question inside a finished turn's "Worked for..." fold has no row, so the jump n
   arrow (also one to a card already drawn), the 60 s limit, the reader scrolling, or any other jump
   (rail, Find, a link). A card shown after a wait takes the focus only if it is still where the press
   left it, never from a text field.
-- `use-linked-turn-open.ts`: a jump to a loaded message hidden by its finished turn opens that turn
-  in the same render, and it stays open. This also covers bot links and decision alerts.
+- A jump to a loaded message hidden by its finished turn opens that turn (upstream's `unfold`, set for
+  every linked item in `use-native-chat-bot-link-jump.ts`), and it stays open. This also covers bot
+  links and decision alerts.
 
 **Files.** `decisions/`: `decision-show.ts`, `decision-pane-dom.ts`, `OverhedgeDecisionCard.tsx`,
-`use-linked-turn-open.ts`, tests, and `OverhedgeDecisionsJump.fixture.tsx`: the real transcript with
+`use-announced-navigation.ts`, tests, and `OverhedgeDecisionsJump.fixture.tsx`: the real transcript with
 240 rows; each fixture presses the arrow once and fails unless the card is in view and stays there.
 
 Upstream files touched: `native-chat-transcript-scroll-context.ts` (optional `scrollMessageToTop` and
-`beginNavigation`), `NativeChatMessageList.tsx` (`useLinkedTurnOpen` around the expanded turns; the
-scroll context is built after the navigation), `bot-link-item-target.ts` and
+`beginNavigation`), `NativeChatMessageList.tsx` (the scroll
+context is built after the navigation), `bot-link-item-target.ts` and
 `use-native-chat-bot-link-jump.ts` (optional `started` and `settled` on a target), and
 `use-native-chat-transcript-navigation.ts` (`beginNavigation` announces itself on the scroller). No
 RPC.
@@ -2728,6 +2772,7 @@ Upstream files touched:
 - `src/shared/cli/cli-argument-boundary.ts`: `carry` in `CLI_BOOLEAN_FLAGS`, so `--carry` is a switch, 2 lines.
 - `config/main-blocking-helper-baseline.txt`: 9 rows, 1 line each, every one with an `# overhedge fork:` note.
 - `config/main-sync-fs-baseline.txt`: 2 rows, 1 line each, every one with an `# overhedge fork:` note.
+- `config/main-blocking-sqlite-baseline.txt`: 1 row with an `# overhedge fork:` note (since 1.4.323, when `pnpm lint` began to run every ratchet).
 
 The inbox uses synchronous SQLite on the main process, as upstream's orchestration DB does: short transactions per enqueue or delivery step, on its own small file. The baseline rows make that visible to the ratchets; they need reviewer sign-off.
 
@@ -2967,7 +3012,10 @@ until your message reaches the top, then stands still, so coming back later you 
 - **How:** `components/overhedge/chat-scroll/`. `ChatReadingHold` answers `follow`, `stop` or `align`
   each time a followed transcript grows; `useChatFollowGrowth` replaces upstream's pin to the end in
   `use-native-chat-transcript-scroll.ts`, and `useReadingTranscriptScroll` finds the last message of
-  the reader's own. A chat still opens at its end, and the arrow still goes there.
+  the reader's own. The arrow still goes to the end.
+- **Coming back to a chat:** it stands where it was left, at the end too; what arrived meanwhile waits
+  below. Orca remembers that place until it restarts. A chat opened for the first time since then opens
+  at the last message of the reader's own.
 - **Glow:** `ChatScrollGlow` shows with the arrow, while there is more below. It lies behind the
   whole chat, from a little above the message box to the pane's end, so the chat's strips clear the
   way they do over a theme image (`--chat-pane: transparent`) and only the root paints the canvas.
@@ -3043,12 +3091,12 @@ gh run watch <run-id> -R ferbiy/orca-overhedge --exit-status
 - It runs upstream's `qualified-orcad-template.yml` (the same server-template qualification
   release-cut uses, on GitHub-hosted runners), then builds and packages the deb only. That reusable
   workflow, `node-server-tests.yml` and `.github/actions` are taken from `overhedge/ci`, which is
-  synced to v1.4.322; keep them in step with the base when it moves again.
+  synced to v1.4.323; keep them in step with the base when it moves again.
 - No secrets are needed. The build is unsigned and has telemetry compiled to null.
 - Package version: `<package.json version>+overhedge.<run number>.g<sha10>`, e.g.
-  `1.4.322+overhedge.21.g0123456789`. dpkg sorts it above `1.4.322`. The app's own version checks
+  `1.4.323+overhedge.21.g0123456789`. dpkg sorts it above `1.4.323`. The app's own version checks
   ignore the `+...` part (`src/shared/app-lifecycle/identity/app-version.ts`), so the app still
-  counts as 1.4.322 (also for the chat store's old-journal retirement, which waits for a later
+  counts as 1.4.323 (also for the chat store's old-journal retirement, which waits for a later
   version than the one that copied the profile).
 - Use a full 40-character SHA for `-f ref=<sha>`: actions/checkout cannot fetch a short one.
 - Pushing an edit of the workflow file to an `overhedge/**` branch starts a run that skips every
@@ -3158,7 +3206,7 @@ A CI run's artifact (builds that were not released):
 
 ```bash
 gh run download <run-id> -R ferbiy/orca-overhedge -D ~/orca-debs/
-# -> ~/orca-debs/orca-ide_1.4.322+overhedge.N.g<sha>_amd64/orca-ide_..._amd64.deb (+ .sha256)
+# -> ~/orca-debs/orca-ide_1.4.323+overhedge.N.g<sha>_amd64/orca-ide_..._amd64.deb (+ .sha256)
 scp ~/orca-debs/orca-ide_*overhedge*/orca-ide_*_amd64.deb orca-ide-ts:/tmp/
 ```
 
@@ -3292,6 +3340,19 @@ existing slot), `cli/runtime/launch.ts` (3), `serve-orcad-launch.ts` (3), `serve
 - Desktop and mobile clients drop the websocket for the few seconds of the restart and then
   reconnect. A structured-chat turn that is streaming during the restart may be interrupted
   (inferred, not tested).
+
+## What changes between 1.4.322 and 1.4.323 (server and Mac)
+
+- Daemon protocol stays 75 and the `orchestration.db` schema stays 58; one additive table
+  (`replaced_client_pairings`). A rollback to 1.4.322 keeps terminals and data.
+- `settings.json` entries get new names. Where that file is in use (upstream rolls it out in
+  stages), 1.4.322 does not know the new names, so after a rollback the renamed preferences go back to
+  their defaults. Copy `settings.json` before updating to be able to put it back.
+- Behavior to expect: pinned bots, group chats and folders, badges for what needs you, Claude
+  subagents and workflow phases that open from the chat, find in collapsed turns, line comments on
+  large pull requests, the emulator pane's new menus, Appearance second in Settings.
+- Bun AOT runtime: `stable.json` and `next.json` are unchanged (Linux 100); `v2/` has every platform
+  at 100. Our builds still do not bundle it.
 
 ## What changes between 1.4.321 and 1.4.322 (server and Mac)
 
@@ -3565,7 +3626,7 @@ ts=$(date +%Y%m%d-%H%M%S)
 tar -C ~/.config -czf ~/orca-debs/orca-config-$ts.tgz \
   --exclude='orca/orcad-artifacts' --exclude='orca/Cache' --exclude='orca/Code Cache' --exclude='*.sock' orca
 tar -C ~ -czf ~/orca-debs/dot-orca-$ts.tgz .orca
-sudo apt-get install -y ~/overhedge-build/artifacts/orca-ide_1.4.322+overhedge.N.g<sha>_amd64.deb
+sudo apt-get install -y ~/overhedge-build/artifacts/orca-ide_1.4.323+overhedge.N.g<sha>_amd64.deb
 sudo systemctl start orca-serve
 dpkg-query -W orca-ide
 journalctl -u orca-serve -n 100 --no-pager
@@ -3573,10 +3634,12 @@ journalctl -u orca-serve -n 100 --no-pager
 
 ## Rollback
 
-- To the official 1.4.322 (same data format, nothing to undo): `deploy.sh` fetches
-  `orca-ide_1.4.322_amd64.deb` from the release into `artifacts/`; install it with
+- To the official 1.4.323 (same data format, nothing to undo): `deploy.sh` fetches
+  `orca-ide_1.4.323_amd64.deb` from the release into `artifacts/`; install it with
   `sudo apt-get install -y --allow-downgrades <deb>` between `systemctl stop` and `start`. Pins
   (`claude-profiles/`) are ignored by the official build.
+- To 1.4.322, the installed fork build or the official `orca-ide_1.4.322_amd64.deb`: possible;
+  only `settings.json` names differ (see "What changes between 1.4.322 and 1.4.323").
 - To 1.4.319, `artifacts/orca-ide_1.4.319+overhedge.102.g51b6e2e300_amd64.deb` (build 102), or the
   official `orca-ide_1.4.319_amd64.deb`: possible, nothing to undo (see "What changes between
   1.4.319 and 1.4.321": same daemon protocol and schema version, one additive column).

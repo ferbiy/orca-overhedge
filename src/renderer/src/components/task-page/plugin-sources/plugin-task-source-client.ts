@@ -15,6 +15,7 @@ import {
   type PluginTaskSourceResult
 } from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
 import { PLUGIN_TASK_SOURCE_FEATURES } from '../../../../../shared/plugins/tasks/plugin-task-source-features'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 /**
  * Overhedge fork: calls a plugin task source through the plugin's own worker command. The worker
@@ -98,6 +99,6 @@ function acceptResult<T>(
 
 /** Electron prefixes IPC rejections with the channel; the plugin's own message is the useful part. */
 function cleanIpcError(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error)
+  const message = errorMessage(error)
   return message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '')
 }

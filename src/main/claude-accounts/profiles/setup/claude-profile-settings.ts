@@ -27,11 +27,8 @@ import {
   privateClaudeEnv,
   selectSharedSettings
 } from './claude-profile-private-settings'
+import { isPlainRecord } from '../../../../shared/validation/plain-record'
 import { keepProfileOwnHooks, recordProfileSyncedHooks } from './overhedge-profile-hooks' // Overhedge slot
-
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 export function digestValue(entry: unknown): string {
   return createHash('sha256').update(JSON.stringify(entry)).digest('hex')

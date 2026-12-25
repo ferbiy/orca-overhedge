@@ -13,6 +13,7 @@ import {
   replacePluginTaskItem,
   revertPluginTaskItemMove
 } from './plugin-task-board-columns'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 export type PluginTaskItemsUpdate = (
   update: (items: readonly PluginTaskItem[]) => PluginTaskItem[]
@@ -51,6 +52,6 @@ export async function runPluginTaskBoardMove(args: {
     return result.message ? { ok: true, message: result.message } : { ok: true }
   } catch (error) {
     updateItems((items) => revertPluginTaskItemMove(items, item, column))
-    return { ok: false, error: error instanceof Error ? error.message : String(error) }
+    return { ok: false, error: errorMessage(error) }
   }
 }

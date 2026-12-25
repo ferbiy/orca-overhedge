@@ -11,12 +11,13 @@ import {
   type OverhedgeTeamCall,
   type OverhedgeTeamServer
 } from '../../../../../shared/rpc-contract/overhedge-team-params'
+import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 
 const LOCAL = { kind: 'local' } as const
 
 type Refusal = { ok: false; code: string; message: string }
 
-async function local<T>(method: string, params: unknown): Promise<T | Refusal> {
+async function local<T>(method: RpcMethodName, params: unknown): Promise<T | Refusal> {
   try {
     return await callRuntimeRpc<T | Refusal>(LOCAL, method, params, { timeoutMs: 30_000 })
   } catch (error) {

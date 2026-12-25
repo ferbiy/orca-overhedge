@@ -24,7 +24,7 @@ Take the newest release that has the Linux files:
 
 ```bash
 mkdir -p ~/orca-overhedge && cd ~/orca-overhedge
-TAG=v1.4.322-overhedge.108            # the newest release on the Releases page
+TAG=v1.4.323-overhedge.109            # the newest release on the Releases page
 gh release download "$TAG" -R ferbiy/orca-overhedge -p '*_amd64.deb' -p 'SHA256SUMS'
 # AppImage instead: -p '*-linux-x86_64.AppImage' -p 'SHA256SUMS'
 # without gh: curl -LO https://github.com/ferbiy/orca-overhedge/releases/download/$TAG/<file name>
