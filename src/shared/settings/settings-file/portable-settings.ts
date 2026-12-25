@@ -152,6 +152,7 @@ const PORTABLE_SETTING_CHECKS = {
   agentDefaultSurface: oneOf('agentDefaultSurface')('chat', 'terminal'),
   nativeChatAutoName: bool,
   nativeChatScrollToLatestOnSend: bool,
+  nativeChatFollowNewMessages: bool,
   nativeChatTurnDiffSummary: bool,
   nativeChatCiResultLines: bool,
   nativeChatInlineVisuals: bool,

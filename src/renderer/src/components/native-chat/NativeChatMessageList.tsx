@@ -40,7 +40,7 @@ import {
   useNativeChatSideChatForkOffer,
   useNativeChatSideChatForkPointReport
 } from './messages/actions/use-native-chat-side-chat'
-import { useNativeChatTranscriptScroll } from './viewport/scroll/use-native-chat-transcript-scroll'
+import { useReadingTranscriptScroll } from '../overhedge/chat-scroll/use-reading-transcript-scroll'
 import { useNativeChatOlderHistoryAutoload } from './viewport/history/use-native-chat-older-history-autoload'
 import { NativeChatOlderHistoryRow } from './viewport/history/NativeChatOlderHistoryRow'
 import { useNativeChatMessageRail } from './viewport/rail/use-native-chat-message-rail'
@@ -236,7 +236,7 @@ export function NativeChatMessageList({
     typography,
     transcriptKey
   })
-  const transcriptScroll = useNativeChatTranscriptScroll({
+  const transcriptScroll = useReadingTranscriptScroll([slots, session, transcriptWindow], {
     scrollRef,
     contentRef,
     // While streaming, the resize observer follows measured growth before paint. Pinning each estimate can block on the compositor.

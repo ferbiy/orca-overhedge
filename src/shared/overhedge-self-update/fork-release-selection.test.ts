@@ -18,7 +18,7 @@ function release(
   return {
     tag,
     name: `Orca ${base} + Overhedge (build ${n})`,
-    body: '## Overhedge changes\n\n- a fix\n\n## Install\n\n| file | what |',
+    body: 'Orca **1.0** with the Overhedge patch.\n\n## Overhedge changes\n\n- a fix\n\n## Install\n\n| file | what |',
     htmlUrl: `https://example.test/${tag}`,
     publishedAt: '2026-12-20T00:00:00Z',
     draft: false,

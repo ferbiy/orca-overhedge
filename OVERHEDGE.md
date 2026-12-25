@@ -2957,6 +2957,24 @@ fixture's use of `overhedge/fixture-support`. It follows stablyai/orca#78585 in 
 `sessionId` + message id and in placing the button after Reply; that PR keeps its pins in
 localStorage, so its Home list could read this store instead.
 
+## Chats stop at your message (branch `overhedge/build-next4`)
+
+By default a chat no longer scrolls along with every reply. After you send, it follows the reply only
+until your message reaches the top, then stands still, so coming back later you read on from there.
+
+- **Setting:** Settings > Chat & voice > "Follow new messages" (`nativeChatFollowNewMessages`,
+  absent = off). On brings back upstream's scrolling.
+- **How:** `components/overhedge/chat-scroll/`. `ChatReadingHold` answers `follow`, `stop` or `align`
+  each time a followed transcript grows; `useChatFollowGrowth` replaces upstream's pin to the end in
+  `use-native-chat-transcript-scroll.ts`, and `useReadingTranscriptScroll` finds the last message of
+  the reader's own. A chat still opens at its end, and the arrow still goes there.
+- **Glow:** `ChatScrollGlow` shows with the arrow, while there is more below. It lies behind the
+  whole chat, from a little above the message box to the pane's end, so the chat's strips clear the
+  way they do over a theme image (`--chat-pane: transparent`) and only the root paints the canvas.
+  Transform-only animation, paused when hidden, still when the system asks for less motion.
+- **Not covered:** bot group rooms still follow, and the phone page has its own scrolling.
+- **Try:** `ChatScrollGlow` fixtures; `chat-reading-hold-follow.test.tsx` runs the whole sequence.
+
 ## Update notices from other tools (branch `overhedge/update-notices`)
 
 A tool on an Orca host writes `<userData>/update-notices/<id>.json`; Orca shows its version, its

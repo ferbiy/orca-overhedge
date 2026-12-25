@@ -125,8 +125,9 @@ export function parseSha256Sums(text: string): Map<string, string> {
   return sums
 }
 
-/** The release notes without the install section and its file table, for the notice. */
+/** The release's list of changes: the notice's own title already says what the first line does. */
 export function forkReleaseNotesForNotice(body: string): string {
+  const start = Math.max(0, body.search(/^## Overhedge changes\b/m))
   const cut = body.search(/^## Install\b/m)
-  return (cut >= 0 ? body.slice(0, cut) : body).trim()
+  return body.slice(start, cut >= start ? cut : undefined).trim()
 }

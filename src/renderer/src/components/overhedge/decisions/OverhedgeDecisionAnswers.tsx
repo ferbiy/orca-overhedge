@@ -52,7 +52,8 @@ export function OverhedgeDecisionAnswersView({
       data-overhedge-decision-bar=""
       aria-label={t('overhedge.decisions.barLabel', 'Decisions waiting for your answer')}
       className={cn(
-        '@container flex min-w-0 flex-col gap-1.5 rounded-lg border border-status-warning-border bg-status-warning-background px-2.5 py-2 text-xs text-foreground',
+        // The tint is see-through: a canvas base keeps the scroll glow behind the panel.
+        '@container flex min-w-0 flex-col gap-1.5 rounded-lg border border-status-warning-border bg-chat-canvas bg-[linear-gradient(var(--status-warning-background),var(--status-warning-background))] px-2.5 py-2 text-xs text-foreground',
         className
       )}
     >

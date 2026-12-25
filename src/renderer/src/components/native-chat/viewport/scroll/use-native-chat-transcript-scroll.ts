@@ -20,6 +20,10 @@ import type {
   NativeChatTranscriptScrollOptions
 } from './native-chat-transcript-scroll-types'
 import type { NativeChatAlignEdge } from '../virtualization/use-native-chat-viewport-align'
+import {
+  useChatFollowGrowth,
+  useChatReadingHold
+} from '../../../overhedge/chat-scroll/use-chat-reading-hold'
 import { nextKeyedTranscriptState } from '../keyed-transcript-state'
 
 export function useNativeChatTranscriptScroll({
@@ -38,7 +42,8 @@ export function useNativeChatTranscriptScroll({
   reconcileReaderScroll,
   onLeaveEnd,
   onReturnToEnd,
-  transcriptKey
+  transcriptKey,
+  readingHold
 }: NativeChatTranscriptScrollOptions): NativeChatTranscriptScroll {
   const [showJumpState, setShowJumpState] = useState({ key: transcriptKey, value: false })
   const showJump = showJumpState.key === transcriptKey ? showJumpState.value : false
@@ -48,6 +53,7 @@ export function useNativeChatTranscriptScroll({
     [transcriptKey]
   )
   const followingRef = useRef(true)
+  const hold = useChatReadingHold(readingHold, transcriptKey)
   const previousGeometryRef = useRef<ScrollGeometry | null>(null)
   const readerReturn = useNativeChatReaderReturn(
     scrollRef,
@@ -120,6 +126,12 @@ export function useNativeChatTranscriptScroll({
     }
   }, [clearForwardedScroll, deferPinIfForwarding, performApplicationScroll, scrollRef, scrollToEnd])
 
+  const followGrowth = useChatFollowGrowth(hold, scrollRef, isVisibleRef, {
+    toEnd: scrollToEndWhenMeasurable,
+    leaveEnd: readerLeavesEnd,
+    sync: syncScrollState
+  })
+
   const onScroll = useCallback<UIEventHandler<HTMLDivElement>>(
     (event) => {
       const element = scrollRef.current
@@ -148,6 +160,9 @@ export function useNativeChatTranscriptScroll({
         clearForwardedScroll()
         onLeaveEnd?.()
       }
+      if (!wasFollowing && followingRef.current) {
+        hold.settle()
+      }
       reconcileReaderScroll(false)
       previousDistanceFromEndRef.current = distanceFromBottom(geometry)
       syncScrollState(geometry)
@@ -161,12 +176,14 @@ export function useNativeChatTranscriptScroll({
         !settling &&
         !isNearBottom(geometry, NATIVE_CHAT_FOLLOW_REARM_PX)
       ) {
-        scrollToEndWhenMeasurable()
+        followGrowth()
       }
     },
     [
       clearForwardedScroll,
       consumeProgrammaticScroll,
+      followGrowth,
+      hold,
       isAlignPending,
       observeForwardedMovement,
       onLeaveEnd,
@@ -174,7 +191,6 @@ export function useNativeChatTranscriptScroll({
       readerReturn,
       reconcileReaderScroll,
       scrollRef,
-      scrollToEndWhenMeasurable,
       syncScrollState,
       takePendingApplicationGeometry
     ]
@@ -187,18 +203,19 @@ export function useNativeChatTranscriptScroll({
       }
       clearForwardedScroll()
       followingRef.current = true
+      hold.atEnd(reason)
       scrollToEndWhenMeasurable()
       setShowJump(false)
       onReturnToEnd?.(reason)
     },
-    [clearForwardedScroll, onReturnToEnd, scrollToEndWhenMeasurable, setShowJump]
+    [clearForwardedScroll, hold, onReturnToEnd, scrollToEndWhenMeasurable, setShowJump]
   )
 
   const repinIfFollowing = useCallback(() => {
     if (followingRef.current) {
-      scrollToEndWhenMeasurable()
+      followGrowth()
     }
-  }, [scrollToEndWhenMeasurable])
+  }, [followGrowth])
 
   const scrollMessageToTop = useCallback(
     (element: HTMLElement, edge?: NativeChatAlignEdge, inset?: number) => {
@@ -251,9 +268,10 @@ export function useNativeChatTranscriptScroll({
       syncScrollState()
       return
     }
-    scrollToEndWhenMeasurable()
+    followGrowth(revealed)
   }, [
     clearForwardedScroll,
+    followGrowth,
     isVisible,
     itemCount,
     isWorking,
@@ -262,7 +280,6 @@ export function useNativeChatTranscriptScroll({
     observeVisibility,
     restoreScrollOffset,
     showsTailRow,
-    scrollToEndWhenMeasurable,
     syncScrollState,
     takePendingApplicationGeometry,
     transcriptKey
@@ -274,7 +291,7 @@ export function useNativeChatTranscriptScroll({
     isVisibleRef,
     observeResize: readerReturn.observeResize,
     followingRef,
-    scrollToEndWhenMeasurable,
+    scrollToEndWhenMeasurable: followGrowth,
     syncScrollState
   })
 

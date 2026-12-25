@@ -12,6 +12,9 @@ export type NativeChatTranscriptWindow = {
   measureRow: React.RefCallback<HTMLDivElement>
   /** Scroll so this element's top meets the top of the viewport. */
   alignToViewportTop: (element: HTMLElement, edge?: NativeChatAlignEdge, inset?: number) => void
+  /** Overhedge: the reading hold's landing. */
+  alignRowToTop: (index: number) => void
+  rowTop: (index: number) => number | null
   /** Whether a jump is still settling as its target row is measured. */
   isAlignPending: () => boolean
   /** A reader gesture releases the jump's target. */

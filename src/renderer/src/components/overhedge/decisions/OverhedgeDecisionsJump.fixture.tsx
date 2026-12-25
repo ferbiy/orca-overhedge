@@ -158,7 +158,8 @@ function LongChat({
   return (
     <div
       data-still={grown === GROWTH && (appendMs === 0 || appended === ARRIVALS) ? '' : undefined}
-      className="native-chat-appearance flex h-[640px] flex-col bg-chat-pane"
+      data-native-chat-root="true"
+      className="native-chat-appearance relative flex h-[640px] flex-col bg-chat-canvas"
     >
       <NativeChatVisualOwnerContext.Provider value={owner}>
         <NativeChatMessageList

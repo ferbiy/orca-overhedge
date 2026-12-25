@@ -35,6 +35,8 @@ export type NativeChatGlobalSettings = {
   nativeChatProviders?: NativeChatProviderChoices
   /** Own sends bring the latest into view; off keeps a reader who scrolled up in place. Absent means on. */
   nativeChatScrollToLatestOnSend?: boolean
+  /** Overhedge: scroll along as a reply grows. Absent means off. */
+  nativeChatFollowNewMessages?: boolean
   /** With `mod-enter` or `shift-enter`, that chord sends and Enter adds a line. Absent means `enter`. */
   nativeChatSendShortcut?: NativeChatSendShortcut
   /** The changed-files card under each turn that edited files. Absent means on. */
@@ -72,6 +74,13 @@ export function nativeChatScrollsToLatestOnSend(
   settings: { readonly nativeChatScrollToLatestOnSend?: unknown } | null | undefined
 ): boolean {
   return settings?.nativeChatScrollToLatestOnSend !== false
+}
+
+/** Overhedge: only explicit ON keeps a growing reply's end in view. */
+export function nativeChatFollowsNewMessages(
+  settings: { readonly nativeChatFollowNewMessages?: unknown } | null | undefined
+): boolean {
+  return settings?.nativeChatFollowNewMessages === true
 }
 
 /** Only explicit OFF hides the per-turn changed-files card. */

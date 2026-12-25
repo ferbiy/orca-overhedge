@@ -46,6 +46,11 @@
     }
   },
   "overhedge": {
+    "chatScroll": {
+      "followCopy": "Keep scrolling as a reply grows. When off, the chat stops once your message reaches the top, so you can read from there.",
+      "followSearchAuto": "autoscroll",
+      "followTitle": "Follow new messages"
+    },
     "claudePanels": {
       "export": {
         "copied": "Copied",

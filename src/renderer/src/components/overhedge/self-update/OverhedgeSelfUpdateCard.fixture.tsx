@@ -2,6 +2,7 @@
 // release data only.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import type { OverhedgeSelfUpdateStatus } from '../../../../../shared/overhedge-self-update/self-update-contract'
+import { forkReleaseNotesForNotice } from '../../../../../shared/overhedge-self-update/fork-release-selection'
 import { OverhedgeSelfUpdateCard } from './OverhedgeSelfUpdateCard'
 import { OverhedgeSelfUpdateSettingsView } from './OverhedgeSelfUpdateSettings'
 import { OverhedgeServerSelfUpdateNoticeView } from './OverhedgeServerSelfUpdateNotice'
@@ -34,7 +35,7 @@ const BASE: OverhedgeSelfUpdateStatus = {
     build: 83,
     base: '1.4.316',
     title: 'Orca 1.4.316 + Overhedge (build 83)',
-    notes: NOTES,
+    notes: forkReleaseNotesForNotice(NOTES),
     url: 'https://github.com/ferbiy/orca-overhedge/releases/tag/v1.4.316-overhedge.83',
     publishedAt: '2026-12-21T12:00:00Z',
     assetName: 'Orca-1.4.316_overhedge.83.g0123456789-mac-arm64.zip',
