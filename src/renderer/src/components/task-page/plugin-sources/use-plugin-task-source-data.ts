@@ -225,14 +225,15 @@ export type PluginTaskDetailState = {
   reload: () => void
 }
 
+/** One mount shows one task: the caller keys its pane by the item. */
 export function usePluginTaskDetail(
   target: PluginTaskSourceTarget,
-  itemId: string | null,
+  itemId: string,
   canGet: boolean,
   editor: PluginTaskFieldEditor
 ): PluginTaskDetailState {
   const [detail, setDetail] = useState<PluginTaskDetail | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(canGet)
   const [error, setError] = useState<string | null>(null)
   const [revision, setRevision] = useState(0)
   const generation = useRef(0)
@@ -248,14 +249,10 @@ export function usePluginTaskDetail(
 
   // Why revision in the deps: reload() bumps it to fetch the same item again.
   useEffect(() => {
-    const current = ++generation.current
-    setDetail(null)
-    setError(null)
-    if (!itemId || !canGet) {
-      setLoading(false)
+    if (!canGet) {
       return
     }
-    setLoading(true)
+    const current = ++generation.current
     const mark = editor.mark()
     invokePluginTaskSource({ pluginKey, sourceId }, 'get', { itemId })
       .then((result) => {
@@ -275,6 +272,11 @@ export function usePluginTaskDetail(
       })
   }, [pluginKey, sourceId, itemId, canGet, revision, editor, applyDetail])
 
-  const reload = useCallback(() => setRevision((value) => value + 1), [])
+  const reload = useCallback(() => {
+    setDetail(null)
+    setError(null)
+    setLoading(canGet)
+    setRevision((value) => value + 1)
+  }, [canGet])
   return { detail, loading, error, setDetail: applyDetail, reload }
 }

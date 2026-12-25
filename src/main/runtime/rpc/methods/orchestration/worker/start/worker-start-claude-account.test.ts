@@ -171,6 +171,7 @@ function place(
     db: f.db as unknown as OrchestrationDb,
     dispatchId: 'ctx_1',
     taskId: 'task_1',
+    terminalTitle: 'worker-task_1',
     params: WorkerStartParams.parse({
       from: 'term_coord',
       task: 'task_1',
