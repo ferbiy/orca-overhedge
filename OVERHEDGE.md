@@ -43,7 +43,7 @@ One commit with the whole patch, cherry-picked onto v1.4.322, 12 conflicts:
   chats item sits after Hand to bot again.
 
 Five more files merged cleanly but passed upstream's line limit, so our lines moved out of them:
-`worker-startup-agent-choices.ts` (new), one spread for the phone's bookmark and host-update methods,
+`worker-startup-agent.ts` (new), one spread for the phone's bookmark and host-update methods,
 one-line calls in `NativeChatAutocompleteMenus.tsx`, `NativeChatMarkdown.tsx` and
 `worker-start-method.ts` (the account is resolved inside `startWorker`, so follow-ups pass it too).
 

@@ -19,7 +19,7 @@ import {
   type WorkspaceKey
 } from '../../../../../../../../shared/workspace/identity/workspace-scope'
 import type { WorkerEffect, WorkerSetupReceipt } from './worker-placement-topology'
-import { workerStartupAgentFields, type WorkerStartupAgentChoices } from './worker-startup-agent-choices'
+import { startupAgentFields, type LaunchPreferences } from './worker-startup-agent'
 import type { CrossStoreParentRef } from '../../../../../../../../shared/worktree/lineage-types'
 import type { WorkspaceBotOwner } from '../../../../../../../../shared/worktree/types'
 import { bindWorkerTerminal } from '../../../../../../orchestration/db/worker-terminal/worker-bound-terminals'
@@ -133,7 +133,7 @@ export async function resolveWorkerWorktreeName(
 
 const SESSION_ADDRESS = 'orca_session_id:'
 
-export async function createWorkerWorktree(args: WorkerStartupAgentChoices & {
+export async function createWorkerWorktree(args: {
   runtime: OrcaRuntimeService
   db: OrchestrationDb
   dispatchId: string
@@ -155,8 +155,11 @@ export async function createWorkerWorktree(args: WorkerStartupAgentChoices & {
   withAgentTerminal: boolean
   promisedAgentChat?: boolean
   onWorkspaceCreated?: (worktreeId: string) => void
+  launchPreferences?: LaunchPreferences
   startupPrompt?: string
   onStartupPromptCarry?: (carried: boolean) => void
+  /** Overhedge: a reserved `tabId:leafId` for the startup agent's pane. */
+  startupPaneKey?: string
   effects: WorkerEffect[]
 }): Promise<{
   worktree: Awaited<ReturnType<OrcaRuntimeService['showManagedWorktree']>>
@@ -208,9 +211,7 @@ export async function createWorkerWorktree(args: WorkerStartupAgentChoices & {
           startupTitle: args.terminalTitle,
           startupLaunchSource: 'orchestration',
           startupSuppressUpdatePrompt: true,
-          ...(args.startupPrompt ? { startupPrompt: args.startupPrompt } : {}),
-          ...(args.onStartupPromptCarry ? { onStartupPromptCarry: args.onStartupPromptCarry } : {}),
-          ...workerStartupAgentFields(args)
+          ...startupAgentFields(args)
         }
       : {}),
     activate: false,
