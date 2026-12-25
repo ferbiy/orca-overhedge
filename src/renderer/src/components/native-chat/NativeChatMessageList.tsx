@@ -296,7 +296,7 @@ export function NativeChatMessageList({
     scrollRef,
     scrollMessageToTop,
     readerLeavesEnd,
-    readerAtEnd,
+    readerAtEnd: transcriptScroll.leavesFromEnd,
     scrollToBottom
   })
   const toolRunScroll = useToolRunScroll(scrollRef, isVisible, transcriptWindow, {
