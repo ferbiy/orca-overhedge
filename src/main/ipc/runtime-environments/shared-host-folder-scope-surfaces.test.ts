@@ -16,6 +16,7 @@ import { personWorkspaceKey } from '../../../shared/workspace/identity/person-wo
 import { teammateViewOwner } from '../../../shared/workspace/identity/teammate-view-owner-name'
 import { chatPaneKey } from '../../../shared/agent-session/view/structured-agent-session-projection'
 import type { NotificationSettings } from '../../../shared/notifications/notification-settings-types'
+import { overhedgeDecisionNotificationDefaults } from '../../../shared/overhedge-decisions/decision-notification-settings'
 import { keptSharedHostRegistry } from '../../bots/shared-with-me/shared-bot-host-key'
 import {
   newSharedBotHostEntry,
@@ -28,6 +29,7 @@ import { MAIN_WINDOW_KEY } from '../../../shared/window-ownership/window-claims'
 import { subscribePreparedRemoteRuntimeTransport } from './shared-host-folder-scope'
 
 const TEST_NOTIFICATION_SETTINGS: NotificationSettings = {
+  ...overhedgeDecisionNotificationDefaults(),
   enabled: true,
   agentTaskComplete: true,
   agentNeedsInput: true,

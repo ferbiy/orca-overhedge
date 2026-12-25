@@ -159,11 +159,13 @@ export function claudeStructuredLaunchPart(
     const bound = basis.targetAccount
       ? await prepareClaudeTarget(router, basis, sources, !!keptAccountHome, followDesktopSelection)
       : undefined
+    // Overhedge: the chat id goes along, so a pinned chat is probed and launched under its pin.
+    const chatHome = { sessionId: record.sessionId, accountHome }
     const probeLaunch = await claudeAccountProbe(
       sources,
       cwd,
       router,
-      accountHome.path,
+      chatHome,
       followDesktopSelection,
       bound
     )
@@ -241,8 +243,7 @@ export function claudeStructuredLaunchPart(
     )
     const baseEnv = bound ? claudeTargetEnv(invocationEnv, bound) : invocationEnv
     const accountRecipe =
-      bound ??
-      (await prepareClaudeLaunchAccount(router, baseEnv, accountHome.path, followDesktopSelection))
+      bound ?? (await prepareClaudeLaunchAccount(router, baseEnv, chatHome, followDesktopSelection))
     const launchHome = accountRecipe.home
     // Read the config of the account directory the spawn pins, as session acquisition does.
     const launchEnv = { ...baseEnv, ...claudeConfigDirEnvPatch(launchHome, { env: baseEnv }) }

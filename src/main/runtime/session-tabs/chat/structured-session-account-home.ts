@@ -15,6 +15,8 @@ import { normalizeRuntimePathForComparison } from '../../../../shared/file-acces
 import { normalizeCodexRuntimeSelection } from '../../../codex-accounts/account-management/runtime-selection'
 import { getCompatibleSelectedCodexHomePath } from '../../../ipc/pty/host-env/codex-home'
 import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
+import { pinnedClaudeLaunchAccountHome } from '../../../claude-accounts/chat-pins/claude-chat-account-pin-home'
+import { installClaudeChatPinWiring as installPins } from '../../../claude-accounts/chat-pins/claude-chat-account-commands'
 
 export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRuntimeWithStructuredSessionCliWriterHost {
   // Single-flight and memoized per host Codex selection so concurrent/repeated non-Codex spawns prepare once.
@@ -31,6 +33,9 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
   private codexSelectionGeneration = 0
   private codexSelectionGenerationWatched = false
   private lastObservedCodexSelectionKey: string | null = null
+  /** Overhedge: orchestration workers inherit their coordinator's pinned Claude account, and pins
+   *  follow a chat across /clear; installed with the runtime. */
+  protected readonly pinWiring = installPins(() => this.getOrchestrationDbIfAvailable?.() ?? null)
 
   /** Resolve account home through this host's agent registration; null means unregistered and create refuses. */
   protected structuredAgentAccountHomeResolver(
@@ -97,13 +102,12 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
     if (!metadata?.launchFollowsSelection?.() && !beforeFirstTurn) {
       return null
     }
-    const read = this.structuredAgentAccountHomeResolver(
-      provider,
-      '',
-      beforeFirstTurn ? 'catalog' : purpose
-    )
+    // Overhedge: a pinned chat compares against its pin, so the global switch leaves it alone.
+    const pinned = provider === 'claude' ? pinnedClaudeLaunchAccountHome(record.sessionId) : null
+    const use = beforeFirstTurn ? 'catalog' : purpose
+    const read = pinned ? undefined : this.structuredAgentAccountHomeResolver(provider, '', use)
     const launchEnv = this.structuredAgentLaunchEnv(provider, this.requireStore().getSettings())
-    return (await read?.({ launchEnv, location })) ?? null
+    return pinned ?? (await read?.({ launchEnv, location })) ?? null
   }
 
   /** This desktop selects the real System Default for Codex now: no managed account, and the

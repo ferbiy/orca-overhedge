@@ -54,6 +54,16 @@ import {
   DesktopBrowserBridgeResultParams,
   DesktopBrowserBridgeSetUnroutedStatusParams
 } from '../browser/client-hosting/desktop-browser-bridge-protocol'
+import { SendToChatParams } from '../chat-mentions/send-to-chat-contract'
+import {
+  ChatSendLimitParams,
+  HubRelayComputersParams
+} from '../chat-routing/chat-send-limit-contract'
+import { HubRelayCardsParams, HubRelayDecideParams } from '../chat-routing/hub-relay-card-contract'
+import {
+  ServerChatMailListParams,
+  ServerChatMailSetParams
+} from '../chat-routing/server-chat-mail-contract'
 import { MobileWebBundleChunkParamsSchema } from '../mobile-web-bundle/bundle-rpc-contract'
 import { MobileWebBundleLocaleCatalogParamsSchema } from '../mobile-web-bundle/locale-catalog-contract'
 import { OrcadMigrationBlobChunkRequestSchema } from '../orcad-migration/orcad-migration-blob-transfer'
@@ -428,6 +438,14 @@ import {
   ScreencastUnsubscribe
 } from './browser/browser-screencast-params'
 import { BrowserOpenUrlParams, BrowserTabCreateParams } from './browser/browser-tab-create-params'
+import { ChatDirectoryParams } from './chat-directory-params'
+import {
+  ClaudeAccountRuleAddParams,
+  ClaudeAccountRuleRemoveParams,
+  ClaudeAccountRuleSettingsParams,
+  ClaudeAccountRulesParams
+} from './claude-account-rules-params'
+import { ClaudeChatAccountsParams } from './claude-chat-accounts-params'
 import {
   ClaimLegacyJournalRetirementParams,
   ClientEventsSubscribeParams,
@@ -501,6 +519,20 @@ import {
   TapParams,
   TypeParams
 } from './emulator/emulator-params'
+import {
+  ExternalInboxCapabilitiesParams,
+  ExternalInboxEnqueueParams,
+  ExternalInboxPrincipalAddParams,
+  ExternalInboxPrincipalRotateParams,
+  ExternalInboxRouteAddParams,
+  ExternalInboxRouteListParams,
+  ExternalInboxRouteRebindParams,
+  ExternalInboxRouteRemoveParams,
+  ExternalInboxStatusParams,
+  ExternalInboxTeamChatRemoveParams,
+  ExternalInboxTeamChatSetParams,
+  ExternalInboxTeamHostKeyParams
+} from './external-inbox-params'
 import {
   FileCommitUpload,
   FileCopy,
@@ -782,6 +814,14 @@ import {
   McpServerUpdate,
   McpServersList
 } from './mcp-servers-params'
+import {
+  MessageBookmarkAddParams,
+  MessageBookmarkListParams,
+  MessageBookmarkRemoveParams,
+  MessageBookmarkRenameParams,
+  MessageBookmarkSubscribeParams,
+  MessageBookmarkUnsubscribeParams
+} from './message-bookmark-params'
 import { NativeChatSession, NativeChatUnsubscribe } from './native-chat/native-chat-params'
 import {
   NotificationGetMissedSinceParams,
@@ -791,6 +831,7 @@ import {
   NotificationUnsubscribeParams,
   NotificationsSubscribeParams
 } from './notifications/notifications-params'
+import { OpenChatListParams } from './open-chat-list-params'
 import {
   OrcaAccountSelectOrgParams,
   OrcaAccountSignInCompleteParams,
@@ -865,6 +906,30 @@ import {
 } from './orchestration/orchestration-worker-release-schemas-params'
 import { WorkerStartParams } from './orchestration/orchestration-worker-start-params'
 import { WorkerDispatchParams as WorkerDispatchParamsOfOrchestrationWorkerStopParams } from './orchestration/orchestration-worker-stop-params'
+import { OverhedgeClaudeExportParams } from './overhedge-claude-export-params'
+import { OverhedgeClaudeFoldersParams } from './overhedge-claude-folders-params'
+import { OverhedgeClaudeHooksParams } from './overhedge-claude-hooks-params'
+import { OverhedgeClaudeMemoryParams } from './overhedge-claude-memory-params'
+import { OverhedgeClaudeStatusParams } from './overhedge-claude-status-params'
+import {
+  OverhedgeDecisionSoundParams,
+  OverhedgeOpenDecisionsParams
+} from './overhedge-open-decisions-params'
+import { OverhedgeRemoteControlParams } from './overhedge-remote-control-params'
+import {
+  OverhedgeSelfUpdateInstallParams,
+  OverhedgeSelfUpdatePrefsParams,
+  OverhedgeSelfUpdateStatusParams
+} from './overhedge-self-update-params'
+import {
+  OverhedgeTeamAddServerParams,
+  OverhedgeTeamRemoveServerParams,
+  OverhedgeTeamSendParams,
+  OverhedgeTeamServersParams,
+  OverhedgeTeamStatusParams,
+  OverhedgeTeamThreadParams
+} from './overhedge-team-params'
+import { OverhedgeUsageRangeParams } from './overhedge-usage-range-params'
 import {
   PairedServerAskDecideParams,
   PairedServerAskListParams,
@@ -1329,6 +1394,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.antigravitySelect': AntigravityAccountSelectParams,
   'accounts.beginClaudeSignIn': BeginClaudeSignInParams,
   'accounts.cancelClaudeSignIn': FinishClaudeSignInParams,
+  'accounts.claudeAccountRuleAdd': ClaudeAccountRuleAddParams,
+  'accounts.claudeAccountRuleRemove': ClaudeAccountRuleRemoveParams,
+  'accounts.claudeAccountRuleSettings': ClaudeAccountRuleSettingsParams,
+  'accounts.claudeAccountRules': ClaudeAccountRulesParams,
+  'accounts.claudeChatAccounts': ClaudeChatAccountsParams,
   'accounts.consumeCodexResetCredit': ConsumeCodexResetCreditParams,
   'accounts.continueLimitedAgents': ContinueLimitedAgentsParams,
   'accounts.deepseekClearApiKey': null,
@@ -1363,11 +1433,20 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.zcodePlanClearApiKey': null,
   'accounts.zcodePlanCredentialsStatus': null,
   'accounts.zcodePlanSaveApiKey': UsageCredentialApiKeyParams,
+  'agent.chatDirectory': ChatDirectoryParams,
+  'agent.chatSendLimit': ChatSendLimitParams,
+  'agent.decideHubRelayCard': HubRelayDecideParams,
+  'agent.hubRelayCards': HubRelayCardsParams,
+  'agent.hubRelayComputers': HubRelayComputersParams,
   'agent.launch': AgentLaunch,
   'agent.launchReplay': AgentLaunchReplay,
   'agent.list': AgentListParams,
+  'agent.listOpenChats': OpenChatListParams,
   'agent.read': AgentReadParams,
   'agent.send': AgentSendParams,
+  'agent.sendToChat': SendToChatParams,
+  'agent.serverChatMail': ServerChatMailListParams,
+  'agent.setServerChatMail': ServerChatMailSetParams,
   'agent.show': AgentShowParams,
   'agent.wait': AgentWaitParams,
   'agentActivity.clear': AgentActivityClearParams,
@@ -1394,6 +1473,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.backgroundCommand': BackgroundCommandParams,
   'agentSession.cancel': CancelParams,
   'agentSession.cancelUsageLimitContinue': CancelUsageLimitContinueParams,
+  'agentSession.claudeExport': OverhedgeClaudeExportParams,
+  'agentSession.claudeFolders': OverhedgeClaudeFoldersParams,
+  'agentSession.claudeHooks': OverhedgeClaudeHooksParams,
+  'agentSession.claudeMemory': OverhedgeClaudeMemoryParams,
+  'agentSession.claudeStatus': OverhedgeClaudeStatusParams,
   'agentSession.close': OptionsParams,
   'agentSession.commands': CommandsParams,
   'agentSession.continuationContext': ContinuationContextParams,
@@ -1419,6 +1503,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.mcpAppSetModelContext': AgentSessionMcpAppModelContextParams,
   'agentSession.modelCatalog': ModelCatalogParams,
   'agentSession.options': OptionsParams,
+  'agentSession.overhedgeOpenDecisions': OverhedgeOpenDecisionsParams,
   'agentSession.queuedMessageDelete': QueuedMessageActionParams,
   'agentSession.queuedMessageEditHold': QueuedMessageEditHoldParams,
   'agentSession.queuedMessageMove': QueuedMessageMoveParams,
@@ -1430,6 +1515,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.readVisualImage': ReadVisualImageParams,
   'agentSession.regenerateName': OptionsParams,
   'agentSession.release': HoldParams,
+  'agentSession.remoteControl': OverhedgeRemoteControlParams,
   'agentSession.rename': RenameParams,
   'agentSession.respondToApproval': RespondParams,
   'agentSession.respondToQuestion': RespondToQuestionParams,
@@ -1888,6 +1974,18 @@ export const RPC_PARAMS_BY_METHOD = {
   'emulator.type': TypeParams,
   'emulator.unregisterActive': EmulatorUnregisterActiveParams,
   'environment.doctor': EnvironmentDoctorParams,
+  'externalInbox.capabilities': ExternalInboxCapabilitiesParams,
+  'externalInbox.enqueue': ExternalInboxEnqueueParams,
+  'externalInbox.principalAdd': ExternalInboxPrincipalAddParams,
+  'externalInbox.principalRotate': ExternalInboxPrincipalRotateParams,
+  'externalInbox.routeAdd': ExternalInboxRouteAddParams,
+  'externalInbox.routeList': ExternalInboxRouteListParams,
+  'externalInbox.routeRebind': ExternalInboxRouteRebindParams,
+  'externalInbox.routeRemove': ExternalInboxRouteRemoveParams,
+  'externalInbox.status': ExternalInboxStatusParams,
+  'externalInbox.teamChatRemove': ExternalInboxTeamChatRemoveParams,
+  'externalInbox.teamChatSet': ExternalInboxTeamChatSetParams,
+  'externalInbox.teamHostKey': ExternalInboxTeamHostKeyParams,
   'files.browseServerDir': ServerDirectoryBrowse,
   'files.commitUpload': FileCommitUpload,
   'files.copy': FileCopy,
@@ -2247,6 +2345,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'mcpServers.signIn.wait': McpServerSignInWait,
   'mcpServers.signOut': McpServerTarget,
   'mcpServers.update': McpServerUpdate,
+  'messageBookmarks.add': MessageBookmarkAddParams,
+  'messageBookmarks.list': MessageBookmarkListParams,
+  'messageBookmarks.remove': MessageBookmarkRemoveParams,
+  'messageBookmarks.rename': MessageBookmarkRenameParams,
+  'messageBookmarks.subscribe': MessageBookmarkSubscribeParams,
+  'messageBookmarks.unsubscribe': MessageBookmarkUnsubscribeParams,
   'mobileRelay.hosts.list': null,
   'mobileRelay.hosts.unwatchRows': null,
   'mobileRelay.hosts.worktrees': MobileRelayHostWorktreesParamsSchema,
@@ -2349,6 +2453,17 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerStop': WorkerDispatchParamsOfOrchestrationWorkerStopParams,
   'orchestration.workerTerminalUserInput': OrchestrationWorkerSubjectParams,
   'orchestration.workerTranscript': WorkerTranscriptParams,
+  'overhedge.decisionSound': OverhedgeDecisionSoundParams,
+  'overhedge.selfUpdate.install': OverhedgeSelfUpdateInstallParams,
+  'overhedge.selfUpdate.setPrefs': OverhedgeSelfUpdatePrefsParams,
+  'overhedge.selfUpdate.status': OverhedgeSelfUpdateStatusParams,
+  'overhedge.team.addServer': OverhedgeTeamAddServerParams,
+  'overhedge.team.removeServer': OverhedgeTeamRemoveServerParams,
+  'overhedge.team.send': OverhedgeTeamSendParams,
+  'overhedge.team.servers': OverhedgeTeamServersParams,
+  'overhedge.team.status': OverhedgeTeamStatusParams,
+  'overhedge.team.thread': OverhedgeTeamThreadParams,
+  'overhedge.usage.range': OverhedgeUsageRangeParams,
   'pairedServerAsks.decide': PairedServerAskDecideParams,
   'pairedServerAsks.list': PairedServerAskListParams,
   'pairedServerAsks.servers': PairedServerServersParams,
@@ -2682,6 +2797,7 @@ export const RPC_PARAMS_BY_METHOD = {
 // Why: these methods bind a schema the shared contract cannot hold because its value
 // graph reaches into src/main. Listing them keeps the gap visible instead of absent.
 export const RPC_METHODS_WITHOUT_SHARED_PARAMS: readonly string[] = [
+  'accounts.migrateClaudeChats',
   'emulator.install',
   'orchestration.send',
   'orchestration.taskUpdate'

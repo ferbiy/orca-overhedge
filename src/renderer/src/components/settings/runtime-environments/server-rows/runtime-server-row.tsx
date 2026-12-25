@@ -22,6 +22,7 @@ import {
 } from './runtime-server-row-presentation'
 import { RuntimeRepairDialog } from '../../../runtime-access/RuntimeRepairDialog'
 import { RuntimeServerRowDetails } from './runtime-server-row-details'
+import { OverhedgeServerSelfUpdateNotice } from '../../../overhedge/self-update/OverhedgeServerSelfUpdateNotice'
 import { RuntimeServerRowMenuItems } from './runtime-server-row-menu'
 import { useRuntimeServerRowState } from './runtime-server-row-state'
 import {
@@ -289,6 +290,7 @@ export function RuntimeServerRow({
             unreachable={row.probeFailed}
           >
             {managed ? <ManagedServerDetailLines lifecycle={managed} /> : null}
+            <OverhedgeServerSelfUpdateNotice environmentId={environment.id} />
           </RuntimeServerRowDetails>
         ) : null}
       </>

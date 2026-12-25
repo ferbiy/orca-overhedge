@@ -1,4 +1,3 @@
-import { app } from 'electron'
 import {
   beginMacUpdateDownload,
   deferMacQuitUntilInstallerReady,
@@ -178,7 +177,7 @@ export abstract class UpdaterDownloadInstall extends UpdaterInstallAdmission {
 
   private canDownloadAutomatically(version: string): boolean {
     return (
-      app.isPackaged &&
+      this.releaseUpdatesAllowed() &&
       this.isAutomaticDownloadAndInstallEnabled() &&
       this.implicitInstallOnQuit &&
       this.automaticDownloadOfferVersion === version &&

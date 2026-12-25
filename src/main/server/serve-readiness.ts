@@ -3,8 +3,12 @@ import type {
   PairingOfferUnavailableReason
 } from '../../shared/remote-runtime/orcad-distribution/orcad-health-types'
 import { describePtyProcessCeiling } from '../../shared/terminal/pty/native-process/pty-process-ceiling-state'
+import { hidePairingFromJournal } from './overhedge-journal-pairing'
 
-export type ServePairingUnavailableReason = PairingOfferUnavailableReason | 'disabled_by_operator'
+export type ServePairingUnavailableReason =
+  | PairingOfferUnavailableReason
+  | 'disabled_by_operator'
+  | 'hidden'
 
 export type ServePairingReadiness =
   | {
@@ -49,7 +53,8 @@ export class ServeReadinessPublisher {
     }
     this.state = 'publishing'
     try {
-      await this.write(`${renderServeReadiness(readiness, output)}\n`)
+      const logged = await hidePairingFromJournal(readiness, output)
+      await this.write(`${renderServeReadiness(logged, output)}\n`)
       this.state = 'published'
     } catch (error) {
       this.state = 'failed'

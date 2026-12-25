@@ -57,6 +57,7 @@ import type { SlackPeople } from '../../../../../shared/connectors/slack-message
 import { NativeChatLinkPeekContext } from '../links/previews/native-chat-link-peek-context'
 import { useNativeChatLinkClick } from '../links/actions/native-chat-link-click-context'
 import './native-chat-markdown.css'
+import { withOverhedgeMarkdown as withOverhedgeDecisions } from '@/components/overhedge/markdown/overhedge-markdown-extension'
 
 /** Existing words stay opaque when a reply first starts growing. */
 function useWordFadeArmed(fading: boolean): boolean {
@@ -266,7 +267,7 @@ function createNativeChatImageExtension(
     slackMentions,
     slackPeople
   )
-  return {
+  return withOverhedgeDecisions({
     ...base,
     ...(documentVariant
       ? {
@@ -327,7 +328,7 @@ function createNativeChatImageExtension(
           : renderAnchor(props.children)
       }
     }
-  }
+  })
 }
 
 export function NativeChatMarkdown({

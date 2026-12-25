@@ -8,6 +8,8 @@ import { isWslDistroRunning } from '../wsl/discovery/wsl-background-distro-gate'
 import { getDefaultWslDistro, getWslHome } from '../wsl/discovery/distro-catalog'
 import { ClaudeProfileRouter } from './profiles/routing/claude-profile-router'
 import { isClaudeAccountFolderMismatchedAsync } from './profiles/routing/claude-account-usage-preparation'
+// Overhedge: the router's per-chat-pin members (prepareLaunchForAccount).
+import './chat-pins/claude-chat-account-router-members'
 import { ClaudeWslProfileRouter } from './profiles/wsl/claude-profile-wsl-router'
 import {
   installClaudeObservedConfigDirs,
