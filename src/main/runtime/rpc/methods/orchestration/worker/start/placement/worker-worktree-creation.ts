@@ -1,7 +1,6 @@
 import type { RuntimeTerminalCreate } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-create-contract'
 /** Create PTY worktrees agent-first; structured workers create sessions afterwards without startup agents. Setup/default tabs/lineage stay identical. */
 
-import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { suggestCreatureNameForPaths } from '../../../../../../../../shared/worktree/naming/worktree-name-suggestion'
 import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
@@ -20,6 +19,7 @@ import {
   type WorkspaceKey
 } from '../../../../../../../../shared/workspace/identity/workspace-scope'
 import type { WorkerEffect, WorkerSetupReceipt } from './worker-placement-topology'
+import { workerStartupAgentFields, type WorkerStartupAgentChoices } from './worker-startup-agent-choices'
 import type { CrossStoreParentRef } from '../../../../../../../../shared/worktree/lineage-types'
 import type { WorkspaceBotOwner } from '../../../../../../../../shared/worktree/types'
 import { bindWorkerTerminal } from '../../../../../../orchestration/db/worker-terminal/worker-bound-terminals'
@@ -133,7 +133,7 @@ export async function resolveWorkerWorktreeName(
 
 const SESSION_ADDRESS = 'orca_session_id:'
 
-export async function createWorkerWorktree(args: {
+export async function createWorkerWorktree(args: WorkerStartupAgentChoices & {
   runtime: OrcaRuntimeService
   db: OrchestrationDb
   dispatchId: string
@@ -155,11 +155,8 @@ export async function createWorkerWorktree(args: {
   withAgentTerminal: boolean
   promisedAgentChat?: boolean
   onWorkspaceCreated?: (worktreeId: string) => void
-  launchPreferences?: AgentLaunchPreferences
   startupPrompt?: string
   onStartupPromptCarry?: (carried: boolean) => void
-  /** Overhedge: a reserved `tabId:leafId` for the startup agent's pane. */
-  startupPaneKey?: string
   effects: WorkerEffect[]
 }): Promise<{
   worktree: Awaited<ReturnType<OrcaRuntimeService['showManagedWorktree']>>
@@ -213,9 +210,7 @@ export async function createWorkerWorktree(args: {
           startupSuppressUpdatePrompt: true,
           ...(args.startupPrompt ? { startupPrompt: args.startupPrompt } : {}),
           ...(args.onStartupPromptCarry ? { onStartupPromptCarry: args.onStartupPromptCarry } : {}),
-          ...(args.launchPreferences ? { startupLaunchPreferences: args.launchPreferences } : {}),
-          // Overhedge: a reserved pane, pinned to a Claude account before the startup agent spawns.
-          ...(args.startupPaneKey ? { startupPaneKey: args.startupPaneKey } : {})
+          ...workerStartupAgentFields(args)
         }
       : {}),
     activate: false,

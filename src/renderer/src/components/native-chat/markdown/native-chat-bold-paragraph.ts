@@ -16,3 +16,6 @@ export function isBoldOnlyParagraph(node: Element | undefined): boolean {
   }
   return strong
 }
+
+// Overhedge: reached through this import, as NativeChatMarkdown.tsx sits at its line limit.
+export { withOverhedgeMarkdown } from '@/components/overhedge/markdown/overhedge-markdown-extension'

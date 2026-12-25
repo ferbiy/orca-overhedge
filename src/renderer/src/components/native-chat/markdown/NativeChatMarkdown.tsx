@@ -42,7 +42,7 @@ import {
   NATIVE_CHAT_PREVIEWED_LINK_PROPERTY,
   remarkNativeChatFileDestinations
 } from './native-chat-markdown-file-destinations'
-import { isBoldOnlyParagraph } from './native-chat-bold-paragraph'
+import { isBoldOnlyParagraph, withOverhedgeMarkdown } from './native-chat-bold-paragraph'
 import { useNativeChatInsightQuotes, withInsightCallouts } from './native-chat-insight-callout'
 import { remarkNativeChatListItemNumbers } from './native-chat-markdown-list-item-numbers'
 import { createNativeChatItemLinkExtension } from './native-chat-markdown-item-links'
@@ -59,7 +59,6 @@ import { NativeChatLinkPeekContext } from '../links/previews/native-chat-link-pe
 import { useNativeChatLinkClick } from '../links/actions/native-chat-link-click-context'
 import { renderNativeChatFindDrawnSource } from '../viewport/find/NativeChatFindDrawnSource'
 import './native-chat-markdown.css'
-import { withOverhedgeMarkdown as withOverhedgeDecisions } from '@/components/overhedge/markdown/overhedge-markdown-extension'
 
 /** Existing words stay opaque when a reply first starts growing. */
 function useWordFadeArmed(fading: boolean): boolean {
@@ -270,7 +269,7 @@ function createNativeChatImageExtension(
     slackPeople
   )
   const base = documentVariant ? withInsightCallouts(chat) : chat
-  return withOverhedgeDecisions({
+  return withOverhedgeMarkdown({
     ...base,
     ...(documentVariant
       ? {

@@ -393,10 +393,7 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
       <div className="flex flex-col gap-0.5">
         {files.slice(bots, crewEnd).map((path, index) => option(path, index + bots))}
       </div>
-      <OpenChatsGroup
-        values={files.slice(crewEnd, listed)}
-        option={(path, index) => option(path, index + crewEnd)}
-      />
+      <OpenChatsGroup files={files} start={crewEnd} end={listed} option={option} />
       {headed && files.length > listed ? <PickerGroupHeading kind="files" /> : null}
       <div className="flex flex-col gap-0.5">
         {files.slice(listed).map((path, index) => option(path, index + listed))}

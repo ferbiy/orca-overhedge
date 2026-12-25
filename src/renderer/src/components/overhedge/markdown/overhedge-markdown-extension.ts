@@ -1,5 +1,5 @@
 // Overhedge: every fork addition to the native chat markdown extension (document variant), so
-// `NativeChatMarkdown.tsx` keeps a single import. See OVERHEDGE.md, "Decision cards and bar" and
+// `NativeChatMarkdown.tsx` needs one name. See OVERHEDGE.md, "Decision cards and bar" and
 // "Open-chat mention chips".
 import type { CommentMarkdownExtension } from '@/components/comment-markdown/CommentMarkdown'
 import { withOverhedgeDecisions } from '../decisions/decision-markdown-extension'

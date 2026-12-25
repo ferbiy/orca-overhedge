@@ -65,6 +65,7 @@ generated:
 
 Behavior added for pins, not a conflict: since 320 (#74405) a manual host account switch continues
 the chats and terminals that stopped on the old account's usage limit.
+
 - `structured-agent-session-usage-limit-account-hold.ts` read one launch home per provider and
   pass, so the first Claude chat decided for all: a pinned chat could be continued on its spent
   account, or an unpinned one missed. The key now includes the pin

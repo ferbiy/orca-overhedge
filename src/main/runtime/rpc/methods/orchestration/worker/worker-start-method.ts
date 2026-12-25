@@ -58,10 +58,7 @@ export const ORCHESTRATION_WORKER_START_METHODS = [
     requires: ['accounts'],
     ...notShared('workspace'),
     params: WorkerStartParams,
-    handler: async (params, ctx) =>
-      (await prepareCodeWorkTip(ctx))(
-        await startWorker(withWorkerStartClaudeAccount(params, ctx), ctx)
-      )
+    handler: async (params, ctx) => (await prepareCodeWorkTip(ctx))(await startWorker(params, ctx))
   })
 ]
 
@@ -89,7 +86,7 @@ export async function startWorker(
       ? await checkedWorkerOrigin(startParams.origin, ctx, startFollowUp?.of)
       : undefined
   const prepared = await prepareWorkerStart(
-    withCheckedWorkerOrigin(startParams, checked),
+    withCheckedWorkerOrigin(withWorkerStartClaudeAccount(startParams, ctx), checked),
     ctx,
     startFollowUp
   )
