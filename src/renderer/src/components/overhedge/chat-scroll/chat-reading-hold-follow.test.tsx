@@ -50,10 +50,11 @@ function mountChat(opened: View, openedHeight = 2000) {
   function Chat({ sent, isVisible = true, ready = true }: View): null {
     const scrollRef = useRef<HTMLDivElement | null>(node)
     const contentRef = useRef<HTMLDivElement | null>(null)
+    const newestNow = newest
     const readingHold: ChatReadingHoldRows = {
       ready,
       revision: {},
-      newest: () => newest,
+      newest: () => newestNow,
       sentKey: sent.key,
       sentTop: () => sent.top,
       alignSent: () => void (box.scrollTop = sent.top)
