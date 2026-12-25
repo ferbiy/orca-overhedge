@@ -64,6 +64,16 @@ export function buildStreamUnsubscribe(
         }
       : null
   }
+  if (method === 'messageBookmarks.subscribe') {
+    return requestId
+      ? { method: 'messageBookmarks.unsubscribe', params: { subscriptionId: requestId } }
+      : null
+  }
+  if (method === 'updateNotices.subscribe') {
+    return requestId
+      ? { method: 'updateNotices.unsubscribe', params: { subscriptionId: requestId } }
+      : null
+  }
   if (method === 'nativeChat.subscribe') {
     const subscriptionId = (params as { subscriptionId?: unknown }).subscriptionId
     if (typeof subscriptionId === 'string') {

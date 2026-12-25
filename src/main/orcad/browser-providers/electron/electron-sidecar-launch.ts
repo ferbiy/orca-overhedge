@@ -13,6 +13,7 @@ import { readRuntimeMetadataAsync } from '../../../runtime/rpc/server/runtime-me
 import { electronServeEnvironment } from './electron-serve-browser-environment'
 import { reserveLoopbackPort } from './loopback-port-reservation'
 import type { ElectronSidecarProfile } from './electron-sidecar-profile'
+import { sanitizeSidecarStderr } from './overhedge-sidecar-exit-detail'
 
 const START_TIMEOUT_MS = 120_000
 const MAX_OUTPUT_TAIL_CHARS = 2_048
@@ -193,7 +194,8 @@ export async function launchElectronSidecarRuntime(options: {
       await waitForStreamFlush(child.stderr, signal)
       signal?.throwIfAborted()
     }
-    throw new Error(formatLaunchFailure(child, spawnError, lastError, stderrTail.flush()))
+    const stderr = sanitizeSidecarStderr(stderrTail.flush())
+    throw new Error(formatLaunchFailure(child, spawnError, lastError, stderr))
   } finally {
     // Detach startup closures once launch settles, keeping error handling and pipe draining active.
     child.on('error', ignoreError)

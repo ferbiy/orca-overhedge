@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import { useNativeChatStructuredSessionController } from './use-native-chat-structured-session-controller'
 import { useBotLinkPrompt } from '@/lib/agent-session/open/bot-link-item-target'
-import { NativeChatPairedServerAskStack } from './paired-server-asks/NativeChatPairedServerAskStack'
+import { OverhedgeChatDockStacks } from '@/components/overhedge/hub-relay/OverhedgeChatDockStacks'
 import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
 import { NativeChatStructuredDockFooter } from './pane/dock/NativeChatStructuredDockFooter'
 import { NativeChatOrcaStopContext } from './messages/notices/native-chat-orca-stop-context'
@@ -112,7 +112,6 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     controller.submissions.some(
       (submission) => submission.dispatchState === 'rejected' && !dispatchWasWithdrawn(submission)
     )
-  const pairedAsks = { bot: chatBot, sessionId: props.sessionId, session: controller }
   const startFailures = useStructuredAgentSessionStartFailureFacts(
     controller.journalItems,
     needsFailureFacts || activeAgent === 'claude' || activeAgent === 'antigravity',
@@ -332,7 +331,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
             </NativeChatDockTranscript>
             <NativeChatUsageLimitActionsProvider {...usageProviderProps}>
               {subagents.dock}
-              <NativeChatPairedServerAskStack {...pairedAsks} />
+              <OverhedgeChatDockStacks pane={props} bot={chatBot} controller={controller} />
               {composerShown ? null : <NativeChatPromptSlotNotices notices={notices} />}
               {subagents.promptSlot(
                 <NativeChatStructuredPromptCard

@@ -14,7 +14,7 @@ import {
   resolveWorkerStartRun,
   qualifyLiveWorkerFollowUp
 } from './start/admission/worker-start-authority'
-import { parseTaskDeps } from './start/admission/task-deps-argument'
+import { parseTaskDeps, withWorkerStartClaudeAccount } from './start/admission/task-deps-argument'
 import { WorkerStartParams } from '../../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
 import {
   isWorkerStartTimeoutWithinTimerLimit,
@@ -58,7 +58,10 @@ export const ORCHESTRATION_WORKER_START_METHODS = [
     requires: ['accounts'],
     ...notShared('workspace'),
     params: WorkerStartParams,
-    handler: async (params, ctx) => (await prepareCodeWorkTip(ctx))(await startWorker(params, ctx))
+    handler: async (params, ctx) =>
+      (await prepareCodeWorkTip(ctx))(
+        await startWorker(withWorkerStartClaudeAccount(params, ctx), ctx)
+      )
   })
 ]
 

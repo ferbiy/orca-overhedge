@@ -181,4 +181,26 @@ describe('createMobileNativeChatFileLinkExistence workspace root links', () => {
     expect(sendRequest).toHaveBeenCalledTimes(fileChecksBeforeRootUpdate)
     unsubscribe()
   })
+
+  it('links a file in a named folder only when the host can check that folder', async () => {
+    const sendRequest = vi.fn<SendRequest>(async () => ok([{ exists: false }, { exists: true }]))
+    const existence = createMobileNativeChatFileLinkExistence({ sendRequest }, 'wt-a', '/srv/wt-a')
+    const watcher = existence.watch()
+    const unsubscribe = watcher.subscribe(() => {})
+    const links = (folder: string): string[] => {
+      const tree = parseMobileMarkdownTree(`In \`${folder}\`: \`film.mp4\``, false, true)
+      linkNativeChatFilePaths(tree, watcher.getSnapshot().check, false, undefined, {
+        before: [],
+        after: []
+      })
+      return collectLinkUrls(tree)
+    }
+    links('/srv/wt-a/out/')
+    for (let tick = 0; tick < 6; tick += 1) {
+      await Promise.resolve()
+    }
+    expect(links('/srv/wt-a/out/')).toEqual([createNativeChatFileHref('/srv/wt-a/out/film.mp4')])
+    expect(links('/srv/elsewhere/')).toEqual([])
+    unsubscribe()
+  })
 })

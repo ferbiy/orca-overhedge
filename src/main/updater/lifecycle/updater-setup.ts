@@ -197,7 +197,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       })
     }
 
-    if (!app.isPackaged) {
+    if (!this.releaseUpdatesAllowed()) {
       return
     }
 

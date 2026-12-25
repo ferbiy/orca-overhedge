@@ -7,6 +7,7 @@ import {
 import { ROOTED_PATH_START_PATTERN } from '../../terminal/links/terminal-file-link-detection-ranges'
 import { preferLongestNonOverlappingMatches } from '../../text/longest-non-overlapping-matches'
 import { stripNativeChatRootName } from './native-chat-root-name'
+import { findInNamedFolders, type NativeChatNamedFolders } from './native-chat-named-folders'
 
 /**
  * A chat link's mdast `data` says where it came from: Orca found the path in plain text, or the
@@ -40,10 +41,15 @@ type MarkdownNode = {
 }
 
 /** Whether a detected path names a file on the chat's host; the terminal's own check. */
-export type FileLinkExists = (link: ParsedTerminalFileLink) => boolean
+export type FileLinkExists = (link: NativeChatFileLinkCandidate) => boolean
 
-/** The link as written when it exists, else under the chat's folder when it starts with that folder's name. */
-type FindFileLink = (link: ParsedTerminalFileLink) => ParsedTerminalFileLink | null
+/** `inferred`: Orca guessed the folder, so only a host answer may link it. */
+export type NativeChatFileLinkCandidate = ParsedTerminalFileLink & { inferred?: true }
+
+/** The link as written when it exists, else under the chat's folder when it starts with that folder's
+ *  name, else in a folder the message names. */
+export type FindFileLink = (link: ParsedTerminalFileLink) => ParsedTerminalFileLink | null
+type FindIn = (node: MarkdownNode) => FindFileLink
 
 function looksLikeFilePath(link: ParsedTerminalFileLink, isProse: boolean): boolean {
   const hasRootedPrefix = ROOTED_PATH_START_PATTERN.test(link.pathText)
@@ -278,7 +284,7 @@ function inlineCodeFileLink(
   return link ? createFileLinkNode(link, node) : null
 }
 
-function transformFileLinks(node: MarkdownNode, find: FindFileLink, windowsHost: boolean): void {
+function transformFileLinks(node: MarkdownNode, findIn: FindIn, windowsHost: boolean): void {
   if (node.type === 'link') {
     const route = routeNativeChatHref(node.url)
     if (route.kind === 'file') {
@@ -299,25 +305,27 @@ function transformFileLinks(node: MarkdownNode, find: FindFileLink, windowsHost:
   const children: MarkdownNode[] = []
   for (const child of node.children) {
     if (child.type === 'text' && child.value !== undefined) {
-      appendTextNode(child.value, find, windowsHost, children)
+      appendTextNode(child.value, findIn(child), windowsHost, children)
       continue
     }
     if (child.type === 'inlineCode') {
-      children.push(inlineCodeFileLink(child, find, windowsHost) ?? child)
+      children.push(inlineCodeFileLink(child, findIn(child), windowsHost) ?? child)
       continue
     }
-    transformFileLinks(child, find, windowsHost)
+    transformFileLinks(child, findIn, windowsHost)
     children.push(child)
   }
   node.children = children
 }
 
-/** Explicit markdown links stay links; detected paths in an mdast tree link only once `exists` confirms them, in place. */
+/** Explicit markdown links stay links; detected paths in an mdast tree link only once `exists` confirms them, in place.
+ *  `namedFolders` lets a missing relative path be found in a folder the message names. */
 export function linkNativeChatFilePaths(
   tree: MarkdownNode,
   exists: FileLinkExists,
   windowsHost = false,
-  rootName?: string
+  rootName?: string,
+  namedFolders?: NativeChatNamedFolders
 ): void {
   const find: FindFileLink = (link) => {
     if (exists(link)) {
@@ -327,5 +335,6 @@ export function linkNativeChatFilePaths(
     const stripped = pathText === null ? null : { ...link, pathText }
     return stripped && exists(stripped) ? stripped : null
   }
-  transformFileLinks(tree, find, windowsHost)
+  const findIn = namedFolders ? findInNamedFolders(tree, namedFolders, find, exists) : () => find
+  transformFileLinks(tree, findIn, windowsHost)
 }

@@ -12,6 +12,7 @@ import type { UsageStoreHost } from '../usage/usage-store-host'
 import { stopUsageScanWorker } from '../usage/scan-worker/usage-scan-worker-spawn'
 import type { UsageProviderKey } from '../../shared/backend/backend-service-contract'
 import type { ProviderApiSpend } from '../../shared/agent-usage/rate-limits/rate-limit-types'
+import { registerOverhedgeUsageRange } from '../overhedge-usage/usage-range-service'
 
 const rangeSchema = lazyZodSchema(() =>
   z.object({
@@ -166,6 +167,7 @@ export function createUsageService(host: UsageStoreHost) {
       }
     )
   })
+  registerOverhedgeUsageRange(handlers, stores, host)
   let accepting = true
   const active = new Set<Promise<unknown>>()
   const stop = async (): Promise<void> => {

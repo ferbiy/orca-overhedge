@@ -25,6 +25,7 @@ import { getUpdateStatusRowModel } from './update-status-row-model'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { getGeneralUpdatesTitleSearchEntries } from '../general/general-search'
 import { getCheckForUpdatesSearchEntry } from './updates-search'
+import { OverhedgeSelfUpdateSettings } from '../../overhedge/self-update/OverhedgeSelfUpdateSettings'
 
 export function GeneralUpdateSettingsSection({
   headerAction
@@ -178,6 +179,7 @@ export function GeneralUpdateSettingsSection({
           onRestart={handleRestartToUpdate}
         />
       </SearchableSetting>
+      {isWebClientLocation() ? null : <OverhedgeSelfUpdateSettings forceVisible={showAllRows} />}
       {isWebClientLocation() ? null : (
         <AutomaticUpdatesSetting appVersion={appVersion} forceVisible={showAllRows} />
       )}

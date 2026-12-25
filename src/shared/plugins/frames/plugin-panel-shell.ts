@@ -78,6 +78,7 @@ function frameApiScript(surface: PluginFrameSurface, transport: FrameTransport):
   var starting = []
   var locale = null
   var send = null
+  var heldLink = null
   if (C.transportGlobal) {
     // Why one-shot: the guest preload hands this over before any plugin script runs.
     var transport = null
@@ -112,6 +113,11 @@ function frameApiScript(surface: PluginFrameSurface, transport: FrameTransport):
     listeners.set(name, set)
     var entry = function (payload) { return fn(payload) }
     set.add(entry)
+    if (name === E.linkOpened && heldLink) {
+      var link = heldLink
+      heldLink = null
+      Promise.resolve(link).then(fn).catch(function (e) { console.error(e) })
+    }
     return Object.freeze({ dispose: function () { set.delete(entry) } })
   }
   function call(method, params, options) {
@@ -183,6 +189,9 @@ function frameApiScript(surface: PluginFrameSurface, transport: FrameTransport):
       waiting.splice(0).forEach(function (resolve) { resolve(latest) })
       start()
       emit(E.editorDocument, latest)
+    } else if (m.kind === 'evt' && m.event === E.linkOpened) {
+      // Why held: the link comes once the document loaded, maybe before the plugin listens.
+      if (emit(E.linkOpened, m.payload).length === 0) heldLink = m.payload
     } else if (m.kind === 'evt') {
       emit(m.event, m.payload)
     } else if (m.kind === 'req') {

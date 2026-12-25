@@ -5,6 +5,10 @@ import { BROWSER_COMMAND_SCOPED_FLAG_HELP } from './browser-command-flag-help'
 const FILE_OPEN_FOCUS_HELP =
   "--focus                Bring the user to the file (switches Orca's window to its worktree)"
 
+// Overhedge: --account on the commands that start a Claude agent.
+const CLAUDE_LAUNCH_ACCOUNT_HELP =
+  '--account <id|email>   Start Claude under this Orca-managed Claude account (pinned before it starts)'
+
 const BOT_ITEM_TITLE_HELP = "--title <text>         The item's title"
 
 const BOT_ITEM_FORCE_HELP =
@@ -17,6 +21,7 @@ const SKILLS_FORCE_FLAG_HELP =
   '--force                Replace skipped copies where possible, moving each to ~/.agents/.orca-skill-backups first.'
 
 const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
+  'agent launch': { account: CLAUDE_LAUNCH_ACCOUNT_HELP },
   'bot item add': {
     title: BOT_ITEM_TITLE_HELP,
     for: '--for bot:<name>       Make the item for another bot'
@@ -105,7 +110,8 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     'project-host-setup':
       '--project-host-setup <id> Create on this project host setup (see orca project setups)',
     'run-hooks':
-      '--run-hooks            Legacy alias for --setup run that also reveals the worktree'
+      '--run-hooks            Legacy alias for --setup run that also reveals the worktree',
+    account: CLAUDE_LAUNCH_ACCOUNT_HELP
   },
   'skills get': {
     full: '--full                 Print the full guide with bundled references',
@@ -207,7 +213,8 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'orchestration worker-start': {
     for: '--for <message_id>     Link the worker to a question you are starting it to answer',
     'retry-of':
-      '--retry-of <dispatch_id> Retry a failed Dispatch in its workspace unless --worktree or --terminal is set'
+      '--retry-of <dispatch_id> Retry a failed Dispatch in its workspace unless --worktree or --terminal is set',
+    account: CLAUDE_LAUNCH_ACCOUNT_HELP
   },
   'orchestration run-show': {
     removed: '--removed              List the Tasks, Dispatches and workers removed from this Run',

@@ -14,6 +14,7 @@ import {
   FilePlus,
   Highlighter,
   Languages,
+  Link,
   Palette,
   PanelBottom,
   PanelRight,
@@ -53,6 +54,7 @@ import {
   pluginCommandUnavailableReason
 } from './plugin-contribution-action-availability'
 import { shadowedKeybindingTitles } from '../presentation/plugin-keybinding-conflicts'
+import type { PluginManifest } from '../../../../../shared/plugins/manifest/plugin-manifest'
 import type { PluginContributionSummaryItem } from '../../../../../shared/plugins/contributions/plugin-contribution-summary'
 import {
   describePluginContributions,
@@ -61,7 +63,8 @@ import {
   manifestContributionSource,
   uncoveredCatalogTypes,
   type PluginContribution,
-  type PluginContributionKind
+  type PluginContributionKind,
+  type PluginContributionSource
 } from '../presentation/plugin-contributions'
 import { useInstalledPluginContributions } from '../state/use-plugin-contribution-source'
 
@@ -105,6 +108,7 @@ const CONTRIBUTION_ICON: Record<PluginContributionKind, React.ReactNode> = {
   customEditors: <PenTool />,
   vmRecipes: <Server />,
   mcpServers: <Plug />,
+  linkHandlers: <Link />,
   newFiles: <FilePlus />,
   statusBarItems: <PanelBottom />
 }
@@ -204,6 +208,13 @@ function CommandRow({
   )
 }
 
+function manifestReach(
+  manifest: PluginManifest
+): Pick<PluginContributionSource, 'mcpServers' | 'linkHandlers'> {
+  const { mcpServers, linkHandlers } = manifestContributionSource(manifest)
+  return { mcpServers, linkHandlers }
+}
+
 /** The id a row's key carries after its kind, e.g. a syntax id, a locale or a panel index. */
 function contributionRowId(row: PluginContribution): string {
   return row.key.slice(row.kind.length + 1)
@@ -275,6 +286,7 @@ function useContributionRowActions(
       case 'customEditors':
       case 'vmRecipes':
       case 'mcpServers':
+      case 'linkHandlers':
       case 'statusBarItems':
         // Themes have "Use now" above; fonts are picked in Settings; the rest has nothing to try here.
         return null
@@ -312,10 +324,8 @@ export function PluginAddsSection({
     : summary
       ? {
           ...summaryContributionSource(summary, themePreview),
-          // The fetched manifest's servers are what install binds, so they show what will run.
-          ...(preview
-            ? { mcpServers: manifestContributionSource(preview.manifest).mcpServers }
-            : {})
+          // The fetched manifest is what install binds, so its servers and links show what will run.
+          ...(preview ? manifestReach(preview.manifest) : {})
         }
       : preview
         ? manifestContributionSource(preview.manifest)

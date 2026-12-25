@@ -1,5 +1,5 @@
 import { createLocalWorkerStartDispatch } from './local-worker-start-dispatch'
-import { resolveLocalWorkerStartLaunch } from './launch/worker-opencode-model-preflight'
+import * as overhedge from './worker-start-claude-account'
 import { resolveDispatchCallerWorktreeId } from '../../orchestration-caller-workspace'
 import {
   refuseUnmatchedWorkerSelector,
@@ -57,7 +57,8 @@ export async function startLocalWorker(args: LocalWorkerStartRequest): Promise<u
   const existingWorktree =
     requestedWorktree === 'current' ? `id:${coordinatorWorktreeId}` : requestedWorktree
   const targetLabel = workerStartTargetLabel({ ...args.params, createsWorktree, requestedWorktree })
-  const resolvedLaunch = await resolveLocalWorkerStartLaunch({
+  // Overhedge: also resolves the new worker's Claude account, before the Run is bound.
+  const resolvedLaunch = await overhedge.resolveLocalWorkerStartLaunchWithClaudeAccount(args, {
     params,
     createsWorktree,
     existingWorktree,
@@ -99,7 +100,8 @@ export async function startLocalWorker(args: LocalWorkerStartRequest): Promise<u
     resolvedLaunch
   })
   let { mode } = preflight
-  const { launch, warning: retryLaunchWarning } = preflight
+  // Overhedge: the settled launch keeps the worker's Claude account.
+  const { launch, warning: retryLaunchWarning } = overhedge.keepAccount(preflight, resolvedLaunch)
   if (followUp?.retainedChat) {
     await runtime.ensureStructuredAgentSessionHost()
   }

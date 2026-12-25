@@ -58,6 +58,10 @@ import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { LazyBackgroundService } from './app-shell/LazyBackgroundService'
+import { OverhedgeMoveChatsDialogHost } from './components/overhedge/move-chats/OverhedgeMoveChatsDialog'
+import { OverhedgeClaudePanelsHost } from './components/overhedge/claude-panels/OverhedgeClaudePanelsHost'
+import { OverhedgeTeamPanelHost } from './components/overhedge/team/OverhedgeTeamPanel'
+import { MessageBookmarksSheetHost } from './components/message-bookmarks/MessageBookmarksSheet'
 
 const AppShellDeferredServices = lazy(() => import('./app-shell/AppShellDeferredServices'))
 // Headless toast driver: its skill-freshness reads need not ship in the boot graph.
@@ -230,6 +234,10 @@ function App(): React.JSX.Element {
           <BotFollowUpsChangeDialog />
           <AccountSwitchDialog agent="claude" />
           <AccountSwitchDialog agent="antigravity" />
+          <OverhedgeMoveChatsDialogHost />
+          <OverhedgeClaudePanelsHost />
+          <OverhedgeTeamPanelHost />
+          <MessageBookmarksSheetHost />
           <PinnedTabCloseDialog />
           <RunningTerminalCloseDialog />
           {/* Mount last: key owners run in registration order, and the global handler must follow them. */}

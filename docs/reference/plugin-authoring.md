@@ -485,6 +485,174 @@ ones the user added themselves. Each one has a `name` and either a `url` (a remo
   update again. Disabling or uninstalling the plugin removes them and signs them out.
 - When a name is already taken on that host, Orca gives yours a free one (`acme-2`).
 
+### Task lists on the Tasks page
+
+A `trusted-worker` plugin can add its own tab to the Tasks page. This is an Overhedge addition:
+`contributes.taskSources` stays reserved, so the source is a set of worker commands. Stock Orca lists
+them in the command palette instead.
+
+```json
+"contributes": {
+  "commands": [
+    { "id": "taskSource.acme.list", "title": "Acme tasks" },
+    { "id": "taskSource.acme.get", "title": "Acme tasks: details" },
+    { "id": "taskSource.acme.action", "title": "Acme tasks: action" }
+  ]
+}
+```
+
+`list` is required and its title names the tab; `get` and `action` are optional. The worker registers
+each with `orca.commands.register(id, (args) => answer)`:
+
+| Command  | Arguments                              | Answer                                              |
+| -------- | -------------------------------------- | --------------------------------------------------- |
+| `list`   | `{ query, filters, cursor?, column? }` | `{ items, nextCursor?, filters?, notice?, board? }` |
+| `get`    | `{ itemId }`                           | `{ item, bodyMarkdown?, actions?, fields?, edit? }` |
+| `action` | `{ itemId, actionId, value? }`         | `{ message?, detail? }`                             |
+
+- **`item`**: `{ id, title, status?, priority?, owner?, labels?, updatedAt?, summary?, url? }`, with
+  `status` as `{ label, tone, color?, value? }` and `tone` one of `open`, `active`, `blocked`,
+  `review`, `done` or `closed`.
+- **`actions`**: `{ id, label, options?, value?, primary? }`, `id` in kebab-case. With `options` the
+  action is a menu, and the pick comes back as `value`. Answer with `detail` to repaint without
+  another `get`.
+- **`features`**: every command also gets `features`, a list of what this Orca draws:
+  `status-color`, `board`, `detail-edit`. Send the matching fields only when it is listed.
+- **Errors**: throw an `Error`; its message is what the person reads.
+- Orca checks every answer. It ignores fields it does not know, and refuses an answer whose required
+  fields are missing or malformed.
+
+#### Editing a task
+
+With the `detail-edit` feature, `get` can also send the task's values and say which of them may
+change. Both are optional, and so is each entry; Orca shows a control only for an entry in `edit`.
+
+```ts
+{
+  item, bodyMarkdown, actions,
+  fields: {
+    tags: [{ value: 'billing', label: 'billing', color: '#0f9d9f' }],
+    assignees: [{ value: '42', label: 'Alex Doe' }],
+    priority: { value: 'high', label: 'High', color: '#f8ae00' }, // null: none
+    due: { date: '2026-03-14', time: '16:30' } // null: none; time only when one is set
+  },
+  edit: {
+    tags: { scope: 'space:7', create: true },
+    assignees: { scope: 'list:12' },
+    priority: { options: [{ value: 'high', label: 'High' }], clearable: true },
+    due: {},
+    comments: { add: true }
+  }
+}
+```
+
+- `value` is what Orca sends back and `label` is what it shows (1 to 256 characters each). `color` is
+  `#rgb` or `#rrggbb`. At most 100 tags and 100 assignees.
+- `due` is a day and time on the person's calendar, not an instant, so no time zone shifts it.
+  Picking another day keeps `time`.
+- `create` lets the person add a tag that is not in the list; `clearable` offers "No priority".
+  A due date can always be cleared. Without `add`, comments are read-only.
+- A malformed entry is dropped alone; the rest of the task still shows.
+- Orca shows these values above `bodyMarkdown`, so leave them out of the text.
+
+The changes arrive at `action`. Their `actionId` has a dot, so it never matches one of your own:
+
+| `actionId`                          | Other arguments                           | Answer                                                  |
+| ----------------------------------- | ----------------------------------------- | ------------------------------------------------------- |
+| `tags.options`, `assignees.options` |                                           | `{ options: [{ value, label, color? }] }`, at most 2000 |
+| `tags.add`, `tags.remove`           | `value` (a new tag's label with `create`) | anything                                                |
+| `assignees.add`, `assignees.remove` | `value`                                   | anything                                                |
+| `priority.set`                      | `value`, or null to clear                 | anything                                                |
+| `due.set`                           | `due: { date, time? }`, or null to clear  | anything                                                |
+| `comments.list`                     | `cursor?`                                 | `{ comments, nextCursor? }`, newest first, at most 100  |
+| `comments.add`                      | `text`                                    | `{ comment }`                                           |
+
+A comment is `{ id, author?, bodyMarkdown, createdAt?, replyCount? }`: `createdAt` in ISO 8601,
+`bodyMarkdown` at most 64 KiB, shown as sanitized Markdown.
+
+- **Edits** show at once. Resolve when the tracker accepted the change; throw to refuse it, and Orca
+  puts the old value back with your message beside it. Orca does not call `get` or `list` after an
+  edit, so do not fetch the task again either. Edits of one field arrive one after the other;
+  different fields can overlap.
+- **Option lists** are asked for when a picker first opens. Tasks whose `scope` is the same share one
+  list until the person presses Refresh or restarts Orca; without a `scope` each task has its own.
+- **Comments** are asked for when the person opens the section, and `nextCursor` when they press
+  Load older. Keep a page small.
+
+### Links the plugin opens
+
+`contributes.linkHandlers` lets a `trusted-worker` plugin open links clicked in chats, terminals and
+the dashboard preview (`engines.orca` `>=1.4.322`):
+
+```json
+"execution": "trusted-worker",
+"main": "worker.ts",
+"capabilities": [{ "kind": "settings:own" }],
+"contributes": {
+  "panels": [{ "id": "tasks", "title": "Tasks", "entry": "panel.tsx", "ui": "components" }],
+  "settings": [
+    {
+      "key": "openLinksByDefault",
+      "type": "boolean",
+      "title": "Open task links here on Cmd/Ctrl+click",
+      "default": true
+    }
+  ],
+  "linkHandlers": [
+    {
+      "id": "task",
+      "title": "Acme Tasks",
+      "match": ["https://tasks.example.com/t/*", "https://tasks.example.com/*/t/*"],
+      "panel": "tasks",
+      "defaultSetting": "openLinksByDefault"
+    }
+  ]
+}
+```
+
+The worker registers `linkHandler.<id>` and only says whether the link is yours. The id does not go
+in `contributes.commands`, so it never shows in the palette:
+
+```ts
+export default function activate(orca: OrcaWorkerApi) {
+  orca.commands.register('linkHandler.task', (args) => {
+    const { url } = args as { url: string; workspaceId: string | null }
+    return { opened: taskIdFrom(url) !== null }
+  })
+}
+```
+
+Orca then reveals `panel` and sends it the link as `link.opened`:
+
+```ts
+import { on } from 'orca' // an HTML panel calls orca.on
+export function setup() {
+  on('link.opened', ({ url, workspaceId, handlerId }) => void openTask(taskIdFrom(url)))
+}
+```
+
+- **Patterns.** `https://`, one exact lowercase host (no wildcard, port or sign-in), then a path in
+  which `*` stands for one whole segment. Longer paths match too: `/t/*` opens `/t/42` and
+  `/t/42/comments`. Orca ignores the query and fragment when matching and passes them on in `url`.
+- **The click.** The link menu gets a row with your `title`. While the boolean named by
+  `defaultSetting` is on, Cmd+click (Ctrl+click on Windows and Linux) opens the link in your plugin
+  too. Without `defaultSetting`, or when several plugins open the same link, the plugin is only a
+  row and the browser keeps the click.
+- **The answer.** Reply `{ opened: true }` within 3 seconds, worker start included; the command's
+  `signal` aborts after that. Load the rest in the panel. On `{ opened: false }`, an error or no
+  answer, a Cmd/Ctrl+click opens the browser instead and says so; a menu row only says it failed.
+- **`link.opened`** needs no capability. It arrives once, only in the window that was clicked, when
+  the panel has loaded and is showing; if the panel does not listen yet, the link waits for its first
+  `link.opened` handler. If another link is clicked before the panel is ready, the panel gets the
+  newest. A handler without `panel` gets no event.
+- **`workspaceId`** is the id `workspace.list` gives the workspace the link was clicked in, or null.
+  `handlerId` is the `id` of the link handler.
+- The patterns, and whether a handler can take the click, are part of what the user approves: an
+  update that changes either asks again.
+- **Older Orca.** With `>=1.4.322`, Orca without link handlers up to 1.4.321 refuses the plugin with
+  "requires Orca >=1.4.322". Link handlers are still an Overhedge addition, so a later stock Orca
+  that lacks them reports `contributes: unknown key "linkHandlers"` instead.
+
 ## 2. Load it while you work
 
 From the plugin folder, run:
@@ -791,7 +959,8 @@ These `contributes` keys are reserved: a manifest may list them only as empty ar
 their format ships. Each is planned as declared data that Orca renders and enforces, not
 arbitrary plugin UI:
 
-- `taskSources`: issue and task providers such as Asana, Linear or Jira, filled by a worker.
+- `taskSources`: issue and task providers such as Asana, Linear or Jira, filled by a worker. Until
+  then, see [Task lists on the Tasks page](#task-lists-on-the-tasks-page).
 - `connections`: account providers with a host-run sign-in.
 - `agentHarnesses`: new coding-agent harnesses described as data.
 - `sidebarCards`: declarative left-sidebar cards whose values a worker updates.

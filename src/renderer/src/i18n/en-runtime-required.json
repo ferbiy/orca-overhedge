@@ -3524,6 +3524,18 @@
       "selected_other": "{{count}} of {{total}}"
     }
   },
+  "overhedge": {
+    "decisions": {
+      "chipCount_one": "{{count}} decision",
+      "chipCount_other": "{{count}} decisions",
+      "chipNew_one": "{{count}} new",
+      "chipNew_other": "{{count}} new"
+    },
+    "updateNotices": {
+      "badgeUpdates_one": "{{count}} update available",
+      "badgeUpdates_other": "{{count}} updates available"
+    }
+  },
   "perfNotices": {
     "hiddenTabs": {
       "descriptionOneHour_one": "You have {{count}} tab you haven't viewed in over an hour. Turn on Memory Saver to free up its memory.",
