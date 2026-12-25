@@ -1,9 +1,14 @@
-import { useCallback, useLayoutEffect, useState, type RefObject } from 'react'
+import { useCallback, useContext, useLayoutEffect, useState, type RefObject } from 'react'
 import {
   geometryOf,
   hasMeasurableViewport
 } from '../../native-chat/viewport/scroll/native-chat-autoscroll'
-import { ChatReadingHold, type ChatReadingHoldRows } from './chat-reading-hold'
+import { hasNativeChatReadingPosition } from '../../native-chat/viewport/navigation/use-native-chat-reading-position'
+import {
+  NativeChatViewTabContext,
+  useNativeChatViewRef
+} from '../../native-chat/pane/ownership/native-chat-view-memory'
+import { ChatReadingHold, type ChatLeft, type ChatReadingHoldRows } from './chat-reading-hold'
 
 /** Call before the transcript's own effects: a chat coming on screen opens before it first scrolls. */
 export function useChatReadingHold(
@@ -12,11 +17,24 @@ export function useChatReadingHold(
   transcriptKey: string | undefined
 ): ChatReadingHold {
   const [hold] = useState(() => new ChatReadingHold())
+  const tab = useContext(NativeChatViewTabContext)
+  const left = useNativeChatViewRef<ChatLeft | undefined>(
+    transcriptKey === undefined ? undefined : `reading-hold:${transcriptKey}`,
+    undefined
+  )
   useLayoutEffect(() => {
-    if (isVisible) {
-      hold.open(transcriptKey)
+    if (!isVisible) {
+      return
     }
-  }, [hold, isVisible, transcriptKey])
+    hold.open(
+      left,
+      () =>
+        tab !== null &&
+        transcriptKey !== undefined &&
+        hasNativeChatReadingPosition(tab, transcriptKey)
+    )
+    return () => hold.leave()
+  }, [hold, isVisible, left, tab, transcriptKey])
   useLayoutEffect(() => hold.update(rows), [hold, rows])
   return hold
 }
