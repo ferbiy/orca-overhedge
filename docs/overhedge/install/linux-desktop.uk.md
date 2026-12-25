@@ -24,7 +24,7 @@
 
 ```bash
 mkdir -p ~/orca-overhedge && cd ~/orca-overhedge
-TAG=v1.4.323-overhedge.109            # найновіший реліз зі сторінки Releases
+TAG=v1.4.323-overhedge.110            # найновіший реліз зі сторінки Releases
 gh release download "$TAG" -R ferbiy/orca-overhedge -p '*_amd64.deb' -p 'SHA256SUMS'
 # для AppImage: -p '*-linux-x86_64.AppImage' -p 'SHA256SUMS'
 # без gh: curl -LO https://github.com/ferbiy/orca-overhedge/releases/download/$TAG/<ім'я файлу>
