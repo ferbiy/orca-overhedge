@@ -17,12 +17,16 @@ export type ChatReadingHoldRows = {
   alignSent: () => void
 }
 
+/** What the reader had seen when they left a chat; kept with its tab. */
+export type ChatLeft = { newest: string | undefined; handledKey: string | null; awaitingSent: boolean }
+
 /** What a growing transcript does to a view at the end. */
 export type ChatReadingHoldStep = 'follow' | 'stop' | 'align'
 
 export class ChatReadingHold {
   private rows: ChatReadingHoldRows | undefined
-  private transcriptKey: string | undefined
+  private left: { current: ChatLeft | undefined } = { current: undefined }
+  private restores = (): boolean => false
   private opened = false
   /** The rows last on screen with the view at their end. */
   private read: ChatReadingHoldRows | undefined
@@ -35,18 +39,29 @@ export class ChatReadingHold {
   }
 
   /** The chat came on screen; its first step with current rows decides where it lands. */
-  open(transcriptKey: string | undefined): void {
-    if (transcriptKey !== this.transcriptKey) {
-      this.transcriptKey = transcriptKey
-      this.read = undefined
-      this.handledKey = null
-      this.awaitingSent = false
-    }
+  open(
+    left: { current: ChatLeft | undefined },
+    /** A remembered place in the middle is about to be restored. */
+    restores: () => boolean
+  ): void {
+    this.left = left
+    this.restores = restores
     this.opened = false
+    this.read = undefined
+    this.handledKey = left.current?.handledKey ?? null
+    this.awaitingSent = left.current?.awaitingSent ?? false
+  }
+
+  leave(): void {
+    if (this.opened) {
+      const { handledKey, awaitingSent } = this
+      this.left.current = { newest: this.read?.newest(), handledKey, awaitingSent }
+    }
   }
 
   /** The reader is at the end: everything there now is old to them. */
   settle(): void {
+    this.opened ||= this.rows?.ready === true
     this.read = this.rows
     this.handledKey = this.rows?.sentKey ?? null
     this.awaitingSent = false
@@ -72,7 +87,9 @@ export class ChatReadingHold {
     }
     if (!this.opened) {
       this.opened = true
-      if (!this.awaitingSent && this.read?.newest() !== rows.newest()) {
+      if (this.restores()) {
+        this.settle()
+      } else if (!this.awaitingSent && this.left.current?.newest !== rows.newest()) {
         this.handledKey = null
       }
       this.read = rows
