@@ -5,6 +5,8 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { isMethodNotFound } from '../remote-control/remote-control-view-model'
 import { remoteControlHostKey } from '../remote-control/remote-control-client'
+import { errorMessage } from '../../../../../shared/errors/error-message'
+import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 
 const PANEL_READ_TIMEOUT_MS = 15_000
 
@@ -31,7 +33,7 @@ export function resetClaudePanelReadsForTests(): void {
 
 /** One read; never throws. */
 export function readClaudePanel<T>(
-  method: string,
+  method: RpcMethodName,
   target: RuntimeClientTarget,
   sessionId: string
 ): Promise<ClaudePanelRead<T>> {
@@ -40,7 +42,7 @@ export function readClaudePanel<T>(
 
 /** One call with the panel's own params (e.g. `/add-dir`'s add); never throws. */
 export async function callClaudePanel<T>(
-  method: string,
+  method: RpcMethodName,
   target: RuntimeClientTarget,
   params: { sessionId: string } & Record<string, unknown>
 ): Promise<ClaudePanelRead<T>> {
@@ -54,6 +56,6 @@ export async function callClaudePanel<T>(
       unsupported.add(key(method, target))
       return { kind: 'unsupported' }
     }
-    return { kind: 'unreachable', error: error instanceof Error ? error.message : String(error) }
+    return { kind: 'unreachable', error: errorMessage(error) }
   }
 }

@@ -15,6 +15,7 @@ import {
   type ClaudeChatAccountChoice,
   type ClaudeChatAccountOption
 } from './claude-chat-account-view-model'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 let toastSequence = 0
 
@@ -74,9 +75,7 @@ export function useClaudeChatAccountMove(
                 'overhedge.chatAccount.toast.oldHost',
                 'This host runs an older Orca. Type /orca-account in the chat instead.'
               )
-            : error instanceof Error
-              ? error.message
-              : String(error)
+            : errorMessage(error)
         })
         return false
       } finally {

@@ -6,6 +6,7 @@ import {
   type PluginCommandInvoker,
   type PluginTaskSourceTarget
 } from './plugin-task-source-client'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 export type PluginTaskThreadComment = PluginTaskComment & { sending?: boolean }
 
@@ -30,10 +31,6 @@ export type PluginTaskCommentThread = {
 
 /** Unsent text by task, so opening another task and coming back keeps it. */
 const drafts = new Map<string, string>()
-
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
 
 export function createPluginTaskCommentThread(args: {
   target: PluginTaskSourceTarget
@@ -94,7 +91,7 @@ export function createPluginTaskCommentThread(args: {
         loading: null
       })
     } catch (error) {
-      update({ loading: null, loadError: errorText(error) })
+      update({ loading: null, loadError: errorMessage(error) })
     }
   }
 
@@ -122,10 +119,10 @@ export function createPluginTaskCommentThread(args: {
       setDraft(state.draft ? `${text}\n\n${state.draft}` : text)
       update({
         comments: state.comments.filter((entry) => entry.id !== id),
-        sendError: errorText(error)
+        sendError: errorMessage(error)
       })
       if (listeners.size === 0) {
-        onUnseenError?.(errorText(error))
+        onUnseenError?.(errorMessage(error))
       }
     }
   }

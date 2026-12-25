@@ -288,9 +288,7 @@ export function journalClaudeMessage(
     appendUnmodeledContent(ctx.providerFallback, outputEnvelope, message, openOutputTurn, stamp) ||
     changed
   changed =
-    (remoteControlUser &&
-      journalRemoteControlUserBubble(ctx.sink, identity, envelope, observedAt)) ||
-    changed
+    journalRemoteControlUserBubble(remoteControlUser, ctx.sink, identity, envelope, observedAt) || changed
   const sendEchoTurn = claudeTurnOpenedBySendEcho({
     envelope,
     frame: message,

@@ -1,5 +1,5 @@
 import { toast } from 'sonner'
-import { canShowRightSidebarForView } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
+import { canShowRightSidebarForView } from '@/store/slices/right-sidebar/right-sidebar-visibility'
 import { deliverLinkToPluginPanel } from '@/components/plugins/frames/plugin-panel-link-delivery'
 import { translate } from '@/i18n/i18n'
 import { beginLinkOpenRequest } from '@/lib/links/link-open-request'

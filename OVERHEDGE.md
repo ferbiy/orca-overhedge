@@ -47,6 +47,10 @@ conflicts:
 - `NativeChatMessageList.tsx`: upstream's `expandTurn` next to our linked-turn opening.
 - `portable-settings.ts`: every portable setting has a settings.json name now; ours is
   `chat.followNewMessages`.
+- `use-linked-turn-open.ts` is gone: upstream opens the closed turn of a jump target now.
+- `ChatBehaviorSetting.tsx`: its scroll-on-send row moved to our `ChatScrollSettings.tsx` next to
+  "Follow new messages", for the line limit.
+- RPC method names are typed (`RpcMethodName`); error text and file codes come from `shared/errors`.
 - Five test files that upstream's test prune (#81904) deleted are gone here too. Our named-folder
   cases from `native-chat-file-link-tree.test.ts` are in `native-chat-named-folder-links.test.ts`.
 
@@ -2232,16 +2236,17 @@ question inside a finished turn's "Worked for..." fold has no row, so the jump n
   arrow (also one to a card already drawn), the 60 s limit, the reader scrolling, or any other jump
   (rail, Find, a link). A card shown after a wait takes the focus only if it is still where the press
   left it, never from a text field.
-- `use-linked-turn-open.ts`: a jump to a loaded message hidden by its finished turn opens that turn
-  in the same render, and it stays open. This also covers bot links and decision alerts.
+- A jump to a loaded message hidden by its finished turn opens that turn (upstream's `unfold`, set for
+  every linked item in `use-native-chat-bot-link-jump.ts`), and it stays open. This also covers bot
+  links and decision alerts.
 
 **Files.** `decisions/`: `decision-show.ts`, `decision-pane-dom.ts`, `OverhedgeDecisionCard.tsx`,
-`use-linked-turn-open.ts`, tests, and `OverhedgeDecisionsJump.fixture.tsx`: the real transcript with
+`use-announced-navigation.ts`, tests, and `OverhedgeDecisionsJump.fixture.tsx`: the real transcript with
 240 rows; each fixture presses the arrow once and fails unless the card is in view and stays there.
 
 Upstream files touched: `native-chat-transcript-scroll-context.ts` (optional `scrollMessageToTop` and
-`beginNavigation`), `NativeChatMessageList.tsx` (`useLinkedTurnOpen` around the expanded turns; the
-scroll context is built after the navigation), `bot-link-item-target.ts` and
+`beginNavigation`), `NativeChatMessageList.tsx` (the scroll
+context is built after the navigation), `bot-link-item-target.ts` and
 `use-native-chat-bot-link-jump.ts` (optional `started` and `settled` on a target), and
 `use-native-chat-transcript-navigation.ts` (`beginNavigation` announces itself on the scroller). No
 RPC.

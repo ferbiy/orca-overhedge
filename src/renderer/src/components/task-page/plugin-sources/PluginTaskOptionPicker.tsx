@@ -23,6 +23,7 @@ import {
   loadPluginTaskOptions,
   type PluginTaskOptionRequest
 } from './plugin-task-option-cache'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 const MAX_SHOWN = 50
 
@@ -82,7 +83,7 @@ function PluginTaskOptionList({
     loadPluginTaskOptions({ target, itemId, field, scope }).then(
       (loaded) => current && setOptions(loaded),
       (caught: unknown) =>
-        current && setError(caught instanceof Error ? caught.message : String(caught))
+        current && setError(errorMessage(caught))
     )
     return () => {
       current = false

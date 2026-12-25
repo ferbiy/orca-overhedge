@@ -21,6 +21,7 @@ import {
   type SelfUpdatePrefs
 } from './self-update-prefs'
 import type { OverhedgeSelfUpdateInstaller, StagedForkUpdate } from './self-update-installer-slot'
+import { errorMessage } from '../../shared/errors/error-message'
 
 export const SELF_UPDATE_CHECK_INTERVAL_MS = 4 * 60 * 60_000
 const SELF_UPDATE_ERROR_RETRY_MS = 30 * 60_000
@@ -32,10 +33,6 @@ export type SelfUpdateServiceDeps = {
   userData: () => string | null
   platform: NodeJS.Platform
   installer: () => OverhedgeSelfUpdateInstaller | null
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 /** A host without the desktop installer is a server (deb or tarball): it only shows notices. */

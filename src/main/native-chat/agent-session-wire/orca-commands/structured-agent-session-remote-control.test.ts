@@ -31,7 +31,7 @@ describe('remoteControlCommandOf', () => {
 describe('interceptRemoteControlSend', () => {
   const cursor: AgentJournalCursor = { epoch: 'e', sequence: 4 }
   const noticeHost = (agent: string) => {
-    const appendOrcaNotice = vi.fn(async () => ({ fence: 2, cursor: cursor }))
+    const appendOrcaNotice = vi.fn(async () => ({ fence: 2, cursor }))
     return { appendOrcaNotice, host: { sessionAgent: () => agent, appendOrcaNotice } }
   }
 
@@ -102,7 +102,7 @@ describe('interceptRemoteControlSend', () => {
       'Turning Remote Control on…',
       undefined
     )
-    expect(result).toEqual(acceptedOrcaCommandReply('op-1', { fence: 2, cursor: cursor }))
+    expect(result).toEqual(acceptedOrcaCommandReply('op-1', { fence: 2, cursor }))
     if (!result) {
       throw new Error('expected an intercepted reply')
     }

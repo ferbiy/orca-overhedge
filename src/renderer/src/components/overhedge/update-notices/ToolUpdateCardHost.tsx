@@ -12,6 +12,7 @@ import type {
 import { ToolUpdateCard } from './ToolUpdateCard'
 import type { UpdateNoticeHost } from './use-update-notice-hosts'
 import { useSeenUpdate } from './use-seen-update'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 const AgentTerminalPreview = lazy(() =>
   import('../../dashboard/terminal-preview/AgentTerminalPreview').then((module) => ({
@@ -70,7 +71,7 @@ export function ToolUpdateCardHost({
       .start(seen)
       .then((result) => setError(result.ok ? null : refusal(result, t)))
       .catch((failure: unknown) =>
-        setError(failure instanceof Error ? failure.message : String(failure))
+        setError(errorMessage(failure))
       )
       .finally(() => setStarting(false))
   }

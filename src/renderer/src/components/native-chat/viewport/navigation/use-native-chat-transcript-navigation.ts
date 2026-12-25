@@ -11,7 +11,7 @@ import type { NativeChatRailItem } from '../rail/native-chat-message-rail-items'
 import type { NativeChatOlderPageResult } from '../history/native-chat-pagination'
 import type { NativeChatOlderHistoryAutoload } from '../history/use-native-chat-older-history-autoload'
 import type { NativeChatLiveSession } from '../../session/terminal/read/native-chat-live-session-contract'
-import { TRANSCRIPT_NAVIGATION_EVENT } from '../../../overhedge/decisions/decision-pane-dom'
+import { useAnnouncedNavigation } from '../../../overhedge/decisions/use-announced-navigation'
 import { nativeChatSubagentHistoryStep } from '../../subagents/native-chat-subagent-history'
 import {
   nativeChatSlotIndexOf,
@@ -188,11 +188,7 @@ export function useNativeChatNavigation({
     abortHistoryJump()
     cancelRailJump()
   }, [abortHistoryJump, cancelRailJump])
-  const beginNavigation = useCallback(() => {
-    cancelNavigation()
-    // Overhedge: a decision jump waiting for its card yields to this one.
-    scrollRef.current?.dispatchEvent(new Event(TRANSCRIPT_NAVIGATION_EVENT, { bubbles: true }))
-  }, [cancelNavigation, scrollRef])
+  const beginNavigation = useAnnouncedNavigation(cancelNavigation, scrollRef)
   // Abort paging navigation before any new jump so late history cannot pull the reader back.
   const selectRailItem = useCallback(
     (item: Pick<NativeChatRailItem, 'id' | 'slotIndex'>) => {

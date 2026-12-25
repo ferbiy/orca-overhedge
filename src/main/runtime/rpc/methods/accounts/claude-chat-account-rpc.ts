@@ -30,6 +30,7 @@ import { claudeChatAccountsView } from '../../../../claude-accounts/chat-pins/cl
 import { ClaudeChatAccountsParams } from '../../../../../shared/rpc-contract/claude-chat-accounts-params'
 import type { ClaudeChatAccountsResult } from '../../../../../shared/claude-accounts/claude-chat-accounts-view'
 import { gateClaudeChatMigration } from '../../../../claude-accounts/account-rules/account-switch-manual-gate'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 const MIGRATE_METHOD = 'accounts.migrateClaudeChats'
 
@@ -123,7 +124,7 @@ export async function interceptClaudeAccountSlashCommand(
     try {
       text = await runAccountCommand(command, sessionId, ctx, host)
     } catch (error) {
-      text = `Orca could not finish changing this chat's Claude account (${error instanceof Error ? error.message : String(error)}). Run /orca-account to see where it stands.`
+      text = `Orca could not finish changing this chat's Claude account (${errorMessage(error)}). Run /orca-account to see where it stands.`
     }
     // Never leave the interim "Changing ..." row as the last word: retry once, then a short final row.
     const settled =

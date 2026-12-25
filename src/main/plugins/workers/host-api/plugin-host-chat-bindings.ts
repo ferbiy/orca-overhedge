@@ -18,6 +18,7 @@ import { PluginHostCallError } from './plugin-host-call-scope'
 import { pluginHostEffect as effect, pluginHostRpc as rpc } from './plugin-host-runtime-call'
 import { agentListAnswer, projectPluginChats, type PluginChatRow } from './plugin-chat-projection'
 import { desktopPairedRuntimeHosts, type PairedRuntimeHosts } from './plugin-chat-paired-runtime'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 /** overhedge: `chat.list` and `chat.send` (`chat:send`). Reads and sends go through the runtime
  *  methods Orca's own chat composer uses: in process for this computer, and for a paired Orca
@@ -72,7 +73,7 @@ function hostCalls(
       paired
         .call(environmentId, method, params, { ...(timeoutMs ? { timeoutMs } : {}), background })
         .catch((error: unknown) => {
-          throw unreachable(error instanceof Error ? error.message : String(error))
+          throw unreachable(errorMessage(error))
         })
   return {
     read: remote(true),

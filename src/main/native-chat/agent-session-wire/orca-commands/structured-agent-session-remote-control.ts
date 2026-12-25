@@ -18,7 +18,7 @@ import type {
 import type { AgentJournalCursor } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
 import { refuseUnclassified } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentSessionJournal } from '../../agent-session-journal/journal-store'
+import type { AgentSessionJournal } from '../../agent-session-journal/store/journal-store'
 import type { AgentSessionRecordStore } from '../../../runtime/agent-session/records/agent-session-record-store'
 import { structuredAgentSessionConversationFence } from '../host/structured-agent-session-provider-child'
 import {

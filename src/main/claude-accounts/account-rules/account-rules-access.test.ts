@@ -1,11 +1,13 @@
 // Overhedge: only the host's owner (and the owner's own paired devices) may change which Claude
 // account a chat uses or the rules that change it; a teammate of a shared agent never can.
 import { expect, it } from 'vitest'
-import { ALL_RPC_METHODS } from '../../runtime/rpc/methods/rpc-method-registry'
+import { loadAllRpcMethods } from '../../runtime/rpc/methods/rpc-method-registry'
 import {
   denyRpcMethodForCaller,
   type RpcCallerScope
 } from '../../runtime/rpc/callers/rpc-caller-scope'
+
+const ALL_RPC_METHODS = await loadAllRpcMethods()
 
 const CHANGES = [
   'accounts.claudeAccountRuleAdd',

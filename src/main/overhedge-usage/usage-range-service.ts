@@ -19,6 +19,7 @@ import {
   type ClaudeAccountSession,
   type RangeableUsageState
 } from './usage-range-query'
+import { errorMessage } from '../../shared/errors/error-message'
 
 type RangeStore = {
   whenLoaded(): Promise<void>
@@ -122,7 +123,7 @@ async function providerRange(
     return {
       id,
       status: 'error',
-      error: error instanceof Error ? error.message : String(error),
+      error: errorMessage(error),
       ...empty
     }
   }

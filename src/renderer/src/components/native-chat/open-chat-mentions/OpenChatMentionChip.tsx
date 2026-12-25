@@ -3,7 +3,7 @@
 // chat when this window can reach its open tab. See OVERHEDGE.md, "Open-chat mention chips".
 import { MessageSquare, SquareTerminal } from 'lucide-react'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
-import { ownerInputs as TAB_OWNER_FIELDS } from '@/components/native-chat/session/status/structured-agent-session-tab-owner-cache'
+import { ownerInputs as TAB_OWNER_FIELDS } from '@/runtime/native-chat/tab-inventory/structured-agent-session-tab-owner-cache'
 import { useTranslate } from '@/i18n/use-translate'
 import { isMac } from '@/app-shell/chrome/app-window-chrome'
 import { cn } from '@/lib/class-names'

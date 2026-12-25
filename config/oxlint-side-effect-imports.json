@@ -34,7 +34,8 @@
               "**/packaged-cli-interpreter",
               "**/mcp-host-list-epoch-sync",
               "**/orchestration-db",
-              "**/github/api/rate-limit"
+              "**/github/api/rate-limit",
+              "**/claude-chat-account-router-members"
             ]
           }
         ]

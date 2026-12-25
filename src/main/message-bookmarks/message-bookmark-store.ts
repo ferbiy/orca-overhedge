@@ -11,6 +11,7 @@ import {
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-file-write'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
+import { isFileMissing } from '../../shared/errors/errno-code'
 
 export const MESSAGE_BOOKMARKS_FILE = 'message-bookmarks.json'
 const FILE_VERSION = 1
@@ -29,10 +30,6 @@ export class MessageBookmarkError extends Error {
 }
 
 type NewBookmark = Omit<MessageBookmark, 'id' | 'createdAt'>
-
-function isMissingFile(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
-}
 
 export class MessageBookmarkStore {
   private saved: readonly MessageBookmark[] | null = null
@@ -132,7 +129,7 @@ export class MessageBookmarkStore {
     try {
       text = await readFile(this.path, 'utf8')
     } catch (error) {
-      if (isMissingFile(error)) {
+      if (isFileMissing(error)) {
         return []
       }
       // Reading as empty here would let the next change overwrite every bookmark.
@@ -171,7 +168,7 @@ export class MessageBookmarkStore {
     await mkdir(dirname(this.path), { recursive: true })
     if (this.dropsEntries) {
       await copyFile(this.path, `${this.path}.corrupt-${Date.now()}`).catch((error: unknown) => {
-        if (!isMissingFile(error)) {
+        if (!isFileMissing(error)) {
           throw error
         }
       })

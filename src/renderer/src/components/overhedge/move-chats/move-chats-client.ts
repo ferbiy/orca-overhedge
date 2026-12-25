@@ -9,6 +9,7 @@ import {
   type MigrateClaudeChatsParams,
   type MigrateClaudeChatsResult
 } from '../../../../../shared/claude-accounts/claude-chat-migration-plan'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 export type MoveChatsCallResult =
   | {
@@ -64,6 +65,6 @@ export async function callMigrateClaudeChats(
       unsupportedTargets.add(targetKey(target))
       return { kind: 'unsupported' }
     }
-    return { kind: 'error', message: error instanceof Error ? error.message : String(error) }
+    return { kind: 'error', message: errorMessage(error) }
   }
 }

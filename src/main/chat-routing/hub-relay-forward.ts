@@ -24,6 +24,7 @@ import {
   type HubRelayDeps,
   type PulledRelayItem
 } from './hub-relay-shared'
+import { errorMessage } from '../../shared/errors/error-message'
 
 function isNothingSent(error: unknown): boolean {
   if (!(error instanceof OrchestrationError)) {
@@ -124,7 +125,7 @@ export async function forwardHubRelayRow(
     }
     if (!queued) {
       decline(
-        `${serverName} did not take it: ${error instanceof Error ? error.message : String(error)}`,
+        `${serverName} did not take it: ${errorMessage(error)}`,
         'delivery_failed'
       )
     }

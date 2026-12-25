@@ -9,6 +9,7 @@ import {
   type OverhedgeRemoteControlAnswer
 } from '../../../../../shared/rpc-contract/overhedge-remote-control-params'
 import { isMethodNotFound, type RemoteControlView } from './remote-control-view-model'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 /** Enabling waits on Claude's bridge registration only on the host; the call itself answers at once. */
 const REMOTE_CONTROL_CALL_TIMEOUT_MS = 20_000
@@ -137,6 +138,6 @@ export async function callRemoteControl(
       }
       return { kind: 'unsupported' }
     }
-    return { kind: 'unreachable', error: error instanceof Error ? error.message : String(error) }
+    return { kind: 'unreachable', error: errorMessage(error) }
   }
 }

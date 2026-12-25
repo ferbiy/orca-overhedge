@@ -1,5 +1,7 @@
 // Overhedge: the account home a pinned Claude chat must run under (see claude-chat-account-pins.ts).
 import type { LegacyAgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
+import type { StructuredAgentSessionHostDeps } from '../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
 import { getClaudeProfileRouter } from '../profiles/routing/claude-profile-installed-router'
 import { pinnedClaudeAccountForChat } from './claude-chat-account-pins'
 import { claudeAccountPreparation } from './claude-chat-account-preparation'
@@ -29,4 +31,19 @@ export function pinnedClaudeLaunchAccountHome(
   } catch {
     return null
   }
+}
+
+/** The home a chat's next launch runs under, read once per sign-in, provider and pin. */
+export function pinnedLaunchHome(
+  homes: Map<string, Promise<LegacyAgentSessionAccountHome | null>>,
+  witness: unknown,
+  record: AgentSessionRecord,
+  host: Pick<StructuredAgentSessionHostDeps, 'launchAccountHome'>
+): Promise<LegacyAgentSessionAccountHome | null> {
+  const { provider, sessionId } = record
+  const pin = provider === 'claude' ? pinnedClaudeLaunchAccountHome(sessionId)?.path : null
+  const target = JSON.stringify([witness, provider, pin ?? null])
+  const launch = homes.get(target) ?? Promise.resolve(host.launchAccountHome?.(record) ?? null)
+  homes.set(target, launch)
+  return launch
 }

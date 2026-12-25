@@ -10,6 +10,7 @@ import {
 import { installSelfUpdate, LOCAL_TARGET } from './self-update-client'
 import { selfUpdateBusy, useSelfUpdateStatus } from './use-self-update-status'
 import { OverhedgeSelfUpdateCard } from './OverhedgeSelfUpdateCard'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 const DISMISSED_KEY = 'overhedge.selfUpdate.dismissedTag'
 
@@ -55,7 +56,7 @@ export function OverhedgeSelfUpdateCardHost(): React.JSX.Element | null {
           install: {
             state: 'error',
             tag: release.tag,
-            message: error instanceof Error ? error.message : String(error)
+            message: errorMessage(error)
           }
         })
       })

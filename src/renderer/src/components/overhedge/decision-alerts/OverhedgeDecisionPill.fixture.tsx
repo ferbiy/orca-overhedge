@@ -3,7 +3,7 @@
 // dark come from the fixture theme.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { CompactAgentSummaryButton } from '../../sidebar/workspace-card/activity/worktree-card-compact-agents'
-import type { DashboardAgentRow as AgentRowData } from '../../dashboard/rows/dashboard-agent-row'
+import type { DashboardAgentRow as AgentRowData } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import { chatPaneKey } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
 import { OverhedgeDecisionDot } from './OverhedgeDecisionPillDot'
 

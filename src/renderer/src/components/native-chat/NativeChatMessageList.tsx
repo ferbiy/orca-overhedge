@@ -1,7 +1,6 @@
 import type { NativeChatMessageListProps } from './native-chat-message-list-props'
 import { nativeChatTranscriptOuterClass } from './appearance/native-chat-appearance-style'
 import { NativeChatTranscriptViewport } from './NativeChatTranscriptViewport'
-import { useLinkedTurnOpen } from '../overhedge/decisions/use-linked-turn-open'
 import { useNativeChatToolRunScroll as useToolRunScroll } from './viewport/scroll/native-chat-transcript-scroll-context'
 import { NativeChatTranscriptColumn } from './NativeChatTranscriptColumn'
 import { NativeChatNewRowsAnnouncement } from './viewport/new-rows/NativeChatNewRowsMarker'
@@ -99,8 +98,8 @@ export function NativeChatMessageList({
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const contentRef = useRef<HTMLDivElement | null>(null)
   const transcriptKey = `${session.agent}:${session.sessionId ?? ''}:${subagentView?.agentId ?? ''}:${session.conversationKey ?? ''}`
-  const expandedTurns = useNativeChatExpandedTurns(transcriptKey)
-  const [, toggleExpandedTurn, expandTurn] = expandedTurns
+  const [expandedTurnIds, toggleExpandedTurn, expandTurn] =
+    useNativeChatExpandedTurns(transcriptKey)
 
   const { hasMore, loadingEarlier: paging, loadEarlier } = session
   const historyRetention = useNativeChatHistoryRetention({
@@ -152,15 +151,6 @@ export function NativeChatMessageList({
     workingStartedAt,
     settledTurns,
     thinking: useNativeChatTranscriptThinking(journalItems, latestTurn, subagentId !== null)
-  })
-  // Overhedge: a jump to a message inside a folded turn opens the turn.
-  const expandedTurnIds = useLinkedTurnOpen({
-    sessionId: session.sessionId,
-    messages: rows,
-    turnKeys,
-    completedByTurn: turnStatuses.completedByTurn,
-    receipts,
-    expandedTurns
   })
   // Only unshown prompts need a waiting tail row; prompt cards explain their own wait.
   const { tailRow, waitingFor, delivering } = useNativeChatTranscriptTail(working, awaitingInput, {

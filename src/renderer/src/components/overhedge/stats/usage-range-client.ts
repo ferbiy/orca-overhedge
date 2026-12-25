@@ -8,6 +8,8 @@ import {
 } from '../../../../../shared/overhedge-usage/usage-range-contract'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { UsageRangeHostAnswer } from './usage-range-model'
+import { errorMessage } from '../../../../../shared/errors/error-message'
+import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 
 export const USAGE_RANGE_TIMEOUT_MS = 20_000
 
@@ -15,7 +17,7 @@ export type UsageRangeHost = { key: string; name: string; target: RuntimeClientT
 
 export type UsageRangeCaller = (
   target: RuntimeClientTarget,
-  method: string,
+  method: RpcMethodName,
   params: unknown,
   options: { timeoutMs: number; background: boolean }
 ) => Promise<unknown>
@@ -80,14 +82,14 @@ export async function fetchUsageRangeAnswer(
         key: host.key,
         name: host.name,
         state: 'offline',
-        message: error instanceof Error ? error.message : String(error)
+        message: errorMessage(error)
       }
     }
     return {
       key: host.key,
       name: host.name,
       state: 'error',
-      message: error instanceof Error ? error.message : String(error)
+      message: errorMessage(error)
     }
   }
 }

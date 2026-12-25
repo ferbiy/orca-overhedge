@@ -6,12 +6,14 @@ import type { StructuredAgentSessionEventSink } from '../../../native-chat/agent
 import { claudeMessageBody, type ClaudeMessageEnvelope } from './claude-structured-item-translation'
 
 export function journalRemoteControlUserBubble(
+  /** Whether the prompt came from a Remote Control client. */
+  isRemote: boolean,
   sink: Pick<StructuredAgentSessionEventSink, 'appendItem'>,
   identity: Parameters<StructuredAgentSessionEventSink['appendItem']>[0],
   envelope: ClaudeMessageEnvelope,
   observedAt: number
 ): boolean {
-  const body = envelope.role === 'user' ? claudeMessageBody(envelope) : null
+  const body = isRemote && envelope.role === 'user' ? claudeMessageBody(envelope) : null
   if (!body) {
     return false
   }

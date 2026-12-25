@@ -11,6 +11,7 @@ import {
   type PluginCommandInvoker,
   type PluginTaskSourceTarget
 } from './plugin-task-source-client'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 export type PluginTaskFieldEdit =
   | { field: 'tags' | 'assignees'; change: 'add' | 'remove'; option: PluginTaskFieldOption }
@@ -160,7 +161,7 @@ export function createPluginTaskFieldEditor(args: {
         onCommitted?.(base)
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
+      const message = errorMessage(error)
       pending = pending.filter((entry) => entry.id !== id)
       publish({ ...state.errors, [edit.field]: message })
       if (listeners.size === 0) {

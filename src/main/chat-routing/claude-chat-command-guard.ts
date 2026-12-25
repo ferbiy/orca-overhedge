@@ -28,6 +28,7 @@ import {
   orcaCommandReplies,
   type OrcaCommandReplyLedger
 } from '../native-chat/agent-session-wire/orca-commands/structured-agent-session-orca-notice'
+import { errorMessage } from '../../shared/errors/error-message'
 
 const MAX_NAME_LENGTH = 4096
 const ROW_PREFIX = 'overhedge-chat-command:'
@@ -195,7 +196,7 @@ async function setFast(
     .setFastMode(sessionId, clientOperationId, on)
     .catch((error: unknown) => ({
       ok: false as const,
-      reason: error instanceof Error ? error.message : String(error)
+      reason: errorMessage(error)
     }))
   return result.ok
     ? { text: `Fast mode is ${on ? 'on' : 'off'} for this chat.` }

@@ -6,6 +6,7 @@ import {
   type ClaudeRemoteControlCommand,
   type ClaudeRemoteControlResponse
 } from './claude-remote-control'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 /** The part of a Claude connection this feature uses. */
 export type ClaudeRemoteControlConnection = {
@@ -58,7 +59,7 @@ const NOT_RUNNING = unsupportedNote(
 
 /** Turn CLI/SDK failures into text a person can act on. */
 export function claudeRemoteControlErrorText(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error)
+  const message = errorMessage(error)
   if (/Query closed before response received/u.test(message)) {
     return unsupportedNote(
       "this chat's Claude process stopped. Send a message to start it, then run /rc again."
