@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { expect, it, vi } from 'vitest'
 import { createOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
 import { ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY } from '../../shared/orchestration/orchestration-runtime-capabilities'
+import { desktopRuntimeCaller } from '../ipc/runtime-client/desktop-renderer-runtime-capabilities'
 import { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { RpcContext } from '../runtime/rpc/core'
 import { UPDATE_NOTICE_METHODS } from './update-notice-rpc'
@@ -19,7 +20,7 @@ it('starts an update only for a person in a window that owns the host', async ()
   start.mockResolvedValue({ ok: true, runId: 'r' })
   const method = UPDATE_NOTICE_METHODS.find(({ name }) => name === 'updateNotices.start')!
   const call = (ctx: RpcContext): unknown => Reflect.apply(method.handler, undefined, [PARAMS, ctx])
-  const owner: RpcContext = { runtime, caller: { kind: 'desktop' }, callerScope: { kind: 'owner' } }
+  const owner: RpcContext = { runtime, ...desktopRuntimeCaller('updateNotices.start') }
   const paired: RpcContext = {
     runtime,
     caller: { kind: 'paired-device', deviceId: 'd' },

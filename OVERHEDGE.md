@@ -2988,6 +2988,8 @@ knows no such tool by name: examples, tests and fixtures use a made-up "Acme Too
 
 Upstream files touched (lines):
 
+- `src/main/ipc/runtime-client/desktop-renderer-runtime-capabilities.ts`: this computer's window calls
+  `start` and `dismissRun` as the owner (3).
 - `src/main/runtime/rpc/callers/teammate-method-classes.json`: the five methods refused (6).
 - `src/main/runtime/rpc/methods/rpc-method-registry.ts`: import + spread (2).
 - `src/renderer/src/app-shell/root-surfaces/AppNotificationCards.tsx`: the self-update host became `OverhedgeUpdateCards` (2).
