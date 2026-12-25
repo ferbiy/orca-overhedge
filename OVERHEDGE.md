@@ -3007,9 +3007,9 @@ until your message reaches the top, then stands still, so coming back later you 
   each time a followed transcript grows; `useChatFollowGrowth` replaces upstream's pin to the end in
   `use-native-chat-transcript-scroll.ts`, and `useReadingTranscriptScroll` finds the last message of
   the reader's own. The arrow still goes to the end.
-- **Opening a chat:** a position left in the middle comes back as before. Otherwise a chat first
-  opened, or with something new since it was left at its end, opens at the last message of the
-  reader's own; with nothing new it stays at the end.
+- **Coming back to a chat:** it stands where it was left, at the end too; what arrived meanwhile waits
+  below. Orca remembers that place until it restarts. A chat opened for the first time since then opens
+  at the last message of the reader's own.
 - **Glow:** `ChatScrollGlow` shows with the arrow, while there is more below. It lies behind the
   whole chat, from a little above the message box to the pane's end, so the chat's strips clear the
   way they do over a theme image (`--chat-pane: transparent`) and only the root paints the canvas.
