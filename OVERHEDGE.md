@@ -32,8 +32,7 @@ One commit with the whole patch, cherry-picked onto v1.4.322, 12 conflicts:
 - `usage-service.ts`: upstream gives Muse today's totals; our range query follows it.
 - `worker-placement-topology.ts`, `worker-surface-factory.ts`: upstream names a worker's terminal
   after its task (`terminalTitle`); our reserved pane key kept beside it.
-- `worker-start-method.ts`: upstream wraps the start in `prepareCodeWorkTip`; the account is still
-  resolved first.
+- `worker-start-method.ts`: upstream wraps the start in `prepareCodeWorkTip`; taken as is.
 - `mobile-socket-device-key.ts`, `runtime-rpc-lifecycle.ts`: imports. Upstream lets one Relay link
   carry a teammate's other shares ("lanes"). A lane signs in by a share's device key only and never
   reaches our team access keys, which stay direct-connection only.
@@ -42,6 +41,11 @@ One commit with the whole patch, cherry-picked onto v1.4.322, 12 conflicts:
   header controls follow it.
 - `WorktreeContextMenuPopup.tsx`: upstream wrapped the items for its window marker menu; the Move
   chats item sits after Hand to bot again.
+
+Five more files merged cleanly but passed upstream's line limit, so our lines moved out of them:
+`worker-startup-agent-choices.ts` (new), one spread for the phone's bookmark and host-update methods,
+one-line calls in `NativeChatAutocompleteMenus.tsx`, `NativeChatMarkdown.tsx` and
+`worker-start-method.ts` (the account is resolved inside `startWorker`, so follow-ups pass it too).
 
 Dropped: our cherry-pick of #76855 (upstream since 1.4.321).
 
@@ -2071,7 +2075,7 @@ decisions published by the composer, read by the cards), `decision-answers-store
 messages, panel empty / partly / edited / long question / queued answers at 320, 720 and 1240px) and
 `OverhedgeDecisionsPane.fixture.tsx` (with the header, 320 to 1240px).
 
-Upstream files touched: `NativeChatMarkdown.tsx` (import + `return withOverhedgeDecisions({…})`,
+Upstream files touched: `NativeChatMarkdown.tsx` (import + `return withOverhedgeMarkdown({…})`,
 3 lines), `NativeChatAssistantMessageRow.tsx` (import swapped, `OverhedgeDecisionPacedMarkdown` in
 place of `NativeChatPacedMarkdown`, one `decisions` prop; 3 lines),
 `pane/dock/NativeChatStructuredDockFooter.tsx` (one import added, upstream's composer import made
@@ -2436,7 +2440,7 @@ markdown additions (decisions, then mention chips). en.json: four `overhedge.cha
 - `native-chat/messages/rows/NativeChatUserMessageBody.tsx`: +1 import line, 1 line changed
   (`content={openChatMentionMarkdown(drawnMarkdown ?? markdown, runtimeContext?.target)}`).
 - `native-chat/markdown/NativeChatMarkdown.tsx`: 1 line changed (the decisions import now imports
-  `withOverhedgeMarkdown as withOverhedgeDecisions` from the fork file above).
+  `withOverhedgeMarkdown` through `native-chat-bold-paragraph.ts`, for the line limit).
 
 ## Claude Code commands in the chat (branch `overhedge/slash-a`)
 
