@@ -1,20 +1,23 @@
-import { useCallback, useEffect, useLayoutEffect, useState, type RefObject } from 'react'
+import { useCallback, useLayoutEffect, useState, type RefObject } from 'react'
 import {
   geometryOf,
   hasMeasurableViewport
 } from '../../native-chat/viewport/scroll/native-chat-autoscroll'
 import { ChatReadingHold, type ChatReadingHoldRows } from './chat-reading-hold'
 
-/** Call before the transcript's own effects: rows a chat opens with settle at the end first. */
+/** Call before the transcript's own effects: a chat coming on screen opens before it first scrolls. */
 export function useChatReadingHold(
   rows: ChatReadingHoldRows | undefined,
+  isVisible: boolean,
   transcriptKey: string | undefined
 ): ChatReadingHold {
   const [hold] = useState(() => new ChatReadingHold())
-  const ready = rows?.ready === true
-  useLayoutEffect(() => hold.open(), [hold, ready, transcriptKey])
+  useLayoutEffect(() => {
+    if (isVisible) {
+      hold.open(transcriptKey)
+    }
+  }, [hold, isVisible, transcriptKey])
   useLayoutEffect(() => hold.update(rows), [hold, rows])
-  useEffect(() => hold.settle(), [hold, ready, transcriptKey])
   return hold
 }
 
@@ -24,25 +27,22 @@ export function useChatFollowGrowth(
   scrollRef: RefObject<HTMLDivElement | null>,
   isVisibleRef: RefObject<boolean>,
   move: { toEnd: () => void; leaveEnd: () => void; sync: () => void }
-): (revealed?: boolean) => void {
+): () => void {
   const { toEnd, leaveEnd, sync } = move
-  return useCallback(
-    (revealed = false) => {
-      const element = scrollRef.current
-      if (!isVisibleRef.current || !hasMeasurableViewport(element)) {
-        return
-      }
-      const step = hold.step(geometryOf(element), revealed)
-      if (step === 'follow') {
-        toEnd()
-        return
-      }
-      leaveEnd()
-      if (step === 'align') {
-        hold.align()
-        sync()
-      }
-    },
-    [hold, isVisibleRef, leaveEnd, scrollRef, sync, toEnd]
-  )
+  return useCallback(() => {
+    const element = scrollRef.current
+    if (!isVisibleRef.current || !hasMeasurableViewport(element)) {
+      return
+    }
+    const step = hold.step(geometryOf(element))
+    if (step === 'follow') {
+      toEnd()
+      return
+    }
+    leaveEnd()
+    if (step === 'align') {
+      hold.align()
+      sync()
+    }
+  }, [hold, isVisibleRef, leaveEnd, scrollRef, sync, toEnd])
 }

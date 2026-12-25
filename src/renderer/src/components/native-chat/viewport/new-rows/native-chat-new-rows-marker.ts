@@ -49,7 +49,7 @@ type NativeChatLeftAt = {
   writing: { key: string; size: number; before: AgentJournalPosition } | null
 }
 
-function rowSize(slot: NativeChatTranscriptSlot): number {
+export function rowSize(slot: NativeChatTranscriptSlot): number {
   return slot.kind === 'message'
     ? JSON.stringify((slot.workRun ?? [slot.message]).map((message) => message.blocks)).length
     : 0
