@@ -53,7 +53,7 @@ export function useNativeChatTranscriptScroll({
     [transcriptKey]
   )
   const followingRef = useRef(true)
-  const hold = useChatReadingHold(readingHold, transcriptKey)
+  const hold = useChatReadingHold(readingHold, isVisible, transcriptKey)
   const previousGeometryRef = useRef<ScrollGeometry | null>(null)
   const readerReturn = useNativeChatReaderReturn(
     scrollRef,
@@ -268,13 +268,15 @@ export function useNativeChatTranscriptScroll({
       syncScrollState()
       return
     }
-    followGrowth(revealed)
+    followGrowth()
   }, [
     clearForwardedScroll,
     followGrowth,
     isVisible,
     itemCount,
     isWorking,
+    // Overhedge: a chat lands once its rows are current.
+    readingHold?.ready,
     performApplicationScroll,
     readerAtEnd,
     observeVisibility,

@@ -3,6 +3,8 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { nativeChatFollowsNewMessages } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import type { NativeChatTranscriptSlot } from '../../native-chat/conversation/slots/native-chat-transcript-slots'
 import type { NativeChatTranscriptWindow } from '../../native-chat/viewport/virtualization/native-chat-transcript-window-types'
+import { nativeChatSlotKey } from '../../native-chat/conversation/slots/native-chat-transcript-slot-selection'
+import { rowSize } from '../../native-chat/viewport/new-rows/native-chat-new-rows-marker'
 import { useNativeChatTranscriptScroll } from '../../native-chat/viewport/scroll/use-native-chat-transcript-scroll'
 import type {
   NativeChatTranscriptScroll,
@@ -37,9 +39,11 @@ function useChatReadingHoldRows(
     }
     const index = slots.findLastIndex(isOwnMessage)
     const slot = slots[index]
+    const last = slots.at(-1)
     return {
       ready,
       revision: slots,
+      newest: () => (last ? `${nativeChatSlotKey(last)} ${rowSize(last)}` : ''),
       sentKey: slot?.kind === 'message' ? slot.message.id : null,
       sentTop: () => rowTop(index),
       alignSent: () => alignRowToTop(index)

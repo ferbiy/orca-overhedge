@@ -1,15 +1,18 @@
 // Overhedge: with "Follow new messages" off, a chat follows only from the reader's own message until
-// that message reaches the top, then holds still, so a reader who walked away finds it there.
+// that message reaches the top, then holds still, so a reader who walked away finds it there. A chat
+// they come back to with something new in it opens at that message too.
 import type { ScrollGeometry } from '../../native-chat/viewport/scroll/native-chat-autoscroll'
 
 export type ChatReadingHoldRows = {
-  /** Loaded and current; until then the view settles at the end as usual. */
+  /** Loaded and current; until then an opening chat rests at the end as usual. */
   ready: boolean
   /** Changes with the rows, not with their measurement. */
   revision: unknown
-  /** The reader's newest own message, or null. */
+  /** What the newest row says, alike across reads of the same rows. */
+  newest: () => string
+  /** The reader's newest own message. */
   sentKey: string | null
-  /** The offset that brings that message to the top. */
+  /** The offset that brings it to the top. */
   sentTop: () => number | null
   alignSent: () => void
 }
@@ -19,8 +22,10 @@ export type ChatReadingHoldStep = 'follow' | 'stop' | 'align'
 
 export class ChatReadingHold {
   private rows: ChatReadingHoldRows | undefined
-  private settled = false
-  private seenRevision: unknown
+  private transcriptKey: string | undefined
+  private opened = false
+  /** The rows last on screen with the view at their end. */
+  private read: ChatReadingHoldRows | undefined
   private handledKey: string | null = null
   /** Sent, but the message has no row yet. */
   private awaitingSent = false
@@ -29,14 +34,20 @@ export class ChatReadingHold {
     this.rows = rows
   }
 
-  open(): void {
-    this.settled = false
+  /** The chat came on screen; its first step with current rows decides where it lands. */
+  open(transcriptKey: string | undefined): void {
+    if (transcriptKey !== this.transcriptKey) {
+      this.transcriptKey = transcriptKey
+      this.read = undefined
+      this.handledKey = null
+      this.awaitingSent = false
+    }
+    this.opened = false
   }
 
-  /** The chat finished opening, or the reader went to the end: what is there now has been read. */
+  /** The reader is at the end: everything there now is old to them. */
   settle(): void {
-    this.settled = this.rows?.ready === true
-    this.seenRevision = this.rows?.revision
+    this.read = this.rows
     this.handledKey = this.rows?.sentKey ?? null
     this.awaitingSent = false
   }
@@ -54,21 +65,29 @@ export class ChatReadingHold {
     this.rows?.alignSent()
   }
 
-  step({ scrollHeight, clientHeight }: ScrollGeometry, revealed: boolean): ChatReadingHoldStep {
-    const rows = this.rows
-    if (!rows?.ready || !this.settled) {
+  step({ scrollHeight, clientHeight }: ScrollGeometry): ChatReadingHoldStep {
+    const { rows } = this
+    if (!rows?.ready) {
       return 'follow'
+    }
+    if (!this.opened) {
+      this.opened = true
+      if (!this.awaitingSent && this.read?.newest() !== rows.newest()) {
+        this.handledKey = null
+      }
+      this.read = rows
     }
     if (rows.sentKey !== null && rows.sentKey !== this.handledKey) {
       const top = rows.sentTop()
       if (top === null || top > scrollHeight - clientHeight) {
+        this.read = rows
         return 'follow'
       }
       this.settle()
       return 'align'
     }
-    if (this.awaitingSent || revealed || rows.revision === this.seenRevision) {
-      this.seenRevision = rows.revision
+    if (this.awaitingSent || rows.revision === this.read?.revision) {
+      this.read = rows
       return 'follow'
     }
     return 'stop'
