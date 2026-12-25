@@ -227,7 +227,15 @@ export function useNativeChatTranscriptScroll({
     [alignToViewportTop, clearForwardedScroll, onLeaveEnd]
   )
 
+  // Overhedge: a chat left at its end comes back to that place, not to a later end.
+  const keepPlace = useCallback(() => {
+    if (readingHold && followingRef.current && previousGeometryRef.current) {
+      followingRef.current = false
+      detachedScrollTopRef.current = previousGeometryRef.current.scrollTop
+    }
+  }, [readingHold])
   useNativeChatViewDisconnect(() => {
+    keepPlace()
     previousIsVisibleRef.current = isVisibleRef.current = false
     observeVisibility(false, false)
     takePendingApplicationGeometry?.()
@@ -247,6 +255,7 @@ export function useNativeChatTranscriptScroll({
     if (isVisible !== previousIsVisibleRef.current || swapped) {
       clearForwardedScroll()
       if (!isVisible) {
+        keepPlace()
         takePendingApplicationGeometry?.()
       }
     }
@@ -274,6 +283,7 @@ export function useNativeChatTranscriptScroll({
     followGrowth,
     isVisible,
     itemCount,
+    keepPlace,
     isWorking,
     // Overhedge: a chat lands once its rows are current.
     readingHold?.ready,

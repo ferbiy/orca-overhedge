@@ -30,7 +30,6 @@ function mountChat(opened: View, openedHeight = 2000) {
       }
     }
   })
-  let newest = ''
   let grew = (): void => {}
   vi.stubGlobal(
     'ResizeObserver',
@@ -50,11 +49,9 @@ function mountChat(opened: View, openedHeight = 2000) {
   function Chat({ sent, isVisible = true, ready = true }: View): null {
     const scrollRef = useRef<HTMLDivElement | null>(node)
     const contentRef = useRef<HTMLDivElement | null>(null)
-    const newestNow = newest
     const readingHold: ChatReadingHoldRows = {
       ready,
       revision: {},
-      newest: () => newestNow,
       sentKey: sent.key,
       sentTop: () => sent.top,
       alignSent: () => void (box.scrollTop = sent.top)
@@ -69,7 +66,10 @@ function mountChat(opened: View, openedHeight = 2000) {
       alignToViewportTop: no,
       isAlignPending: no,
       scrollToEnd,
-      restoreScrollOffset: no,
+      restoreScrollOffset: (top) => {
+        box.scrollTop = top
+        return true
+      },
       consumeProgrammaticScroll: no,
       reconcileReaderScroll: no,
       readingHold
@@ -83,7 +83,6 @@ function mountChat(opened: View, openedHeight = 2000) {
     show: (next: View) => view.rerender(<Chat {...next} />),
     grow: (to: number, next: View) => {
       height = to
-      newest = `${to}`
       view.rerender(<Chat {...next} />)
       if (next.isVisible !== false) {
         act(() => grew())
@@ -124,23 +123,16 @@ it('opens a chat at the last message sent, once its rows are current', () => {
   expect(chat.box.scrollTop).toBe(1800)
 })
 
-it('comes back to the message sent when a reply arrived meanwhile, else stays at the end', () => {
+it('comes back to the place it was left at, though a reply arrived meanwhile', () => {
   const chat = mountChat({ sent: first })
-  expect(chat.box.scrollTop).toBe(1500)
   act(() => chat.api().scrollToBottom('send'))
   chat.grow(2060, { sent: second })
+  expect(chat.box.scrollTop).toBe(1560)
   chat.show({ sent: second, isVisible: false })
+  chat.box.scrollTop = 0
   chat.grow(9000, { sent: second, isVisible: false })
   chat.show({ sent: second })
-  expect(chat.box.scrollTop).toBe(2010)
-
-  act(() => chat.api().scrollToBottom())
-  chat.show({ sent: second, isVisible: false })
-  chat.show({ sent: second })
-  expect(chat.box.scrollTop).toBe(8500)
-
-  chat.show({ sent: second, isVisible: false })
-  chat.grow(9900, { sent: second, isVisible: false })
-  chat.show({ sent: second })
-  expect(chat.box.scrollTop).toBe(2010)
+  chat.grow(9400, { sent: second })
+  expect(chat.box.scrollTop).toBe(1560)
+  expect(chat.api().showJump).toBe(true)
 })
