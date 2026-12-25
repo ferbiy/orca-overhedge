@@ -88,7 +88,7 @@ export async function createExistingWorktreeWorkerTerminal(args: {
   launchPreferences?: AgentLaunchPreferences
   startupPrompt?: string
   onStartupPromptCarry?: (carried: boolean) => void
-  taskId: string
+  title: string
   /** Overhedge: a reserved fresh pane (pinned to a Claude account before the spawn). */
   paneKey?: string
   effects: WorkerEffect[]
@@ -114,7 +114,7 @@ export async function createExistingWorktreeWorkerTerminal(args: {
     ...(args.startupPrompt ? { startupPrompt: args.startupPrompt } : {}),
     ...(args.onStartupPromptCarry ? { onStartupPromptCarry: args.onStartupPromptCarry } : {}),
     ...(args.launchPreferences ? { launchPreferences: args.launchPreferences } : {}),
-    title: `worker-${args.taskId}`,
+    title: args.title,
     // Worker creation is background work and must not pull the sidebar away.
     surfaceOwner: false
   })

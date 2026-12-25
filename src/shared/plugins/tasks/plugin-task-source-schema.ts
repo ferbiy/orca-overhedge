@@ -2,6 +2,13 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import type { PluginTaskSourceOperation } from './plugin-task-source-commands'
 import { pluginHexColorSchema } from './plugin-status-color'
+import {
+  PLUGIN_TASK_OPERATION_RESULT_SCHEMAS,
+  pluginTaskEditSupportSchema,
+  pluginTaskFieldsSchema,
+  type PluginTaskOperationId,
+  type PluginTaskOperationResults
+} from './plugin-task-edit-schema'
 
 /**
  * Overhedge fork: what a plugin task source returns. Items, filters and details follow upstream
@@ -173,7 +180,11 @@ export const pluginTaskDetailSchema = lazyZodSchema(() =>
   z.object({
     item: pluginTaskItemSchema,
     bodyMarkdown: z.string().max(PLUGIN_TASK_BODY_MAX_CHARS).optional(),
-    actions: z.array(pluginTaskActionSchema).max(PLUGIN_TASK_ACTION_LIMIT).optional()
+    actions: z.array(pluginTaskActionSchema).max(PLUGIN_TASK_ACTION_LIMIT).optional(),
+    /** Feature `detail-edit`: the item's tags, people, priority and due date. */
+    fields: pluginTaskFieldsSchema.optional().catch(undefined),
+    /** Feature `detail-edit`: which of them, and comments, the page may change. */
+    edit: pluginTaskEditSupportSchema.optional().catch(undefined)
   })
 )
 
@@ -212,7 +223,24 @@ export function parsePluginTaskSourceResult<O extends PluginTaskSourceOperation>
   operation: O,
   value: unknown
 ): { ok: true; value: PluginTaskSourceResult<O> } | { ok: false; error: string } {
-  const schema: z.ZodType<PluginTaskSourceResult<O>> = RESULT_SCHEMAS[operation]
+  return parseWith<PluginTaskSourceResult<O>>(RESULT_SCHEMAS[operation], value)
+}
+
+/** The same for one of the page's own `action` operations (`tags.add`, `comments.list`, ...). */
+export function parsePluginTaskOperationResult<Id extends PluginTaskOperationId>(
+  operationId: Id,
+  value: unknown
+): { ok: true; value: PluginTaskOperationResults[Id] } | { ok: false; error: string } {
+  return parseWith<PluginTaskOperationResults[Id]>(
+    PLUGIN_TASK_OPERATION_RESULT_SCHEMAS[operationId],
+    value
+  )
+}
+
+function parseWith<T>(
+  schema: z.ZodType<T>,
+  value: unknown
+): { ok: true; value: T } | { ok: false; error: string } {
   const parsed = schema.safeParse(value)
   if (parsed.success) {
     return { ok: true, value: parsed.data }

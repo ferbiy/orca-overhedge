@@ -113,6 +113,10 @@ export const previewOpen = defineFixture({
     const summary = await waitForElement<HTMLElement>(frame.ownerDocument, 'summary')
     summary.click()
     await nextFrames()
+    // main.css animates <details> open; a shot before its end differs from run to run.
+    const opening = summary.parentElement?.getAnimations({ subtree: true }) ?? []
+    await Promise.allSettled(opening.map((animation) => animation.finished))
+    await nextFrames()
   }
 })
 

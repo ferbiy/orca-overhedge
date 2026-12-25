@@ -8,6 +8,10 @@ import {
   ACCOUNT_RULE_COMMAND_SPECS,
   ACCOUNT_RULE_HANDLER_KEYS
 } from '../accounts/account-rule-specs'
+import {
+  UPDATE_NOTICE_COMMAND_SPECS,
+  UPDATE_NOTICE_HANDLER_KEYS
+} from '../update-notices/update-notice-specs'
 
 export const OVERHEDGE_CHAT_COMMAND_SPECS: CommandSpec[] = [
   {
@@ -65,7 +69,8 @@ export const OVERHEDGE_CHAT_COMMAND_SPECS: CommandSpec[] = [
     notes: ['The same as orca orchestration reply: the reply goes back the way the message came.']
   },
   ...EXTERNAL_INBOX_COMMAND_SPECS,
-  ...ACCOUNT_RULE_COMMAND_SPECS
+  ...ACCOUNT_RULE_COMMAND_SPECS,
+  ...UPDATE_NOTICE_COMMAND_SPECS
 ]
 
 export const OVERHEDGE_CHAT_HANDLER_GROUP: HandlerGroup = {
@@ -75,7 +80,8 @@ export const OVERHEDGE_CHAT_HANDLER_GROUP: HandlerGroup = {
     'chat send',
     'chat reply',
     ...EXTERNAL_INBOX_HANDLER_KEYS,
-    ...ACCOUNT_RULE_HANDLER_KEYS
+    ...ACCOUNT_RULE_HANDLER_KEYS,
+    ...UPDATE_NOTICE_HANDLER_KEYS
   ],
   load: async () => (await import('./chat-commands.js')).OVERHEDGE_CHAT_HANDLERS
 }

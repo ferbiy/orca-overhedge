@@ -30,15 +30,20 @@ function statusLine(
 /** The open chats among the `@` rows, under their own heading, with a muted line for each host
  *  still being read, read without names, or out of reach. */
 export function OpenChatsGroup({
-  values,
+  files,
+  start,
+  end,
   option
 }: {
-  values: readonly string[]
+  /** Every `@` row; the open chats are those from `start` to before `end`. */
+  files: readonly string[]
+  start: number
+  end: number
   option: (value: string, index: number) => React.JSX.Element
 }): React.JSX.Element | null {
   const t = useTranslate()
   const { statuses } = useShownOpenChatSnapshot()
-  if (values.length === 0) {
+  if (end <= start) {
     return null
   }
   return (
@@ -46,7 +51,9 @@ export function OpenChatsGroup({
       <div className="px-2 pb-1 pt-1.5 text-2xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
         {t('overhedge.chatMentions.heading', 'Open chats')}
       </div>
-      <div className="flex flex-col gap-0.5">{values.map(option)}</div>
+      <div className="flex flex-col gap-0.5">
+        {files.slice(start, end).map((value, index) => option(value, index + start))}
+      </div>
       {statuses.map((status) => (
         <div key={status.hostId} className="px-2 py-1 text-2xs text-muted-foreground">
           {statusLine(status, t)}

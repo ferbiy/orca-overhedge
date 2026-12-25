@@ -116,6 +116,8 @@ export type NotificationDispatchRequest = {
   isActiveWorktree?: boolean
   agentType?: AgentType
   agentState?: AgentStatusState
+  /** Hook time shared by the host and mirrors for this turn end or request for input. */
+  agentAttentionAt?: number
   agentPrompt?: string
   agentToolName?: string
   agentToolInput?: string

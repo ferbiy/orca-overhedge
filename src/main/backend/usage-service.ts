@@ -155,7 +155,18 @@ export function createUsageService(host: UsageStoreHost) {
       }
     )
   })
-  registerUsageQueries(handlers, 'museUsage', stores.museUsage)
+  registerUsageQueries(handlers, 'museUsage', stores.museUsage, async () => {
+    const t = await stores.museUsage.getTodayTotals()
+    return (
+      t && {
+        day: t.day,
+        costUsd: null,
+        partlyUnpriced: false,
+        tokens: t.tokens,
+        pricesKnown: false
+      }
+    )
+  })
   registerOverhedgeUsageRange(handlers, stores, host)
   let accepting = true
   const active = new Set<Promise<unknown>>()

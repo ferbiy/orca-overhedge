@@ -11,6 +11,7 @@ import type { TopLevelView } from '../../../../shared/ui-chrome/ui-chrome-types'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { CodexSharedSettingsNoticeCard } from '../../components/terminal-pane/provider-notices/codex-settings/CodexSharedSettingsNoticeCard'
 import { AppRailIntroHost } from '../../components/app-rail/intro/AppRailIntroHost'
+import { SidebarSectionsIntroHost } from '../../components/sidebar/sections-intro/SidebarSectionsIntroHost'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { NotificationCardStack } from '../../components/notifications/NotificationCardStack'
 import { StarNagCard } from '../../components/star-nag/StarNagCard'
@@ -19,7 +20,7 @@ import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import { OverlayBoundary } from './app-root-surface-boundaries'
 import { useAppStoreFieldsWhen, useAppStoreKey } from '@/store/use-app-store-keys'
 import { OverhedgeSendToChatDialogHost } from '../../components/overhedge/send-to-chat/OverhedgeSendToChatDialogHost'
-import { OverhedgeSelfUpdateCardHost } from '../../components/overhedge/self-update/OverhedgeSelfUpdateCardHost'
+import { OverhedgeUpdateCards } from '../../components/overhedge/update-notices/OverhedgeUpdateCards'
 
 const AgentCliUpdateCard = lazy(() =>
   import('../../components/agent-cli-update/AgentCliUpdateCard').then((module) => ({
@@ -142,6 +143,11 @@ export function AppNotificationCards({
   return (
     <>
       {!stackIntro ? intro : null}
+      {mainWindow ? (
+        <OverlayBoundary boundaryId="overlay.sidebar-sections-intro" resetKey={activeView}>
+          <SidebarSectionsIntroHost />
+        </OverlayBoundary>
+      ) : null}
       <NotificationCardStack>
         {stackIntro ? intro : null}
         {mainWindow && chatUiHereCornerCardOpen ? (
@@ -192,7 +198,7 @@ export function AppNotificationCards({
             <CodexSharedSettingsNoticeCard />
           </OverlayBoundary>
         ) : null}
-        {mainWindow && !isPairedWebClientWindow() ? <OverhedgeSelfUpdateCardHost /> : null}
+        {!isPairedWebClientWindow() ? <OverhedgeUpdateCards autoOpen={mainWindow} /> : null}
         <OverhedgeSendToChatDialogHost />
       </NotificationCardStack>
     </>

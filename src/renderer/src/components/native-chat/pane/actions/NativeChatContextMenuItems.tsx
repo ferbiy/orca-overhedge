@@ -4,6 +4,7 @@ import {
   FileText,
   Globe,
   History,
+  Plug,
   Quote,
   Reply,
   Search,
@@ -17,12 +18,16 @@ import { startNativeChatReply } from '../../composer/reply/native-chat-reply-con
 import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu'
 import { formatOptionalPrimaryShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { PluginContributionIcon } from '@/components/plugins/PluginContributionIcon'
 import type { LinkAction } from '@/components/link-actions/link-action-request'
 import { useTranslate } from '@/i18n/use-translate'
 import { formatKeybindingList } from '../../../../../../shared/keybindings/formatting'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { copyClipboardText } from '@/lib/clipboard/copy-clipboard-text'
-import { toCodeClipboardText } from '@/lib/clipboard/clipboard-line-endings'
+import {
+  toCodeClipboardText,
+  withoutRenderedCodeNewline
+} from '@/lib/clipboard/clipboard-line-endings'
 import { MessageBookmarkMenuItem } from '../../../message-bookmarks/MessageBookmarkAction'
 import type { NativeChatContextMenuTarget } from './native-chat-context-menu-target'
 import type { NativeChatRewindSurface } from '../../messages/actions/use-native-chat-rewind-host'
@@ -86,7 +91,9 @@ export function NativeChatContextMenuTargetItems({
         </DropdownMenuItem>
       ) : null}
       {codeText ? (
-        <DropdownMenuItem onSelect={() => copyText(toCodeClipboardText(codeText))}>
+        <DropdownMenuItem
+          onSelect={() => copyText(toCodeClipboardText(withoutRenderedCodeNewline(codeText)))}
+        >
           <Copy />
           {t('components.native-chat.copyCode', 'Copy code')}
         </DropdownMenuItem>
@@ -161,6 +168,9 @@ function NativeChatRewindMenuItem({
 }
 
 function LinkActionIcon({ action }: { action: LinkAction }): React.JSX.Element {
+  if (action.plugin) {
+    return <PluginContributionIcon url={action.plugin.iconUrl} fallback={Plug} className="size-4" />
+  }
   if (action.external === true) {
     return <ExternalLink />
   }

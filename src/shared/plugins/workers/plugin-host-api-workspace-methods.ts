@@ -2,7 +2,6 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
 import { PLUGIN_COMMAND_ALIAS_ACTION_IDS } from '../contributions/plugin-command-actions'
-import { parseWorkspaceKey } from '../../workspace/identity/workspace-scope'
 import { spec, WORKER_ONLY } from './plugin-host-method-spec'
 
 /**
@@ -28,15 +27,7 @@ export const pluginTerminalIdSchema = lazyZodSchema(() => z.string().min(1).max(
 const workspaceId = pluginWorkspaceIdSchema
 const terminalId = pluginTerminalIdSchema
 
-/**
- * The id `workspace.list` gives a workspace: its host-qualified identity when it has one (no path,
- * and it survives the folder moving), else the raw id. Folder workspaces keep their `folder:` key.
- */
-export function pluginWorkspaceId(row: { id: string; identityKey?: string | null }): string {
-  return row.identityKey && parseWorkspaceKey(row.id)?.type !== 'folder'
-    ? `identity:${row.identityKey}`
-    : row.id
-}
+export { pluginWorkspaceId } from './plugin-workspace-id'
 
 const pluginHostIdSchema = lazyZodSchema(() => z.string().max(ID_MAX).nullable())
 

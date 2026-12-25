@@ -14,6 +14,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { appStoreActions } from '@/store/actions'
+import type { PluginTaskItem } from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
 import { PluginTaskDetailPane } from './PluginTaskDetailPane'
 import { PluginTaskSourceButtons } from './PluginTaskSourceButtons'
 import { PluginTaskStatusPill } from './PluginTaskStatusPill'
@@ -22,6 +23,7 @@ import {
   type ActivePluginTaskSource,
   usePluginTaskSourceSelection
 } from './plugin-task-source-state'
+import { clearPluginTaskOptions } from './plugin-task-option-cache'
 import { usePluginTaskList } from './use-plugin-task-source-data'
 import { usePluginTaskViewModes } from './plugin-task-view-mode'
 import { PluginTaskViewToggle } from './PluginTaskViewToggle'
@@ -45,7 +47,8 @@ export function PluginTaskSourcePage({
   const [searchInput, setSearchInput] = useState('')
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<Record<string, string>>({})
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [opened, setOpened] = useState<PluginTaskItem | null>(null)
+  const selectedId = opened?.id ?? null
   const list = usePluginTaskList(target, query, picked)
   const filters = list.selectedFilters
   const savedMode = usePluginTaskViewModes((state) => state.modes[source.key]) ?? 'list'
@@ -60,7 +63,11 @@ export function PluginTaskSourcePage({
     return () => clearTimeout(timer)
   }, [searchInput])
 
-  const selected = list.items.find((item) => item.id === selectedId) ?? null
+  // Why: an edit can take the task out of the view (its assignee, say); its pane and a comment being
+  // written stay until another task is opened.
+  const selected = list.items.find((item) => item.id === selectedId) ?? opened
+  const updateItem = (itemId: string, update: (item: PluginTaskItem) => PluginTaskItem): void =>
+    list.updateItems((items) => items.map((item) => (item.id === itemId ? update(item) : item)))
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col gap-3 bg-background px-4 py-3">
@@ -145,7 +152,10 @@ export function PluginTaskSourcePage({
           <Button
             variant="outline"
             size="icon-sm"
-            onClick={list.refresh}
+            onClick={() => {
+              clearPluginTaskOptions(target)
+              list.refresh()
+            }}
             aria-label={t('overhedge.taskSources.refresh', 'Refresh')}
           >
             <RefreshCw className={cn('size-3.5', list.loading && 'animate-spin')} />
@@ -165,7 +175,7 @@ export function PluginTaskSourcePage({
               list={list}
               canAct={source.operations.includes('action')}
               selectedId={selectedId}
-              onOpen={(item) => setSelectedId(item.id)}
+              onOpen={setOpened}
             />
           </div>
           {selected ? (
@@ -177,7 +187,8 @@ export function PluginTaskSourcePage({
                 canGet={source.operations.includes('get')}
                 canAct={source.operations.includes('action')}
                 onChanged={list.refresh}
-                onClose={() => setSelectedId(null)}
+                onItemUpdated={updateItem}
+                onClose={() => setOpened(null)}
               />
             </div>
           ) : null}
@@ -207,7 +218,7 @@ export function PluginTaskSourcePage({
                   <li key={item.id}>
                     <button
                       type="button"
-                      onClick={() => setSelectedId(item.id)}
+                      onClick={() => setOpened(item)}
                       aria-current={item.id === selectedId}
                       className={cn(
                         'flex w-full flex-col gap-1 px-3 py-2 text-left transition hover:bg-muted/40',
@@ -249,6 +260,7 @@ export function PluginTaskSourcePage({
                 canGet={source.operations.includes('get')}
                 canAct={source.operations.includes('action')}
                 onChanged={list.refresh}
+                onItemUpdated={updateItem}
               />
             ) : (
               <p className="p-4 text-sm text-muted-foreground">

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { z } from 'zod'
 import { createNativeChatFileHref } from '../../../../../src/shared/native-chat/file-access/native-chat-href-routing'
 import { linkNativeChatFilePaths } from '../../../../../src/shared/native-chat/file-access/native-chat-file-link-tree'
 import { parseMobileMarkdownTree } from '../../../components/markdown/parsing/mobile-markdown-tree'
@@ -127,9 +128,10 @@ describe('createMobileNativeChatFileLinkExistence workspace root links', () => {
   })
 
   it('updates known workspace roots in place without dropping cached workspace file answers', async () => {
-    const sendRequest = vi.fn<SendRequest>(async (method) => {
+    const sendRequest = vi.fn<SendRequest>(async (method, params) => {
       if (method === 'files.pathsExist') {
-        return ok([{ exists: true }])
+        const { relativePaths } = z.object({ relativePaths: z.array(z.string()) }).parse(params)
+        return ok(relativePaths.map((path) => ({ exists: path === 'src/app.ts' })))
       }
       throw new Error(`unexpected RPC: ${method}`)
     })
@@ -177,6 +179,28 @@ describe('createMobileNativeChatFileLinkExistence workspace root links', () => {
       createNativeChatFileHref('/Users/alice/repos/wt-new')
     ])
     expect(sendRequest).toHaveBeenCalledTimes(fileChecksBeforeRootUpdate)
+    unsubscribe()
+  })
+
+  it('links a file in a named folder only when the host can check that folder', async () => {
+    const sendRequest = vi.fn<SendRequest>(async () => ok([{ exists: false }, { exists: true }]))
+    const existence = createMobileNativeChatFileLinkExistence({ sendRequest }, 'wt-a', '/srv/wt-a')
+    const watcher = existence.watch()
+    const unsubscribe = watcher.subscribe(() => {})
+    const links = (folder: string): string[] => {
+      const tree = parseMobileMarkdownTree(`In \`${folder}\`: \`film.mp4\``, false, true)
+      linkNativeChatFilePaths(tree, watcher.getSnapshot().check, false, undefined, {
+        before: [],
+        after: []
+      })
+      return collectLinkUrls(tree)
+    }
+    links('/srv/wt-a/out/')
+    for (let tick = 0; tick < 6; tick += 1) {
+      await Promise.resolve()
+    }
+    expect(links('/srv/wt-a/out/')).toEqual([createNativeChatFileHref('/srv/wt-a/out/film.mp4')])
+    expect(links('/srv/elsewhere/')).toEqual([])
     unsubscribe()
   })
 })

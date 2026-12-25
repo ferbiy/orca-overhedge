@@ -1,3 +1,4 @@
+import { declaresPluginLinkHandlerCommand } from '../../../shared/plugins/contributions/plugin-link-handler-contribution'
 import type { PluginCapabilityKind } from '../../../shared/plugins/capabilities/plugin-capabilities'
 import type { PluginHostCallOutcome } from '../../../shared/plugins/frames/plugin-protocol'
 import type { ValidDiscoveredPlugin } from '../discovery/plugin-discovery'
@@ -100,8 +101,7 @@ export class PluginWorkerController {
           this.options.contentVerifier.verifyNow({
             pluginKey: plugin.pluginKey,
             rootDir: plugin.rootDir,
-            contentHash: spec.reviewedContentHash ?? null,
-            devFolder: plugin.isDev
+            contentHash: spec.reviewedContentHash ?? null
           })
       })
       if (!this.options.isCurrentApproved(spec)) {
@@ -113,7 +113,11 @@ export class PluginWorkerController {
           .filter((command) => command.action === undefined)
           .map((command) => command.id)
       )
-      const undeclaredCommand = handle.commands.find((command) => !declaredCommands.has(command))
+      const undeclaredCommand = handle.commands.find(
+        (command) =>
+          !declaredCommands.has(command) &&
+          !declaresPluginLinkHandlerCommand(plugin.manifest, command)
+      )
       if (undeclaredCommand) {
         await this.manager.deactivate(plugin.pluginKey)
         throw new Error(

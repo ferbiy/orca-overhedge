@@ -8,6 +8,7 @@ import type {
 } from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
 import { invokePluginTaskSource, type PluginTaskSourceTarget } from './plugin-task-source-client'
 import type { PluginTaskItemsUpdate } from './plugin-task-board-move'
+import type { PluginTaskFieldEditor } from './plugin-task-field-editor'
 import { effectivePluginTaskFilters } from './plugin-task-filter-selection'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 
@@ -219,36 +220,44 @@ export type PluginTaskDetailState = {
   detail: PluginTaskDetail | null
   loading: boolean
   error: string | null
-  setDetail: (detail: PluginTaskDetail) => void
+  /** `mark`: the editor's, taken before the source was asked for this detail. */
+  setDetail: (detail: PluginTaskDetail, mark: number) => void
   reload: () => void
 }
 
+/** One mount shows one task: the caller keys its pane by the item. */
 export function usePluginTaskDetail(
   target: PluginTaskSourceTarget,
-  itemId: string | null,
-  canGet: boolean
+  itemId: string,
+  canGet: boolean,
+  editor: PluginTaskFieldEditor
 ): PluginTaskDetailState {
   const [detail, setDetail] = useState<PluginTaskDetail | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(canGet)
   const [error, setError] = useState<string | null>(null)
   const [revision, setRevision] = useState(0)
   const generation = useRef(0)
   const { pluginKey, sourceId } = target
 
+  const applyDetail = useCallback(
+    (next: PluginTaskDetail, mark: number) => {
+      editor.rebase(next.fields ?? null, mark)
+      setDetail(next)
+    },
+    [editor]
+  )
+
   // Why revision in the deps: reload() bumps it to fetch the same item again.
   useEffect(() => {
-    const current = ++generation.current
-    setDetail(null)
-    setError(null)
-    if (!itemId || !canGet) {
-      setLoading(false)
+    if (!canGet) {
       return
     }
-    setLoading(true)
+    const current = ++generation.current
+    const mark = editor.mark()
     invokePluginTaskSource({ pluginKey, sourceId }, 'get', { itemId })
       .then((result) => {
         if (current === generation.current) {
-          setDetail(result)
+          applyDetail(result, mark)
         }
       })
       .catch((caught: unknown) => {
@@ -261,8 +270,13 @@ export function usePluginTaskDetail(
           setLoading(false)
         }
       })
-  }, [pluginKey, sourceId, itemId, canGet, revision])
+  }, [pluginKey, sourceId, itemId, canGet, revision, editor, applyDetail])
 
-  const reload = useCallback(() => setRevision((value) => value + 1), [])
-  return { detail, loading, error, setDetail, reload }
+  const reload = useCallback(() => {
+    setDetail(null)
+    setError(null)
+    setLoading(canGet)
+    setRevision((value) => value + 1)
+  }, [canGet])
+  return { detail, loading, error, setDetail: applyDetail, reload }
 }

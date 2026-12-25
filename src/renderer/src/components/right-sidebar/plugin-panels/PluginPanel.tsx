@@ -77,6 +77,7 @@ function PluginPanel({
   const { onFrameLoad } = usePluginFrameHost({
     surface: 'panel',
     frameRef,
+    panelTabKey: tabKey,
     // Why null: a declarative panel's own host wires its hidden guest instead, and a stale
     // hidden panel is about to be closed.
     frameKey: declarative || staleWhileHidden ? null : panelFrameKey,
@@ -103,7 +104,7 @@ function PluginPanel({
       setPanelHealth(tabKey, 'error')
       reportPluginPanelFailure(
         tabKey,
-        `the panel ${entry.status === 'error' ? 'could not be loaded' : 'stopped responding'}`
+        entry.status === 'error' ? 'could not be loaded' : 'stopped responding'
       )
     }
   }, [entry.status, setPanelHealth, staleWhileHidden, tabKey])

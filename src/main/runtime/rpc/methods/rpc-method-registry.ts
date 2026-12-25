@@ -45,6 +45,7 @@ import { PREFLIGHT_METHODS } from './preflight/preflight'
 import { WORKSPACE_PORT_METHODS } from './workspace-ports/workspace-ports'
 import { NETWORK_PORT_FORWARD_METHODS } from './workspace-ports/network-port-forward'
 import { RECIPE_VM_WAKE_METHODS } from './host-management/recipe-vm-wake'
+import { WSL_HOST_RECONNECT_METHODS } from './host-management/wsl-host-reconnect'
 import { ENVIRONMENT_DOCTOR_METHODS } from './host-management/environment-doctor'
 import { PAIRING_METHODS } from './pairing/pairing'
 import { MOBILE_RELAY_HOSTS_METHODS } from './pairing/mobile-relay-hosts'
@@ -69,6 +70,7 @@ import { DECISION_SOUND_METHODS } from '../../../chat-routing/decision-sound-rpc
 import { OVERHEDGE_SELF_UPDATE_METHODS } from '../../../overhedge-self-update/self-update-rpc'
 import { OVERHEDGE_TEAM_CLIENT_METHODS } from '../../../overhedge-team/team-client-methods'
 import { MESSAGE_BOOKMARK_METHODS } from '../../../message-bookmarks/message-bookmark-rpc'
+import { UPDATE_NOTICE_METHODS } from '../../../update-notices/update-notice-rpc'
 import { ACCOUNT_METHODS } from './accounts/accounts'
 import { CLAUDE_CHAT_ACCOUNT_METHODS } from './accounts/claude-chat-account-rpc'
 import { ANTIGRAVITY_ACCOUNT_METHODS } from './accounts/antigravity-accounts'
@@ -174,6 +176,7 @@ const SERVICE_RPC_METHODS = [
   ...WORKSPACE_PORT_METHODS,
   ...NETWORK_PORT_FORWARD_METHODS,
   ...RECIPE_VM_WAKE_METHODS,
+  ...WSL_HOST_RECONNECT_METHODS,
   ...ENVIRONMENT_DOCTOR_METHODS,
   ...PAIRING_METHODS,
   ...MOBILE_RELAY_HOSTS_METHODS,
@@ -196,6 +199,7 @@ const SERVICE_RPC_METHODS = [
   ...OVERHEDGE_SELF_UPDATE_METHODS,
   ...OVERHEDGE_TEAM_CLIENT_METHODS,
   ...MESSAGE_BOOKMARK_METHODS,
+  ...UPDATE_NOTICE_METHODS,
   ...ACCOUNT_METHODS,
   ...CLAUDE_CHAT_ACCOUNT_METHODS,
   ...ANTIGRAVITY_ACCOUNT_METHODS,

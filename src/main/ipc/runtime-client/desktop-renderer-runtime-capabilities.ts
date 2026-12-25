@@ -53,7 +53,9 @@ export function desktopRuntimeCaller(method?: string) {
   return method === 'status.get' ||
     method === 'agentCliUpdate.autoReceipts' ||
     method === 'agentCliUpdate.consentGet' ||
-    method === 'agentCliUpdate.consentSet'
+    method === 'agentCliUpdate.consentSet' ||
+    method === 'updateNotices.start' ||
+    method === 'updateNotices.dismissRun'
     ? scopedDesktop
     : desktop
 }

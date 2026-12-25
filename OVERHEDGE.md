@@ -2,7 +2,7 @@
 
 The server (`orca-ide`, Ubuntu 24.04, headless `orca serve` from the `orca-ide` .deb) runs patched
 code; from 1.4.273 on the fork also builds an ad-hoc-signed macOS app from the same branch (see
-"macOS app" below). Base: upstream tag `v1.4.319`; the patched code is `overhedge/main`, the
+"macOS app" below). Base: upstream tag `v1.4.322`; the patched code is `overhedge/main`, the
 fork's default branch.
 
 Branches, tags and releases (since 2026-11-26):
@@ -15,12 +15,69 @@ Branches, tags and releases (since 2026-11-26):
 - `overhedge/ci`: the CI workflows and the update tooling (`tools/overhedge/`,
   `docs/overhedge/UPDATE-RUNBOOK.md`). `main` mirrors upstream `main` and is never pushed by us.
 - Tags: `overhedge-port/vX.Y.Z` = the head of each port (linear history on the upstream tag:
-  `overhedge-port/v1.4.319`, `v1.4.316`, `v1.4.311`, `v1.4.295`, `v1.4.291`, `v1.4.287`, `v1.4.285`, `v1.4.282`, `v1.4.280`, `v1.4.278`, `v1.4.273`, `v1.4.266`); `vX.Y.Z-overhedge.<n>` = a GitHub Release
+  `overhedge-port/v1.4.322`, `v1.4.319`, `v1.4.316`, `v1.4.311`, `v1.4.295`, `v1.4.291`, `v1.4.287`, `v1.4.285`, `v1.4.282`, `v1.4.280`, `v1.4.278`, `v1.4.273`, `v1.4.266`); `vX.Y.Z-overhedge.<n>` = a GitHub Release
   (<https://github.com/ferbiy/orca-overhedge/releases>), `<n>` = the server deb's build number;
   `archive/overhedge/<name>` = every former branch (`base-*`, `patch-*`, `patch` for 1.4.251,
   `peers`, `accounts-migration`, `remote-control`, `task-sources`, `status-colors`,
   `task-board`, `chat-send`), so `git log archive/overhedge/patch-273` still works. Branch names
   in the port notes below are the names those branches had at the time.
+
+Port 321 -> 322 (2026-12-25, by hand; upstream 322): build 102 plus plugin link handlers, plugin task
+editing, update notices, chat file names in a named folder and the journal relay fix. The 319 -> 321
+port below was reviewed but never released, so this one goes out in a build straight after 1.4.319.
+One commit with the whole patch, cherry-picked onto v1.4.322, 12 conflicts:
+
+- `README.md`: only the WeChat lines differed; upstream's taken.
+- `worktree-create.ts` (CLI usage): upstream added `--member`; `--account` kept.
+- `usage-service.ts`: upstream gives Muse today's totals; our range query follows it.
+- `worker-placement-topology.ts`, `worker-surface-factory.ts`: upstream names a worker's terminal
+  after its task (`terminalTitle`); our reserved pane key kept beside it.
+- `worker-start-method.ts`: upstream wraps the start in `prepareCodeWorkTip`; taken as is.
+- `mobile-socket-device-key.ts`, `runtime-rpc-lifecycle.ts`: imports. Upstream lets one Relay link
+  carry a teammate's other shares ("lanes"). A lane signs in by a share's device key only and never
+  reaches our team access keys, which stay direct-connection only.
+- `NativeChatMarkdown.tsx`, `NativeChatContextMenuItems.tsx`: both sides kept.
+- `NativeChatPaneHeader.tsx`: upstream moved the split button to `NativeChatPaneSplitButton`; our
+  header controls follow it.
+- `WorktreeContextMenuPopup.tsx`: upstream wrapped the items for its window marker menu; the Move
+  chats item sits after Hand to bot again.
+
+Five more files merged cleanly but passed upstream's line limit, so our lines moved out of them:
+`worker-startup-agent.ts` (new), one spread for the phone's bookmark and host-update methods,
+one-line calls in `NativeChatAutocompleteMenus.tsx`, `NativeChatMarkdown.tsx` and
+`worker-start-method.ts` (the account is resolved inside `startWorker`, so follow-ups pass it too).
+
+Dropped: our cherry-pick of #76855 (upstream since 1.4.321).
+
+Port 319 -> 321 (2026-12-23, scheduled, never released; upstream 320-321): the squashed
+`v1.4.319..overhedge/main` diff (`b6b47002a9`) applied onto v1.4.321 with 7 conflicts, none
+generated:
+
+- `README.md`: the fork's README taken whole.
+- `claude-structured-launch-resolution.ts` (and `claude-launch-account.ts`): upstream can bind a
+  launch to a named account (`targetAccount`, #76653) and moved the probe into
+  `claudeAccountProbe`. The chat id still goes into the probe and the launch, so a pinned chat uses
+  its pin; a bound launch skips the pin, but nothing upstream passes `targetAccount` yet.
+- `automatic-pane-move.ts`: upstream shares `noteRestarted` with its manual pane move; the pin
+  lookup moved into it, so both record the pin as the restarted pane's account.
+- `electron-sidecar-launch.ts`: upstream now keeps the sidecar's exit code and stderr itself
+  (#76632), so `drainSidecarOutput` is gone. Upstream prints stderr raw into the journal, so ours
+  still masks URLs and token-like runs (`sanitizeSidecarStderr`). Our own per-line cut is gone:
+  upstream caps the tail at 2,048 characters. A run of one repeated character is not masked.
+- `structured-agent-session-usage-limit-continue.ts`, `peer-mail-relay.ts`,
+  `structured-agent-session-send-compatibility.ts`: imports, both sides kept.
+
+Behavior added for pins, not a conflict: since 320 (#74405) a manual host account switch continues
+the chats and terminals that stopped on the old account's usage limit.
+
+- `structured-agent-session-usage-limit-account-hold.ts` read one launch home per provider and
+  pass, so the first Claude chat decided for all: a pinned chat could be continued on its spent
+  account, or an unpinned one missed. The key now includes the pin
+  (`claude-chat-pin-limit-attribution.test.ts`).
+- `manual-switch-limited-agents.ts` leaves out terminals pinned to another account: they restart on
+  their pin, so the switch cannot free them.
+- `claude-terminal-restart.ts` uses upstream's refusal type, which gained reasons that only the
+  manual move returns; `account migrate --restart` keeps its texts and names any other reason.
 
 Port 316 -> 319 (2026-12-23, scheduled; upstream 317-319): the squashed
 `v1.4.316..overhedge/main` diff (`bc1b6b91c1`, build 91, with build-next's decisions collapse,
@@ -657,7 +714,25 @@ Remote Control test. Then the `overhedge/peers` code commits were cherry-picked 
   (checksum, data backup, one previous build kept, relaunch), servers only show it. Upstream's
   updater stays off. See "Fork self-update" below.
 
-## Overlap with upstream (checked against v1.4.319)
+## Overlap with upstream (checked against v1.4.322)
+
+Re-checked for 1.4.322 (2026-12-25): no `enableRemoteControl`, bookmarks or plugin link handlers in
+upstream `src`; `contributes.taskSources` still reserved; `targetAccount` still has no caller, so
+per-chat pins are still needed; `claude-profile-history.ts` unchanged. New next to our account code:
+#79750 keeps project MCP servers added on a saved account, #78833 keeps handmade skill links.
+
+Re-checked for 1.4.321 (2026-12-23): no `enableRemoteControl` in upstream `src`; `--account`
+upstream is still `account select|rm`, the Google and bot commands; `contributes.taskSources` still
+reserved and empty, #26282 still open (updated 2026-12-23); no `/rc`, `/remote-control`,
+`/orca-account` or `/orca-migrate` entries upstream; `claude-profile-history.ts` unchanged; updater
+gates unchanged. **Watch per-chat accounts:** #76653 and #76678 ("Prepare per-chat account choices",
+"Prepare a specific Codex account for one chat launch") add a `targetAccount` to chat launches. In
+321 it has no caller, setting, command or UI, so our pins are still needed; when upstream wires it
+up, the founder decides whether pins move onto it. #74405 (continue limited chats and terminals
+after a manual switch) follows the host-wide selection; pinned chats and terminals stay on their
+pin (port 319 -> 321 notes). #76707 refuses to resume a conversation the launch account cannot
+read; with the shared history folder every managed account can. The other account work is WSL
+address checks (#77202, #77215) and personal skills linked one by one (#76604).
 
 Re-checked for 1.4.319 (2026-12-23): no `enableRemoteControl` in upstream `src`; no per-chat Claude
 account pins (`--account` upstream is still `account select|rm`, the Google and bot commands);
@@ -932,6 +1007,28 @@ behind a stubbed `window.api.plugins.invokeCommand`.
 Upstream files touched: `en.json` only (new keys inside our `overhedge` block). Everything else is in
 our task-source files and new files. Not reused: Jira's lane reorder (`useJiraBoardColumnOrder`):
 columns keep the source's order.
+
+## Plugin task editing (branch `overhedge/task-detail-edit`)
+
+The detail pane of a plugin task source edits tags, assignees, priority and due date, and reads and
+writes comments (made for our ClickUp plugin 0.6.0). The contract is in one place,
+`docs/reference/plugin-authoring.md`, "Editing a task"; #26282 has no editing (checked 2026-12-23), so
+`fields`, `edit` and the dotted `action` ids are ours. The page sends the feature `detail-edit`.
+
+- `plugin-task-edit-schema.ts`: fields, edit support, operations and their answers.
+- `plugin-task-field-editor.ts`: the source's values and the unconfirmed edits are kept apart, so a
+  refused edit is only dropped. One queue per field. An answer asked for before an edit was accepted
+  gets that edit applied again (`mark` / `rebase`).
+- `plugin-task-option-cache.ts` (session cache by scope) and `plugin-task-comment-thread.ts` (pages,
+  sending, drafts kept per task in memory).
+- An accepted edit changes the list row in place; nothing is fetched. The pane stays open when its task
+  leaves the list (an unassigned task in "Assigned to me"), so a comment being written is not lost.
+- The body paints before the controls (`useDeferredValue`), and a picker mounts on its first press
+  (`PluginTaskOverlayButton`): closed Radix roots doubled the detail's first render.
+- Fixtures: `pnpm fixtures:shot 'task-page/plugin-sources/PluginTaskDetailPane*' --theme both`.
+
+Upstream files touched: `month-calendar.tsx` (`unset`, for a date not picked yet: 5 lines), `en.json`
+(keys inside our `overhedge` block) and `plugin-authoring.md`.
 
 ## Plugin chat send (former branch `overhedge/chat-send`)
 
@@ -1978,7 +2075,7 @@ decisions published by the composer, read by the cards), `decision-answers-store
 messages, panel empty / partly / edited / long question / queued answers at 320, 720 and 1240px) and
 `OverhedgeDecisionsPane.fixture.tsx` (with the header, 320 to 1240px).
 
-Upstream files touched: `NativeChatMarkdown.tsx` (import + `return withOverhedgeDecisions({…})`,
+Upstream files touched: `NativeChatMarkdown.tsx` (import + `return withOverhedgeMarkdown({…})`,
 3 lines), `NativeChatAssistantMessageRow.tsx` (import swapped, `OverhedgeDecisionPacedMarkdown` in
 place of `NativeChatPacedMarkdown`, one `decisions` prop; 3 lines),
 `pane/dock/NativeChatStructuredDockFooter.tsx` (one import added, upstream's composer import made
@@ -2343,7 +2440,7 @@ markdown additions (decisions, then mention chips). en.json: four `overhedge.cha
 - `native-chat/messages/rows/NativeChatUserMessageBody.tsx`: +1 import line, 1 line changed
   (`content={openChatMentionMarkdown(drawnMarkdown ?? markdown, runtimeContext?.target)}`).
 - `native-chat/markdown/NativeChatMarkdown.tsx`: 1 line changed (the decisions import now imports
-  `withOverhedgeMarkdown as withOverhedgeDecisions` from the fork file above).
+  `withOverhedgeMarkdown` through `native-chat-bold-paragraph.ts`, for the line limit).
 
 ## Claude Code commands in the chat (branch `overhedge/slash-a`)
 
@@ -2535,6 +2632,50 @@ command is sent and the chat's host answers it as text. All panels open in one d
   `OverhedgeClaudeExportView.tsx`, `OverhedgeClaudeExport.fixture.tsx`; `rpc-params-catalog.generated.ts`
   regenerated.
 
+### Plugin link handlers (branch `overhedge/link-handlers`)
+
+`contributes.linkHandlers` (names from upstream issue stablyai/orca#58539): a trusted-worker plugin
+opens the links it declares. Author contract: "Links the plugin opens" in
+`docs/reference/plugin-authoring.md`. Desktop window only; the phone and web clients are unchanged.
+
+- Plain click opens the menu with a row per matching plugin. Cmd/Ctrl+click opens the plugin when it
+  is the only match and its `defaultSetting` boolean is on, else the browser as before.
+  Shift+Cmd/Ctrl+click still opens Orca Browser.
+- Main resolves the setting into the plugin list entry (`opensByDefault`) and sends `plugins:changed`
+  when it changes, so the menu builds without asking main.
+- The patterns are in the approval fingerprint.
+- After the worker accepts, the clicked window hands the link to its own panel as `link.opened`
+  (`plugin-panel-link-delivery.ts` waits for the frame, the frame shell waits for the listener).
+- `PLUGIN_LINK_HANDLERS_SINCE` is `1.4.322`, one past the newest stock Orca without it when this was
+  written. Fork builds before this one and stock up to 1.4.321 say "requires Orca >=1.4.322"; this
+  build meets it through `pluginHostVersion`. That also makes a build on an older base accept
+  plugins that ask for stock 1.4.320-1.4.322 fields; it then names the `contributes` key it lacks.
+  Stock 1.4.322 and later without the point fall back to `contributes: unknown key "linkHandlers"`.
+- Files: `plugin-link-handler-{match,contribution}.ts`, `plugin-link-handler-invocation.ts`,
+  `plugin-link-handler-listing.ts` (main), `plugin-link-handlers.ts` (renderer),
+  `LinkActionPopover.fixture.tsx`.
+
+### Chat file names in a folder the message names (branch `overhedge/chat-folder-links`)
+
+A relative path the chat's folder does not have is tried in the absolute folders the same settled
+message names, extending upstream's `<folder name>/<file>` fallback (stablyai/orca#69481). Written to
+be offered upstream; drop it on the port that brings the same behaviour.
+
+- Order: the path as written, the root-name reading, then the nearest folder named before the file,
+  then later ones; at most four folders per file. The link carries the absolute path the host confirmed.
+- A folder is an absolute path with a trailing separator, or one with two or more segments that does
+  not look like a file. Not `~/`, fenced code or authored links. A run of prose that names several
+  folders gives none to its own paths.
+- The phone can only check its own workspace, so a named folder outside it adds no links there.
+- `runtimePathsExist` now splits a batch by the folder it addresses. Before, one chat-scratch path
+  in front made a paired host look up every workspace name in the scratch folder, so missing names
+  were underlined and opened nothing.
+- New files: `native-chat-named-folders.ts` (shared), `comment-markdown-named-folders.ts` (renderer),
+  `runtime-path-existence-batch.test.ts`.
+- Upstream files touched: `native-chat-file-link-{tree,existence}.ts`, `native-chat-root-name.ts`,
+  `runtime-path-existence-batch.ts`, `CommentMarkdown.tsx`, `comment-markdown-block-pipeline.tsx`,
+  `use-mobile-markdown-tree.ts`, `use-mobile-native-chat-markdown-links.ts`, two tests.
+
 ## External inbox
 
 Branch `overhedge/external-inbox`. Durable external messages (Slack mentions that the kit helper
@@ -2706,7 +2847,7 @@ false; no `latest*.yml` is published). This is the fork's own check, for any for
   app version and in the asset names), because the mac zip once carried its own workflow's
   counter (builds 25 = release 53); without a match its own `+overhedge.<n>` counts.
 - The notice (bottom-right card, main window only): "Overhedge build N is available", the release
-  notes (the body up to `## Install`), Release page, Later (hides it until a newer build) and
+  notes (the body up to `## Install`, its links as plain text), Release page, Later (hides it until a newer build) and
   **Update and restart**. Nothing installs without that click (or auto-install, below).
 - Before the restart, if agents are working (upstream's `hasWorkingUpdateAgents`, the rows its
   team-restart hold uses) the card asks "N agents are still working. Restart now anyway?" with
@@ -2816,14 +2957,56 @@ fixture's use of `overhedge/fixture-support`. It follows stablyai/orca#78585 in 
 `sessionId` + message id and in placing the button after Reply; that PR keeps its pins in
 localStorage, so its Home list could read this store instead.
 
+## Update notices from other tools (branch `overhedge/update-notices`)
+
+A tool on an Orca host writes `<userData>/update-notices/<id>.json`; Orca shows its version, its
+update and its own update command. Author contract: `docs/reference/update-notices.md`. The fork
+knows no such tool by name: examples, tests and fixtures use a made-up "Acme Tools".
+
+- **Host** (`src/main/update-notices/`): `UpdateNoticeFiles` reads and checks the files (regular, own,
+  not writable by group or others, no links), `UpdateNoticeRuns` keeps one run per tool in
+  `<userData>/update-notice-runs/`, `UpdateNoticeService` watches the folder while someone listens.
+  RPC `updateNotices.list|subscribe|unsubscribe|start|dismissRun`.
+- **A run** is a script in a background terminal of the floating workspace. The script writes its pid
+  and the exit code to files, so the result survives an Orca server restart. Before the exit code it
+  copies the tool's progress file, so the steps left for a person survive with no window open. An exit
+  code is final; without one the run only looks failed and is worked out again at every read. On Linux
+  a pid is matched by boot id and start ticks, not by the clock.
+- **Windows** runs only an absolute `.exe` whose arguments PowerShell passes on unchanged
+  (`updateCommandProblem`); the card explains a refusal. Not tried on a real Windows host.
+- **Who**: `start` and `dismissRun` take only `isConsentDesktop` callers (a person's window here, or a
+  paired desktop window). The CLI, plugins, phones, browsers and teammates are refused, and
+  `start` refuses when the version or command differs from what the person saw. An agent on the host
+  has the same OS user, so it can still run the tool's command itself.
+- **Window** (`components/overhedge/update-notices/`): `UpdateNoticeCard` is the one card, for this
+  build's own update and for tools; `OverhedgeUpdateBadge` is in the status bar. Only the main window
+  opens cards by itself, and only it has the self-update card. Update sends the version and command
+  the card has shown, and is off for two seconds after they change (`useSeenUpdate`). Dismissals are in localStorage per host, tool and `available`. A host is
+  asked only while it is connected. Not on the phone or the web client.
+- `use-self-update-status.ts` is now one shared reader per host, so the badge, card and settings agree.
+- CLI: `orca update-notices path` (`src/cli/update-notices/`).
+
+Upstream files touched (lines):
+
+- `src/main/ipc/runtime-client/desktop-renderer-runtime-capabilities.ts`: this computer's window calls
+  `start` and `dismissRun` as the owner (3).
+- `src/main/runtime/rpc/callers/teammate-method-classes.json`: the five methods refused (6).
+- `src/main/runtime/rpc/methods/rpc-method-registry.ts`: import + spread (2).
+- `src/renderer/src/app-shell/root-surfaces/AppNotificationCards.tsx`: the self-update host became `OverhedgeUpdateCards` (2).
+- `src/renderer/src/components/dashboard/terminal-preview/AgentTerminalPreview.tsx`: `autoFocus` prop, default as before (8).
+- `src/renderer/src/components/status-bar/StatusBarSurface.tsx`: import, the badge, and the bar as a named container (3).
+- `src/renderer/src/i18n/locales/en.json`: `overhedge.updateNotices` keys (46); `en-runtime-required.json` regenerated.
+- `src/renderer/src/web/runtime/client/web-runtime-subscription-contract.ts`: the stream (1).
+- `src/shared/remote-runtime/relay/client/relay-stream-unsubscribe.ts`: the stream and its unsubscribe (5).
+- `src/shared/rpc-contract/rpc-params-catalog.generated.ts`: regenerated (12).
+
 ## A closed page cannot end the app
 
 An uncaught "Object has been destroyed" in the main process (a late event reaching a page or window
 that is already gone) is recorded as `main_destroyed_object_access` and the app keeps running. Any
 other uncaught error still quits, as upstream does. Upstream file touched:
 `startup/process-failure/main-process-error-guards.ts`. The case seen on 2026-12-25 (the debugger
-`detach` listener in `guest-cdp-input-scale.ts`) is fixed by upstream's own #76855, cherry-picked from
-1.4.321; drop that pick when porting.
+`detach` listener in `guest-cdp-input-scale.ts`) is fixed by upstream's own #76855.
 
 ## Build a commit
 
@@ -2842,12 +3025,12 @@ gh run watch <run-id> -R ferbiy/orca-overhedge --exit-status
 - It runs upstream's `qualified-orcad-template.yml` (the same server-template qualification
   release-cut uses, on GitHub-hosted runners), then builds and packages the deb only. That reusable
   workflow, `node-server-tests.yml` and `.github/actions` are taken from `overhedge/ci`, which is
-  synced to v1.4.319; keep them in step with the base when it moves again.
+  synced to v1.4.322; keep them in step with the base when it moves again.
 - No secrets are needed. The build is unsigned and has telemetry compiled to null.
 - Package version: `<package.json version>+overhedge.<run number>.g<sha10>`, e.g.
-  `1.4.319+overhedge.21.g0123456789`. dpkg sorts it above `1.4.319`. The app's own version checks
+  `1.4.322+overhedge.21.g0123456789`. dpkg sorts it above `1.4.322`. The app's own version checks
   ignore the `+...` part (`src/shared/app-lifecycle/identity/app-version.ts`), so the app still
-  counts as 1.4.319 (also for the chat store's old-journal retirement, which waits for a later
+  counts as 1.4.322 (also for the chat store's old-journal retirement, which waits for a later
   version than the one that copied the profile).
 - Use a full 40-character SHA for `-f ref=<sha>`: actions/checkout cannot fetch a short one.
 - Pushing an edit of the workflow file to an `overhedge/**` branch starts a run that skips every
@@ -2957,7 +3140,7 @@ A CI run's artifact (builds that were not released):
 
 ```bash
 gh run download <run-id> -R ferbiy/orca-overhedge -D ~/orca-debs/
-# -> ~/orca-debs/orca-ide_1.4.319+overhedge.N.g<sha>_amd64/orca-ide_..._amd64.deb (+ .sha256)
+# -> ~/orca-debs/orca-ide_1.4.322+overhedge.N.g<sha>_amd64/orca-ide_..._amd64.deb (+ .sha256)
 scp ~/orca-debs/orca-ide_*overhedge*/orca-ide_*_amd64.deb orca-ide-ts:/tmp/
 ```
 
@@ -3023,9 +3206,10 @@ so the log never said why. Findings:
   and the temporary profile fails too: Chromium's zygote cannot enter its sandbox
   ("Failed to move to new namespace ... Operation not permitted"). So a host where the Chromium
   sandbox cannot start gives exactly this log; the profile is not the cause there.
-- Fix: `drainSidecarOutput` (`orcad/browser-providers/electron/overhedge-sidecar-exit-detail.ts`)
-  keeps the sidecar's exit code and last stderr lines, and the error now ends with them, e.g.
-  `no runtime metadata (exit 133); stderr: ... Zygote process exited prematurely`.
+- Fix: the start error names the exit code and the last stderr lines, e.g. `exited with code 133;
+  stderr: ... Zygote process exited prematurely`. Upstream captures them itself since 1.4.320
+  (#76632); `sanitizeSidecarStderr` (`orcad/browser-providers/electron/overhedge-sidecar-exit-detail.ts`)
+  keeps the last four lines and masks them.
   URLs in those lines are cut to scheme and host, and runs of 24+ token characters are masked.
 - Cause on team-server (found later by the workflow chat, read-only): Ubuntu 24.04's
   `kernel.apparmor_restrict_unprivileged_userns=1`. The kernel audit log shows
@@ -3090,6 +3274,33 @@ existing slot), `cli/runtime/launch.ts` (3), `serve-orcad-launch.ts` (3), `serve
 - Desktop and mobile clients drop the websocket for the few seconds of the restart and then
   reconnect. A structured-chat turn that is streaming during the restart may be interrupted
   (inferred, not tested).
+
+## What changes between 1.4.321 and 1.4.322 (server and Mac)
+
+- Daemon protocol stays 75 and the `orchestration.db` schema stays 58; no new tables or columns. With
+  the 1.4.321 section below, a rollback to 1.4.319 (build 102) keeps terminals and data.
+- Behavior to expect: tabs dragged between windows, closed chats reopened, a choice of the chat's send
+  key (Enter, Shift+Enter or Cmd/Ctrl+Enter; Alt+Enter adds a line), a header split button that picks
+  right or down by the pane's shape, Muse Code chats, Jira as a workspace tracker, worker terminals
+  named after their task, `orca worktree create --member`.
+- A server updated from Settings checks its chats before it stops (#78223). Our `deploy.sh` restarts
+  the service itself and does not go through that.
+
+## What changes between 1.4.319 and 1.4.321 (server and Mac)
+
+- Daemon protocol stays 75 and the `orchestration.db` schema stays 58; one additive column
+  (`bot_conversation_acts_for.automation_id`). A rollback to 1.4.319 (build 95) keeps terminals and
+  data.
+- Behavior to expect: sidebar sections that can be hidden and resized, terminal panes dragged
+  between tabs, usage-limited chats and terminals continued after a manual account switch,
+  pinch-to-zoom in browser tabs, `/compact` in group chats, redesigned phone Home and Tasks,
+  `orca bot chats close`, agent logos on worker rows. Fork features: unchanged; pinned chats and
+  terminals are left alone by the new continue step.
+- Bun AOT runtime: upstream turned it on for Linux (`platforms.linux` 100 in
+  `config/bun-aot-policy/stable.json`, `next.json` and `v2/`; macOS and Windows 0, no kill switch).
+  Our builds still do not bundle it. A Linux install is therefore enrolled but finds no binary: it
+  asks GitHub for `v<our +overhedge version>/orca-runtime-linux-x64`, which does not exist, and
+  keeps running on Electron/Node as before. Whether to bundle it is the founder's decision.
 
 ## What changes between 1.4.316 and 1.4.319 (server and Mac)
 
@@ -3336,7 +3547,7 @@ ts=$(date +%Y%m%d-%H%M%S)
 tar -C ~/.config -czf ~/orca-debs/orca-config-$ts.tgz \
   --exclude='orca/orcad-artifacts' --exclude='orca/Cache' --exclude='orca/Code Cache' --exclude='*.sock' orca
 tar -C ~ -czf ~/orca-debs/dot-orca-$ts.tgz .orca
-sudo apt-get install -y ~/overhedge-build/artifacts/orca-ide_1.4.319+overhedge.N.g<sha>_amd64.deb
+sudo apt-get install -y ~/overhedge-build/artifacts/orca-ide_1.4.322+overhedge.N.g<sha>_amd64.deb
 sudo systemctl start orca-serve
 dpkg-query -W orca-ide
 journalctl -u orca-serve -n 100 --no-pager
@@ -3344,10 +3555,13 @@ journalctl -u orca-serve -n 100 --no-pager
 
 ## Rollback
 
-- To the official 1.4.319 (same data format, nothing to undo): `deploy.sh` fetches
-  `orca-ide_1.4.319_amd64.deb` from the release into `artifacts/`; install it with
+- To the official 1.4.322 (same data format, nothing to undo): `deploy.sh` fetches
+  `orca-ide_1.4.322_amd64.deb` from the release into `artifacts/`; install it with
   `sudo apt-get install -y --allow-downgrades <deb>` between `systemctl stop` and `start`. Pins
   (`claude-profiles/`) are ignored by the official build.
+- To 1.4.319, `artifacts/orca-ide_1.4.319+overhedge.102.g51b6e2e300_amd64.deb` (build 102), or the
+  official `orca-ide_1.4.319_amd64.deb`: possible, nothing to undo (see "What changes between
+  1.4.319 and 1.4.321": same daemon protocol and schema version, one additive column).
 - To 1.4.316, `artifacts/orca-ide_1.4.316+overhedge.91.gbc1b6b91c1_amd64.deb` (build 91), or the
   official `orca-ide_1.4.316_amd64.deb`: possible, nothing to undo (see "What changes between
   1.4.316 and 1.4.319": same daemon protocol and schema).

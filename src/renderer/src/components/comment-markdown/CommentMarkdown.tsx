@@ -3,9 +3,11 @@ import type { MarkdownFadeHold } from './comment-markdown-word-fade'
 import React from 'react'
 import {
   CommentMarkdownMermaidContext,
-  CommentMarkdownMermaidSourceContext
+  CommentMarkdownMermaidSourceContext,
+  type MermaidDrawnSourceRenderer
 } from './comment-markdown-mermaid-policy'
 import type { Components, Options as MarkdownOptions } from 'react-markdown'
+import type { Processor } from 'unified'
 import {
   commentMarkdownSanitizeSchema,
   commentMarkdownAllowedTagNames
@@ -30,6 +32,8 @@ import {
   linkNativeChatFilePaths,
   type FileLinkExists
 } from '../../../../shared/native-chat/file-access/native-chat-file-link-tree'
+import { findNativeChatNamedFolders } from '../../../../shared/native-chat/file-access/native-chat-named-folders'
+import { namedFoldersAroundBlock } from './comment-markdown-named-folders'
 import { CommentMarkdownBlockLineContext } from './comment-markdown-code-renderers'
 import { MARKDOWN_CLOSING_FENCE, remarkMarkdownClosingFence } from './comment-markdown-code-fence'
 import { htmlRendersAsText } from '../../../../shared/markdown/comment-markdown-unknown-html-as-text'
@@ -64,8 +68,12 @@ function remarkNativeChatFileLinks(
   exists: FileLinkExists,
   windowsHost: boolean,
   rootName: string | undefined
-): () => (tree: Parameters<typeof linkNativeChatFilePaths>[0]) => void {
-  return () => (tree) => linkNativeChatFilePaths(tree, exists, windowsHost, rootName)
+) {
+  return function (this: Processor) {
+    const namedFolders = this.data('nativeChatNamedFolders')
+    return (tree: Parameters<typeof linkNativeChatFilePaths>[0]): void =>
+      linkNativeChatFilePaths(tree, exists, windowsHost, rootName, namedFolders)
+  }
 }
 
 export function remarkGitHubReferences(
@@ -82,6 +90,8 @@ const rehypePlugins: MarkdownPlugins = [...commentMarkdownRehypePlugins, rehypeT
 /** Keep extensions stable per surface; new objects rebuild components and remount their contents. */
 export type CommentMarkdownExtension = {
   remarkPlugins: RemarkPlugins
+  /** Run on the sanitized HTML tree, raw HTML included. */
+  rehypePlugins?: MarkdownPlugins
   /** Extra flow syntax requires one of these markers; omitted means unknown grammar. */
   extraFlowSyntaxMarkers?: readonly string[]
   sanitizeAttributes: Record<string, readonly string[]>
@@ -104,6 +114,7 @@ function extensionRehypePlugins(
   return [
     rehypeRaw,
     [rehypeSanitize, { ...commentMarkdownSanitizeSchema, attributes }],
+    ...(extension?.rehypePlugins ?? []),
     rehypeTaskCheckboxGap
   ]
 }
@@ -126,7 +137,8 @@ type CommentMarkdownProps = React.ComponentPropsWithoutRef<'div'> & {
   expandImages?: boolean
   renderCodeBlock?: DocumentCodeBlockRenderer
   renderMermaid?: boolean
-  keepMermaidSourceWhilePending?: boolean
+  /** Keeps a fence's source until its diagram is drawn, then draws this under the diagram. */
+  renderDrawnMermaidSource?: MermaidDrawnSourceRenderer
   /** The content is still being appended to: render it block by block, so each
    *  append re-renders only the last block, and close markup its end leaves open.
    *  The block-by-block render stays on once seen. */
@@ -164,7 +176,7 @@ const CommentMarkdown = React.memo(
       expandImages = false,
       renderCodeBlock,
       renderMermaid = true,
-      keepMermaidSourceWhilePending = false,
+      renderDrawnMermaidSource,
       growing = false,
       fadeFrom,
       fadeHold,
@@ -260,6 +272,11 @@ const CommentMarkdown = React.memo(
       extension,
       unknownHtmlAsText ? unknownHtmlRendersAsText : undefined
     )
+    // Growing text can end inside a folder's name, and its paths are not checked yet.
+    const namedFolders = React.useMemo(
+      () => (fileLinkExists && !growing ? findNativeChatNamedFolders(content) : []),
+      [content, fileLinkExists, growing]
+    )
     // Once a reply fades, every block keeps the word renderer (plain where nothing fades), so a
     // block leaving the window keeps its nodes and a reader's selection in it, math included.
     const [hadWordFade, setHadWordFade] = React.useState(fadeFrom !== undefined)
@@ -271,7 +288,7 @@ const CommentMarkdown = React.memo(
     return (
       <GitHubBodyImageUrlsContext.Provider value={bodyImageUrls}>
         <CommentMarkdownMermaidContext.Provider value={renderMermaid}>
-          <CommentMarkdownMermaidSourceContext.Provider value={keepMermaidSourceWhilePending}>
+          <CommentMarkdownMermaidSourceContext.Provider value={renderDrawnMermaidSource ?? null}>
             <div
               ref={ref}
               className={cn(
@@ -310,6 +327,7 @@ const CommentMarkdown = React.memo(
                       fadeFrom={blockFadeFrom}
                       fadeSettled={!held && index < blocks.length - 1}
                       fadeBase={block.start}
+                      namedFolders={namedFoldersAroundBlock(namedFolders, block.start, blockEnd)}
                       authoredCodeFenceSource={trackCodeFences ? block.text : undefined}
                       {...(held
                         ? {
