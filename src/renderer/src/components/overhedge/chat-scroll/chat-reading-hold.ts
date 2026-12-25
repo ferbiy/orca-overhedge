@@ -29,6 +29,11 @@ export class ChatReadingHold {
   /** Sent, but the message has no row yet. */
   private awaitingSent = false
 
+  /** Off while the chat follows every new message. */
+  isOn(): boolean {
+    return this.rows !== undefined
+  }
+
   /** Another chat came on screen. */
   open(transcriptKey: string | undefined, returning: boolean): void {
     if (transcriptKey === this.transcriptKey) {

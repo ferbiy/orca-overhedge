@@ -57,9 +57,11 @@ export function useReadingTranscriptScroll(
     NativeChatTranscriptWindow
   ],
   options: NativeChatTranscriptScrollOptions
-): NativeChatTranscriptScroll {
+): NativeChatTranscriptScroll & {
+  /** Whether a leaving reader's place is the end itself, and not worth remembering. */
+  leavesFromEnd: () => boolean
+} {
   const readingHold = useChatReadingHoldRows(slots, session.readCurrent === true, window)
   const scroll = useNativeChatTranscriptScroll({ ...options, readingHold })
-  // Never "at the end", so the place is remembered on leaving even there.
-  return readingHold ? { ...scroll, readerAtEnd: neverAtEnd } : scroll
+  return { ...scroll, leavesFromEnd: readingHold ? neverAtEnd : scroll.readerAtEnd }
 }

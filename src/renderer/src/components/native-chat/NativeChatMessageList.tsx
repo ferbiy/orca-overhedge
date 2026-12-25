@@ -300,7 +300,7 @@ export function NativeChatMessageList({
     scrollRef,
     scrollMessageToTop,
     readerLeavesEnd,
-    readerAtEnd,
+    readerAtEnd: transcriptScroll.leavesFromEnd,
     scrollToBottom,
     expandFoldedItem: (itemId) => {
       const turnKey = foldedTurnOf(itemId)

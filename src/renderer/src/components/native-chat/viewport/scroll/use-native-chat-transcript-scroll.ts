@@ -22,6 +22,7 @@ import type {
 import type { NativeChatAlignEdge } from '../virtualization/use-native-chat-viewport-align'
 import {
   useChatFollowGrowth,
+  useChatKeptPlace,
   useChatReadingHold
 } from '../../../overhedge/chat-scroll/use-chat-reading-hold'
 import { nextKeyedTranscriptState } from '../keyed-transcript-state'
@@ -88,6 +89,7 @@ export function useNativeChatTranscriptScroll({
 
   const leaveEnd = useCallback(() => {
     followingRef.current = false
+    hold.settle()
     onLeaveEnd?.()
     const element = scrollRef.current
     if (element) {
@@ -96,7 +98,7 @@ export function useNativeChatTranscriptScroll({
     // Replace a pending virtualizer target before the browser applies the gesture.
     reconcileReaderScroll(true)
     syncScrollState()
-  }, [onLeaveEnd, reconcileReaderScroll, scrollRef, syncScrollState])
+  }, [hold, onLeaveEnd, reconcileReaderScroll, scrollRef, syncScrollState])
 
   const { clearForwardedScroll, observeForwardedMovement, forwardedGesture, deferPinIfForwarding } =
     useNativeChatForwardedScroll({
@@ -154,14 +156,13 @@ export function useNativeChatTranscriptScroll({
         geometry,
         previous,
         previousDistanceFromEnd: previousDistanceFromEndRef.current,
-        settling
+        // Overhedge: a chat that holds still never rearms by scrolling; restoring a place can graze the end.
+        settling: settling || (readingHold !== undefined && !wasFollowing)
       })
       if (wasFollowing && !followingRef.current) {
         clearForwardedScroll()
-        onLeaveEnd?.()
-      }
-      if (!wasFollowing && followingRef.current) {
         hold.settle()
+        onLeaveEnd?.()
       }
       reconcileReaderScroll(false)
       previousDistanceFromEndRef.current = distanceFromBottom(geometry)
@@ -189,6 +190,7 @@ export function useNativeChatTranscriptScroll({
       onLeaveEnd,
       onReturnToEnd,
       readerReturn,
+      readingHold,
       reconcileReaderScroll,
       scrollRef,
       syncScrollState,
@@ -227,13 +229,7 @@ export function useNativeChatTranscriptScroll({
     [alignToViewportTop, clearForwardedScroll, onLeaveEnd]
   )
 
-  // Overhedge: a chat left at its end comes back to that place, not to a later end.
-  const keepPlace = useCallback(() => {
-    if (readingHold && followingRef.current && previousGeometryRef.current) {
-      followingRef.current = false
-      detachedScrollTopRef.current = previousGeometryRef.current.scrollTop
-    }
-  }, [readingHold])
+  const keepPlace = useChatKeptPlace(hold, followingRef, previousGeometryRef, detachedScrollTopRef)
   useNativeChatViewDisconnect(() => {
     keepPlace()
     previousIsVisibleRef.current = isVisibleRef.current = false

@@ -1,7 +1,8 @@
 import { useCallback, useContext, useLayoutEffect, useState, type RefObject } from 'react'
 import {
   geometryOf,
-  hasMeasurableViewport
+  hasMeasurableViewport,
+  type ScrollGeometry
 } from '../../native-chat/viewport/scroll/native-chat-autoscroll'
 import { hasNativeChatReadingPosition } from '../../native-chat/viewport/navigation/use-native-chat-reading-position'
 import { NativeChatViewTabContext } from '../../native-chat/pane/ownership/native-chat-view-memory'
@@ -52,4 +53,19 @@ export function useChatFollowGrowth(
       sync()
     }
   }, [hold, isVisibleRef, leaveEnd, scrollRef, sync, toEnd])
+}
+
+/** Run as a chat hides: left at its end, it comes back to that place, not to a later end. */
+export function useChatKeptPlace(
+  hold: ChatReadingHold,
+  followingRef: RefObject<boolean>,
+  geometryRef: RefObject<ScrollGeometry | null>,
+  detachedScrollTopRef: RefObject<number | null>
+): () => void {
+  return useCallback(() => {
+    if (hold.isOn() && followingRef.current && geometryRef.current) {
+      followingRef.current = false
+      detachedScrollTopRef.current = geometryRef.current.scrollTop
+    }
+  }, [detachedScrollTopRef, followingRef, geometryRef, hold])
 }
