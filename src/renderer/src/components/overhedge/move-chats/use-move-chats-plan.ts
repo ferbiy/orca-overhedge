@@ -90,7 +90,9 @@ export function useMoveChatsPlan(
         ? `account:${destination.accountId}`
         : 'host-default'
   const latestDestination = useRef(destination)
-  latestDestination.current = destination
+  useEffect(() => {
+    latestDestination.current = destination
+  }, [destination])
   useEffect(() => {
     const picked = latestDestination.current
     if (!picked || universe.length === 0) {

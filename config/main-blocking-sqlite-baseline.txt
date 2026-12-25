@@ -10,6 +10,7 @@
 5 src/main/browser-passwords/browser-password-chromium-import.ts
 1 src/main/browser/cookies/chromium/prepare-import.ts
 5 src/main/browser/cookies/sources/browser-cookie-firefox-import.ts
+10 src/main/chat-routing/external-inbox/external-inbox-db.ts # overhedge fork: external inbox (OVERHEDGE.md "External inbox"): opens and migrates its own small SQLite file once per process, short transactions, same pattern as the orchestration DB
 44 src/main/github/pr-watch/pr-check-event-tables.ts
 14 src/main/github/pr-watch/pr-pending-actions.ts
 16 src/main/github/pr-watch/pr-watch-tables.ts

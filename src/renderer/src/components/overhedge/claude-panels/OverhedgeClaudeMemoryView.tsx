@@ -3,8 +3,7 @@
 // editing happens in Orca's editor. See OVERHEDGE.md, "Claude Code panels".
 import { FileText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { useTranslate, type Translate } from '@/i18n/use-translate'
-import { getIntlLocale } from '@/i18n/i18n'
+import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import type {
   OverhedgeClaudeMemory,
   OverhedgeClaudeMemoryFile,
@@ -43,12 +42,13 @@ function MemoryFileRow({
   onOpen?: (path: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const intlLocale = useIntlLocale()
   const facts = file.exists
     ? [
         file.bytes === undefined ? undefined : formatMemoryBytes(file.bytes),
         file.modifiedAt === undefined
           ? undefined
-          : new Date(file.modifiedAt).toLocaleDateString(getIntlLocale(), {
+          : new Date(file.modifiedAt).toLocaleDateString(intlLocale, {
               year: 'numeric',
               month: 'short',
               day: 'numeric'

@@ -2772,6 +2772,7 @@ Upstream files touched:
 - `src/shared/cli/cli-argument-boundary.ts`: `carry` in `CLI_BOOLEAN_FLAGS`, so `--carry` is a switch, 2 lines.
 - `config/main-blocking-helper-baseline.txt`: 9 rows, 1 line each, every one with an `# overhedge fork:` note.
 - `config/main-sync-fs-baseline.txt`: 2 rows, 1 line each, every one with an `# overhedge fork:` note.
+- `config/main-blocking-sqlite-baseline.txt`: 1 row with an `# overhedge fork:` note (since 1.4.323, when `pnpm lint` began to run every ratchet).
 
 The inbox uses synchronous SQLite on the main process, as upstream's orchestration DB does: short transactions per enqueue or delivery step, on its own small file. The baseline rows make that visible to the ratchets; they need reviewer sign-off.
 

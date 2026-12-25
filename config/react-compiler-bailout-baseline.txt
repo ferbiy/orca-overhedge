@@ -227,6 +227,7 @@
 2 src/renderer/src/components/onboarding/use-onboarding-flow-actions.ts
 11 src/renderer/src/components/onboarding/use-onboarding-flow.ts
 2 src/renderer/src/components/onboarding/use-onboarding-yolo-permissions.ts
+1 src/renderer/src/components/overhedge/stats/OverhedgeUsageOverview.tsx # overhedge fork: one effect keyed by a request key; its deps suppression stops the compiler
 1 src/renderer/src/components/plugins/declarative/PluginDeclarativeTable.tsx
 1 src/renderer/src/components/plugins/dialogs/PluginCatalogLinkDialog.tsx
 2 src/renderer/src/components/plugins/dialogs/PluginInstallDialog.tsx

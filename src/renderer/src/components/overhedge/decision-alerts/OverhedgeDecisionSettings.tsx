@@ -73,23 +73,25 @@ export function OverhedgeDecisionSettings({
     }
   }
 
+  const pickOwnSound = async (): Promise<void> => {
+    const path = await pickAudio()
+    if (path) {
+      const updates = {
+        overhedgeDecisionSoundId: 'custom' as const,
+        overhedgeDecisionSoundPath: path
+      }
+      await onUpdate(updates)
+      await test({ ...notificationSettings, ...updates })
+    }
+  }
+
   const chooseFile = async (): Promise<void> => {
     setPicking(true)
-    try {
-      const path = await pickAudio()
-      if (path) {
-        const updates = {
-          overhedgeDecisionSoundId: 'custom' as const,
-          overhedgeDecisionSoundPath: path
-        }
-        await onUpdate(updates)
-        await test({ ...notificationSettings, ...updates })
-      }
-    } finally {
+    await pickOwnSound().finally(() => {
       if (mounted.current) {
         setPicking(false)
       }
-    }
+    })
   }
 
   const select = async (value: string): Promise<void> => {
