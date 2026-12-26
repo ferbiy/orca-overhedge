@@ -474,10 +474,10 @@ features itself. Every build passes the full checks and a person's approval, the
 | ---------------------- | ---------------------------------------------------------------------------------------- |
 | Patched Orca (default) | branch `overhedge/main`                                                                  |
 | Upstream base          | the upstream tag, e.g. `v1.4.323`; each port's head is kept as `overhedge-port/v1.4.323` |
-| Releases               | tag `<upstream version>-overhedge.<n>`, e.g. `v1.4.323-overhedge.110`                    |
+| Releases               | tag `<upstream version>-overhedge.<n>`, e.g. `v1.4.323-overhedge.112`                    |
 | CI workflows, tooling  | branch `overhedge/ci`                                                                    |
 | Upstream mirror        | branch `main`, unchanged                                                                 |
-| Build version          | `<upstream version>+overhedge.<n>.g<sha>`, e.g. `1.4.323+overhedge.110.g<sha>`           |
+| Build version          | `<upstream version>+overhedge.<n>.g<sha>`, e.g. `1.4.323+overhedge.112.g<sha>`           |
 | Server build           | `orca-ide_<version>+overhedge.<n>.g<sha>_amd64.deb`                                      |
 | macOS build            | `Orca-<version>_overhedge.<n>.g<sha>-mac-arm64.zip` (ad-hoc signed)                      |
 | Former branches        | tags `archive/overhedge/<name>`, e.g. `archive/overhedge/patch-273`                      |

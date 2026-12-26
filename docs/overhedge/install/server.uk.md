@@ -29,7 +29,7 @@ SSH-тунель. Функції форку для чатів і акаунті�
 
 ```bash
 mkdir -p ~/orca-debs && cd ~/orca-debs
-TAG=v1.4.323-overhedge.110            # найновіший реліз зі сторінки Releases
+TAG=v1.4.323-overhedge.112            # найновіший реліз зі сторінки Releases
 gh release download "$TAG" -R ferbiy/orca-overhedge -p '*_amd64.deb' -p 'SHA256SUMS'
 # без gh: curl -LO https://github.com/ferbiy/orca-overhedge/releases/download/$TAG/<ім'я файлу>
 sha256sum -c --ignore-missing SHA256SUMS

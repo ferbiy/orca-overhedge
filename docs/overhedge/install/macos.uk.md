@@ -26,7 +26,7 @@
 
 ```bash
 mkdir -p ~/Downloads/orca-overhedge && cd ~/Downloads/orca-overhedge
-TAG=v1.4.323-overhedge.110          # обраний реліз
+TAG=v1.4.323-overhedge.112          # обраний реліз
 gh release download "$TAG" -R ferbiy/orca-overhedge -p '*-mac-arm64.zip' -p 'SHA256SUMS'
 # без gh: curl -LO https://github.com/ferbiy/orca-overhedge/releases/download/$TAG/<ім'я файлу>
 ```

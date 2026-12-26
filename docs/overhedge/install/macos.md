@@ -27,7 +27,7 @@ the GitHub CLI:
 
 ```bash
 mkdir -p ~/Downloads/orca-overhedge && cd ~/Downloads/orca-overhedge
-TAG=v1.4.323-overhedge.110          # the release you picked
+TAG=v1.4.323-overhedge.112          # the release you picked
 gh release download "$TAG" -R ferbiy/orca-overhedge -p '*-mac-arm64.zip' -p 'SHA256SUMS'
 # without gh: curl -LO https://github.com/ferbiy/orca-overhedge/releases/download/$TAG/<file name>
 ```
