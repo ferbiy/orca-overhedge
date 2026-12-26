@@ -1283,6 +1283,7 @@ import {
   TerminalUpdateViewport
 } from './terminal/terminal-viewport-schemas-params'
 import {
+  UpdateNoticeChooseParams,
   UpdateNoticeDismissRunParams,
   UpdateNoticeListParams,
   UpdateNoticeStartParams,
@@ -2763,6 +2764,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'ui.setCollapsed': SetCollapsedParams,
   'ui.setJiraQuickFilters': JiraQuickFilterStateParam,
   'ui.setWorkspaceNotificationMuted': UiSetWorkspaceNotificationMuted,
+  'updateNotices.choose': UpdateNoticeChooseParams,
   'updateNotices.dismissRun': UpdateNoticeDismissRunParams,
   'updateNotices.list': UpdateNoticeListParams,
   'updateNotices.start': UpdateNoticeStartParams,

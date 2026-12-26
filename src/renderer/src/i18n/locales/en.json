@@ -736,6 +736,7 @@
       "cardLabel": "{{name}} update on {{host}}",
       "changed": "This update changed since it was shown. Look at it again before you start it.",
       "changedOpen": "This update changed while it was open. Check the version and the command again.",
+      "choiceGone": "The update has already moved on from this step.",
       "command": "Update runs this command on {{host}}:",
       "commandByHand": "The tool's update command on {{host}}:",
       "detail": "On {{host}}, you have {{installed}}",

@@ -1442,6 +1442,7 @@
     "updateNotices.subscribe",
     "updateNotices.unsubscribe",
     "updateNotices.start",
+    "updateNotices.choose",
     "updateNotices.dismissRun"
   ],
   "hostWindow": {

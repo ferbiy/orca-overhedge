@@ -16,6 +16,10 @@ export const UpdateNoticeUnsubscribeParams = lazyZodSchema(() =>
 export const UpdateNoticeStartParams = lazyZodSchema(() =>
   z.object({ id: toolId(), available: z.string(), command: UpdateNoticeCommandSchema })
 )
+/** `input` must be one the run offers when it arrives. */
+export const UpdateNoticeChooseParams = lazyZodSchema(() =>
+  z.object({ id: toolId(), runId: z.uuid(), input: z.string().min(1).max(80) })
+)
 export const UpdateNoticeDismissRunParams = lazyZodSchema(() =>
   z.object({ id: toolId(), runId: z.uuid() })
 )

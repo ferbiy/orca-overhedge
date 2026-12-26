@@ -60,6 +60,7 @@ export function ToolUpdateCardHost({
 }): React.JSX.Element {
   const t = useTranslate()
   const [starting, setStarting] = useState(false)
+  const [choosing, setChoosing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { run, releaseUrl } = tool
   const { seen, ready, changed } = useSeenUpdate(tool)
@@ -73,12 +74,31 @@ export function ToolUpdateCardHost({
       .catch((failure: unknown) => setError(errorMessage(failure)))
       .finally(() => setStarting(false))
   }
+  const choose = (input: string): void => {
+    if (!run) {
+      return
+    }
+    setChoosing(true)
+    setError(null)
+    void host.feed
+      .choose(tool.id, run.runId, input)
+      .then((sent) =>
+        setError(
+          sent
+            ? null
+            : t('overhedge.updateNotices.choiceGone', 'The update has already moved on from this step.')
+        )
+      )
+      .catch((failure: unknown) => setError(errorMessage(failure)))
+      .finally(() => setChoosing(false))
+  }
   return (
     <ToolUpdateCard
       tool={tool}
       host={host.name}
       offline={host.state.status === 'offline'}
       starting={starting}
+      choosing={choosing}
       changed={changed}
       ready={ready}
       error={error}
@@ -92,6 +112,7 @@ export function ToolUpdateCardHost({
           : null
       }
       onStart={start}
+      onChoose={choose}
       onDismiss={() => {
         dismissUpdateCard(cardKey, tool)
         if (run && run.outcome !== 'running') {

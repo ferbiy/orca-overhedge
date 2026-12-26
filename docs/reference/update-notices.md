@@ -127,10 +127,35 @@ Optional. Without it the card says "Working...".
 | `label`         | What happens now. Plain text, up to 200 characters.                                  |
 | `state`         | `running`, `done`, `failed` or `action-required`.                                    |
 | `updatedAt`     | ISO 8601 time with a time zone. Orca ignores a file older than the start of the run. |
+| `choices`       | Optional buttons for the person while the command waits. See below.                  |
 | `manualSteps`   | Optional, as in the notice. When both files have it, this one wins, even if empty.   |
 
 `action-required` means: installed, but a person must do something. List what in `manualSteps`. The
 other states only describe the progress; the exit code decides how the update ended.
+
+### Buttons while it runs: `choices`
+
+A command that waits for something can offer up to three buttons on the card:
+
+```json
+{
+  "step": 1,
+  "steps": 3,
+  "label": "Waiting for 2 jobs to finish",
+  "state": "running",
+  "updatedAt": "2026-12-24T12:00:00Z",
+  "choices": [
+    { "label": "Update now", "input": "now" },
+    { "label": "Cancel", "input": "stop" }
+  ]
+}
+```
+
+A click types `input` and Enter into the command's terminal, as if the person had typed it there, so
+read it from standard input. `label` is up to 40 characters, `input` one line of up to 80. Orca types
+only an `input` that the file offers at that moment: write the file again without `choices` as soon as
+the command stops listening. An Orca older than build 111 shows no buttons, so also print what a
+person can type.
 
 ## Rules for the files
 

@@ -83,6 +83,16 @@ export class UpdateNoticeFeed {
     )
   }
 
+  /** False when the command no longer takes this answer. */
+  async choose(id: string, runId: string, input: string): Promise<boolean> {
+    const result = await callRuntimeRpc<{ sent: boolean }>(this.target, METHOD.choose, {
+      id,
+      runId,
+      input
+    })
+    return result.sent
+  }
+
   async dismissRun(id: string, runId: string): Promise<void> {
     await callRuntimeRpc(this.target, METHOD.dismissRun, { id, runId })
   }

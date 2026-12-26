@@ -161,11 +161,13 @@ export function ToolUpdateCard({
   host,
   offline,
   starting,
+  choosing,
   changed,
   ready,
   error,
   terminal,
   onStart,
+  onChoose,
   onDismiss,
   onOpenRelease
 }: {
@@ -173,6 +175,8 @@ export function ToolUpdateCard({
   host: string
   offline: boolean
   starting: boolean
+  /** An answer is on its way to the command. */
+  choosing: boolean
   /** The version or command was replaced while this card was open. */
   changed: boolean
   /** False right after that, so a click meant for the old one does nothing. */
@@ -182,6 +186,7 @@ export function ToolUpdateCard({
   /** The run's terminal; it takes the keyboard only when clicked. */
   terminal: (() => ReactNode) | null
   onStart: () => void
+  onChoose: (input: string) => void
   onDismiss: () => void
   onOpenRelease: ((event: React.MouseEvent) => void) | null
 }): React.JSX.Element {
@@ -279,6 +284,22 @@ export function ToolUpdateCard({
           {detailsOpen ? (
             <div className="h-52 overflow-hidden rounded-md border border-border">{terminal()}</div>
           ) : null}
+        </div>
+      ) : null}
+      {run?.outcome === 'running' && run.choices?.length ? (
+        <div className="flex flex-wrap gap-2">
+          {run.choices.map(({ label, input }, index) => (
+            <Button
+              key={input}
+              variant={index === 0 ? 'default' : 'outline'}
+              size="sm"
+              className="flex-1"
+              disabled={choosing || offline}
+              onClick={() => onChoose(input)}
+            >
+              {label}
+            </Button>
+          ))}
         </div>
       ) : null}
       {offersStart ? (

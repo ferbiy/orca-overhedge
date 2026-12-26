@@ -3032,7 +3032,7 @@ knows no such tool by name: examples, tests and fixtures use a made-up "Acme Too
 - **Host** (`src/main/update-notices/`): `UpdateNoticeFiles` reads and checks the files (regular, own,
   not writable by group or others, no links), `UpdateNoticeRuns` keeps one run per tool in
   `<userData>/update-notice-runs/`, `UpdateNoticeService` watches the folder while someone listens.
-  RPC `updateNotices.list|subscribe|unsubscribe|start|dismissRun`.
+  RPC `updateNotices.list|subscribe|unsubscribe|start|choose|dismissRun`.
 - **A run** is a script in a background terminal of the floating workspace. The script writes its pid
   and the exit code to files, so the result survives an Orca server restart. Before the exit code it
   copies the tool's progress file, so the steps left for a person survive with no window open. An exit

@@ -107,6 +107,32 @@ export class UpdateNoticeRuns {
     })
   }
 
+  /** Types an answer the command offers right now; false when it no longer does. */
+  choose(
+    id: string,
+    runId: string,
+    input: string,
+    terminals: UpdateRunTerminals
+  ): Promise<boolean> {
+    return this.serialized(id, async () => {
+      const record = await this.settled(id, terminals)
+      if (!record || record.ended || record.runId !== runId) {
+        return false
+      }
+      const progress = await this.progress(record, this.files.progressPath(id))
+      const terminal = runTerminal(record, terminals)
+      if (!terminal || !progress?.choices?.some((choice) => choice.input === input)) {
+        return false
+      }
+      const sent = await terminals.sendTerminal(
+        terminal.handle,
+        { text: input, enter: true },
+        { inputKind: 'driving' }
+      )
+      return sent.accepted
+    })
+  }
+
   dismiss(id: string, runId: string, terminals: UpdateRunTerminals): Promise<boolean> {
     return this.serialized(id, async () => {
       const record = await this.settled(id, terminals)
@@ -215,6 +241,7 @@ export class UpdateNoticeRuns {
       progress: record.ended
         ? record.ended.progress
         : running && { step: running.step, steps: running.steps, label: running.label },
+      ...(running?.choices ? { choices: running.choices } : {}),
       manualSteps: record.ended?.manualSteps ?? [],
       terminal: runTerminal(record, terminals)
     }

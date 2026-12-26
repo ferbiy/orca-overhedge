@@ -7,6 +7,7 @@ export const UPDATE_NOTICE_METHOD = {
   subscribe: 'updateNotices.subscribe',
   unsubscribe: 'updateNotices.unsubscribe',
   start: 'updateNotices.start',
+  choose: 'updateNotices.choose',
   dismissRun: 'updateNotices.dismissRun'
 } as const
 
@@ -76,6 +77,12 @@ export const UpdateNoticeFileSchema = lazyZodSchema(() =>
 )
 export type UpdateNotice = Omit<z.infer<typeof UpdateNoticeFileSchema>, 'schema'>
 
+/** A button on the running card; `input` is typed into the command's terminal, then Enter. */
+const UpdateNoticeChoiceSchema = lazyZodSchema(() =>
+  z.object({ label: line(40), input: line(80) })
+)
+export type UpdateNoticeChoice = z.infer<typeof UpdateNoticeChoiceSchema>
+
 export const UpdateNoticeProgressSchema = lazyZodSchema(() =>
   z.object({
     step: z.number().int().min(0).max(10_000),
@@ -83,6 +90,7 @@ export const UpdateNoticeProgressSchema = lazyZodSchema(() =>
     label: text(200),
     state: z.enum(['running', 'done', 'action-required', 'failed']),
     updatedAt: z.iso.datetime({ offset: true }),
+    choices: z.array(UpdateNoticeChoiceSchema).max(3).optional(),
     manualSteps: manualSteps().optional()
   })
 )
@@ -98,6 +106,8 @@ export const UpdateNoticeRunSchema = lazyZodSchema(() =>
     /** Null while it runs, and when it ended without one: a killed terminal or a restarted host. */
     exitCode: z.number().nullable(),
     progress: z.object({ step: z.number(), steps: z.number(), label: z.string() }).nullable(),
+    /** What the command takes right now; an older host sends none. */
+    choices: z.array(UpdateNoticeChoiceSchema).optional(),
     manualSteps: z.array(z.string()),
     terminal: z.object({ handle: z.string(), ptyId: z.string().nullable() }).nullable()
   })

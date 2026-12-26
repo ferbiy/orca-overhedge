@@ -55,6 +55,7 @@ export function desktopRuntimeCaller(method?: string) {
     method === 'agentCliUpdate.consentGet' ||
     method === 'agentCliUpdate.consentSet' ||
     method === 'updateNotices.start' ||
+    method === 'updateNotices.choose' ||
     method === 'updateNotices.dismissRun'
     ? scopedDesktop
     : desktop

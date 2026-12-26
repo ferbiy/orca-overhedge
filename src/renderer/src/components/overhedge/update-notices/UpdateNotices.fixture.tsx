@@ -83,11 +83,13 @@ function card(
         host="build-server"
         offline={more.offline ?? false}
         starting={false}
+        choosing={false}
         changed={more.changed ?? false}
         ready={!more.changed}
         error={more.error ?? null}
         terminal={more.offline || !tool.run?.terminal ? null : terminal}
         onStart={noop}
+        onChoose={noop}
         onDismiss={noop}
         onOpenRelease={noop}
       />
@@ -145,6 +147,21 @@ export const cardLongCommand = defineFixture({
     })
 })
 export const cardRunning = defineFixture({ width: 392, render: () => card({ ...TOOL, run: RUN }) })
+export const cardRunningChoices = defineFixture({
+  width: 392,
+  render: () =>
+    card({
+      ...TOOL,
+      run: {
+        ...RUN,
+        progress: { step: 2, steps: 8, label: 'Waiting for 2 chats: Weekly report, Data import' },
+        choices: [
+          { label: 'Update now', input: 'now' },
+          { label: 'Cancel', input: 'stop' }
+        ]
+      }
+    })
+})
 export const cardRunningNoProgress = defineFixture({
   width: 392,
   render: () => card({ ...TOOL, run: { ...RUN, progress: null } })

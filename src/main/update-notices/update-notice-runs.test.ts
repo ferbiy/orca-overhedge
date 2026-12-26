@@ -15,6 +15,7 @@ let root: string
 let notices: string
 let shells: ChildProcess[]
 let shellConnected: boolean
+let typed: unknown[]
 /** A stand-in for the terminal host: the command really runs, in a shell of its own. */
 let terminals: UpdateRunTerminals
 beforeEach(async () => {
@@ -23,12 +24,17 @@ beforeEach(async () => {
   await mkdir(notices, { mode: 0o700 })
   shells = []
   shellConnected = false
+  typed = []
   const fake = {
     createTerminal: async (_workspace: string, { command }: { command: string }) => {
       shells.push(spawn('sh', ['-c', command], { stdio: 'ignore', detached: true }))
       return { handle: `t${shells.length}`, paneKey: null, ptyId: `p${shells.length}` }
     },
     closeTerminal: async () => {},
+    sendTerminal: async (handle: string, action: object) => {
+      typed.push([handle, action])
+      return { handle, accepted: true, bytesWritten: 1 }
+    },
     resolveTerminalPane: () => ({ handle: 't1', ptyId: 'p1', connected: shellConnected })
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only what a run uses.
@@ -100,6 +106,26 @@ posix('takes a clean exit as success, passing arguments through untouched', asyn
   await ended()
   expect((await tool()).run).toMatchObject({ outcome: 'succeeded', exitCode: 0 })
   expect(await readFile(join(root, 'argument'), 'utf8')).toBe("it's $HOME")
+})
+
+posix('types an answer only while the command offers it', async () => {
+  const seen = await offer('sleep 30')
+  const started = await open().start(seen, terminals)
+  const runId = started.ok ? started.runId : ''
+  const choose = (input: string, id = runId) => open().choose('acme-tools', id, input, terminals)
+  await put(
+    'acme-tools.progress.json',
+    progress('running', { choices: [{ label: 'Update now', input: 'now' }] })
+  )
+  expect((await tool()).run?.choices).toEqual([{ label: 'Update now', input: 'now' }])
+  expect(await choose('rm -rf /')).toBe(false)
+  expect(await choose('now', '00000000-0000-4000-8000-000000000001')).toBe(false)
+  expect(typed).toEqual([])
+  expect(await choose('now')).toBe(true)
+  expect(typed).toEqual([['t1', { text: 'now', enter: true }]])
+  await put('acme-tools.progress.json', progress('running'))
+  expect(await choose('now')).toBe(false)
+  expect(typed).toHaveLength(1)
 })
 
 posix('a failing exit code wins over a progress file that says done', async () => {

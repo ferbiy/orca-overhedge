@@ -4,7 +4,7 @@ import type { RunRecord } from './update-notice-run-record'
 
 export type UpdateRunTerminals = Pick<
   OrcaRuntimeService,
-  'createTerminal' | 'closeTerminal' | 'resolveTerminalPane'
+  'createTerminal' | 'closeTerminal' | 'resolveTerminalPane' | 'sendTerminal'
 >
 
 function pane(record: RunRecord, terminals: UpdateRunTerminals) {
