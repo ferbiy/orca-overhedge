@@ -112,7 +112,8 @@ posix('types an answer only while the command offers it', async () => {
   const seen = await offer('sleep 30')
   const started = await open().start(seen, terminals)
   const runId = started.ok ? started.runId : ''
-  const choose = (input: string, id = runId) => open().choose('acme-tools', id, input, terminals)
+  const choose = (input: string, id = runId) =>
+    open().choose({ id: 'acme-tools', runId: id, input }, terminals)
   await put(
     'acme-tools.progress.json',
     progress('running', { choices: [{ label: 'Update now', input: 'now' }] })

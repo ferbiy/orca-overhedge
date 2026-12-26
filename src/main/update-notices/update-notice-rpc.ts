@@ -86,12 +86,12 @@ export const UPDATE_NOTICE_METHODS = [
     permission: 'host-admin',
     share: 'not-shared',
     params: UpdateNoticeChooseParams,
-    handler: async ({ id, runId, input }, context): Promise<{ sent: boolean }> => {
+    handler: async (params, context): Promise<{ sent: boolean }> => {
       if (!isConsentDesktop(context)) {
         return { sent: false }
       }
       const service = updateNoticeService()
-      const sent = await service.runs.choose(id, runId, input, context.runtime)
+      const sent = await service.runs.choose(params, context.runtime)
       void service.publish()
       return { sent }
     }

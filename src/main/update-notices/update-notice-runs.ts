@@ -32,6 +32,7 @@ import {
 import {
   runTerminal,
   runTerminalConnected,
+  typeRunChoice,
   type UpdateRunTerminals
 } from './update-notice-run-terminal'
 import { errorMessage } from '../../shared/errors/error-message'
@@ -109,9 +110,7 @@ export class UpdateNoticeRuns {
 
   /** Types an answer the command offers right now; false when it no longer does. */
   choose(
-    id: string,
-    runId: string,
-    input: string,
+    { id, runId, input }: { id: string; runId: string; input: string },
     terminals: UpdateRunTerminals
   ): Promise<boolean> {
     return this.serialized(id, async () => {
@@ -120,16 +119,7 @@ export class UpdateNoticeRuns {
         return false
       }
       const progress = await this.progress(record, this.files.progressPath(id))
-      const terminal = runTerminal(record, terminals)
-      if (!terminal || !progress?.choices?.some((choice) => choice.input === input)) {
-        return false
-      }
-      const sent = await terminals.sendTerminal(
-        terminal.handle,
-        { text: input, enter: true },
-        { inputKind: 'driving' }
-      )
-      return sent.accepted
+      return typeRunChoice(record, progress?.choices, input, terminals)
     })
   }
 

@@ -86,7 +86,10 @@ export function ToolUpdateCardHost({
         setError(
           sent
             ? null
-            : t('overhedge.updateNotices.choiceGone', 'The update has already moved on from this step.')
+            : t(
+                'overhedge.updateNotices.choiceGone',
+                'The update has already moved on from this step.'
+              )
         )
       )
       .catch((failure: unknown) => setError(errorMessage(failure)))

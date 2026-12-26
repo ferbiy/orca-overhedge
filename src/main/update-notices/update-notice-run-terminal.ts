@@ -1,4 +1,7 @@
-import type { UpdateNoticeRun } from '../../shared/update-notices/update-notice-contract'
+import type {
+  UpdateNoticeChoice,
+  UpdateNoticeRun
+} from '../../shared/update-notices/update-notice-contract'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { RunRecord } from './update-notice-run-record'
 
@@ -31,4 +34,23 @@ export function runTerminal(
 
 export function runTerminalConnected(record: RunRecord, terminals: UpdateRunTerminals): boolean {
   return pane(record, terminals)?.connected === true
+}
+
+/** False when the command does not offer `input` right now. */
+export async function typeRunChoice(
+  record: RunRecord,
+  choices: readonly UpdateNoticeChoice[] | undefined,
+  input: string,
+  terminals: UpdateRunTerminals
+): Promise<boolean> {
+  const terminal = runTerminal(record, terminals)
+  if (!terminal || !choices?.some((choice) => choice.input === input)) {
+    return false
+  }
+  const sent = await terminals.sendTerminal(
+    terminal.handle,
+    { text: input, enter: true },
+    { inputKind: 'driving' }
+  )
+  return sent.accepted
 }

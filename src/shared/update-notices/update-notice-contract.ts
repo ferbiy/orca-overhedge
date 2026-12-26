@@ -78,9 +78,7 @@ export const UpdateNoticeFileSchema = lazyZodSchema(() =>
 export type UpdateNotice = Omit<z.infer<typeof UpdateNoticeFileSchema>, 'schema'>
 
 /** A button on the running card; `input` is typed into the command's terminal, then Enter. */
-const UpdateNoticeChoiceSchema = lazyZodSchema(() =>
-  z.object({ label: line(40), input: line(80) })
-)
+const UpdateNoticeChoiceSchema = lazyZodSchema(() => z.object({ label: line(40), input: line(80) }))
 export type UpdateNoticeChoice = z.infer<typeof UpdateNoticeChoiceSchema>
 
 export const UpdateNoticeProgressSchema = lazyZodSchema(() =>
