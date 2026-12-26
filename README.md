@@ -431,7 +431,8 @@ computers**, and a row for each Claude account. The cost is what the API would c
   on quit. Fork builds never take an official release by themselves.
 - **Versions at the bottom of the window**, for this computer and every connected server.
 - **Updates of other tools.** A tool on your computer or server can show its version, its update and
-  the progress in Orca ([how](docs/reference/update-notices.md)).
+  the progress in Orca, and offer buttons while it runs, such as **Update now** and **Cancel** while
+  it waits for busy chats ([how](docs/reference/update-notices.md)).
 - **Safer servers.** A server never replaces itself with an official build, and its pairing link stays
   out of the system log.
 - **File links that work.** When a message names a folder and then files in it, the links open those
