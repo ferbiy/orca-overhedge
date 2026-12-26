@@ -134,6 +134,18 @@ posix('a failing exit code wins over a progress file that says done', async () =
   await open().start(seen, terminals)
   await ended()
   expect((await tool()).run).toMatchObject({ outcome: 'failed', exitCode: 3 })
+  expect((await tool()).run).not.toHaveProperty('reason')
+})
+
+posix('a failed run keeps the reason its command wrote', async () => {
+  const cancelled = progress('failed', { label: 'Cancelled, nothing was changed' })
+  const seen = await offer(`${writes('acme-tools.progress.json', cancelled)} exit 3`)
+  await open().start(seen, terminals)
+  await ended()
+  expect((await tool()).run).toMatchObject({
+    outcome: 'failed',
+    reason: 'Cancelled, nothing was changed'
+  })
 })
 
 posix('a clean exit wins over a progress file that says failed or running', async () => {

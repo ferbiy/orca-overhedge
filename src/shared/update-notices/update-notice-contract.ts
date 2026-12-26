@@ -103,6 +103,8 @@ export const UpdateNoticeRunSchema = lazyZodSchema(() =>
     outcome: z.enum(['running', 'succeeded', 'action-required', 'failed']),
     /** Null while it runs, and when it ended without one: a killed terminal or a restarted host. */
     exitCode: z.number().nullable(),
+    /** The command's own words for why it failed; an older host sends none. */
+    reason: z.string().optional(),
     progress: z.object({ step: z.number(), steps: z.number(), label: z.string() }).nullable(),
     /** What the command takes right now; an older host sends none. */
     choices: z.array(UpdateNoticeChoiceSchema).optional(),
@@ -150,9 +152,14 @@ export function updateNoticeEnd(input: {
   progress: UpdateNoticeProgress | null
   /** The notice's own steps, for a run whose progress file lists none. */
   noticeSteps: readonly string[]
-}): { outcome: Exclude<UpdateNoticeRun['outcome'], 'running'>; manualSteps: string[] } {
+}): {
+  outcome: Exclude<UpdateNoticeRun['outcome'], 'running'>
+  reason?: string
+  manualSteps: string[]
+} {
   if (input.exitCode !== 0) {
-    return { outcome: 'failed', manualSteps: [] }
+    const reason = input.progress?.state === 'failed' && input.progress.label
+    return { outcome: 'failed', ...(reason ? { reason } : {}), manualSteps: [] }
   }
   const manualSteps = [...(input.progress?.manualSteps ?? input.noticeSteps)]
   return {

@@ -88,6 +88,10 @@ there. When it fails, the terminal opens by itself.
 **The exit code decides.** 0 is success, anything else is a failure, whatever the progress file says.
 A command whose terminal is closed or killed leaves no exit code and counts as failed.
 
+To say why it failed, write a last progress file with `"state": "failed"` and the reason in `label`.
+The card shows that text ("Cancelled, nothing was changed") in place of the exit code. An Orca older
+than build 112 shows the code.
+
 Rewrite `<id>.json` before you exit, with the new `installed` version and `updateAvailable: false`.
 
 ### Steps left for the person
@@ -154,7 +158,7 @@ A command that waits for something can offer up to three buttons on the card:
 A click types `input` and Enter into the command's terminal, as if the person had typed it there, so
 read it from standard input. `label` is up to 40 characters, `input` one line of up to 80. Orca types
 only an `input` that the file offers at that moment: write the file again without `choices` as soon as
-the command stops listening. An Orca older than build 111 shows no buttons, so also print what a
+the command stops listening. An Orca older than build 112 shows no buttons, so also print what a
 person can type.
 
 ## Rules for the files

@@ -86,6 +86,9 @@ function RunProgress({ run }: { run: UpdateNoticeRun }): React.JSX.Element {
 }
 
 function failureText(run: UpdateNoticeRun, t: Translate): string {
+  if (run.reason) {
+    return run.reason
+  }
   return run.exitCode === null
     ? t(
         'overhedge.updateNotices.failedNoCode',
@@ -220,7 +223,7 @@ export function ToolUpdateCard({
     >
       {run?.outcome === 'running' ? <RunProgress run={run} /> : null}
       {run?.outcome === 'failed' ? (
-        <p className="text-xs text-destructive">{failureText(run, t)}</p>
+        <p className="text-xs text-destructive wrap-anywhere">{failureText(run, t)}</p>
       ) : null}
       {run?.outcome === 'action-required' ? (
         run.manualSteps.length > 0 ? (

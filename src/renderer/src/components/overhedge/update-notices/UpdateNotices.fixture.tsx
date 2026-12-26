@@ -174,6 +174,14 @@ export const cardFailed = defineFixture({
   width: 392,
   render: () => card({ ...TOOL, run: { ...RUN, outcome: 'failed', exitCode: 1 } })
 })
+export const cardCancelled = defineFixture({
+  width: 392,
+  render: () =>
+    card({
+      ...TOOL,
+      run: { ...RUN, outcome: 'failed', exitCode: 3, reason: 'Cancelled, nothing was changed' }
+    })
+})
 export const cardStopped = defineFixture({
   width: 392,
   render: () => card({ ...TOOL, run: { ...RUN, outcome: 'failed', terminal: null } })

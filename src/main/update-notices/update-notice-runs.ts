@@ -222,6 +222,7 @@ export class UpdateNoticeRuns {
       startedAt: record.startedAt,
       outcome: record.ended?.outcome ?? 'running',
       exitCode: record.ended?.exitCode ?? null,
+      ...(record.ended?.reason ? { reason: record.ended.reason } : {}),
       progress: record.ended
         ? record.ended.progress
         : running && { step: running.step, steps: running.steps, label: running.label },

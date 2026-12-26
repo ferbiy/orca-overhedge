@@ -33,6 +33,7 @@ const RecordSchema = lazyZodSchema(() =>
       .object({
         outcome: z.enum(['succeeded', 'action-required', 'failed']),
         exitCode: z.number().nullable(),
+        reason: z.string().optional(),
         progress: z.object({ step: z.number(), steps: z.number(), label: z.string() }).nullable(),
         manualSteps: z.array(z.string())
       })
