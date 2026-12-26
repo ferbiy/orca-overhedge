@@ -19,6 +19,7 @@ import {
 } from './update-notice-run-files'
 import { readExitCode, START_GRACE_MS, updateRunAlive } from './update-notice-run-process'
 import {
+  noticeAfter,
   readRunRecord,
   writeRunFile,
   writeRunRecord,
@@ -36,13 +37,6 @@ import {
   type UpdateRunTerminals
 } from './update-notice-run-terminal'
 import { errorMessage } from '../../shared/errors/error-message'
-
-/** For a tool that removed its notice while updating: what the click knew, brought up to date. */
-function noticeAfter({ notice, ended }: RunRecord): UpdateNotice {
-  const { command: _command, ...rest } = notice
-  const installed = ended && ended.outcome !== 'failed' ? notice.available : notice.installed
-  return { ...rest, installed, updateAvailable: false }
-}
 
 /** Runs of tools' update commands, kept as files so they read the same after Orca restarts. */
 export class UpdateNoticeRuns {

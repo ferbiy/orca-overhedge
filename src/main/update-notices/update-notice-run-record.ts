@@ -2,7 +2,10 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import * as z from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import { UPDATE_NOTICE_ID } from '../../shared/update-notices/update-notice-contract'
+import {
+  UPDATE_NOTICE_ID,
+  type UpdateNotice
+} from '../../shared/update-notices/update-notice-contract'
 import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-file-write'
 
 const RecordSchema = lazyZodSchema(() =>
@@ -39,6 +42,13 @@ const RecordSchema = lazyZodSchema(() =>
   })
 )
 export type RunRecord = z.infer<typeof RecordSchema>
+
+/** For a tool that removed its notice while updating: what the click knew, brought up to date. */
+export function noticeAfter({ notice, ended }: RunRecord): UpdateNotice {
+  const { command: _command, ...rest } = notice
+  const installed = ended && ended.outcome !== 'failed' ? notice.available : notice.installed
+  return { ...rest, installed, updateAvailable: false }
+}
 
 export async function readText(path: string): Promise<string | null> {
   try {
