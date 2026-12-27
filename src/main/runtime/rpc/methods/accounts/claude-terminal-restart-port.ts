@@ -1,6 +1,6 @@
 // Overhedge: the runtime side of a terminal Claude restart (`orca account migrate --restart`). Reads
 // the pane's hook row and title state, and hands the restart itself to upstream's
-// runtime.restartAgentPaneInPlace. Anything it cannot read reads as "unknown", and the restart then
+// runtime.parts.restarts.restartAgentPaneInPlace. Anything it cannot read reads as "unknown", and the restart then
 // refuses and prints the manual command instead.
 import type { RpcContext } from '../../core'
 import type { ClaudeTerminalRestartPort } from '../../../../claude-accounts/terminal-restart/claude-terminal-restart'
@@ -72,7 +72,11 @@ export function terminalRestartPort(ctx: Pick<RpcContext, 'runtime'>): ClaudeTer
       }
     },
     restartPane: (ptyId, providerSession, stillCurrent) =>
-      runtime.restartAgentPaneInPlace(ptyId, { agent: 'claude', providerSession }, stillCurrent),
+      runtime.parts.restarts.restartAgentPaneInPlace(
+        ptyId,
+        { agent: 'claude', providerSession },
+        stillCurrent
+      ),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     now: () => Date.now(),
     log: (message) => console.warn(message)

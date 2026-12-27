@@ -96,14 +96,14 @@ function refuseRemoteAgentSend(ctx: HandlerContext): void {
 }
 
 async function sendMail(ctx: HandlerContext, mail: ChatSendMail): Promise<unknown> {
-  const { flags, client, cwd } = ctx
+  const { flags, client } = ctx
   if (mail.on) {
     await requirePeerMailCarrier({ ...ctx, flags: new Map([...flags, ['on', mail.on]]) })
   }
   // Outside any Orca chat or terminal (deploy.sh), no sender instead of a guessed terminal.
   const from = await resolveChatSender(flags, mail.type, {
     env: process.env,
-    resolve: () => resolveOrchestrationTerminalHandle(flags, cwd, client, 'from')
+    resolve: () => resolveOrchestrationTerminalHandle(flags, client, 'from')
   })
   const result = await callOrchestrationMutation<unknown>(client, flags, 'orchestration.send', {
     from,

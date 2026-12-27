@@ -22,7 +22,7 @@ import {
 import {
   readBotBackgroundSessionTabs,
   subscribeBotBackgroundSessionTabs
-} from '../../bots/bot-background-sessions'
+} from '../../bots/chats/bot-background-sessions'
 import { decisionAlertsTracker } from './decision-alerts-client'
 import { showFirstOpenDecision, takeNotifiedSession } from './decision-alerts-click'
 

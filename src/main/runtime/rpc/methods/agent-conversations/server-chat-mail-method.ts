@@ -21,7 +21,7 @@ const NOTHING_CHANGED = { effectsApplied: false } as const
 
 async function pairedServers(): Promise<{ environmentId: string; name: string }[]> {
   const { createOrchestrationEnvironmentTransport } =
-    await import('../../../../ipc/runtime-environments/requests/orchestration-environment-transport')
+    await import('../../../environments/requests/orchestration-environment-transport')
   const environments = (await createOrchestrationEnvironmentTransport().list?.()) ?? []
   return environments.map((environment) => ({
     environmentId: environment.environmentId,

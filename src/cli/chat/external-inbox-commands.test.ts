@@ -4,13 +4,15 @@ import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { HANDLER_COMMAND_KEYS } from '../dispatch/dispatch'
+import { HANDLER_GROUPS } from '../dispatch/handler-group-manifest'
 import type { HandlerContext } from '../dispatch/dispatch'
 import { CLI_BOOLEAN_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { principalKeyHash } from '../../shared/chat-routing/external-inbox-key'
 import { EXTERNAL_INBOX_HANDLERS } from './external-inbox-commands'
 import { EXTERNAL_INBOX_COMMAND_SPECS } from './external-inbox-specs'
+
+const HANDLER_COMMAND_KEYS = new Set(HANDLER_GROUPS.flatMap((group) => [...group.keys]))
 
 let dir: string | undefined
 afterEach(() => {

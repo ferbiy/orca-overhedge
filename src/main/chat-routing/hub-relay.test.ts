@@ -85,7 +85,7 @@ describe('desktop hub relay', () => {
   }
 
   function declined(): string | null {
-    const item = db
+    const item = db.relayAcks
       .listPendingFederationRelay(conversationId, 'to_home', 10)
       .find((row) => row.message_id === `${ASK_ID}_declined`)
     return item ? String(JSON.parse(item.payload).body) : null
@@ -298,7 +298,9 @@ describe('desktop hub relay', () => {
     })
     expect(getPairedServerAsk(db, ASK_ID)).toBeUndefined()
     expect(declined()).toBeNull()
-    const hubConversation = db.getPeerMailConversation(String(Object(deliver?.[2]).conversationId))
+    const hubConversation = db.peerMail.getPeerMailConversation(
+      String(Object(deliver?.[2]).conversationId)
+    )
     expect(hubConversation).toMatchObject({
       role: 'home',
       environment_id: 'env_b',
@@ -383,7 +385,7 @@ describe('desktop hub relay', () => {
     }
     expect(forwardHubRelayReply(runtime, db, 'env_c', reply, deps)).toBe(false)
     expect(forwardHubRelayReply(runtime, db, 'env_b', reply, deps)).toBe(true)
-    const returned = db
+    const returned = db.relayAcks
       .listPendingFederationRelay(conversationId, 'to_home', 10)
       .find((row) => row.message_id === 'msg_reply_0001')
     expect(JSON.parse(String(returned?.payload))).toMatchObject({

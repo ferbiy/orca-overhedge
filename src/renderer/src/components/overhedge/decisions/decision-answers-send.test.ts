@@ -8,7 +8,7 @@ import {
   structuredAgentSessionQueueRequest,
   type StructuredAgentSessionQueueDelivery
 } from '../../native-chat/queue/structured-agent-session-queue-request'
-import type { StructuredAgentSessionSendRequest } from '../../native-chat/session/structured/delivery/structured-agent-session-send-slot'
+import type { StructuredAgentSessionSendRequest } from '@/lib/agent-session/messaging/structured-delivery/structured-agent-session-send-slot'
 import { sendDecisionAnswersAlone, withDecisionAnswersSend } from './decision-answers-send'
 import {
   pruneSentDecisionIds,

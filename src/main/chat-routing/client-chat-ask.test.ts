@@ -229,7 +229,7 @@ describe('server → Mac chat mail over --on-client', () => {
 
     expect(expireClientChatAsks(runtime)).toBe(1)
     expect(expireClientChatAsks(runtime)).toBe(0)
-    const told = db.getAllMessagesForHandle('term_s')
+    const told = db.inbox.getAllMessagesForHandle('term_s')
     expect(told).toHaveLength(1)
     expect(told[0]).toMatchObject({ subject: 'Not delivered' })
     expect(told[0]!.body).toContain(MAC_CHAT)

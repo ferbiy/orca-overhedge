@@ -78,7 +78,7 @@ export async function importHubRelayAsk(
   }
   const ask = parsed.data
   if (
-    db.getPeerMailMessage(item.messageId) ||
+    db.peerMail.getPeerMailMessage(item.messageId) ||
     getPairedServerAsk(db, item.messageId) ||
     getHubRelayCard(db, item.messageId) ||
     isDeclined(db, item.conversationId, item.messageId)

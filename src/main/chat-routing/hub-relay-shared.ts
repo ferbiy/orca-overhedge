@@ -142,8 +142,8 @@ export function openReversedConversation(
   asks: PairedServerAsks,
   conversationId: string
 ): void {
-  db.assertPeerMailConversation(conversationId, asks.pairing)
-  if (!db.getPeerMailConversation(conversationId)) {
+  db.peerMail.assertPeerMailConversation(conversationId, asks.pairing)
+  if (!db.peerMail.getPeerMailConversation(conversationId)) {
     db.db
       .prepare(
         `INSERT INTO peer_mail_conversations (conversation_id, role, peer_fingerprint, environment_id)

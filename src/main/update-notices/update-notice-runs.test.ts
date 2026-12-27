@@ -30,7 +30,7 @@ beforeEach(async () => {
       shells.push(spawn('sh', ['-c', command], { stdio: 'ignore', detached: true }))
       return { handle: `t${shells.length}`, paneKey: null, ptyId: `p${shells.length}` }
     },
-    closeTerminal: async () => {},
+    parts: { tabClose: { closeTerminal: async () => {} } },
     sendTerminal: async (handle: string, action: object) => {
       typed.push([handle, action])
       return { handle, accepted: true, bytesWritten: 1 }

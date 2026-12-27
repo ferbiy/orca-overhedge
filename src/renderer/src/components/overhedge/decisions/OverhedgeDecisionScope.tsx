@@ -3,9 +3,9 @@
 // the blocks stay plain quotes.
 import { useContext, useMemo, type ComponentProps, type ReactNode } from 'react'
 import { NativeChatPacedMarkdown } from '../../native-chat/markdown/NativeChatPacedMarkdown'
-import { useNativeChatVisualOwner } from '../../native-chat/media/visuals/native-chat-visual-owner'
+import { useNativeChatVisualOwner } from '@/lib/agent-session/tab-identity/native-chat-visual-owner'
 import { NativeChatInSubagentSheet } from '../../native-chat/subagents/native-chat-subagent-sheet-context'
-import { structuredAgentSessionDraftScopeKey } from '../../native-chat/drafts/native-chat-draft-scope'
+import { structuredAgentSessionDraftScopeKey } from '@/store/native-chat/drafts/native-chat-draft-scope'
 import { parseDecisions } from '../../../../../shared/overhedge-decisions/decision-grammar'
 import { DecisionMessageScopeContext, type DecisionMessageScope } from './decision-message-context'
 

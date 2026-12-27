@@ -3,7 +3,7 @@
 // pressing that decision's own "Show where this was asked" arrow in the answers panel, once the
 // chat has drawn it. Only a chat a decision alert was sent for (in the last hour) reacts.
 import { chatPaneKeySessionId } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
-import { structuredAgentSessionDraftScopeKey } from '../../native-chat/drafts/native-chat-draft-scope'
+import { structuredAgentSessionDraftScopeKey } from '@/store/native-chat/drafts/native-chat-draft-scope'
 import { readOpenDecisions } from '../decisions/decision-session-store'
 import { attributeValue } from '../decisions/decision-pane-dom'
 import { showDecisionInChat } from '../decisions/decision-show'

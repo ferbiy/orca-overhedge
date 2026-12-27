@@ -96,7 +96,7 @@ export async function importPairedServerChatItem(
           environmentId: asks.environmentId,
           senderSnapshot: peerMailSenderSnapshot(ask.senderLabel, ask.sender)
         },
-        () => (db.getPeerMailMessage(item.messageId) ? true : null)
+        () => (db.peerMail.getPeerMailMessage(item.messageId) ? true : null)
       )
   })
 }

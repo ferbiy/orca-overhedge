@@ -2,12 +2,13 @@
 // routed, parsed as the right kind of flag, and documented.
 import { describe, expect, it } from 'vitest'
 
-import { HANDLER_COMMAND_KEYS } from './dispatch'
 import { HANDLER_GROUPS } from './handler-group-manifest'
 import { ACCOUNT_COMMAND_SPECS } from '../specs/account'
 import { CLI_BOOLEAN_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import { COMMAND_SPECS } from '../specs/index'
 import { formatCommandHelp } from '../discovery/help'
+
+const HANDLER_COMMAND_KEYS = new Set(HANDLER_GROUPS.flatMap((group) => [...group.keys]))
 
 describe('account handler group', () => {
   const group = HANDLER_GROUPS.find((entry) => entry.name === 'account')

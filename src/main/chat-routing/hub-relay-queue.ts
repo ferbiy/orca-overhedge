@@ -76,7 +76,7 @@ export function expireQueuedHubRelays(
       const payload = safeJson(row.payload)
       const to = String(field(payload, 'to') ?? '')
       const subject = String(field(payload, 'subject') ?? 'Message')
-      const conversation = db.getPeerMailConversation(row.dispatch_id)
+      const conversation = db.peerMail.getPeerMailConversation(row.dispatch_id)
       auditChatSend({
         role: 'sender',
         path: 'hub-relay',

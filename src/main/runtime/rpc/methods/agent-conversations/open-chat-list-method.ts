@@ -27,12 +27,14 @@ import type { OrcaRuntimeService } from '../../../orca-runtime'
 // As `agent.list`: every workspace's open agents, so no workspace page hides one.
 const OPEN_CHAT_WORKTREE_LIMIT = 10_000
 
+export type LocalChatsRuntime = {
+  parts: { overview: Pick<OrcaRuntimeService['parts']['overview'], 'getWorktreePs'> }
+}
+
 /** This host's own open chats; also what a desktop names to the servers it lets message them. */
-export async function readLocalOpenChats(
-  runtime: Pick<OrcaRuntimeService, 'getWorktreePs'>
-): Promise<OpenChatRow[]> {
+export async function readLocalOpenChats(runtime: LocalChatsRuntime): Promise<OpenChatRow[]> {
   const [ps, claudeSessions] = await Promise.all([
-    runtime.getWorktreePs(OPEN_CHAT_WORKTREE_LIMIT, true, false),
+    runtime.parts.overview.getWorktreePs(OPEN_CHAT_WORKTREE_LIMIT, true, false),
     claudeSessionRegistry.bySessionId()
   ])
   const records = readAgentSessionRecordStore()

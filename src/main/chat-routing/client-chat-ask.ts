@@ -257,7 +257,7 @@ export function expireClientChatAsks(
     if (!to) {
       continue
     }
-    const conversation = db.getPeerMailConversation(row.conversationId)
+    const conversation = db.peerMail.getPeerMailConversation(row.conversationId)
     const handle = conversation ? peerMailLocalRecipient(runtime, conversation) : ''
     const recipient = handle ? resolveBareOrchestrationRecipient({ runtime, db, handle }) : null
     // Acknowledged first, so the computer can no longer take it; then its sender is told once.
@@ -275,7 +275,7 @@ export function expireClientChatAsks(
     if (!handle) {
       continue
     }
-    const told = db.insertMessage({
+    const told = db.messages.insertMessage({
       from: 'orca',
       to: recipient?.ok ? recipient.to : handle,
       subject: 'Not delivered',

@@ -29,9 +29,9 @@ export class PairedRuntimeCallError extends Error {
 
 async function transport() {
   const [routing, root, disconnect, store] = await Promise.all([
-    import('../../../ipc/runtime-environments/requests/runtime-environment-transport-routing'),
-    import('../../../ipc/runtime-environments/catalog/runtime-environment-registry-root'),
-    import('../../../ipc/runtime-environments/connectivity/runtime-environment-manual-disconnect'),
+    import('../../../runtime/environments/requests/runtime-environment-transport-routing'),
+    import('../../../runtime/environments/catalog/runtime-environment-registry-root'),
+    import('../../../runtime/environments/connectivity/runtime-environment-manual-disconnect'),
     import('../../../../shared/remote-runtime/host-store/runtime-environment-store')
   ])
   return { ...routing, ...root, ...disconnect, ...store }

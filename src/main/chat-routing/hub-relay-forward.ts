@@ -48,7 +48,7 @@ export async function forwardHubRelayRow(
 ): Promise<void> {
   const db = runtime.getOrchestrationDb()
   const held = readHeld(row.payload)
-  const pairing = db.getPeerMailConversation(row.conversation_id)?.peer_fingerprint
+  const pairing = db.peerMail.getPeerMailConversation(row.conversation_id)?.peer_fingerprint
   const decline = (reason: string, outcome: string) => {
     if (dropPairedServerAsk(db, row.message_id)) {
       declineHubRelay(runtime, db, {
@@ -98,7 +98,7 @@ export async function forwardHubRelayRow(
     )
     return
   }
-  const conversation = db.openHomePeerMailConversation({
+  const conversation = db.peerMail.openHomePeerMailConversation({
     environmentId: server.environmentId,
     peerFingerprint: peerMailPairing(server),
     localParty: `${HUB_RELAY_PARTY_PREFIX}${row.conversation_id}`,
@@ -157,7 +157,7 @@ export function forwardHubRelayReply(
   item: PulledRelayItem,
   deps: Pick<HubRelayDeps, 'audit'> = DEFAULT_DEPS
 ): boolean {
-  const conversation = db.getPeerMailConversation(item.conversationId)
+  const conversation = db.peerMail.getPeerMailConversation(item.conversationId)
   const party = conversation?.local_party ?? ''
   if (
     conversation?.role !== 'home' ||
@@ -166,7 +166,7 @@ export function forwardHubRelayReply(
   ) {
     return false
   }
-  const origin = db.getPeerMailConversation(party.slice(HUB_RELAY_PARTY_PREFIX.length))
+  const origin = db.peerMail.getPeerMailConversation(party.slice(HUB_RELAY_PARTY_PREFIX.length))
   const payload = PeerMailRelayPayload.safeParse(safeJson(item.payload))
   if (origin?.role !== 'peer' || !origin.environment_id || !payload.success) {
     // Nothing can take it; acknowledging keeps B's queue moving.

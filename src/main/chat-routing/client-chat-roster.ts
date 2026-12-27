@@ -10,7 +10,7 @@
 // Server side: `noteClientChatRoster` (called from `clientAskPullStarted`) keeps that list per
 // paired computer, also after it disconnects, so mail for one of its chats can wait for it.
 import type { z } from 'zod'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LocalChatsRuntime } from '../runtime/rpc/methods/agent-conversations/open-chat-list-method'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import type { PeerMailClientAsksPull } from '../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
 import type { OpenChatRow } from '../../shared/chat-mentions/open-chat-contracts'
@@ -21,7 +21,7 @@ import {
   type ClientChatRosterWire
 } from '../../shared/chat-routing/client-chat-roster-contract'
 import { toSafeDisplayLine } from '../../shared/text/display-text-safety'
-import type { ClientAskListenerOwner } from '../runtime/orchestration/federation/client-asks/client-ask-listeners'
+import type { RuntimeKey } from '../runtime/construction/runtime-key'
 import { isClientChatServerAllowed } from './client-chat-grant'
 
 // ---------------------------------------------------------------------------------------------
@@ -37,15 +37,15 @@ type RosterCache = { rows: OpenChatRow[]; readAt: number; reading: boolean }
  *  also read this computer's workspaces. */
 export type ClientChatDesktop = {
   bots: unknown
-  getWorktreePs?: OrcaRuntimeService['getWorktreePs']
+  parts?: Partial<LocalChatsRuntime['parts']>
 }
 
 const rosterCaches = new WeakMap<ClientChatDesktop, RosterCache>()
 
-type WorktreeRuntime = ClientChatDesktop & Pick<OrcaRuntimeService, 'getWorktreePs'>
+type WorktreeRuntime = ClientChatDesktop & LocalChatsRuntime
 
 function isWorktreeRuntime(runtime: ClientChatDesktop): runtime is WorktreeRuntime {
-  return typeof runtime.getWorktreePs === 'function'
+  return typeof runtime.parts?.overview?.getWorktreePs === 'function'
 }
 
 /** This desktop's own open chats, as `agent.listOpenChats` answers them. */
@@ -129,9 +129,9 @@ export type ClientChatRosterEntry = {
   seenAt: number
 }
 
-const rostersByOwner = new WeakMap<ClientAskListenerOwner, Map<string, ClientChatRosterEntry>>()
+const rostersByOwner = new WeakMap<RuntimeKey, Map<string, ClientChatRosterEntry>>()
 
-function rostersOf(owner: ClientAskListenerOwner): Map<string, ClientChatRosterEntry> {
+function rostersOf(owner: RuntimeKey): Map<string, ClientChatRosterEntry> {
   let rosters = rostersByOwner.get(owner)
   if (!rosters) {
     rosters = new Map()
@@ -144,7 +144,7 @@ const keyOf = (deviceId: string, installationId: string): string => `${deviceId}
 
 /** A pull named this computer: what it said about its chats replaces what it said before. */
 export function noteClientChatRoster(
-  owner: ClientAskListenerOwner,
+  owner: RuntimeKey,
   caller: { deviceId: string; fingerprint: string },
   pull: z.infer<typeof PeerMailClientAsksPull>,
   now: number = Date.now()
@@ -173,7 +173,7 @@ export function noteClientChatRoster(
 
 /** The list a computer gave on its latest pull, if it pulled since this Orca started. */
 export function clientChatRosterFor(
-  owner: ClientAskListenerOwner,
+  owner: RuntimeKey,
   deviceId: string,
   installationId: string
 ): ClientChatRosterEntry | undefined {
@@ -182,7 +182,7 @@ export function clientChatRosterFor(
 
 /** Every computer that named itself within the queue's lifetime, newest first. */
 export function rememberedClientChatRosters(
-  owner: ClientAskListenerOwner,
+  owner: RuntimeKey,
   now: number = Date.now()
 ): ClientChatRosterEntry[] {
   return [...rostersOf(owner).values()]
@@ -192,7 +192,7 @@ export function rememberedClientChatRosters(
 
 /** The remembered computers a `--on-client` selector names: by installation id, else by name. */
 export function rememberedClientChatRostersFor(
-  owner: ClientAskListenerOwner,
+  owner: RuntimeKey,
   selector: string,
   now: number = Date.now()
 ): ClientChatRosterEntry[] {

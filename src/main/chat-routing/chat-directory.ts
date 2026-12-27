@@ -59,7 +59,7 @@ export function hostPairedServers(): OpenChatPairedServers {
   return {
     servers: async () => {
       const [{ createOrchestrationEnvironmentTransport }, disconnected] = await Promise.all([
-        import('../ipc/runtime-environments/requests/orchestration-environment-transport'),
+        import('../runtime/environments/requests/orchestration-environment-transport'),
         manuallyDisconnected()
       ])
       const environments = (await createOrchestrationEnvironmentTransport().list?.()) ?? []
@@ -73,7 +73,7 @@ export function hostPairedServers(): OpenChatPairedServers {
     call: async (environmentId, method, params) => {
       const [{ getAppEnvironment }, { callRuntimeEnvironment }] = await Promise.all([
         import('../../shared/app-lifecycle/app-environment'),
-        import('../ipc/runtime-environments/requests/runtime-environment-transport-routing')
+        import('../runtime/environments/requests/runtime-environment-transport-routing')
       ])
       const response = await callRuntimeEnvironment(
         getAppEnvironment().getPath('userData'),
@@ -99,6 +99,6 @@ async function manuallyDisconnected(): Promise<(environmentId: string) => boolea
     return () => false
   }
   const { isRuntimeEnvironmentManuallyDisconnected } =
-    await import('../ipc/runtime-environments/connectivity/runtime-environment-manual-disconnect')
+    await import('../runtime/environments/connectivity/runtime-environment-manual-disconnect')
   return isRuntimeEnvironmentManuallyDisconnected
 }

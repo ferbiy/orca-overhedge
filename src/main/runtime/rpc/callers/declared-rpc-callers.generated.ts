@@ -29,6 +29,11 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'accounts.antigravitySelect': { phone: 'execution-host', teammate: 'refused' },
   'accounts.beginClaudeSignIn': { phone: 'refused', teammate: 'refused' },
   'accounts.cancelClaudeSignIn': { phone: 'refused', teammate: 'refused' },
+  'accounts.claudeAccountRuleAdd': { phone: 'refused', teammate: 'refused' },
+  'accounts.claudeAccountRuleRemove': { phone: 'refused', teammate: 'refused' },
+  'accounts.claudeAccountRuleSettings': { phone: 'refused', teammate: 'refused' },
+  'accounts.claudeAccountRules': { phone: 'refused', teammate: 'refused' },
+  'accounts.claudeChatAccounts': { phone: 'refused', teammate: 'refused' },
   'accounts.consumeCodexResetCredit': { phone: 'paired-desktop', teammate: 'refused' },
   'accounts.continueLimitedAgents': { phone: 'paired-desktop', teammate: 'refused' },
   'accounts.deepseekClearApiKey': { phone: 'refused', teammate: 'refused' },
@@ -41,6 +46,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'accounts.hostSignInWait': { phone: 'paired-desktop', teammate: 'refused' },
   'accounts.list': { phone: 'paired-desktop', teammate: 'refused' },
   'accounts.listData': { phone: 'refused', teammate: 'refused' },
+  'accounts.migrateClaudeChats': { phone: 'refused', teammate: 'refused' },
   'accounts.minimaxClearApiKey': { phone: 'refused', teammate: 'refused' },
   'accounts.minimaxClearSessionCookie': { phone: 'refused', teammate: 'refused' },
   'accounts.minimaxCredentialsStatus': { phone: 'refused', teammate: 'refused' },
@@ -63,6 +69,11 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'accounts.zcodePlanClearApiKey': { phone: 'refused', teammate: 'refused' },
   'accounts.zcodePlanCredentialsStatus': { phone: 'refused', teammate: 'refused' },
   'accounts.zcodePlanSaveApiKey': { phone: 'refused', teammate: 'refused' },
+  'agent.chatDirectory': { phone: 'refused', teammate: 'refused' },
+  'agent.chatSendLimit': { phone: 'refused', teammate: 'refused' },
+  'agent.decideHubRelayCard': { phone: 'refused', teammate: 'refused' },
+  'agent.hubRelayCards': { phone: 'refused', teammate: 'refused' },
+  'agent.hubRelayComputers': { phone: 'refused', teammate: 'refused' },
   'agent.launch': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none', homeTabs: 'ownWorkspace' }
@@ -72,8 +83,12 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     teammate: { class: 'scoped', hostWindow: 'none', homeTabs: 'ownWorkspace' }
   },
   'agent.list': { phone: 'execution-host', teammate: { class: 'filtered', hostWindow: 'none' } },
+  'agent.listOpenChats': { phone: 'refused', teammate: 'refused' },
   'agent.read': { phone: 'execution-host', teammate: 'refused' },
   'agent.send': { phone: 'execution-host', teammate: 'refused' },
+  'agent.sendToChat': { phone: 'refused', teammate: 'refused' },
+  'agent.serverChatMail': { phone: 'refused', teammate: 'refused' },
+  'agent.setServerChatMail': { phone: 'refused', teammate: 'refused' },
   'agent.show': { phone: 'execution-host', teammate: 'refused' },
   'agent.wait': { phone: 'execution-host', teammate: 'refused' },
   'agentActivity.clear': {
@@ -129,6 +144,26 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   },
   'agentSession.cancelUsageLimitContinue': {
     phone: 'execution-host',
+    teammate: { class: 'scoped', hostWindow: 'none' }
+  },
+  'agentSession.claudeExport': {
+    phone: 'refused',
+    teammate: { class: 'scoped', hostWindow: 'none' }
+  },
+  'agentSession.claudeFolders': {
+    phone: 'refused',
+    teammate: { class: 'scoped', hostWindow: 'none' }
+  },
+  'agentSession.claudeHooks': {
+    phone: 'refused',
+    teammate: { class: 'scoped', hostWindow: 'none' }
+  },
+  'agentSession.claudeMemory': {
+    phone: 'refused',
+    teammate: { class: 'scoped', hostWindow: 'none' }
+  },
+  'agentSession.claudeStatus': {
+    phone: 'refused',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
   'agentSession.close': {
@@ -228,6 +263,10 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'agentSession.overhedgeOpenDecisions': {
+    phone: 'refused',
+    teammate: { class: 'scoped', hostWindow: 'none' }
+  },
   'agentSession.queuedMessageDelete': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
@@ -270,6 +309,10 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   },
   'agentSession.release': {
     phone: 'execution-host',
+    teammate: { class: 'scoped', hostWindow: 'none' }
+  },
+  'agentSession.remoteControl': {
+    phone: 'refused',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
   'agentSession.rename': {
@@ -1360,6 +1403,18 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
   'environment.doctor': { phone: 'refused', teammate: 'refused' },
+  'externalInbox.capabilities': { phone: 'refused', teammate: 'refused' },
+  'externalInbox.enqueue': { phone: 'refused', teammate: 'refused' },
+  'externalInbox.principalAdd': { phone: 'refused', teammate: 'refused' },
+  'externalInbox.principalRotate': { phone: 'refused', teammate: 'refused' },
+  'externalInbox.routeAdd': { phone: 'refused', teammate: 'refused' },
+  'externalInbox.routeList': { phone: 'refused', teammate: 'refused' },
+  'externalInbox.routeRebind': { phone: 'refused', teammate: 'refused' },
+  'externalInbox.routeRemove': { phone: 'refused', teammate: 'refused' },
+  'externalInbox.status': { phone: 'refused', teammate: 'refused' },
+  'externalInbox.teamChatRemove': { phone: 'refused', teammate: 'refused' },
+  'externalInbox.teamChatSet': { phone: 'refused', teammate: 'refused' },
+  'externalInbox.teamHostKey': { phone: 'refused', teammate: 'refused' },
   'files.browseServerDir': { phone: 'execution-host', teammate: 'refused' },
   'files.commitUpload': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'files.copy': {
@@ -2112,6 +2167,12 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'mcpServers.signIn.wait': { phone: 'execution-host', teammate: 'refused' },
   'mcpServers.signOut': { phone: 'execution-host', teammate: 'refused' },
   'mcpServers.update': { phone: 'execution-host', teammate: 'refused' },
+  'messageBookmarks.add': { phone: 'execution-host', teammate: 'refused' },
+  'messageBookmarks.list': { phone: 'execution-host', teammate: 'refused' },
+  'messageBookmarks.remove': { phone: 'execution-host', teammate: 'refused' },
+  'messageBookmarks.rename': { phone: 'execution-host', teammate: 'refused' },
+  'messageBookmarks.subscribe': { phone: 'execution-host', teammate: 'refused' },
+  'messageBookmarks.unsubscribe': { phone: 'execution-host', teammate: 'refused' },
   'mobileRelay.hosts.list': { phone: 'paired-desktop', teammate: 'refused' },
   'mobileRelay.hosts.unwatchRows': { phone: 'paired-desktop', teammate: 'refused' },
   'mobileRelay.hosts.worktrees': { phone: 'paired-desktop', teammate: 'refused' },
@@ -2284,6 +2345,17 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
   'orchestration.workerTranscript': { phone: 'refused', teammate: 'refused' },
+  'overhedge.decisionSound': { phone: 'refused', teammate: 'refused' },
+  'overhedge.selfUpdate.install': { phone: 'refused', teammate: 'refused' },
+  'overhedge.selfUpdate.setPrefs': { phone: 'refused', teammate: 'refused' },
+  'overhedge.selfUpdate.status': { phone: 'refused', teammate: 'refused' },
+  'overhedge.team.addServer': { phone: 'refused', teammate: 'refused' },
+  'overhedge.team.removeServer': { phone: 'refused', teammate: 'refused' },
+  'overhedge.team.send': { phone: 'refused', teammate: 'refused' },
+  'overhedge.team.servers': { phone: 'refused', teammate: 'refused' },
+  'overhedge.team.status': { phone: 'refused', teammate: 'refused' },
+  'overhedge.team.thread': { phone: 'refused', teammate: 'refused' },
+  'overhedge.usage.range': { phone: 'refused', teammate: 'refused' },
   'pairedServerAsks.decide': { phone: 'execution-host', teammate: 'refused' },
   'pairedServerAsks.list': { phone: 'execution-host', teammate: 'refused' },
   'pairedServerAsks.servers': { phone: 'execution-host', teammate: 'refused' },
@@ -2721,6 +2793,12 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'ui.setCollapsed': { phone: 'paired-desktop', teammate: 'refused' },
   'ui.setJiraQuickFilters': { phone: 'execution-host', teammate: 'refused' },
   'ui.setWorkspaceNotificationMuted': { phone: 'paired-desktop', teammate: 'refused' },
+  'updateNotices.choose': { phone: 'refused', teammate: 'refused' },
+  'updateNotices.dismissRun': { phone: 'refused', teammate: 'refused' },
+  'updateNotices.list': { phone: 'refused', teammate: 'refused' },
+  'updateNotices.start': { phone: 'refused', teammate: 'refused' },
+  'updateNotices.subscribe': { phone: 'refused', teammate: 'refused' },
+  'updateNotices.unsubscribe': { phone: 'refused', teammate: 'refused' },
   'updater.check': { phone: 'execution-host', teammate: 'refused' },
   'updater.download': { phone: 'execution-host', teammate: 'refused' },
   'updater.getStatus': { phone: 'execution-host', teammate: 'refused' },

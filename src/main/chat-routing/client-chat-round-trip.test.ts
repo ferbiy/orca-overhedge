@@ -240,8 +240,8 @@ describe('a chat on a paired server mailing a chat on this desktop, end to end',
     })
     const sent = SendReceipt.parse(response.ok ? response.result : null)
 
-    await vi.waitFor(() => expect(computer.db.getUnreadMessages(MAC_CHAT)).toHaveLength(1))
-    const [mail] = computer.db.getUnreadMessages(MAC_CHAT)
+    await vi.waitFor(() => expect(computer.db.inbox.getUnreadMessages(MAC_CHAT)).toHaveLength(1))
+    const [mail] = computer.db.inbox.getUnreadMessages(MAC_CHAT)
     expect(mail).toMatchObject({
       id: sent.message.id,
       subject: 'Release ready?',
@@ -256,8 +256,8 @@ describe('a chat on a paired server mailing a chat on this desktop, end to end',
       runtime: computer.runtime,
       orchestrationCaller: sessionCaller(MAC_CHAT)
     } as RpcContext)
-    await vi.waitFor(() => expect(server.db.getUnreadMessages(ASKER)).toHaveLength(1))
-    expect(server.db.getUnreadMessages(ASKER)[0]).toMatchObject({ body: 'Yes, merged.' })
+    await vi.waitFor(() => expect(server.db.inbox.getUnreadMessages(ASKER)).toHaveLength(1))
+    expect(server.db.inbox.getUnreadMessages(ASKER)[0]).toMatchObject({ body: 'Yes, merged.' })
   })
 
   it('stops announcing once a person turns it off, and the server refuses before sending', async () => {

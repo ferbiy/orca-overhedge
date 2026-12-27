@@ -10,7 +10,7 @@ import {
   useBotLinkItemTarget
 } from '@/lib/agent-session/open/bot-link-item-target'
 import type { NativeChatMessageSlot } from '../../native-chat/conversation/slots/native-chat-transcript-slots'
-import type { NativeChatOlderPageResult } from '../../native-chat/viewport/history/native-chat-pagination'
+import type { NativeChatOlderPageResult } from '@/runtime/native-chat/session-read/native-chat-pagination'
 import {
   useNativeChatNavigation,
   useNativeChatNavigationRequest

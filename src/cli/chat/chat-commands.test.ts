@@ -1,10 +1,11 @@
 // Overhedge: `orca chat list | send | reply` are routed, documented and parse their switches.
 import { describe, expect, it } from 'vitest'
-import { HANDLER_COMMAND_KEYS } from '../dispatch/dispatch'
 import { HANDLER_GROUPS } from '../dispatch/handler-group-manifest'
 import { CLI_BOOLEAN_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import { COMMAND_SPECS } from '../specs/index'
 import { OVERHEDGE_CHAT_COMMAND_SPECS } from './chat-specs'
+
+const HANDLER_COMMAND_KEYS = new Set(HANDLER_GROUPS.flatMap((group) => [...group.keys]))
 
 describe('orca chat commands', () => {
   // Loading every spec and the whole handler group takes ~5 s alone and over 12 s in a busy full

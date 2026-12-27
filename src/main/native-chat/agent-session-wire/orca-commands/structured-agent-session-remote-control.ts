@@ -76,7 +76,7 @@ let noteHost: { host: OrcaNoticeHost; remove: () => void } | null = null
  *  first use with a host also lands Remote Control's restart notes in its chats; a rebuilt host
  *  replaces the previous host's writer instead of adding another one. */
 export function orcaCommandHost(
-  host: OrcaNoticeHost & Pick<StructuredAgentSessionHost, 'sessionAgent'>
+  host: OrcaNoticeHost & Pick<StructuredAgentSessionHost, 'reads'>
 ): RemoteControlInterceptHost {
   if (noteHost?.host !== host) {
     noteHost?.remove()
@@ -90,7 +90,7 @@ export function orcaCommandHost(
     noteHost = { host, remove: claudeRemoteControl.addNoteWriter(write) }
   }
   return {
-    sessionAgent: (sessionId) => host.sessionAgent(sessionId),
+    sessionAgent: (sessionId) => host.reads.sessionAgent(sessionId),
     appendOrcaNotice: orcaNotices(host)
   }
 }

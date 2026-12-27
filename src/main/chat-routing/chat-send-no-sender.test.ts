@@ -55,7 +55,7 @@ describe('a chat send with no sender (a script on the host)', () => {
       }
     })
     expect(response).toMatchObject({ ok: true })
-    expect(db.getUnreadMessages('term_lead')).toEqual([
+    expect(db.inbox.getUnreadMessages('term_lead')).toEqual([
       expect.objectContaining({ subject: 'Orca restarted (build 61)', type: 'status' })
     ])
   })

@@ -38,8 +38,8 @@ export function claudeChatCommandHost(
     catalog,
     appendOrcaNotice: orcaNotices(host),
     rename: async (sessionId, name) =>
-      (await host.setUserConversationName(sessionId, name, 'rename')) !== null,
-    regenerateName: (sessionId) => host.regenerateConversationName(sessionId),
+      (await host.mutations.setUserConversationName(sessionId, name, 'rename')) !== null,
+    regenerateName: (sessionId) => host.mutations.regenerateConversationName(sessionId),
     panelText: async (sessionId, name, argument) => {
       if (name === 'add-dir') {
         const folders = await claudeChatFolders(host, {
@@ -77,7 +77,7 @@ export function claudeChatCommandHost(
         return { ok: false, reason: 'this chat has no record' }
       }
       const fields = { key: FAST_MODE_OPTION, value: on ? 'true' : 'false' }
-      const result = await host.setOption(caller, {
+      const result = await host.mutations.setOption(caller, {
         envelope: {
           sessionId,
           clientOperationId: `${clientOperationId}:overhedge-fast`,

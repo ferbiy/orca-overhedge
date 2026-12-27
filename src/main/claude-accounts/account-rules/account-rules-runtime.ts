@@ -28,7 +28,7 @@ export function setAccountRulesRuntime(runtime: unknown): void {
 }
 
 function runtimeOrNull(): RpcContext['runtime'] | null {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the object handed over at construction is the OrcaRuntimeService itself (orca-runtime-agent-transitions passes `this`); only its public members are read.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the object handed over at construction is the OrcaRuntimeService itself (runtime-bots-part passes `host.service`); only its public members are read.
   return (installed as RpcContext['runtime'] | null) ?? null
 }
 

@@ -13,7 +13,7 @@ describe('queued hub relays on the sending server', () => {
   let conversationId: string
 
   function queue(messageId: string, to: string): void {
-    db.enqueueFederationRelay({
+    db.relayQueue.enqueueFederationRelay({
       dispatchId: conversationId,
       direction: 'to_worker',
       kind: 'client_ask',
@@ -35,7 +35,7 @@ describe('queued hub relays on the sending server', () => {
     runtime = new OrcaRuntimeService(null)
     vi.spyOn(runtime, 'readMachineName').mockReturnValue('server-a')
     runtime.setOrchestrationDb(db)
-    conversationId = db.openHomePeerMailConversation({
+    conversationId = db.peerMail.openHomePeerMailConversation({
       environmentId: 'client:device_1/install_1',
       peerFingerprint: 'pair_mac',
       localParty: 'term_x',
@@ -61,11 +61,11 @@ describe('queued hub relays on the sending server', () => {
     // A second sweep finds nothing: the item was acknowledged and the notice stored once.
     expect(expireQueuedHubRelays(runtime, 5_000)).toBe(0)
 
-    const pending = db
+    const pending = db.relayAcks
       .listPendingFederationRelay(conversationId, 'to_worker', 10)
       .map((row) => row.message_id)
     expect(pending).toEqual(['msg_waiting_01', 'msg_now_00001', 'msg_bot_00001'])
-    const notice = db.getPeerMailMessage('msg_expired_01_expired')
+    const notice = db.peerMail.getPeerMailMessage('msg_expired_01_expired')
     expect(notice).toBeDefined()
     expect(notify).toHaveBeenCalledTimes(1)
   })

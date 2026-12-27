@@ -3,14 +3,12 @@
 // queue's lifetime is still listed, its mail waiting here until it connects. See OVERHEDGE.md,
 // "Server -> Mac chat delivery".
 import type { ChatDirectoryHost } from '../../shared/chat-routing/chat-directory-contracts'
-import {
-  connectedClientRosters,
-  type ClientAskListenerOwner
-} from '../runtime/orchestration/federation/client-asks/client-ask-listeners'
+import type { RuntimeKey } from '../runtime/construction/runtime-key'
+import { connectedClientRosters } from '../runtime/orchestration/federation/client-asks/client-ask-listeners'
 import { rememberedClientChatRosters, type ClientChatRosterEntry } from './client-chat-roster'
 
 export function clientChatDirectoryHosts(
-  owner: ClientAskListenerOwner,
+  owner: RuntimeKey,
   options: { now?: number; connected?: ReadonlySet<string> } = {}
 ): ChatDirectoryHost[] {
   const connected =

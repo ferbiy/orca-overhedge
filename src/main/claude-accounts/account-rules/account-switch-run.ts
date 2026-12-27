@@ -150,21 +150,13 @@ function mailChat(host: AccountRulesHost, chatId: string, subject: string, body:
   }
   const runtime = host.runtime()
   try {
-    const db: unknown = runtime?.getOrchestrationDb()
-    if (
-      db &&
-      typeof db === 'object' &&
-      'insertMessage' in db &&
-      typeof db.insertMessage === 'function'
-    ) {
-      db.insertMessage({
-        from: 'orca:account-switch',
-        to: formatOrcaSessionAddress(chatId),
-        subject,
-        body,
-        type: 'status'
-      })
-    }
+    runtime?.getOrchestrationDb().messages.insertMessage({
+      from: 'orca:account-switch',
+      to: formatOrcaSessionAddress(chatId),
+      subject,
+      body,
+      type: 'status'
+    })
   } catch (error) {
     host.log(`mail to ${chatId} failed: ${error instanceof Error ? error.message : 'unknown'}`)
   }

@@ -8,7 +8,7 @@ import {
   useBotLinkItemTarget
 } from '@/lib/agent-session/open/bot-link-item-target'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
-import { openNativeChatSubagent } from './native-chat-open-subagent'
+import { openNativeChatSubagent } from '@/lib/agent-session/navigation/native-chat-open-subagent'
 import { NativeChatSubagentSheetLayer } from './NativeChatSubagentSheetLayer'
 import { NativeChatSubagentTranscripts } from './NativeChatSubagentTranscripts'
 

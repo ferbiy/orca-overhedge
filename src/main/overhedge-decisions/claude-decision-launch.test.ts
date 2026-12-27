@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { claudeBotSessionOptions } from '../claude/structured/launch/claude-bot-session-options'
 import { SessionMcpTools } from '../mcp-servers/session-mcp-tools'
+import { NO_LINKED_SKILLS } from '../native-chat/native-chat-skill-roots'
 import { CLAUDE_DECISION_INSTRUCTIONS } from './claude-decision-instructions'
 
 const NOT_REFUSED = {
@@ -24,7 +25,7 @@ describe('decision guidance in structured Claude launches', () => {
   it('reaches an ordinary chat with no instructions of its own, no bot and no tools', async () => {
     const options = await claudeBotSessionOptions(
       { instructions: async () => null },
-      [],
+      NO_LINKED_SKILLS,
       SessionMcpTools.none,
       NOT_REFUSED
     )
@@ -38,7 +39,7 @@ describe('decision guidance in structured Claude launches', () => {
   it("follows a chat's own instructions (a coordinator's or worker's Orca guidance)", async () => {
     const options = await claudeBotSessionOptions(
       { instructions: async () => 'Orca coordinator guidance.' },
-      [],
+      NO_LINKED_SKILLS,
       SessionMcpTools.none,
       NOT_REFUSED
     )

@@ -321,7 +321,7 @@ export class UpdateNoticeRuns {
     const terminal = runTerminal(record, terminals)
     if (terminal) {
       // The person may have closed it already.
-      await terminals.closeTerminal(terminal.handle).catch(() => {})
+      await terminals.parts.tabClose.closeTerminal(terminal.handle).catch(() => {})
     }
     await removeRunFiles(this.folder, record.notice.id, record.runId)
   }
