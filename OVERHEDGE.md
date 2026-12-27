@@ -55,6 +55,10 @@ hold each other, so 31 files conflicted:
   `NativeChatStructuredDockFooter.tsx`, `use-native-chat-transcript-scroll.ts`,
   `MobileNativeChatForkProvider.tsx`, `use-mobile-native-chat-markdown-links.ts`: both sides kept.
 - `orca-testing.mjs`, `orca-test-hooks.mjs`: generated again.
+- Members our code calls moved onto parts: `db.inbox`, `db.messages`, `db.peerMail`, `db.relayQueue`,
+  `db.relayAcks`; `runtime.parts.overview`, `.restarts`, `.tabClose`; `host.mutations`, `host.reads`.
+  Two of our calls only looked for the old member at run time, so the type check could not find them:
+  `account-switch-run.ts` (typed now) and `client-chat-roster.ts` (looks for `parts.overview`).
 
 Port 322 -> 323 (2026-12-25, scheduled; upstream 323): the squashed `v1.4.322..overhedge/main` diff
 (`170f521453`) cherry-picked onto v1.4.323, because `git apply` refuses files upstream deleted. 26
