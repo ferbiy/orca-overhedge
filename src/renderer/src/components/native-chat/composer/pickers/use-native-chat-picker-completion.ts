@@ -9,6 +9,10 @@ import {
 } from '../../../../../../shared/native-chat/input/commands/native-chat-side-chat-command'
 import { emitNativeChatPickerItemAccepted } from '@/lib/agent-session/telemetry/native-chat-telemetry'
 import {
+  applyOrcaSlashArgument,
+  isOrcaSlashArgumentItem
+} from '../../../../../../shared/native-chat/input/composer/orca-command-arguments'
+import {
   applyNativeChatMention as applyMention,
   writeNativeChatComposerText,
   type NativeChatComposerInput
@@ -101,7 +105,10 @@ export function useNativeChatPickerCompletion(args: {
         return
       }
       const [text, at] = readLiveDraft(textareaRef, draft, caret)
-      const result = applyPickerSuggestion(text, at, item)
+      // overhedge: argument values of Orca's own commands (`/orca-account <account>`).
+      const result = isOrcaSlashArgumentItem(item)
+        ? applyOrcaSlashArgument(text, at, item)
+        : applyPickerSuggestion(text, at, item)
       const from = result.caret - result.insertedToken.length - 1
       if (item.kind === 'skill' && textareaRef.current?.insertSkill) {
         textareaRef.current.insertSkill(from, result.replacedEnd, result.insertedToken, item.path)

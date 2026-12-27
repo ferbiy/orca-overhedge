@@ -11,6 +11,7 @@ import type { NativeChatRailItem } from '../rail/native-chat-message-rail-items'
 import type { NativeChatOlderPageResult } from '@/runtime/native-chat/session-read/native-chat-pagination'
 import type { NativeChatOlderHistoryAutoload } from '../history/use-native-chat-older-history-autoload'
 import type { NativeChatLiveSession } from '../../session/terminal/read/native-chat-live-session-contract'
+import { useAnnouncedNavigation } from '../../../overhedge/decisions/use-announced-navigation'
 import { nativeChatSubagentHistoryStep } from '../../subagents/native-chat-subagent-history'
 import {
   nativeChatSlotIndexOf,
@@ -183,10 +184,11 @@ export function useNativeChatNavigation({
     loadEarlier
   })
   const { start: startHistoryJump, abort: abortHistoryJump } = historyJump
-  const beginNavigation = useCallback(() => {
+  const cancelNavigation = useCallback(() => {
     abortHistoryJump()
     cancelRailJump()
   }, [abortHistoryJump, cancelRailJump])
+  const beginNavigation = useAnnouncedNavigation(cancelNavigation, scrollRef)
   // Abort paging navigation before any new jump so late history cannot pull the reader back.
   const selectRailItem = useCallback(
     (item: Pick<NativeChatRailItem, 'id' | 'slotIndex'>) => {
@@ -259,11 +261,12 @@ export function useNativeChatNavigation({
     }
   }, [isVisible, readPhase, isRestoring, startHistoryJump, subagentId, request.ownerKey])
   useNativeChatBotLinkJump({
-    isVisible,
+    // A link names a message of the conversation, never one of a subagent's rows.
+    isVisible: isVisible && subagentId === null,
     ready: readPhase === 'ready',
     sessionId,
     startHistoryJump,
-    beginNavigation,
+    beginNavigation: cancelNavigation,
     cancelRailJump,
     releaseHistory,
     scrollToBottom

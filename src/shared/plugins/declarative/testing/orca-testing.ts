@@ -7,6 +7,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { parseJsonWithoutByteOrderMark } from '../../../text/byte-order-mark'
+import { pluginLinkHandlerCommandId } from '../../contributions/plugin-link-handler-match'
 import { createMockHost, type MockHost, type MockHostOptions } from './testing-host'
 import { mountPanel, type MountOptions } from './testing-panel'
 import {
@@ -75,6 +76,14 @@ function hookEntriesOf(list: unknown): { event: string; onError?: 'pass' | 'deny
     : []
 }
 
+/** Every command id the worker may register, link handlers included. */
+function workerCommandsOf(contributed: Record<string, unknown>): string[] {
+  return [
+    ...fieldsOf(contributed.commands, 'id'),
+    ...fieldsOf(contributed.linkHandlers, 'id').map(pluginLinkHandlerCommandId)
+  ]
+}
+
 function contributes(manifest: Record<string, unknown> | null): Record<string, unknown> {
   return manifest && isPlainRecord(manifest.contributes) ? manifest.contributes : {}
 }
@@ -97,7 +106,7 @@ export function mountWorker(
     host: options.host ?? mockHost(),
     events: options.events ?? fieldsOf(contributes(manifest).events, 'on'),
     hooks: options.hooks ?? hookEntriesOf(contributes(manifest).hooks),
-    commands: options.commands ?? (manifest ? fieldsOf(contributes(manifest).commands, 'id') : null)
+    commands: options.commands ?? (manifest ? workerCommandsOf(contributes(manifest)) : null)
   })
 }
 

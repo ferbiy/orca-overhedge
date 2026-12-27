@@ -1,5 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
+import { pluginLinkPatternsText } from '../../../../../shared/plugins/contributions/plugin-link-handler-match'
 import type { PluginContribution } from './plugin-contributions'
 
 export function withMode(
@@ -55,6 +56,19 @@ export function fontContributionRows(
 }
 
 /** Each server with its URL or the command line that starts it, so a review shows what runs. */
+export function iconThemeContributionRows(
+  themes: readonly { id: string; label: string }[],
+  t: Translate = translate
+): PluginContribution[] {
+  return themes.map((theme) => ({
+    key: `iconThemes:${theme.id}`,
+    kind: 'iconThemes',
+    title: theme.label,
+    detail: t('auto.components.settings.PluginDetailSections.typeIconTheme', 'File icon theme'),
+    tone: 'default'
+  }))
+}
+
 export function mcpServerContributionRows(
   servers: readonly { name: string; detail: string }[],
   t: Translate = translate
@@ -65,6 +79,30 @@ export function mcpServerContributionRows(
     kind: 'mcpServers',
     title: server.name,
     detail: server.detail ? `${label} · ${server.detail}` : label,
+    tone: 'default'
+  }))
+}
+
+export function linkHandlerListings(
+  handlers: readonly { title: string; match: readonly string[] }[] | undefined
+): { title: string; links: string }[] {
+  return (handlers ?? []).map(({ title, match }) => ({
+    title,
+    links: pluginLinkPatternsText(match)
+  }))
+}
+
+/** Each handler with the links it opens, so a review shows which clicks can reach the plugin. */
+export function linkHandlerContributionRows(
+  handlers: readonly { title: string; links: string }[],
+  t: Translate = translate
+): PluginContribution[] {
+  const label = t('overhedge.linkHandlers.adds', 'Opens links')
+  return handlers.map((handler, index) => ({
+    key: `linkHandlers:${index}`,
+    kind: 'linkHandlers',
+    title: handler.title,
+    detail: handler.links ? `${label} · ${handler.links}` : label,
     tone: 'default'
   }))
 }

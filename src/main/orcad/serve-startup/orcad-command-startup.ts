@@ -4,7 +4,7 @@ import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtim
 import { ORCA_SERVE_SUPERVISED_ENV } from '../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { resolveOrcadInstallRoot, resolveUserDataPath } from '../host-runtime/orcad-app-paths'
-import { configureOrcadRemoteUpdaterForLaunch } from '../updates/orcad-remote-updater-eligibility'
+import { refuseOfficialOrcadUpdates } from '../updates/overhedge-package-orcad-updates'
 import { ORCAD_USAGE, parseArgs } from './orcad-command-arguments'
 import {
   installOrcadShutdownSignals,
@@ -26,7 +26,7 @@ export type OrcadLaunch = {
 }
 
 const defaultBeforeStart = (launch: OrcadLaunch): Promise<unknown> =>
-  configureOrcadRemoteUpdaterForLaunch(
+  refuseOfficialOrcadUpdates(
     {
       platform: process.platform,
       arch: process.arch,

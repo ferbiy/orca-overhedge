@@ -1,4 +1,5 @@
 import type { RefObject, UIEventHandler } from 'react'
+import type { ChatReadingHoldRows } from '../../../overhedge/chat-scroll/chat-reading-hold'
 import type { ReaderGesture, ScrollGeometry } from './native-chat-autoscroll'
 import type { NativeChatAlignEdge } from '../virtualization/use-native-chat-viewport-align'
 
@@ -26,6 +27,8 @@ export type NativeChatTranscriptScrollOptions = {
   onToggleResumesFollowing?: () => void
   /** Identifies the transcript shown; changing it resets scroll/follow refs for the incoming chat. */
   transcriptKey?: string
+  /** Overhedge: absent follows every new message. */
+  readingHold?: ChatReadingHoldRows
 }
 
 export type NativeChatTranscriptScroll = {

@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { closeSync, openSync, readFileSync, writeFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
+import { request } from 'node:http'
 import path from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import {
@@ -211,16 +212,31 @@ export async function ensureFixtureServer({ onStart } = {}) {
   }
 }
 
+// Why not fetch: it gives up after 300 s without headers, and a large set of shots answers later.
+function requestFixtureServer(url, { signal, method, headers, body }) {
+  return new Promise((resolve, reject) => {
+    const call = request(url, { signal, method, headers }, (response) => {
+      let text = ''
+      response.setEncoding('utf8')
+      response.on('data', (chunk) => (text += chunk))
+      response.on('error', reject)
+      response.on('end', () => resolve({ status: response.statusCode, text }))
+    })
+    call.on('error', reject)
+    call.end(body)
+  })
+}
+
 export async function callFixtureServer(url, endpoint, body, signal) {
-  const response = await fetch(`${url}/__fixtures/${endpoint}`, {
+  const { status, text } = await requestFixtureServer(`${url}/__fixtures/${endpoint}`, {
     signal,
     method: body === undefined ? 'GET' : 'POST',
     headers: body === undefined ? undefined : { 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body)
   })
-  const payload = await response.json()
-  if (!response.ok) {
-    throw new Error(payload.error ?? `Fixture server returned ${response.status}`)
+  const payload = JSON.parse(text)
+  if (status < 200 || status > 299) {
+    throw new Error(payload.error ?? `Fixture server returned ${status}`)
   }
   return payload
 }

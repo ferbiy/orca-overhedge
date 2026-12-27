@@ -4,6 +4,7 @@ import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
 import { NativeChatCodeBlock } from '../../markdown/code/NativeChatCodeBlock'
 import { NativeChatTextAttachments } from '../../media/text/NativeChatTextAttachments'
 import { NativeChatUserMessageFold } from './NativeChatUserMessageFold'
+import { openChatMentionMarkdown } from '../../open-chat-mentions/open-chat-mention-text' // Overhedge: chips
 
 // Path detection on a huge paste would cost a visible pause on every render.
 const MAX_PATH_LINK_TEXT_LENGTH = 16_000
@@ -35,7 +36,7 @@ export function NativeChatUserMessageBody({
       className="-mx-3.5 px-3.5"
     >
       <NativeChatTextAttachments
-        content={drawnMarkdown ?? markdown}
+        content={openChatMentionMarkdown(drawnMarkdown ?? markdown, runtimeContext?.target)}
         structured={structuredAttachments}
         runtimeContext={runtimeContext}
         stagedScope={stagedScope}

@@ -13,6 +13,7 @@ import {
 import { pluginInstalledHostImages } from '../media/plugin-manifest-images'
 import { markCommandReplacementOwners } from '../commands/plugin-command-replacement-owners'
 import type { PluginListProjectionContext } from './plugin-list-projection-context'
+import { listPluginLinkHandlers } from '../contributions/plugin-link-handler-listing'
 import { listPluginVmRecipeCommands } from '../../../shared/plugins/artifacts/plugin-vm-recipe-artifact'
 import { pluginMcpServerListing } from '../../../shared/plugins/contributions/plugin-mcp-server-contribution'
 import {
@@ -35,6 +36,7 @@ import {
 import { pluginExecutionProfile } from '../../../shared/plugins/contributions/plugin-execution-profile'
 import { isRequiredTeamPluginInstall } from '../installation/plugin-team-install-policy'
 import { installedPluginReleasePolicyError } from '../activation/plugin-activation-policy'
+import { withPluginTaskSources } from '../../../shared/plugins/tasks/plugin-task-source-commands'
 
 const PLUGIN_LIST_PROJECTION_CONCURRENCY = 4
 
@@ -272,6 +274,7 @@ export async function buildPluginList(
         })),
         statusBarItems: plugin.manifest.contributes.statusBarItems,
         hooks: plugin.manifest.contributes.hooks.map((hook) => hook.event),
+        ...listPluginLinkHandlers(plugin, service.options.userDataPath),
         hasWorker: Boolean(plugin.manifest.main),
         mcpServers: plugin.manifest.contributes.mcpServers.map(pluginMcpServerListing),
         vmRecipes: service.contentPacks.vmRecipes.preview(plugin.pluginKey).map(({ recipe }) => ({
@@ -296,7 +299,8 @@ export async function buildPluginList(
       }
     }
   )
-  const orderedEntries = entries.toSorted(
+  const listed = entries.map(withPluginTaskSources)
+  const orderedEntries = listed.toSorted(
     (a, b) =>
       (lock.plugins[a.pluginKey]?.installedAt ?? Infinity) -
         (lock.plugins[b.pluginKey]?.installedAt ?? Infinity) ||

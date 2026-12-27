@@ -34,6 +34,7 @@ import {
   type AgentLaunchParams
 } from '../../../../../shared/rpc-contract/agent-launch/agent-launch-params'
 import { agentLaunchSurfaceFactory } from './agent-launch-surfaces'
+import { launchWithClaudeAccount } from './agent-launch-claude-account'
 import { prepareAgentHandoffCard } from './agent-launch-handoff-card'
 import {
   agentLaunchFailureCode,
@@ -269,7 +270,7 @@ export const AGENT_LAUNCH_METHODS = [
       }
       assertAgentLaunchTargetAuthorized(params.target, context)
       try {
-        return await runReplaySafeAgentLaunch(params, context)
+        return await launchWithClaudeAccount(params, context, runReplaySafeAgentLaunch)
       } catch (error) {
         throw agentLaunchReplayAnswer(error, context)
       }
@@ -286,7 +287,9 @@ export const AGENT_LAUNCH_METHODS = [
     },
     params: AgentLaunch,
     handler: (params, context) =>
-      launchAgentOnHost(params, context, pluginAgentLaunchPolicy(context))
+      launchWithClaudeAccount(params, context, (launch, host) =>
+        launchAgentOnHost(launch, host, pluginAgentLaunchPolicy(host))
+      )
   })
 ]
 

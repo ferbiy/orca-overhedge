@@ -1,5 +1,7 @@
 import type { ValidDiscoveredPlugin } from '../discovery/plugin-discovery'
 import type { PluginWorkerController } from '../workers/plugin-worker-controller'
+import { declaresPluginLinkHandlerCommand } from '../../../shared/plugins/contributions/plugin-link-handler-contribution'
+import { invokePluginLinkHandler } from './plugin-link-handler-invocation'
 import { runPluginReplacementWithinDeadline } from './plugin-command-replacement-deadline'
 
 export function assertPluginWorkerCommand(
@@ -29,6 +31,9 @@ export async function invokePluginWorkerCommand(
 ): Promise<unknown> {
   if (!plugin) {
     throw new Error(`plugin ${pluginKey} is not enabled`)
+  }
+  if (declaresPluginLinkHandlerCommand(plugin.manifest, commandId)) {
+    return invokePluginLinkHandler(plugin, workers, commandId, args, startBy)
   }
   const command = assertPluginWorkerCommand(plugin, commandId)
   const handle = await workers.ensure(plugin)

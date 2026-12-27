@@ -184,6 +184,8 @@ export function useNativeChatReadingPosition({
       }
     }
     container.addEventListener('scroll', onScroll, { passive: true })
+    // Overhedge: a chat left at its end is remembered too, and may never scroll.
+    onScroll()
     return () => {
       container.removeEventListener('scroll', onScroll)
       cancelAnimationFrame(frame)

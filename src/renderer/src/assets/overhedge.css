@@ -1,0 +1,131 @@
+/* Overhedge: larger, evenly spaced buttons in the native chat pane header (hand off, resume in
+   CLI, split, account, Remote Control, Send to chat, settings). See OVERHEDGE.md, "Chat header
+   buttons".
+
+   Scope: only a pane title bar that holds our chat-header slot marker
+   ([data-overhedge-chat-header], rendered by OverhedgeChatHeaderControls). The chat header is
+   chromeless like the terminal overlays, and both carry data-pane-title-surface, so the marker is
+   what tells them apart; terminal titles are untouched. */
+
+/* The chat header is chromeless: a transparent, click-through row over the transcript. Its own
+   height grows to hold 28px buttons; the transcript offset and the find bar keep reading the
+   pane's 24px, so nothing under it moves, and the buttons' backings clear text as upstream's do. */
+.pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header]) {
+  --orca-pane-title-height: 30px;
+}
+
+.pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header]) .pane-title-actions {
+  gap: 3px;
+}
+
+/* 28px targets with 15px icons, instead of the chromeless 18px-wide strip with 12px icons. */
+.pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header]) .pane-title-split-trigger {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 6px;
+}
+
+.pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+  .pane-title-split-trigger
+  svg.lucide {
+  width: 15px;
+  height: 15px;
+}
+
+/* The backing that clears transcript text behind each button is the button's own box (any size
+   below too), rounded like it, so it never reaches past the button onto the transcript. */
+.pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+  .pane-title-split-trigger::before {
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+}
+
+/* The account pill keeps its text: as wide as its name, same height as the buttons. */
+.pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+  .pane-title-split-trigger[data-overhedge-account-pill] {
+  width: auto;
+  min-width: 0;
+  padding: 0 8px;
+  gap: 4px;
+}
+
+.pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+  [data-overhedge-account-pill]
+  svg.lucide {
+  width: 14px;
+  height: 14px;
+}
+
+.pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+  [data-overhedge-account-pill]
+  > .truncate {
+  font-size: 12px;
+}
+
+/* A narrow pane: back to compact buttons so the row never runs over the title. */
+@container (max-width: 320px) {
+  .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header]) .pane-title-actions {
+    gap: 1px;
+  }
+
+  .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+    .pane-title-split-trigger {
+    width: 24px;
+    min-width: 24px;
+    height: 24px;
+  }
+
+  .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+    .pane-title-split-trigger
+    svg.lucide {
+    width: 13px;
+    height: 13px;
+  }
+
+  .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+    .pane-title-split-trigger[data-overhedge-account-pill] {
+    max-width: 72px;
+    padding: 0 4px;
+  }
+}
+
+/* The pill's name sits above the text-clearing backing, which spans the whole pill. */
+.pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+  [data-overhedge-account-pill]
+  > .truncate {
+  position: relative;
+}
+
+.pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+  .pane-title-split-trigger[data-overhedge-account-pill]::before {
+  width: 100%;
+  border-radius: 7px;
+}
+
+/* A very narrow pane (a three-way split on a laptop): the smallest row; the pill shows its icons. */
+@container (max-width: 260px) {
+  .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header]) .pane-title-actions {
+    gap: 0;
+  }
+
+  .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+    .pane-title-split-trigger {
+    width: 20px;
+    min-width: 20px;
+  }
+
+  .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+    .pane-title-split-trigger[data-overhedge-account-pill] {
+    width: auto;
+    padding: 0 2px;
+  }
+
+  .pane-title-bar:has(> .pane-title-actions [data-overhedge-chat-header])
+    [data-overhedge-account-pill]
+    > .truncate {
+    display: none;
+  }
+}

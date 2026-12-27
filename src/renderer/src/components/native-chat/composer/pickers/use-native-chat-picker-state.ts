@@ -19,11 +19,12 @@ import type { AgentType } from '../../../../../../shared/agent-status/contracts/
 import { getNativeChatAgentProfile } from '../../../../../../shared/native-chat/input/commands/native-chat-agent-profiles'
 
 import {
-  deriveComposerAutocomplete,
   editReplacesTriggerToken,
   isSkillPickerTriggered,
   type ComposerAutocomplete
 } from '../../../../../../shared/native-chat/input/composer/native-chat-composer-autocomplete'
+// overhedge: also offers argument values of Orca's own commands (`/orca-account <account>`).
+import { deriveComposerAutocompleteWithOrcaArguments as deriveComposerAutocomplete } from '../../../../../../shared/native-chat/input/composer/orca-command-autocomplete'
 import type {
   NativeChatSendClassification,
   NativeChatSessionSkill,

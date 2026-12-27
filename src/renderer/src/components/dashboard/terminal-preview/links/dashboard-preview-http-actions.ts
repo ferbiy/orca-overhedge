@@ -17,6 +17,10 @@ import {
   httpLinkActionDestinationsFor,
   openRoutedHttpLink
 } from '@/lib/browser/navigation/http-link-destinations'
+import {
+  openLinkInDefaultPlugin,
+  withPluginLinkActions
+} from '@/lib/browser/navigation/plugin-link-handlers'
 import type {
   HttpLinkDestination,
   HttpLinkActionDestinations
@@ -34,6 +38,8 @@ type DashboardHttpActions = ReturnType<typeof buildHttpLinkActions> & {
   canOpen: boolean
   destinations: HttpLinkActionDestinations
   open: (destination: HttpLinkDestination | undefined, inSourceGroup?: boolean) => void
+  /** Cmd/Ctrl+click: the plugin that opens this link by default, else the browser. */
+  openDefault: () => void
 }
 
 export function dashboardPreviewHttpActions(
@@ -125,23 +131,35 @@ export function dashboardPreviewHttpActions(
       }
     })
   }
+  const click = {
+    url,
+    worktreeId: source.worktreeId,
+    openInBrowser: () => open(destinations.primary),
+    onPanelRevealed: onForegroundOpen
+  }
+  const actions = buildHttpLinkActions(
+    destinations,
+    open,
+    canOpen
+      ? {
+          worktreeId: source.worktreeId,
+          sourceTabId: source.tabId,
+          sourceOwner: owner,
+          url,
+          openInSourceGroup: () => open('orca', true)
+        }
+      : undefined
+  )
   return {
     owner,
     canOpen,
     destinations,
     open,
-    ...buildHttpLinkActions(
-      destinations,
-      open,
-      canOpen
-        ? {
-            worktreeId: source.worktreeId,
-            sourceTabId: source.tabId,
-            sourceOwner: owner,
-            url,
-            openInSourceGroup: () => open('orca', true)
-          }
-        : undefined
-    )
+    openDefault: () => {
+      if (!openLinkInDefaultPlugin(click)) {
+        open(destinations.primary)
+      }
+    },
+    ...withPluginLinkActions(actions, click)
   }
 }

@@ -10,6 +10,8 @@ type MonthCalendarProps = {
   selected: Date
   onSelect: (day: Date) => void
   today: Date
+  /** No day is picked yet: `selected` only says which month and day to start from. */
+  unset?: boolean
   min?: Date
   max?: Date
   /** Focus the selected day on mount. */
@@ -56,6 +58,7 @@ export function MonthCalendar({
   selected,
   onSelect,
   today,
+  unset = false,
   min,
   max,
   autoFocus = false,
@@ -177,7 +180,7 @@ export function MonthCalendar({
                 if (!day) {
                   return <td key={column} role="gridcell" className="size-8" />
                 }
-                const isSelected = sameDay(day, selected)
+                const isSelected = !unset && sameDay(day, selected)
                 const isToday = sameDay(day, today)
                 const outOfRange = (min && day < min) || (max && day > max)
                 return (

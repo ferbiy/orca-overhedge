@@ -15,10 +15,20 @@ declare module 'orca' {
       options: HostMethods['files.saveAs']['params']
     ): Promise<HostMethods['files.saveAs']['result']>
   }
+  /** A link one of the plugin's `contributes.linkHandlers` opened. A link that arrives before the
+   *  panel listens waits for the first `link.opened` handler. */
+  export type OpenedLink = {
+    url: string
+    /** The id `workspace.list` gives the workspace it was clicked in; null when it has none. */
+    workspaceId: string | null
+    /** The `id` of the link handler whose worker command answered `{ opened: true }`. */
+    handlerId: string
+  }
   /** Events a panel can subscribe to: the theme, and workspace and agent events (each needs the
    *  read capability of its domain: `workspace:read` or `agent:read`). */
   export type OrcaEvents = {
     theme: { colorScheme: 'light' | 'dark' }
+    'link.opened': OpenedLink
   } & PluginEvents
   export function on<E extends keyof OrcaEvents>(
     event: E,

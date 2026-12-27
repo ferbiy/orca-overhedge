@@ -36,6 +36,7 @@ import {
   MobileNativeChatForkContext,
   useMobileNativeChatFork
 } from './native-chat/history/use-mobile-native-chat-fork'
+import { MobileMessageBookmarkContext } from './native-chat/transcript/message-actions/use-mobile-message-bookmark'
 import { resolveMobileNativeChatSessionId } from './native-chat/conversation/mobile-native-chat-eligibility'
 
 export type prepareMessageDraftController = Pick<
@@ -202,12 +203,17 @@ export function MobileNativeChatForkProvider({
     },
     [phoneAttachments, supportsPasteId]
   )
+  const sessionId = resolveMobileNativeChatSessionId(controller.selection.activeSessionTab)
+  const bookmarks = useMemo(
+    () => (client && tab?.type === 'agent-session' && sessionId ? { client, sessionId } : null),
+    [client, sessionId, tab?.type]
+  )
   const fork = useMobileNativeChatFork({
     client,
     hostCapabilities: controller.connection.hostCapabilities,
     hostStatusPending: statusPending || controller.connection.connState !== 'connected',
     agent: chat.nativeChatAgent,
-    sessionId: resolveMobileNativeChatSessionId(controller.selection.activeSessionTab),
+    sessionId,
     messages: chat.nativeChatSession.messages,
     turnJournal: chat.nativeChatTurnJournal,
     agentWorking: chat.nativeChatTurnActive,
@@ -233,7 +239,9 @@ export function MobileNativeChatForkProvider({
   return (
     <MobileNativeChatForkContext.Provider value={fork}>
       <MobileNativeChatForkedFromContext.Provider value={openSource}>
-        {children}
+        <MobileMessageBookmarkContext.Provider value={bookmarks}>
+          {children}
+        </MobileMessageBookmarkContext.Provider>
       </MobileNativeChatForkedFromContext.Provider>
     </MobileNativeChatForkContext.Provider>
   )

@@ -15,7 +15,7 @@ import {
 } from '../../../../shared/worktree/host-qualified-identity'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 
-function resolveWorkspaceKeyLabel(
+export function resolveWorkspaceKeyLabel(
   workspaceKey: string,
   hostId: ExecutionHostId | null | undefined
 ): string {

@@ -28,7 +28,7 @@ import { SharingCutoff } from './sharing-cutoff'
 import { SocketBinaryStreams } from './socket-binary-streams'
 import { WebSocketDispatchAborts } from './web-socket-dispatch-aborts'
 import { WebSocketListener } from './websocket-listener'
-import { WebSocketRequests } from './websocket-requests'
+import { OverhedgeTeamWebSocketRequests } from '../../../chat-routing/team-orchestrators/team-websocket-dispatch'
 import { createPairingParts } from './pairing/pairing-parts'
 
 export type RuntimeRpcParts = ReturnType<typeof createRuntimeRpcParts>
@@ -184,7 +184,7 @@ export function createRuntimeRpcParts({
     removeDevices: pairing.removeDevices,
     offers: { ...offers, pairingAddress: serveNetworkSources?.pairingAddress ?? null }
   })
-  const webSocketRequests = new WebSocketRequests({
+  const webSocketRequests = new OverhedgeTeamWebSocketRequests({
     identity,
     accountPhones,
     stagedReplies,

@@ -367,7 +367,7 @@ function NativeChatMarkdownImagePreview({
             event.preventDefault()
             const actions = nativeChatLinkActions(linkedHref, fileLinkContext)
             if (actions) {
-              void actions.primary.run()
+              void (actions.primary.runDirect ?? actions.primary.run)()
             } else {
               window.open(linkedRoute.url, '_blank', 'noopener,noreferrer')
             }

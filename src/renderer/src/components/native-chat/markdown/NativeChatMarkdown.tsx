@@ -42,7 +42,7 @@ import {
   NATIVE_CHAT_PREVIEWED_LINK_PROPERTY,
   remarkNativeChatFileDestinations
 } from './native-chat-markdown-file-destinations'
-import { isBoldOnlyParagraph } from './native-chat-bold-paragraph'
+import { isBoldOnlyParagraph, withOverhedgeMarkdown } from './native-chat-bold-paragraph'
 import { useNativeChatInsightQuotes, withInsightCallouts } from './native-chat-insight-callout'
 import { remarkNativeChatListItemNumbers } from './native-chat-markdown-list-item-numbers'
 import { createNativeChatItemLinkExtension } from './native-chat-markdown-item-links'
@@ -269,7 +269,7 @@ function createNativeChatImageExtension(
     slackPeople
   )
   const base = documentVariant ? withInsightCallouts(chat) : chat
-  return {
+  return withOverhedgeMarkdown({
     ...base,
     ...(documentVariant
       ? {
@@ -331,7 +331,7 @@ function createNativeChatImageExtension(
           : renderAnchor(props.children)
       }
     }
-  }
+  })
 }
 
 export function NativeChatMarkdown({

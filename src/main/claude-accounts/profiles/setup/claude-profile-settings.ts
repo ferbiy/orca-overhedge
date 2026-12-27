@@ -28,6 +28,7 @@ import {
   selectSharedSettings
 } from './claude-profile-private-settings'
 import { isPlainRecord } from '../../../../shared/validation/plain-record'
+import { keepProfileOwnHooks, recordProfileSyncedHooks } from './overhedge-profile-hooks' // Overhedge slot
 
 export function digestValue(entry: unknown): string {
   return createHash('sha256').update(JSON.stringify(entry)).digest('hex')
@@ -265,7 +266,11 @@ export async function syncClaudeProfileSettings(
     const settings =
       mode === 'resume'
         ? { ...account }
-        : mergeSettings(defaults, digests, current, lastSync, legacy)
+        : keepProfileOwnHooks(
+            mergeSettings(defaults, digests, current, lastSync, legacy),
+            current,
+            record
+          ) // Overhedge slot
     if (skipManagedHooks && settings.hooks !== account.hooks) {
       syncUserHooks(settings, account)
     }
@@ -289,6 +294,9 @@ export async function syncClaudeProfileSettings(
   }
   if (!outcome) {
     throw new ClaudeProfileSurfaceError('locked', 'Profile Claude settings kept changing')
+  }
+  if (mode !== 'resume') {
+    recordProfileSyncedHooks(record, defaults) // Overhedge slot
   }
   const serialized = JSON.stringify(next)
   if (serialized !== JSON.stringify(previous)) {

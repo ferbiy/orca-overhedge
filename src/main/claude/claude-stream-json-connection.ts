@@ -9,9 +9,9 @@ import { buildClaudeChildProcessEnv } from './child-process/claude-child-process
 import { withoutInheritedClaudeConfigDir } from './structured/launch/claude-config-dir-pin'
 import { withoutRejectedClaudeApiKey } from './configuration/claude-rejected-api-key'
 import {
-  createClaudeControlSurface,
-  type ClaudeControlSurface
-} from './sdk-transport/claude-agent-sdk-control-requests'
+  createOverhedgeClaudeControlSurface,
+  type OverhedgeClaudeControlSurface as ClaudeControlSurface
+} from './remote-control/claude-remote-control-surface'
 import { withTimeout } from '../../shared/concurrency/promise-timeout-fallback'
 import type { DescendantTreeVerdict } from '../pty/process-retirement/pty-descendant-exit-verification'
 import { claudeChildCloseProven } from './child-process/claude-child-exit-proof-ladder'
@@ -305,7 +305,7 @@ export async function openClaudeStreamJsonConnection(
   }
 
   return {
-    ...createClaudeControlSurface(session),
+    ...createOverhedgeClaudeControlSurface(session),
     startupFailure: startup.failure,
     exited: exited.promise,
     spawned: spawner.spawned,

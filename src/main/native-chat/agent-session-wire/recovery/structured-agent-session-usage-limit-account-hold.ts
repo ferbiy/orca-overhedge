@@ -1,4 +1,5 @@
 import { isUnnamedAgyLogin } from '../../../antigravity/login/agy-login-key'
+import { pinnedLaunchHome } from '../../../claude-accounts/chat-pins/claude-chat-account-pin-home'
 import {
   isSignedOutReSignInMove,
   signedOutCutFence
@@ -121,12 +122,8 @@ export class UsageLimitAccountHolds {
     try {
       // WSL readings never reach this host, so a WSL launch keeps the cut's own reset.
       if (record && record.location.wslDistro === null) {
-        // Off WSL a launch home follows only the provider's selection, never the chat.
-        const target = JSON.stringify([binding.witness, record.provider])
-        const launch =
-          this.launchHomes.get(target) ??
-          Promise.resolve(host.launchAccountHome?.(record)).then((h) => h ?? null)
-        this.launchHomes.set(target, launch)
+        // Off WSL a launch home follows only the provider's selection, or (Overhedge) the chat's pin.
+        const launch = pinnedLaunchHome(this.launchHomes, binding.witness, record, host)
         let home = (await launch) ?? record.accountHome
         movedTo = hit.home && !sameAccountHome(home, hit.home) ? home : null
         // In the same home, the selected account or sign-in method may differ from the cut's.

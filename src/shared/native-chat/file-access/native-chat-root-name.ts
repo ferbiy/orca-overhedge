@@ -20,6 +20,16 @@ export function nativeChatRootName(basePath: string | undefined): string | undef
 
 const UNSAFE_START_PATTERN = /^(?:[\\/~]|\.\.?(?:[\\/]|$)|[a-zA-Z][a-zA-Z0-9+.-]*:)/
 
+/** Whether a relative path, joined to a folder, stays in it. `./` counts as deliberate, so it does not. */
+export function isContainedRelativePath(pathText: string): boolean {
+  return (
+    pathText !== '' &&
+    pathText === pathText.trim() &&
+    !UNSAFE_START_PATTERN.test(pathText) &&
+    !pathText.split(/[\\/]/).includes('..')
+  )
+}
+
 /** Agents often name a file in the chat's folder `<folder name>/<file>`. Returns the path under the
  *  folder that names, or null when `pathText` does not start with the root name or the rest could
  *  leave the folder. */
@@ -38,13 +48,5 @@ export function stripNativeChatRootName(
     return null
   }
   const remainder = pathText.slice(rootName.length + 1)
-  if (
-    !remainder ||
-    remainder !== remainder.trim() ||
-    UNSAFE_START_PATTERN.test(remainder) ||
-    remainder.split(/[\\/]/).includes('..')
-  ) {
-    return null
-  }
-  return remainder
+  return isContainedRelativePath(remainder) ? remainder : null
 }

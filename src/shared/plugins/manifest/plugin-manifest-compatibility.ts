@@ -1,4 +1,9 @@
 import type { PluginCatalogRelease } from '../catalog/plugin-catalog-release'
+import {
+  PLUGIN_CONTRIBUTION_POINTS,
+  PLUGIN_RESERVED_CONTRIBUTION_POINTS
+} from '../contributions/plugin-contribution-points'
+import { isPluginJsonObject } from './plugin-json-object'
 import { satisfiesOrcaEngineRange } from './plugin-manifest'
 
 /** Newest manifest format this build reads. */
@@ -26,7 +31,30 @@ export function pluginManifestCompatibilityError(raw: unknown, hostVersion: stri
   ) {
     return `requires Orca support for manifest format ${version} (this is ${hostVersion})`
   }
-  return null
+  const unsupported = unsupportedContributionPoints(raw)
+  return unsupported.length > 0
+    ? `uses ${unsupported.join(', ')}, which this Orca (${hostVersion}) does not support: update Orca, or check the spelling`
+    : null
+}
+
+const KNOWN_CONTRIBUTION_POINTS: ReadonlySet<string> = new Set([
+  ...PLUGIN_CONTRIBUTION_POINTS,
+  ...Object.keys(PLUGIN_RESERVED_CONTRIBUTION_POINTS),
+  // Format 1 accepted it and Orca never read it.
+  'agents'
+])
+const CONTRIBUTION_POINT_RE = /^[A-Za-z][A-Za-z0-9]{0,39}$/
+
+/** `contributes` keys are the features a plugin needs, so an unknown one names the version gap that
+ *  engines.orca missed. Odd names are left to the schema error, which quotes them. */
+function unsupportedContributionPoints(raw: object): string[] {
+  const contributes = 'contributes' in raw ? raw.contributes : undefined
+  return isPluginJsonObject(contributes)
+    ? Object.keys(contributes)
+        .filter((key) => !KNOWN_CONTRIBUTION_POINTS.has(key) && CONTRIBUTION_POINT_RE.test(key))
+        .slice(0, 5)
+        .map((key) => `contributes.${key}`)
+    : []
 }
 
 /** Why before any download: a release for a newer Orca stays listed, but fetching bytes this

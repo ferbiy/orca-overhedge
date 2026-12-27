@@ -1,6 +1,8 @@
 import { useContext, useRef, useState, useSyncExternalStore } from 'react'
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import {
+  Bookmark,
+  BookmarkMinus,
   Copy,
   GitFork,
   MessageSquarePlus,
@@ -30,6 +32,7 @@ import { isTransferableMobileImageBlock } from '../../composer/drafts/mobile-cre
 import { sayMobileNativeChatRewind } from '../../history/mobile-native-chat-rewind-copy'
 import { useMobileMessageTime } from '../messages/use-mobile-message-time'
 import { MobileNativeChatRewindContext } from './mobile-native-chat-rewind-context'
+import { useMobileMessageBookmark } from './use-mobile-message-bookmark'
 import { MobileNativeChatRowOverlaysContext } from './mobile-native-chat-row-overlays'
 import { subscribeToNothing } from '../../../../../../src/shared/collections/subscribe-to-nothing'
 
@@ -109,6 +112,28 @@ export function MobileNativeChatMessageActionsSheet({
       )
     })
   }
+  const bookmark = useMobileMessageBookmark(message)
+  const bookmarkActions: ActionSheetAction[] =
+    bookmark && text.trim().length > 0
+      ? [
+          {
+            id: 'bookmark',
+            label: bookmark.bookmarked
+              ? t('chat.messageActionsSheet.removeBookmark', 'Remove bookmark')
+              : t('chat.messageActionsSheet.bookmark', 'Bookmark message'),
+            icon: bookmark.bookmarked ? BookmarkMinus : Bookmark,
+            disabled: !bookmark.ready,
+            onPress: () =>
+              void bookmark.toggle().catch((error: unknown) => {
+                triggerError()
+                Alert.alert(
+                  translate('chat.messageActionsSheet.bookmarkFailed', "Couldn't change bookmark"),
+                  error instanceof Error ? error.message : undefined
+                )
+              })
+          }
+        ]
+      : []
   const editAction: ActionSheetAction = {
     id: 'editAndResend',
     label: editLabel,
@@ -163,6 +188,7 @@ export function MobileNativeChatMessageActionsSheet({
     ...(showEditAndResend ? [editAction] : []),
     ...(fallbackAction ? [fallbackAction] : []),
     selectTextAction,
+    ...bookmarkActions,
     ...(deleteFromSlackAction ? [deleteFromSlackAction] : [])
   ]
 
@@ -197,6 +223,7 @@ export function MobileNativeChatMessageActionsSheet({
               : [
                   copyAction,
                   selectTextAction,
+                  ...bookmarkActions,
                   ...(fork && forkListed
                     ? [
                         {

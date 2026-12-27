@@ -1,5 +1,6 @@
 import type { AgentSessionStatusSummary } from '#shared/agent-session/agent-session-wire'
 import { structuredAgentSessionAgentStatus } from '#shared/agent-session/view/structured-agent-session-agent-status'
+import { recordOverhedgeClaudeSession } from '../../../overhedge-usage/claude-account-ledger-recorder'
 import {
   chatPaneKey,
   structuredAgentSessionTabId
@@ -85,6 +86,7 @@ export class StructuredStatusIngest {
     )
     const tabId = structuredAgentSessionTabId(parsed.sessionId)
     const paneKey = chatPaneKey(parsed.sessionId)
+    recordOverhedgeClaudeSession(summary.providerSession)
     if (this.parts.rows.has(paneKey)) {
       throw new Error('Structured status address conflicts with legacy evidence')
     }

@@ -7,6 +7,7 @@ import { botSharePrincipalOf, toAuthenticatedDevice } from '../server/pairing/de
 import type { E2EEAuthenticatedDevice } from '../server/mobile-e2ee-authenticated-device'
 import type { DeviceKeyResolution } from './e2ee/mobile-e2ee-auth-validation'
 import type { LaneCarrier, MobileSocketTransportMetadata } from './mobile-socket-transport'
+import { teamAccessStillValid } from '../../../chat-routing/team-orchestrators/team-access-auth'
 
 export type SocketDeviceStores = {
   registry: DeviceRegistry
@@ -92,6 +93,9 @@ export function socketStillAuthenticated(
   stores: SocketDeviceStores,
   device: E2EEAuthenticatedDevice
 ): boolean {
+  if (device.overhedgeTeam) {
+    return teamAccessStillValid(device)
+  }
   const current = device.botShare
     ? stores.shares?.resolveAuthenticatedPrincipal(device.deviceId, device.botShare)
     : stores.registry.resolveAuthenticatedPrincipal(device)

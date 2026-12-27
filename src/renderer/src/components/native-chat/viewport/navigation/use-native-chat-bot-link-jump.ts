@@ -49,10 +49,13 @@ export function useNativeChatBotLinkJump({
         scrollToBottom()
         return
       }
-      startHistoryJump({ kind: 'item', id: itemId }, (result) => {
+      linkTarget.started?.(beginNavigation)
+      // Overhedge: a decision or a bookmark can sit in a closed turn.
+      startHistoryJump({ kind: 'item', id: itemId, unfold: true }, (result) => {
         if (useBotLinkItemTarget.getState().target !== linkTarget) {
           return
         }
+        linkTarget.settled?.(result)
         consumeBotLinkItem(linkTarget)
         if (result === 'missing' || result === 'failed' || result === 'budget-exhausted') {
           releaseHistory()

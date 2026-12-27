@@ -20,10 +20,12 @@ List each in `contributes.events` (`{ "on": "<event>" }`), with `main`, the `tru
 ## Frame events (`orca.on(event, handler)` in HTML panels and custom editors)
 
 - `theme: FrameTheme`: The `--orca-*` variables and the `light`/`dark` class on `<html>` already changed.
+- `'link.opened': OpenedLink`: Panels: a link the plugin's worker accepted, once this panel shows it.
 - `'editor.document': EditorDocument`: Custom editors: a new document; `orca.document.onDidChange` is the usual way to listen.
 - `'editor.flush': undefined`: Custom editors: post pending edits before a save; Orca waits for a returned promise.
 
 ## Components panel events (`on(event, handler)` from `orca`)
 
 - `theme: { colorScheme: 'light' | 'dark' }`
+- `'link.opened': OpenedLink`
 - Every worker event above, with the same payload and capability; a panel needs no `contributes.events` entry, it subscribes while it is open. HTML panels get them on `orca.on` too.

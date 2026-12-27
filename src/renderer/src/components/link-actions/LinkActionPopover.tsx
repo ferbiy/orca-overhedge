@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef } from 'react'
-import { Check, Copy, ExternalLink, Globe, Settings } from 'lucide-react'
+import { Check, Copy, ExternalLink, Globe, Plug, Settings } from 'lucide-react'
 import { toast } from 'sonner'
+import { PluginContributionIcon } from '@/components/plugins/PluginContributionIcon'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
@@ -44,6 +45,13 @@ function ActionRow({
     >
       {action.external === true ? <ExternalLink className="size-3.5" /> : null}
       {action.external === false ? <Globe className="size-3.5" /> : null}
+      {action.plugin ? (
+        <PluginContributionIcon
+          url={action.plugin.iconUrl}
+          fallback={Plug}
+          className="size-3.5 shrink-0"
+        />
+      ) : null}
       <span className="min-w-0 flex-1 truncate text-left" title={action.label}>
         {action.label}
       </span>
