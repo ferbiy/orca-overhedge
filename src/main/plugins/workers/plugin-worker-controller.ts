@@ -1,4 +1,4 @@
-import { declaresPluginLinkHandlerCommand } from '../../../shared/plugins/contributions/plugin-link-handler-contribution'
+import { declaresPluginLinkHandlerCommand } from '#shared/plugins/contributions/plugin-link-handler-contribution'
 import type { PluginCapabilityKind } from '../../../shared/plugins/capabilities/plugin-capabilities'
 import type { PluginHostCallOutcome } from '../../../shared/plugins/frames/plugin-protocol'
 import type { ValidDiscoveredPlugin } from '../discovery/plugin-discovery'

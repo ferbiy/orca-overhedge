@@ -1,14 +1,14 @@
 // Overhedge: plugin chat send (`chat:send`); see OVERHEDGE.md "Plugin chat send".
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import { PLUGIN_HOST_API } from '../../../../shared/plugins/workers/plugin-host-api'
-import { PLUGIN_CHAT_LIST_LIMIT } from '../../../../shared/plugins/workers/plugin-host-api-chat'
-import { createStructuredAgentSessionOperationId } from '../../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { PLUGIN_HOST_API } from '#shared/plugins/workers/plugin-host-api'
+import { PLUGIN_CHAT_LIST_LIMIT } from '#shared/plugins/workers/plugin-host-api-chat'
+import { createStructuredAgentSessionOperationId } from '#shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import {
   structuredAgentSessionMessageSendMutation,
   structuredAgentSessionSendBody
-} from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
+} from '#shared/agent-session/requests/structured-agent-session-send-mutation'
 import {
   bind,
   type BoundPluginHostMethod,
@@ -18,7 +18,7 @@ import { PluginHostCallError } from './plugin-host-call-scope'
 import { pluginHostEffect as effect, pluginHostRpc as rpc } from './plugin-host-runtime-call'
 import { agentListAnswer, projectPluginChats, type PluginChatRow } from './plugin-chat-projection'
 import { desktopPairedRuntimeHosts, type PairedRuntimeHosts } from './plugin-chat-paired-runtime'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 /** overhedge: `chat.list` and `chat.send` (`chat:send`). Reads and sends go through the runtime
  *  methods Orca's own chat composer uses: in process for this computer, and for a paired Orca

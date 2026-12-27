@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
-import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
-import { FLOATING_TERMINAL_WORKTREE_ID } from '../../shared/workspace/identity/floating-workspace-id'
+import { runKeyedSerializedOperation } from '#shared/concurrency/keyed-serialized-operations'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '#shared/workspace/identity/floating-workspace-id'
 import {
   updateNoticeEnd,
   type UpdateNotice,
@@ -9,7 +9,7 @@ import {
   type UpdateNoticeRun,
   type UpdateNoticeStartResult,
   type UpdateNoticeTool
-} from '../../shared/update-notices/update-notice-contract'
+} from '#shared/update-notices/update-notice-contract'
 import type { UpdateNoticeFiles } from './update-notice-files'
 import {
   recordedRunIds,
@@ -36,7 +36,7 @@ import {
   typeRunChoice,
   type UpdateRunTerminals
 } from './update-notice-run-terminal'
-import { errorMessage } from '../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 /** Runs of tools' update commands, kept as files so they read the same after Orca restarts. */
 export class UpdateNoticeRuns {

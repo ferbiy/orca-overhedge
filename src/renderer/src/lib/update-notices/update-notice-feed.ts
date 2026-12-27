@@ -2,13 +2,13 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { subscribeRuntimeRpc } from '@/runtime/rpc/subscriptions/runtime-rpc-subscribe'
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   UPDATE_NOTICE_METHOD as METHOD,
   UpdateNoticeSnapshotSchema,
   type UpdateNoticeStartResult,
   type UpdateNoticeTool
-} from '../../../../shared/update-notices/update-notice-contract'
+} from '#shared/update-notices/update-notice-contract'
 
 const RETRY_MS = 5_000
 /** Starting waits for a shell on a host that may be busy. */

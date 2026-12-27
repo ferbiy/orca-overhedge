@@ -2,15 +2,15 @@
 // paired server's as that server lists them (`agent.listOpenChats`, the same fan-out as the
 // composer's "Open chats"). See OVERHEDGE.md, "Send to any chat by name".
 import { hostname } from 'node:os'
-import type { OpenChatRow } from '../../shared/chat-mentions/open-chat-contracts'
+import type { OpenChatRow } from '#shared/chat-mentions/open-chat-contracts'
 import {
   listPairedOpenChats,
   type OpenChatPairedServers
-} from '../../shared/chat-mentions/open-chat-paired-servers'
+} from '#shared/chat-mentions/open-chat-paired-servers'
 import type {
   ChatDirectory,
   ChatDirectoryHost
-} from '../../shared/chat-routing/chat-directory-contracts'
+} from '#shared/chat-routing/chat-directory-contracts'
 
 // A server that does not answer in this time is listed as out of reach; the rest still answers.
 const PAIRED_READ_TIMEOUT_MS = 8_000
@@ -72,7 +72,7 @@ export function hostPairedServers(): OpenChatPairedServers {
     },
     call: async (environmentId, method, params) => {
       const [{ getAppEnvironment }, { callRuntimeEnvironment }] = await Promise.all([
-        import('../../shared/app-lifecycle/app-environment'),
+        import('#shared/app-lifecycle/app-environment'),
         import('../runtime/environments/requests/runtime-environment-transport-routing')
       ])
       const response = await callRuntimeEnvironment(

@@ -15,7 +15,7 @@ import {
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   ACCOUNT_RULE_DEFAULT_CHAT,
   describeAccountRule,
@@ -25,7 +25,7 @@ import {
   type AccountRuleMail,
   type AccountRuleSettings,
   type AccountRulesView
-} from '../../../../../shared/claude-accounts/claude-account-rules'
+} from '#shared/claude-accounts/claude-account-rules'
 import {
   readAccountRules,
   removeAccountRules,

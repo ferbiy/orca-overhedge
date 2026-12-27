@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { OverhedgeOpenDecision } from '../../../../../shared/rpc-contract/overhedge-open-decisions-params'
+import type { OverhedgeOpenDecision } from '#shared/rpc-contract/overhedge-open-decisions-params'
 import {
   createDecisionAlertsTracker,
   type DecisionRead,

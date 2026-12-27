@@ -9,11 +9,11 @@ import { NativeChatComposer } from '../../native-chat/composer/NativeChatCompose
 import type { NativeChatComposerProps } from '../../native-chat/composer/native-chat-composer-types'
 import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
 import { nativeChatAgentRowWords } from '../../native-chat/messages/rows/native-chat-message-row-words'
-import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import {
   chatDecisionIds,
   openSessionDecisionState
-} from '../../../../../shared/overhedge-decisions/decision-session'
+} from '#shared/overhedge-decisions/decision-session'
 import { structuredAgentSessionIdOfDraftScope } from '@/store/native-chat/drafts/native-chat-draft-scope'
 import { showDecisionInChat } from './decision-show'
 import {

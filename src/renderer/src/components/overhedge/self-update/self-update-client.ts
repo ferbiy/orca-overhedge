@@ -7,8 +7,8 @@ import {
   OVERHEDGE_SELF_UPDATE_STATUS_METHOD,
   type OverhedgeSelfUpdateInstallResult,
   type OverhedgeSelfUpdateStatus
-} from '../../../../../shared/overhedge-self-update/self-update-contract'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/overhedge-self-update/self-update-contract'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { callRuntimeRpc } from '../../../runtime/rpc/calls/runtime-rpc-call'
 
 const TOO_OLD_CODES = new Set(['method_not_found', 'incompatible_runtime'])

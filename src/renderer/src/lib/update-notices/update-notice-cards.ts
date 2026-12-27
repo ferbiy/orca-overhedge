@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 import type {
   UpdateNoticeRun,
   UpdateNoticeTool
-} from '../../../../shared/update-notices/update-notice-contract'
+} from '#shared/update-notices/update-notice-contract'
 
 const DISMISSED_KEY = 'overhedge.updateNotices.dismissed'
 /** This computer's own Overhedge build, whose dismissal its card keeps itself. */

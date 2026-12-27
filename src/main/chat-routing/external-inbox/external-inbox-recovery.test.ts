@@ -2,7 +2,7 @@
 // same file in a new service and checks nothing is lost and nothing reaches the chat twice. See
 // OVERHEDGE.md, "External inbox".
 import { afterEach, describe, expect, it } from 'vitest'
-import { EXTERNAL_INBOX_LIMITS } from '../../../shared/chat-routing/external-inbox-contract'
+import { EXTERNAL_INBOX_LIMITS } from '#shared/chat-routing/external-inbox-contract'
 import { openBatch, sealBatch } from './external-inbox-batches'
 import {
   createInboxRig,

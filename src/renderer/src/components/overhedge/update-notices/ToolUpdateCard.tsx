@@ -1,13 +1,13 @@
 // Overhedge: another tool's update on one host, from "is available" to how it ended. Presentational.
 import { useState, type ReactNode } from 'react'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import { quotePowerShellLiteral } from '../../../../../shared/shell/launch/powershell-native-argument'
-import { quotePosixShellUnlessPlain } from '../../../../../shared/shell/launch/shell-argument-quoting'
+import { quotePowerShellLiteral } from '#shared/shell/launch/powershell-native-argument'
+import { quotePosixShellUnlessPlain } from '#shared/shell/launch/shell-argument-quoting'
 import type {
   UpdateNoticeCommandProblem,
   UpdateNoticeRun,
   UpdateNoticeTool
-} from '../../../../../shared/update-notices/update-notice-contract'
+} from '#shared/update-notices/update-notice-contract'
 import { Button } from '../../ui/button'
 import { Progress } from '../../ui/progress'
 import { UpdateNoticeCard } from './UpdateNoticeCard'

@@ -6,7 +6,7 @@ import type {
   ClaudeMigrationPlanAccount,
   ClaudeMigrationPlanRow,
   MigrateClaudeChatsParams
-} from '../../../../../shared/claude-accounts/claude-chat-migration-plan'
+} from '#shared/claude-accounts/claude-chat-migration-plan'
 import { OverhedgeMoveChatsDialogHost } from './OverhedgeMoveChatsDialog'
 import { closeOverhedgeMoveChatsDialog, openOverhedgeMoveChatsDialog } from './move-chats-open'
 import {

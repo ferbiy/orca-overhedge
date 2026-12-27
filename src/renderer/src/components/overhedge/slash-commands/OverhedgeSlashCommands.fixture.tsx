@@ -5,15 +5,15 @@ import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { NativeChatPickerMenu } from '@/components/native-chat/composer/pickers/NativeChatAutocompleteMenus'
 import { NativeChatNoticeRow } from '@/components/native-chat/messages/notices/NativeChatNoticeRow'
 import { nativeChatAppearanceStyle } from '@/components/native-chat/appearance/native-chat-appearance-style'
-import type { NativeChatPickerItem } from '../../../../../shared/native-chat/input/composer/native-chat-picker-items'
-import { structuredAgentSessionStatusBlock } from '../../../../../shared/agent-session/view/structured-agent-session-status-block'
+import type { NativeChatPickerItem } from '#shared/native-chat/input/composer/native-chat-picker-items'
+import { structuredAgentSessionStatusBlock } from '#shared/agent-session/view/structured-agent-session-status-block'
 import {
   CLAUDE_TUI_ONLY_COMMANDS,
   claudeTuiOnlyMenuDescription,
   claudeSettingsGuardNotice,
   claudeTuiOnlyNotice,
   findClaudeTuiOnlyCommand
-} from '../../../../../shared/chat-routing/claude-chat-commands'
+} from '#shared/chat-routing/claude-chat-commands'
 
 const headless: { name: string; description: string; argumentHint?: string }[] = [
   { name: 'compact', description: 'Free up context by summarizing the conversation so far' },

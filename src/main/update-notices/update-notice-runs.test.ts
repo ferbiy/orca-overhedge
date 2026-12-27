@@ -4,7 +4,7 @@ import { chmod, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'n
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { UpdateNoticeTool } from '../../shared/update-notices/update-notice-contract'
+import type { UpdateNoticeTool } from '#shared/update-notices/update-notice-contract'
 import { UpdateNoticeFiles } from './update-notice-files'
 import type { UpdateRunTerminals } from './update-notice-run-terminal'
 import { UpdateNoticeRuns } from './update-notice-runs'

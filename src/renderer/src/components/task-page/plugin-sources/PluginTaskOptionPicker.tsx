@@ -16,14 +16,14 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { PluginStatusColorDot } from '@/components/plugins/status-color/PluginStatusColorDot'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import type { PluginTaskFieldOption } from '../../../../../shared/plugins/tasks/plugin-task-edit-schema'
+import type { PluginTaskFieldOption } from '#shared/plugins/tasks/plugin-task-edit-schema'
 import { PluginTaskOverlayButton } from './PluginTaskOverlayButton'
 import {
   cachedPluginTaskOptions,
   loadPluginTaskOptions,
   type PluginTaskOptionRequest
 } from './plugin-task-option-cache'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 const MAX_SHOWN = 50
 

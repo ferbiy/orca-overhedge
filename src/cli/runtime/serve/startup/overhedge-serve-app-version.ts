@@ -4,8 +4,8 @@
 // See OVERHEDGE.md, "Fork self-update".
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { parseForkAppVersion } from '../../../../shared/overhedge-self-update/fork-release-selection'
-import { OVERHEDGE_SERVE_APP_VERSION_ENV } from '../../../../shared/overhedge-self-update/self-update-contract'
+import { parseForkAppVersion } from '#shared/overhedge-self-update/fork-release-selection'
+import { OVERHEDGE_SERVE_APP_VERSION_ENV } from '#shared/overhedge-self-update/self-update-contract'
 
 /** Always sets the key: an empty value overrides one inherited from another install's terminal. */
 export function overhedgeServeAppVersionEnv(appRoot: string): NodeJS.ProcessEnv {

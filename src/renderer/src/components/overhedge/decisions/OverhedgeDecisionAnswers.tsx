@@ -10,10 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import {
-  answeredCount,
-  type SessionDecision
-} from '../../../../../shared/overhedge-decisions/decision-session'
+import { answeredCount, type SessionDecision } from '#shared/overhedge-decisions/decision-session'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 export type OverhedgeDecisionAnswersViewProps = {

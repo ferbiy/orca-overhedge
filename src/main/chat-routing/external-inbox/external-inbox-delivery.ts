@@ -3,7 +3,7 @@
 // window has elapsed and the chat is free, seal the next batch and hand it over with queue
 // delivery (never a steer). Holds a person must lift are never cleared here. See OVERHEDGE.md,
 // "External inbox".
-import { EXTERNAL_INBOX_LIMITS } from '../../../shared/chat-routing/external-inbox-contract'
+import { EXTERNAL_INBOX_LIMITS } from '#shared/chat-routing/external-inbox-contract'
 import type { ExternalInboxDb } from './external-inbox-db'
 import {
   beginAttempt,

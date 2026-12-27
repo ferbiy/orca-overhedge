@@ -5,11 +5,11 @@
 // (src/main/chat-routing/claude-chat-command-guard.ts), which is also what the phone gets.
 import { useCallback, useMemo, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import { translate } from '@/i18n/i18n'
-import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
 import {
   latestRewindAction,
   overhedgeClaudeChatAlias
-} from '../../../../../shared/chat-routing/claude-chat-commands'
+} from '#shared/chat-routing/claude-chat-commands'
 import {
   writeNativeChatComposerText,
   type NativeChatComposerInput

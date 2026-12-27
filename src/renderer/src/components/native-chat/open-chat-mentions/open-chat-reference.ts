@@ -5,10 +5,10 @@
 // `hostKey` attribute, opaque to upstream (it only tells pills apart), carries what the routing
 // note needs: where the chat runs as seen from the chat that mentions it, and what it is.
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
-import { printableAgentLabel } from '../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
-import { openChatKindLabel } from '../../../../../shared/chat-routing/chat-directory-contracts'
-import { formatChatAddress } from '../../../../../shared/chat-routing/chat-address'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { printableAgentLabel } from '#shared/orchestration/mailbox/orchestration-agent-reference'
+import { openChatKindLabel } from '#shared/chat-routing/chat-directory-contracts'
+import { formatChatAddress } from '#shared/chat-routing/chat-address'
 
 const HOST_KEY_PREFIX = 'open-chat:'
 

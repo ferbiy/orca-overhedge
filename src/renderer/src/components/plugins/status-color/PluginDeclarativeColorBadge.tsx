@@ -1,7 +1,7 @@
 // Overhedge: components panel Badge `color`; see OVERHEDGE.md "Plugin status colours".
 import type React from 'react'
 import { Badge } from '@/components/ui/badge'
-import type { PluginDeclarativeTone } from '../../../../../shared/plugins/declarative/plugin-declarative-catalog'
+import type { PluginDeclarativeTone } from '#shared/plugins/declarative/plugin-declarative-catalog'
 import { PluginDeclarativeBadge } from '../declarative/PluginDeclarativeDisplay'
 import { PluginStatusColorDot } from './PluginStatusColorDot'
 import { pluginStatusPillStyle } from './plugin-status-color-style'

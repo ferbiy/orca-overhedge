@@ -5,7 +5,7 @@
 // readiness file the desktop pairs from (ORCA_ORCAD_MANAGED_ACTIVATION_ROOT), pipes read by a
 // parent (the `orca serve` CLI redacts itself; harnesses pair from it), terminals and recipe JSON.
 import { fstat } from 'node:fs'
-import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../shared/remote-runtime/serve-supervisor/orcad-managed-launch-env'
+import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '#shared/remote-runtime/serve-supervisor/orcad-managed-launch-env'
 import type { ServeReadiness, ServeReadinessOutput } from './serve-readiness'
 
 const LOG_PAIRING_GUIDANCE =

@@ -1,7 +1,7 @@
 // Overhedge: the notice that a newer Overhedge build exists, with its release notes and one
 // "Update and restart" button (Mac app, AppImage). Presentational: the host passes status and actions.
 import { isWindowsUserAgent } from '@/app-shell/platform/user-agent-platform'
-import type { OverhedgeSelfUpdateStatus } from '../../../../../shared/overhedge-self-update/self-update-contract'
+import type { OverhedgeSelfUpdateStatus } from '#shared/overhedge-self-update/self-update-contract'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
 import { Progress } from '../../ui/progress'

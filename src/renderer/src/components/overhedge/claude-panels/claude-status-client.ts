@@ -1,11 +1,11 @@
 // Overhedge: calls `agentSession.claudeStatus` on the chat's own host and remembers hosts whose
 // Orca predates it, so `/status` goes to that host as text there (its server answers it, or Claude
 // says it isn't available) instead of opening a panel that cannot load.
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   OVERHEDGE_CLAUDE_STATUS_METHOD,
   type OverhedgeClaudeStatus
-} from '../../../../../shared/rpc-contract/overhedge-claude-status-params'
+} from '#shared/rpc-contract/overhedge-claude-status-params'
 import {
   claudePanelReadSupported,
   readClaudePanel,

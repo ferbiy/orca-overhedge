@@ -10,7 +10,7 @@ import {
 } from '@/lib/message-bookmarks/message-bookmark-actions'
 import type { MessageBookmarkFeed } from '@/lib/message-bookmarks/message-bookmark-feed'
 import { cn } from '@/lib/class-names'
-import { MESSAGE_BOOKMARK_LIMITS } from '../../../../shared/message-bookmarks/message-bookmark-contract'
+import { MESSAGE_BOOKMARK_LIMITS } from '#shared/message-bookmarks/message-bookmark-contract'
 import type { MessageBookmarkRowData } from './message-bookmark-list'
 
 /** One bookmark in either list: opens its message, renames in place, removes. */

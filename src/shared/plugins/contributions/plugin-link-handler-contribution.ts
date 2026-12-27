@@ -83,8 +83,6 @@ export const pluginLinkHandlerContributionSchema = lazyZodSchema(() =>
     })
 )
 
-export type PluginLinkHandlerContribution = z.infer<typeof pluginLinkHandlerContributionSchema>
-
 type LinkHandlerSubject = {
   main?: string
   contributes: {

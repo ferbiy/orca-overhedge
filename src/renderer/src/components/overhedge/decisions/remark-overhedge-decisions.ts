@@ -8,7 +8,7 @@ import {
   DECISION_OPTIONS_PROPERTY,
   isDecisionQuote,
   readDecisionBlock
-} from '../../../../../shared/overhedge-decisions/decision-grammar'
+} from '#shared/overhedge-decisions/decision-grammar'
 
 export function remarkOverhedgeDecisions(): (tree: Root) => void {
   return (tree) => {

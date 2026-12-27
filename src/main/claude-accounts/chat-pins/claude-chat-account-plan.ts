@@ -3,7 +3,7 @@
 import type {
   ClaudeMigrationPlanAccount,
   ClaudeMigrationPlanRow
-} from '../../../shared/claude-accounts/claude-chat-migration-plan'
+} from '#shared/claude-accounts/claude-chat-migration-plan'
 import type { ClaudeMigrationStep } from './claude-chat-account-migration'
 
 /** The `to` label of an unpin: the chat follows the host's selected account again. */

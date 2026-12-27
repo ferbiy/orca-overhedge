@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
-import type { OverhedgeRemoteControlAnswer } from '../../../../../shared/rpc-contract/overhedge-remote-control-params'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import type { OverhedgeRemoteControlAnswer } from '#shared/rpc-contract/overhedge-remote-control-params'
 import {
   isMethodNotFound,
   latestRemoteControlRowKey,

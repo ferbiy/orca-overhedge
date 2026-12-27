@@ -2,13 +2,13 @@
 // against stand-in `accounts.claudeChatAccounts` answers. Synthetic accounts only.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { ClaudeSwitcherMenu } from '@/components/status-bar/accounts/ClaudeSwitcherMenu'
-import type { ClaudeChatAccountsChat } from '../../../../../shared/claude-accounts/claude-chat-accounts-view'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { ClaudeChatAccountsChat } from '#shared/claude-accounts/claude-chat-accounts-view'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { OverhedgeAccountPill } from './OverhedgeAccountPill'
 import { overhedgeLimitAccount } from './OverhedgeLimitAccountMenu'
 import { resetClaudeChatAccountClientForTests } from './claude-chat-account-client'
 import { resetAccountRulesClientForTests } from './claude-account-rules-client'
-import type { AccountRulesView } from '../../../../../shared/claude-accounts/claude-account-rules'
+import type { AccountRulesView } from '#shared/claude-accounts/claude-account-rules'
 import {
   pressTrigger,
   stubOverhedgeRuntime,

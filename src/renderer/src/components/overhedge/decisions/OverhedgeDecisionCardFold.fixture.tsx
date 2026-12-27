@@ -3,7 +3,7 @@
 // chip. "Defaults" folds nothing by hand. Narrow (240, 320, 360) and wide (720, 1240) panes.
 // Synthetic text only.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import { openSessionDecisionState } from '../../../../../shared/overhedge-decisions/decision-session'
+import { openSessionDecisionState } from '#shared/overhedge-decisions/decision-session'
 import {
   collapseDecisions,
   setDecisionCardFold,

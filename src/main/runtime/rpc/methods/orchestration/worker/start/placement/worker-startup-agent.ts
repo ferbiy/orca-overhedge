@@ -1,4 +1,4 @@
-import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
+import type { AgentLaunchPreferences } from '#shared/agent-session/lifecycle/operations/agent-session-host-authority'
 
 export type LaunchPreferences = AgentLaunchPreferences
 

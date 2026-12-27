@@ -3,12 +3,12 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { AgentWaitVerdict } from '../../../shared/agent-conversations/agent-conversation-contracts'
+import type { AgentWaitVerdict } from '#shared/agent-conversations/agent-conversation-contracts'
 import type {
   ExternalInboxRecordInput,
   ExternalInboxRequest
-} from '../../../shared/chat-routing/external-inbox-contract'
-import { newPrincipalKey, principalKeyHash } from '../../../shared/chat-routing/external-inbox-key'
+} from '#shared/chat-routing/external-inbox-contract'
+import { newPrincipalKey, principalKeyHash } from '#shared/chat-routing/external-inbox-key'
 import type {
   AdmissionCheck,
   BatchTarget,

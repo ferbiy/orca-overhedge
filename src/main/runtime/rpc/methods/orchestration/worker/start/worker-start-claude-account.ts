@@ -1,7 +1,7 @@
 // Overhedge: the Claude account a new orchestration worker starts under. An explicit `--account`
 // wins; otherwise the coordinator's effective pinned account is resolved now, at worker-start, so the
 // worker's first process does not depend on its dispatch row already naming its pane.
-import type { TuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { getClaudeProfileRouter } from '../../../../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import {
   CLAUDE_LAUNCH_ACCOUNT_AGENT_ONLY,

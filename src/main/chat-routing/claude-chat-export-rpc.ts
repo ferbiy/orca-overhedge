@@ -3,14 +3,14 @@
 import { defineMethod } from '../runtime/rpc/core'
 import { requireStructuredSessionHost } from '../runtime/rpc/methods/structured-sessions/creation/structured-agent-session-gate'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
-import { projectStructuredAgentSessionMessages } from '../../shared/agent-session/view/structured-agent-session-message-projection'
+import { projectStructuredAgentSessionMessages } from '#shared/agent-session/view/structured-agent-session-message-projection'
 import { liveClaudeChatStatusSession } from '../claude/chat-status/claude-chat-status-sessions'
 import {
   OVERHEDGE_CLAUDE_EXPORT_METHOD,
   OverhedgeClaudeExportParams,
   type OverhedgeClaudeExport,
   type OverhedgeClaudeExportAction
-} from '../../shared/rpc-contract/overhedge-claude-export-params'
+} from '#shared/rpc-contract/overhedge-claude-export-params'
 import { liveClaudeChatStatusFacts } from './claude-chat-status'
 import {
   claudeExportPreview,

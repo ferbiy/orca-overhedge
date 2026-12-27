@@ -2,7 +2,7 @@
 // chat with two added folders and Orca's launch folders after a successful add, a refused add, a
 // chat at rest, and the real dialog opened by `/add-dir <path>` with the path in its field.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { OverhedgeClaudeFolders } from '../../../../../shared/rpc-contract/overhedge-claude-folders-params'
+import type { OverhedgeClaudeFolders } from '#shared/rpc-contract/overhedge-claude-folders-params'
 import { OverhedgeClaudePanelsHost } from './OverhedgeClaudePanelsHost'
 import { OverhedgeClaudeFoldersView } from './OverhedgeClaudeFoldersView'
 import { closeOverhedgeClaudePanel, openOverhedgeClaudePanel } from './claude-panels-open'

@@ -16,13 +16,13 @@ import {
   claudeAccountLabel,
   pinnedClaudeAccountForChat
 } from '../../../claude-accounts/chat-pins/claude-chat-account-pins'
-import type { ClaudeManagedAccount } from '../../../../shared/agent-accounts/managed-account-types'
+import type { ClaudeManagedAccount } from '#shared/agent-accounts/managed-account-types'
 import {
   OVERHEDGE_REMOTE_CONTROL_METHOD,
   OverhedgeRemoteControlParams,
   type OverhedgeRemoteControlAction,
   type OverhedgeRemoteControlAnswer
-} from '../../../../shared/rpc-contract/overhedge-remote-control-params'
+} from '#shared/rpc-contract/overhedge-remote-control-params'
 import {
   orcaCommandHost,
   REMOTE_CONTROL_ROW_PREFIX,

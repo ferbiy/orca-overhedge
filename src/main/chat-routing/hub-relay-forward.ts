@@ -14,7 +14,7 @@ import {
   requirePeerMailServer
 } from '../runtime/orchestration/federation/peer-mail/peer-mail-delivery'
 import { notifyPeerMailQueued } from '../runtime/orchestration/federation/peer-mail/peer-mail-waiters'
-import { PeerMailRelayPayload } from '../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
+import { PeerMailRelayPayload } from '#shared/rpc-contract/orchestration/orchestration-peer-mail-params'
 import {
   declineHubRelay,
   DEFAULT_DEPS,
@@ -24,7 +24,7 @@ import {
   type HubRelayDeps,
   type PulledRelayItem
 } from './hub-relay-shared'
-import { errorMessage } from '../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 function isNothingSent(error: unknown): boolean {
   if (!(error instanceof OrchestrationError)) {

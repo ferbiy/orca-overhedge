@@ -16,7 +16,7 @@ import type {
   PluginTaskEditSupport,
   PluginTaskFieldOption,
   PluginTaskFields
-} from '../../../../../shared/plugins/tasks/plugin-task-edit-schema'
+} from '#shared/plugins/tasks/plugin-task-edit-schema'
 import { PluginTaskDueDate } from './PluginTaskDueDate'
 import { PluginTaskOptionPicker } from './PluginTaskOptionPicker'
 import { PluginTaskOverlayButton } from './PluginTaskOverlayButton'

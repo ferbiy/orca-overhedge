@@ -1,4 +1,4 @@
-import type { PluginOpenedLink } from '../../../../../shared/plugins/contributions/plugin-link-handler-match'
+import type { PluginOpenedLink } from '#shared/plugins/contributions/plugin-link-handler-match'
 
 /** A panel that never loads must not open an old link when it is shown much later. */
 const UNDELIVERED_LINK_TTL_MS = 30_000

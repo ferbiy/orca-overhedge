@@ -3,7 +3,7 @@
 // (OVERHEDGE_DECISION_ROW_TINT): an inset wash and a left stripe drawn as box-shadows, so they sit
 // on top of the row's own hover and selected backgrounds instead of replacing them.
 import { useTranslate } from '@/i18n/use-translate'
-import { chatPaneKeySessionId } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKeySessionId } from '#shared/agent-session/view/structured-agent-session-projection'
 import { useDecisionCount } from './decision-alerts-store'
 
 export const OVERHEDGE_DECISION_ROW_TINT =

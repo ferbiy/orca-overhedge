@@ -3,8 +3,8 @@
 import type {
   AgentSessionMutationResult,
   AgentSessionSendResult
-} from '../../../../shared/agent-session/agent-session-wire'
-import type { AgentJournalCursor } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
+} from '#shared/agent-session/agent-session-wire'
+import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
 import type { StructuredAgentSessionHost } from '../host/structured-agent-session-host'
 import { writeStructuredAgentSessionOrcaNote } from '../structured-agent-session-orca-note'
 

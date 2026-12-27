@@ -2,8 +2,8 @@
 // unavailable rows, a row with open decisions and a schedule, its thread with a reply, an empty
 // server, a failed read, and the add-server form. Synthetic people, projects and text only.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { TeamStatus, TeamThread } from '../../../../../shared/overhedge-team/team-contract'
-import type { OverhedgeTeamServer } from '../../../../../shared/rpc-contract/overhedge-team-params'
+import type { TeamStatus, TeamThread } from '#shared/overhedge-team/team-contract'
+import type { OverhedgeTeamServer } from '#shared/rpc-contract/overhedge-team-params'
 import { OverhedgeTeamPanelView, type OverhedgeTeamPanelViewProps } from './OverhedgeTeamPanelView'
 import { OverhedgeTeamAddServerForm } from './OverhedgeTeamPanel'
 

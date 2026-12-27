@@ -9,11 +9,11 @@ import {
   type TeamSendResult,
   type TeamThread,
   type TeamThreadMessage
-} from '../../../shared/overhedge-team/team-contract'
+} from '#shared/overhedge-team/team-contract'
 import type {
   ExternalInboxEnqueueResult,
   ExternalInboxRequest
-} from '../../../shared/chat-routing/external-inbox-contract'
+} from '#shared/chat-routing/external-inbox-contract'
 import type { ExternalInboxDb } from '../external-inbox/external-inbox-db'
 import { readRoute, type RouteRow } from '../external-inbox/external-inbox-routes'
 import type { TeamAccessGrant } from './team-access-auth'

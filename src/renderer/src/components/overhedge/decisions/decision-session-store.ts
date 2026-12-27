@@ -2,7 +2,7 @@
 // them) and read by every decision card in the transcript, so a card and the answers panel always
 // show the same number for the same decision.
 import { useCallback, useSyncExternalStore } from 'react'
-import type { SessionDecision } from '../../../../../shared/overhedge-decisions/decision-session'
+import type { SessionDecision } from '#shared/overhedge-decisions/decision-session'
 
 const NONE: readonly SessionDecision[] = []
 

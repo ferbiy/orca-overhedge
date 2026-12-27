@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { JSONContent } from '@tiptap/react'
-import { agentReferenceToken } from '../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
+import { agentReferenceToken } from '#shared/orchestration/mailbox/orchestration-agent-reference'
 import { serializeNativeChatAgentReferences } from '../composer/pickers/native-chat-agent-reference-send'
 import {
   decodeOpenChatHostKey,

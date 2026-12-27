@@ -8,12 +8,12 @@ import {
   type ForkRelease,
   type ForkUpdateAssetKind,
   type ForkUpdateChoice
-} from '../../shared/overhedge-self-update/fork-release-selection'
+} from '#shared/overhedge-self-update/fork-release-selection'
 import type {
   OverhedgeSelfUpdateInstallResult,
   OverhedgeSelfUpdateInstallState,
   OverhedgeSelfUpdateStatus
-} from '../../shared/overhedge-self-update/self-update-contract'
+} from '#shared/overhedge-self-update/self-update-contract'
 import {
   DEFAULT_SELF_UPDATE_PREFS,
   readSelfUpdatePrefs,
@@ -21,7 +21,7 @@ import {
   type SelfUpdatePrefs
 } from './self-update-prefs'
 import type { OverhedgeSelfUpdateInstaller, StagedForkUpdate } from './self-update-installer-slot'
-import { errorMessage } from '../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 export const SELF_UPDATE_CHECK_INTERVAL_MS = 4 * 60 * 60_000
 const SELF_UPDATE_ERROR_RETRY_MS = 30 * 60_000

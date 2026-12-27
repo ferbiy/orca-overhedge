@@ -2,7 +2,7 @@
 // session record schema stays untouched; absent pins mean "follow the global selection" as upstream.
 // Chat pins are keyed by the chat's /clear lineage root (its canonical Orca session id), the id
 // orchestration's dispatch rows use, so a /clear keeps the pin and workers still find coordinators.
-import type { ClaudeManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
+import type { ClaudeManagedAccount } from '#shared/agent-accounts/managed-account-types'
 import {
   claudeChatAccountPinsFor,
   type ClaudeChatAccountPins

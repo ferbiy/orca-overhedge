@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ClaudeRemoteControlRegistry } from '../../../claude/remote-control/claude-remote-control-registry'
-import type { ClaudeManagedAccount } from '../../../../shared/agent-accounts/managed-account-types'
+import type { ClaudeManagedAccount } from '#shared/agent-accounts/managed-account-types'
 import { REMOTE_CONTROL_ROW_PREFIX } from './structured-agent-session-remote-control'
 import {
   answerRemoteControlRequest,

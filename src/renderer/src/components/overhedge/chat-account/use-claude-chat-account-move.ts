@@ -2,7 +2,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   announceClaudeChatAccountsChanged,
   isMethodNotFound,
@@ -15,7 +15,7 @@ import {
   type ClaudeChatAccountChoice,
   type ClaudeChatAccountOption
 } from './claude-chat-account-view-model'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 let toastSequence = 0
 

@@ -1,7 +1,7 @@
 import type {
   UpdateNoticeChoice,
   UpdateNoticeRun
-} from '../../shared/update-notices/update-notice-contract'
+} from '#shared/update-notices/update-notice-contract'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { RunRecord } from './update-notice-run-record'
 

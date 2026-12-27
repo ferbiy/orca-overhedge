@@ -4,8 +4,8 @@ import {
   type MessageBookmarkFeed,
   type MessageBookmarkFeedState
 } from '@/lib/message-bookmarks/message-bookmark-feed'
-import type { MessageBookmark } from '../../../../shared/message-bookmarks/message-bookmark-contract'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { MessageBookmark } from '#shared/message-bookmarks/message-bookmark-contract'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 export type MessageBookmarkScopeValue = { feed: MessageBookmarkFeed; sessionId: string }
 

@@ -2,7 +2,7 @@
 // managed account's email, "System default", another folder, or Unattributed.
 import { homedir } from 'node:os'
 import { join, sep } from 'node:path'
-import type { OverhedgeUsageAccountRow } from '../../shared/overhedge-usage/usage-range-contract'
+import type { OverhedgeUsageAccountRow } from '#shared/overhedge-usage/usage-range-contract'
 import type { ClaudeAccountHomeRow } from './usage-range-query'
 
 export type ClaudeAccountDirectory = {

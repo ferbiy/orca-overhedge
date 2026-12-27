@@ -3,11 +3,11 @@
 // See OVERHEDGE.md, "Account rules".
 import { callRuntimeRpc } from '../../../runtime/rpc/calls/runtime-rpc-call'
 import { executionHostIdForStructuredTarget } from '../../../runtime/native-chat/session-ownership/structured-agent-session-owner'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
   AccountRuleSettings,
   AccountRulesView
-} from '../../../../../shared/claude-accounts/claude-account-rules'
+} from '#shared/claude-accounts/claude-account-rules'
 import { isMethodNotFound } from './claude-chat-account-client'
 
 const READ_TIMEOUT_MS = 15_000

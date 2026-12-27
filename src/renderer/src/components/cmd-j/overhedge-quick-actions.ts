@@ -14,7 +14,7 @@ import { getMoveChatsQuickAction } from '../overhedge/move-chats/move-chats-quic
 import { getMessageBookmarksQuickAction } from '../message-bookmarks/message-bookmarks-quick-action'
 import { getTeamQuickAction } from '../overhedge/team/team-quick-action'
 import { getServerChatMailQuickAction } from '../overhedge/server-chat-mail/server-chat-mail-quick-action'
-import { SERVER_CHAT_MAIL_HIDDEN } from '../../../../shared/chat-routing/overhedge-hidden-features'
+import { SERVER_CHAT_MAIL_HIDDEN } from '#shared/chat-routing/overhedge-hidden-features'
 
 function sendToChatAvailability(): CmdJQuickActionAvailability {
   if (!isSendToChatAvailable()) {

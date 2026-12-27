@@ -2,14 +2,14 @@
 // server) and remembers hosts whose Orca predates it, so every Remote Control control hides there.
 import { useSyncExternalStore } from 'react'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   OVERHEDGE_REMOTE_CONTROL_METHOD,
   type OverhedgeRemoteControlAction,
   type OverhedgeRemoteControlAnswer
-} from '../../../../../shared/rpc-contract/overhedge-remote-control-params'
+} from '#shared/rpc-contract/overhedge-remote-control-params'
 import { isMethodNotFound, type RemoteControlView } from './remote-control-view-model'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 /** Enabling waits on Claude's bridge registration only on the host; the call itself answers at once. */
 const REMOTE_CONTROL_CALL_TIMEOUT_MS = 20_000

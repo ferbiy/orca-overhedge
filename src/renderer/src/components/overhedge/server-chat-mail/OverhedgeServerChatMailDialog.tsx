@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dialog'
 import { Switch } from '@/components/ui/switch'
 import { useTranslate } from '@/i18n/use-translate'
-import type { ServerChatMailList } from '../../../../../shared/chat-routing/server-chat-mail-contract'
+import type { ServerChatMailList } from '#shared/chat-routing/server-chat-mail-contract'
 import {
   closeServerChatMailDialog,
   readServerChatMail,

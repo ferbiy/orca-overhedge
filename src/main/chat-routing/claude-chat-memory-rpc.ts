@@ -3,13 +3,13 @@
 import { defineMethod } from '../runtime/rpc/core'
 import { requireStructuredSessionHost } from '../runtime/rpc/methods/structured-sessions/creation/structured-agent-session-gate'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
-import { isLegacyAgentSessionAccountHome } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { isLegacyAgentSessionAccountHome } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { liveClaudeChatStatusSession } from '../claude/chat-status/claude-chat-status-sessions'
 import {
   OVERHEDGE_CLAUDE_MEMORY_METHOD,
   OverhedgeClaudeMemoryParams,
   type OverhedgeClaudeMemory
-} from '../../shared/rpc-contract/overhedge-claude-memory-params'
+} from '#shared/rpc-contract/overhedge-claude-memory-params'
 import { liveClaudeChatStatusFacts } from './claude-chat-status'
 import { readClaudeMemoryFiles, type ClaudeMemoryFs } from './claude-chat-memory'
 

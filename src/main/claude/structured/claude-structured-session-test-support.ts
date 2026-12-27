@@ -1,7 +1,6 @@
 // Overhedge: restored from v1.4.266 (upstream dropped it in #46786); used by claude-remote-control-user-turn.test.ts.
-import type { AgentJournalMessageItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentSessionJournalIdentity } from '../../../shared/agent-session/journal/agent-session-journal-identity'
-import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import type { AgentSessionJournalIdentity } from '#shared/agent-session/journal/agent-session-journal-identity'
+import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import type {
   ClaudeStreamJsonConnection,
   ClaudeStreamJsonConnectionHandlers,
@@ -13,7 +12,7 @@ import type { ClaudeStructuredLaunch } from './launch/claude-structured-launch-r
 import type { ClaudeStructuredSessionAdapterDeps } from './claude-structured-session-state'
 import type { ClaudeStructuredSessionEvent } from './lifecycle/claude-structured-session-event'
 import type { StructuredAgentSessionEventSink } from '../../native-chat/agent-session-wire/journal-ingress/structured-agent-session-event-sink'
-import { claudeProviderHandle } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
+import { claudeProviderHandle } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import {
   type claudeInitialization,
   claudeInitializationScope,
@@ -21,12 +20,6 @@ import {
 } from './startup/claude-structured-startup-settled-test-support'
 
 export const PROVIDER_SESSION_ID = '819cf9f8-e43c-4ad7-b50f-54aa158a726a'
-
-export const USER_MESSAGE: AgentJournalMessageItem = {
-  kind: 'message',
-  role: 'user',
-  blocks: [{ type: 'text', text: 'ship it' }]
-}
 
 export function identityFor(sessionId = 'session-1'): AgentSessionJournalIdentity {
   return {
@@ -311,11 +304,3 @@ export function recordingJournalSink(): StructuredAgentSessionEventSink {
 }
 
 export const tick = (): Promise<void> => new Promise((resolve) => setImmediate(resolve))
-
-export function claudeFrame(connection: FakeConnection, message: Record<string, unknown>): void {
-  connection.handlers.onMessage?.({ session_id: PROVIDER_SESSION_ID, ...message })
-}
-
-export function claudeWasSent(connection: FakeConnection, text: string): boolean {
-  return connection.sent.some((message) => JSON.stringify(message).includes(text))
-}

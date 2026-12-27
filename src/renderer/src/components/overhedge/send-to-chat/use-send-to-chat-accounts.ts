@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { fetchProviderAccountsSnapshot } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
 import type { OpenChatSourceListing } from '../../native-chat/open-chat-mentions/open-chat-mention-rows'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { readClaudeChatAccounts } from '../chat-account/claude-chat-account-client'
 import { claudeChatAccountOptions } from '../chat-account/claude-chat-account-view-model'
 import {

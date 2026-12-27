@@ -53,7 +53,7 @@ describe('decision guidance in structured Claude launches', () => {
     )
     // Spread into the launch options without any condition around it.
     expect(resolution).toMatch(
-      /\n {10}\.\.\.\(await claudeBotSessionOptions\(basis, linked\.projects, delivered, flags\)\),\n/
+      /\n {10}\.\.\.\(await claudeBotSessionOptions\(basis, linked, delivered, flags\)\),\n/
     )
     const registrations = readFileSync(
       join(

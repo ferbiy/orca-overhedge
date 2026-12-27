@@ -1,6 +1,5 @@
 import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
-import { releaseUpdatesEnabled } from '../overhedge-release-updates'
 import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import type { ReleaseBuildListOptions } from '../releases/updater-release-build-cache'
@@ -9,6 +8,7 @@ import {
   requiredMinimumVersion,
   sameTeamUpdatePolicy
 } from '../releases/updater-release-policy'
+import { releaseUpdatesEnabled } from '../overhedge-release-updates'
 import type {
   InstallReadiness,
   LinuxPackageInstallInstructions,

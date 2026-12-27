@@ -4,14 +4,14 @@ import type {
   PluginTaskDue,
   PluginTaskFieldOption,
   PluginTaskFields
-} from '../../../../../shared/plugins/tasks/plugin-task-edit-schema'
-import type { PluginTaskItem } from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
+} from '#shared/plugins/tasks/plugin-task-edit-schema'
+import type { PluginTaskItem } from '#shared/plugins/tasks/plugin-task-source-schema'
 import {
   invokePluginTaskOperation,
   type PluginCommandInvoker,
   type PluginTaskSourceTarget
 } from './plugin-task-source-client'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 export type PluginTaskFieldEdit =
   | { field: 'tags' | 'assignees'; change: 'add' | 'remove'; option: PluginTaskFieldOption }

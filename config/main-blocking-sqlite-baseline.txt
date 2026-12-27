@@ -347,3 +347,14 @@
 5 src/main/sqlite/sync-database.ts
 13 src/main/sqlite/versioned-cache-database.ts
 20 src/main/workspaces/cleanup/scan/workspace-cleanup-bot-orchestration-queries.ts
+6 src/main/chat-routing/client-chat-ask.ts # overhedge fork: chat mail in the orchestration DB, short single-row statements; counted since 1.4.324 (#82326)
+2 src/main/chat-routing/external-inbox/external-inbox-service.ts # overhedge fork: external inbox: its own small SQLite file, short transactions; counted since 1.4.324 (#82326)
+8 src/main/chat-routing/hub-relay-card-store.ts # overhedge fork: hub relay rows in the orchestration DB, short single-row statements; counted since 1.4.324 (#82326)
+4 src/main/chat-routing/hub-relay-queue.ts # overhedge fork: hub relay rows in the orchestration DB, short single-row statements; counted since 1.4.324 (#82326)
+4 src/main/chat-routing/hub-relay-shared.ts # overhedge fork: hub relay rows in the orchestration DB, short single-row statements; counted since 1.4.324 (#82326)
+6 src/main/chat-routing/overhedge-grants.ts # overhedge fork: chat grants in the orchestration DB, short single-row statements; counted since 1.4.324 (#82326)
+4 src/main/chat-routing/team-orchestrators/team-host-port.ts # overhedge fork: team status, indexed reads of the orchestration DB; counted since 1.4.324 (#82326)
+2 src/main/chat-routing/team-orchestrators/team-messages.ts # overhedge fork: team messages, indexed reads of the external inbox's small SQLite file; counted since 1.4.324 (#82326)
+4 src/main/chat-routing/team-orchestrators/team-status.ts # overhedge fork: team status, indexed reads of the external inbox's small SQLite file; counted since 1.4.324 (#82326)
+2 src/main/claude-accounts/chat-pins/claude-chat-account-orchestration.ts # overhedge fork: a chat's coordinator and workers, indexed reads of the orchestration DB; counted since 1.4.324 (#82326)
+2 src/main/runtime/rpc/methods/agent-conversations/chat-send-limit-method.ts # overhedge fork: the recipient of one reply, a single-row read of the orchestration DB; counted since 1.4.324 (#82326)

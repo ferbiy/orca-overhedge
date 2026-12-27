@@ -24,7 +24,7 @@ import {
   type ComposerAutocomplete
 } from '../../../../../../shared/native-chat/input/composer/native-chat-composer-autocomplete'
 // overhedge: also offers argument values of Orca's own commands (`/orca-account <account>`).
-import { deriveComposerAutocompleteWithOrcaArguments as deriveComposerAutocomplete } from '../../../../../../shared/native-chat/input/composer/orca-command-autocomplete'
+import { deriveComposerAutocompleteWithOrcaArguments as deriveComposerAutocomplete } from '#shared/native-chat/input/composer/orca-command-autocomplete'
 import type {
   NativeChatSendClassification,
   NativeChatSessionSkill,

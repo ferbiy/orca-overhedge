@@ -1,7 +1,7 @@
 // Overhedge: the fork's Cmd+J entries ("Send to chat…", "Move Claude chats to account…") in the
 // palette, with a Claude chat active. Synthetic workspace only.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
 import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store/index'
 import WorktreeJumpPalette from '../../worktree-jump/WorktreeJumpPalette'

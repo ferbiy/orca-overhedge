@@ -11,8 +11,8 @@ import {
   DECISION_LIST_PROPERTY,
   DECISION_OPTIONS_PROPERTY,
   readDecisionOptions
-} from '../../../../../shared/overhedge-decisions/decision-grammar'
-import { decisionId } from '../../../../../shared/overhedge-decisions/decision-session'
+} from '#shared/overhedge-decisions/decision-grammar'
+import { decisionId } from '#shared/overhedge-decisions/decision-session'
 import { remarkOverhedgeDecisions } from './remark-overhedge-decisions'
 import { useOpenDecisions, useSupersededDecisions } from './decision-session-store'
 import { useDecisionMessageScope } from './decision-message-context'

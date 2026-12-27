@@ -2,7 +2,7 @@
 // named their chats on a pull. A connected one is reached at once; one away for less than the
 // queue's lifetime is still listed, its mail waiting here until it connects. See OVERHEDGE.md,
 // "Server -> Mac chat delivery".
-import type { ChatDirectoryHost } from '../../shared/chat-routing/chat-directory-contracts'
+import type { ChatDirectoryHost } from '#shared/chat-routing/chat-directory-contracts'
 import type { RuntimeKey } from '../runtime/construction/runtime-key'
 import { connectedClientRosters } from '../runtime/orchestration/federation/client-asks/client-ask-listeners'
 import { rememberedClientChatRosters, type ClientChatRosterEntry } from './client-chat-roster'

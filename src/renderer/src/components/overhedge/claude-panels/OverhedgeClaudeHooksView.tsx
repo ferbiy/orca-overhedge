@@ -9,7 +9,7 @@ import type {
   OverhedgeClaudeHooks,
   OverhedgeClaudeHooksScope,
   OverhedgeClaudeHooksSource
-} from '../../../../../shared/rpc-contract/overhedge-claude-hooks-params'
+} from '#shared/rpc-contract/overhedge-claude-hooks-params'
 import type { ClaudePanelRead } from './claude-panel-read'
 
 function scopeLabel(t: Translate, scope: OverhedgeClaudeHooksScope, plugin?: string): string {

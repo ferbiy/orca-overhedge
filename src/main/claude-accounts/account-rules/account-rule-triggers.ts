@@ -1,15 +1,15 @@
 // Overhedge: the account rules checked on the engine's 60 s tick: time (once), cron and usage
 // rules, and chats that keep working past 100% of their account's 5-hour window on extra usage.
 // See OVERHEDGE.md, "Account rules".
-import type { AgentSessionUsageLimitWindow } from '../../../shared/agent-session/failures/agent-session-usage-limit'
-import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { AgentSessionUsageLimitWindow } from '#shared/agent-session/failures/agent-session-usage-limit'
+import type { ProviderRateLimits } from '#shared/agent-usage/rate-limits/rate-limit-types'
 import {
   ACCOUNT_RULE_DEFAULT_CHAT,
   describeAccountRuleTrigger,
   type AccountRule,
   type AccountSwitchTriggerKind
-} from '../../../shared/claude-accounts/claude-account-rules'
-import { latestAutomationOccurrenceAtOrBefore } from '../../../shared/automations/scheduling/automation-schedule-occurrences'
+} from '#shared/claude-accounts/claude-account-rules'
+import { latestAutomationOccurrenceAtOrBefore } from '#shared/automations/scheduling/automation-schedule-occurrences'
 import type { HostUsageLimitCut } from '../../native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-chain'
 import { latestAccountReading } from '../../providers/accounts/next-account-resolution'
 import { fetchInactiveClaudeAccountUsage } from '../../rate-limits/providers/claude/claude-managed-account-usage'

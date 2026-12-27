@@ -24,9 +24,9 @@ import {
 } from '@/lib/message-bookmarks/message-bookmark-feed'
 import { resolveWorkspaceKeyLabel } from '@/runtime/window-ownership/window-ownership-toast-labels'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { toRuntimeExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
-import type { MessageBookmark } from '../../../../shared/message-bookmarks/message-bookmark-contract'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
+import type { MessageBookmark } from '#shared/message-bookmarks/message-bookmark-contract'
 import {
   groupMessageBookmarks,
   type MessageBookmarkGroup,

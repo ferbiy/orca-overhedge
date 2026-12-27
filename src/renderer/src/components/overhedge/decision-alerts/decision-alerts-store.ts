@@ -2,7 +2,7 @@
 // every chat (decision-alerts-tracker); an open chat's composer publishes its own live count, which
 // wins while it is mounted (it already knows an answer the person is sending). Keyed by session id.
 import { useCallback, useSyncExternalStore } from 'react'
-import type { OverhedgeOpenDecision } from '../../../../../shared/rpc-contract/overhedge-open-decisions-params'
+import type { OverhedgeOpenDecision } from '#shared/rpc-contract/overhedge-open-decisions-params'
 
 const NONE: readonly OverhedgeOpenDecision[] = []
 
@@ -32,10 +32,6 @@ export function publishHostDecisions(
     hostOpen.set(sessionId, open)
   }
   changed(sessionId)
-}
-
-export function readHostDecisions(sessionId: string): readonly OverhedgeOpenDecision[] {
-  return hostOpen.get(sessionId) ?? NONE
 }
 
 /** The open chat's own count; null when its composer goes away. */

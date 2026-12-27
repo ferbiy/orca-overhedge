@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { create } from 'zustand'
-import type { PluginHostListEntry } from '../../../../../shared/plugins/plugin-list-entry'
-import type { PluginTaskSourceOperation } from '../../../../../shared/plugins/tasks/plugin-task-source-commands'
+import type { PluginHostListEntry } from '#shared/plugins/plugin-list-entry'
+import type { PluginTaskSourceOperation } from '#shared/plugins/tasks/plugin-task-source-commands'
 import {
   ensurePluginPanelsLoaded,
   isLivePlugin,

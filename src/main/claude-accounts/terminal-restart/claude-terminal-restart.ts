@@ -4,7 +4,7 @@
 // tab and leaf resumes the conversation; the pane's pin sets CLAUDE_CONFIG_DIR on that spawn
 // (spawn-preflight). Only on a headless host, only once the turn has ended; every refusal before the
 // stop leaves the pane untouched and the caller prints the manual command instead.
-import type { AgentProviderSessionMetadata } from '../../../shared/agent-session/lifecycle/agent-session-resume'
+import type { AgentProviderSessionMetadata } from '#shared/agent-session/lifecycle/agent-session-resume'
 import type { AgentPaneRestartRefusal } from '../../runtime/session-lifecycle/projection/restart-agent-pane-types'
 
 export type ClaudePaneRestartRefusal = AgentPaneRestartRefusal

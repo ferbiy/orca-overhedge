@@ -2,8 +2,8 @@
 import React, { useRef } from 'react'
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { PLUGIN_FRAME_TRANSPORT_GLOBAL } from '../../../../../shared/plugins/frames/plugin-frame-guest'
-import { buildPluginGuestShellHtml } from '../../../../../shared/plugins/frames/plugin-panel-shell'
+import { PLUGIN_FRAME_TRANSPORT_GLOBAL } from '#shared/plugins/frames/plugin-frame-guest'
+import { buildPluginGuestShellHtml } from '#shared/plugins/frames/plugin-panel-shell'
 import { deliverLinkToPluginPanel } from './plugin-panel-link-delivery'
 import { usePluginFrameHost } from './use-plugin-frame-host'
 

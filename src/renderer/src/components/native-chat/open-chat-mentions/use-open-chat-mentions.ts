@@ -5,17 +5,17 @@ import { useAppStore } from '@/store'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { isMac } from '@/app-shell/chrome/app-window-chrome'
 import { translate } from '@/i18n/i18n'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   OPEN_CHAT_LIST_METHOD,
   openChatRowsOfAnswer,
   type OpenChatHostListing
-} from '../../../../../shared/chat-mentions/open-chat-contracts'
+} from '#shared/chat-mentions/open-chat-contracts'
 import {
   listPairedOpenChats,
   type OpenChatPairedServers
-} from '../../../../../shared/chat-mentions/open-chat-paired-servers'
-import { isListedRemoteServer } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/chat-mentions/open-chat-paired-servers'
+import { isListedRemoteServer } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import type { AgentMentions as CrewAgentMentions } from './open-chat-agent-mentions'
 import {
   openChatMentions,
@@ -275,12 +275,5 @@ export function useWithOpenChatMentions(
 export function showOpenChatsForFixture(snapshot: OpenChatSnapshot): void {
   entries.set('local', { snapshot, at: Number.POSITIVE_INFINITY, running: false })
   shownKey = 'local'
-  emit()
-}
-
-/** Test seam: forget every cached read. */
-export function resetOpenChatsForTests(): void {
-  entries.clear()
-  shownKey = null
   emit()
 }

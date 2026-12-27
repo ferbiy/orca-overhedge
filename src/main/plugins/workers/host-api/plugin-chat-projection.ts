@@ -1,16 +1,16 @@
 // Overhedge: plugin chat send (`chat:send`); see OVERHEDGE.md "Plugin chat send".
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import { AGENT_STATUS_STATES } from '../../../../shared/agent-status/contracts/agent-status-types'
-import { structuredAgentSessionIdFromTabId } from '../../../../shared/agent-session/view/structured-agent-session-tab-id'
-import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
-import { isPluginPlainLine } from '../../../../shared/plugins/workers/plugin-host-api-workspace-methods'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { AGENT_STATUS_STATES } from '#shared/agent-status/contracts/agent-status-types'
+import { structuredAgentSessionIdFromTabId } from '#shared/agent-session/view/structured-agent-session-tab-id'
+import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
+import { isPluginPlainLine } from '#shared/plugins/workers/plugin-host-api-workspace-methods'
 import {
   PLUGIN_CHAT_LABEL_MAX,
   PLUGIN_CHAT_TITLE_MAX,
   pluginChatIdSchema
-} from '../../../../shared/plugins/workers/plugin-host-api-chat'
-import type { PluginHostResult } from '../../../../shared/plugins/workers/plugin-host-api'
+} from '#shared/plugins/workers/plugin-host-api-chat'
+import type { PluginHostResult } from '#shared/plugins/workers/plugin-host-api'
 
 /** overhedge: `agent.list` rows (the runtime's, as `orca agent list` reads them) as `chat.list`
  *  rows. Only chats: a terminal agent's pane names no chat session, so it is never listed. */

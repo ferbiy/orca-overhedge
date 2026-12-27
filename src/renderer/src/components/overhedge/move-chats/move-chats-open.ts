@@ -2,7 +2,7 @@
 // dispatch the window event `overhedge:open-move-chats` with the request as `detail` (for code
 // that must not import this module, such as another fork feature's menu).
 import { useSyncExternalStore } from 'react'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 export const OPEN_MOVE_CHATS_EVENT = 'overhedge:open-move-chats'
 

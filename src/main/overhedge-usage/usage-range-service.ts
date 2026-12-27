@@ -6,9 +6,9 @@
 import type {
   OverhedgeUsageProviderId,
   OverhedgeUsageProviderRange
-} from '../../shared/overhedge-usage/usage-range-contract'
-import { OVERHEDGE_USAGE_RANGE_OPERATION } from '../../shared/overhedge-usage/usage-range-contract'
-import { OverhedgeUsageRangeParams } from '../../shared/rpc-contract/overhedge-usage-range-params'
+} from '#shared/overhedge-usage/usage-range-contract'
+import { OVERHEDGE_USAGE_RANGE_OPERATION } from '#shared/overhedge-usage/usage-range-contract'
+import { OverhedgeUsageRangeParams } from '#shared/rpc-contract/overhedge-usage-range-params'
 import { readClaudeAccountLedger } from './claude-account-ledger'
 import {
   buildClaudeAccountRows,
@@ -19,7 +19,7 @@ import {
   type ClaudeAccountSession,
   type RangeableUsageState
 } from './usage-range-query'
-import { errorMessage } from '../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 type RangeStore = {
   whenLoaded(): Promise<void>

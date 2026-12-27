@@ -2,7 +2,7 @@
 // feature provides. A menu shows its "Move chats to another account…" link only while a dialog is
 // registered, so without that feature the link is absent and nothing breaks.
 import { useSyncExternalStore } from 'react'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 export type MoveChatsDialogRequest = {
   /** The host whose chats move. */

@@ -8,10 +8,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   agentSessionLeaseFixture,
   agentSessionRecordFixture
-} from '../../../../../../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
-import type { AgentLaunchModeReceipt } from '../../../../../../../shared/agent-launch/contracts/agent-launch-intent'
-import type { ClaudeManagedAccount } from '../../../../../../../shared/agent-accounts/managed-account-types'
-import { WorkerStartParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
+} from '#shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
+import type { AgentLaunchModeReceipt } from '#shared/agent-launch/contracts/agent-launch-intent'
+import type { ClaudeManagedAccount } from '#shared/agent-accounts/managed-account-types'
+import { WorkerStartParams } from '#shared/rpc-contract/orchestration/orchestration-worker-start-params'
 import { setStructuredAgentSessionHost } from '../../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { structuredWorkerIdentities } from '../../../../../orchestration/terminal-authority/structured-sessions/structured-worker-identity'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
@@ -125,18 +125,19 @@ function fakes(router: ReturnType<typeof fixtureRouter>) {
   const pinnedAtSpawn: (string | null)[] = []
   const paneAccount = (paneKey: string | undefined) =>
     paneKey ? (pinnedClaudeAccountForTerminal(router, paneKey)?.accountId ?? null) : null
-  const runtime = {
-    createManagedWorktree: vi.fn(
-      async (args: { startupAgent?: string; startupPaneKey?: string }) => {
-        if (args.startupAgent) {
-          pinnedAtSpawn.push(paneAccount(args.startupPaneKey))
-        }
-        return {
-          worktree: { id: 'wt_new', repoId: 'repo_1' },
-          ...(args.startupAgent ? { startupTerminal: { handle: 'term_startup' } } : {})
-        }
+  const createManagedWorktree = vi.fn(
+    async (args: { startupAgent?: string; startupPaneKey?: string }) => {
+      if (args.startupAgent) {
+        pinnedAtSpawn.push(paneAccount(args.startupPaneKey))
       }
-    ),
+      return {
+        worktree: { id: 'wt_new', repoId: 'repo_1' },
+        ...(args.startupAgent ? { startupTerminal: { handle: 'term_startup' } } : {})
+      }
+    }
+  )
+  const runtime = {
+    parts: { workspaceCreation: { createManagedWorktree } },
     showRepo: vi.fn(async () => ({ id: 'repo_1' })),
     listTerminals: vi.fn(async () => ({ terminals: [] })),
     createTerminal: vi.fn(async (_selector: string, opts: { tabId?: string; leafId?: string }) => {
@@ -149,12 +150,11 @@ function fakes(router: ReturnType<typeof fixtureRouter>) {
     requireStore: () => ({ getSettings: () => ({}) }),
     ensureStructuredAgentSessionHost: async () => {},
     bots: { list: () => [] },
-    getOrchestrationDb: () => ({ getDispatchContextById: () => undefined })
+    getOrchestrationDb: () => ({ dispatches: { getDispatchContextById: () => undefined } })
   }
   const db = {
-    recordWorkerStage: vi.fn(),
-    retainWorkerLaunchObservation: vi.fn(),
-    getDispatchContextById: vi.fn(() => undefined),
+    workerStages: { recordWorkerStage: vi.fn() },
+    dispatches: { getDispatchContextById: vi.fn(() => undefined) },
     // No earlier worker of the same name.
     db: { prepare: () => ({ all: () => [] }) }
   }
@@ -221,7 +221,7 @@ describe('worker placement pins the new worker before it starts', () => {
     const f = fakes(router)
     await place(f, { mode: TERMINAL, existing: false, claudeAccountId: PERSONAL.id })
     expect(f.pinnedAtSpawn).toEqual([PERSONAL.id])
-    expect(f.runtime.createManagedWorktree).toHaveBeenCalledWith(
+    expect(f.runtime.parts.workspaceCreation.createManagedWorktree).toHaveBeenCalledWith(
       expect.objectContaining({ startupPaneKey: expect.any(String) })
     )
   })

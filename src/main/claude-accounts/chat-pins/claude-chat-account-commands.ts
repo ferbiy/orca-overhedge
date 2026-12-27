@@ -1,6 +1,6 @@
 // Overhedge: server-side `/orca-account` and `/orca-migrate` chat commands and `orca account migrate`.
 // Everything here is reached only when a user types those commands or runs that CLI verb.
-import type { ClaudeManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
+import type { ClaudeManagedAccount } from '#shared/agent-accounts/managed-account-types'
 import {
   canonicalClaudeChatId,
   claudeAccountLabel,
@@ -22,7 +22,7 @@ import { buildClaudeMigrationPlan } from './claude-chat-account-plan'
 import type {
   ClaudeMigrationAccountChoice,
   ClaudeMigrationPlanRow
-} from '../../../shared/claude-accounts/claude-chat-migration-plan'
+} from '#shared/claude-accounts/claude-chat-migration-plan'
 import {
   acquiredManagedAccountId,
   claudeChatAccount,
@@ -61,8 +61,7 @@ export {
   coordinatorCandidatesOfWorker,
   coordinatorOfWorker,
   orchestrationDbOf,
-  workersOfCoordinator,
-  type OrchestrationDbLike
+  workersOfCoordinator
 } from './claude-chat-account-orchestration'
 
 /** Wires pin inheritance (worker to coordinator) and /clear lineage into the pin lookups. */

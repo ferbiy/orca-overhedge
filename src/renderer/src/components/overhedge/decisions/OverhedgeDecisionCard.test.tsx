@@ -4,12 +4,12 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
-import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
-import { parseDecisions } from '../../../../../shared/overhedge-decisions/decision-grammar'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import { parseDecisions } from '#shared/overhedge-decisions/decision-grammar'
 import {
   decisionAnswersBlock,
   openSessionDecisions
-} from '../../../../../shared/overhedge-decisions/decision-session'
+} from '#shared/overhedge-decisions/decision-session'
 import { withOverhedgeDecisions } from './decision-markdown-extension'
 import { DecisionMessageScopeContext, type DecisionMessageScope } from './decision-message-context'
 import { publishOpenDecisions, resetOpenDecisionsForTests } from './decision-session-store'

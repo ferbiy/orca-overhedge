@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { AccountSwitchRowItem } from '@/components/status-bar/accounts/AccountSwitchRowItem'
 import { useTranslate } from '@/i18n/use-translate'
-import type { ClaudeChatAccountsChat } from '../../../../../shared/claude-accounts/claude-chat-accounts-view'
+import type { ClaudeChatAccountsChat } from '#shared/claude-accounts/claude-chat-accounts-view'
 import {
   claudeAccountFullName,
   claudeAccountRowDetail,

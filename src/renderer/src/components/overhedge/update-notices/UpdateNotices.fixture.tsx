@@ -4,7 +4,7 @@ import { defineFixture } from '../../../component-fixtures/component-fixture'
 import type {
   UpdateNoticeRun,
   UpdateNoticeTool
-} from '../../../../../shared/update-notices/update-notice-contract'
+} from '#shared/update-notices/update-notice-contract'
 import { pressTrigger, waitForElement } from '../fixture-support/overhedge-fixture-runtime'
 import { ToolUpdateCard } from './ToolUpdateCard'
 import { updateBadgeSummary } from './update-badge-summary'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { PluginTaskFields } from '../../../../../shared/plugins/tasks/plugin-task-edit-schema'
+import type { PluginTaskFields } from '#shared/plugins/tasks/plugin-task-edit-schema'
 import { createPluginTaskFieldEditor } from './plugin-task-field-editor'
 import type { PluginCommandInvoker } from './plugin-task-source-client'
 

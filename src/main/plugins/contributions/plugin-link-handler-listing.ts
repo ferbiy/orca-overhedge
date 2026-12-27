@@ -1,5 +1,5 @@
-import type { PluginHostListEntry } from '../../../shared/plugins/plugin-list-entry'
-import { pluginPanelTabKey } from '../../../shared/plugins/frames/plugin-tab-key'
+import type { PluginHostListEntry } from '#shared/plugins/plugin-list-entry'
+import { pluginPanelTabKey } from '#shared/plugins/frames/plugin-tab-key'
 import {
   isInvalidDiscoveredPlugin,
   type ValidDiscoveredPlugin

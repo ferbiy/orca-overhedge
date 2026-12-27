@@ -2,12 +2,12 @@
 // of open chats".
 import StatusIndicator from '@/components/sidebar/workspace-card/surface/StatusIndicator'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
-import type { OrchestrationAgentReference } from '../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
-import type { OpenChatHostListing } from '../../../../../shared/chat-mentions/open-chat-contracts'
+import type { OrchestrationAgentReference } from '#shared/orchestration/mailbox/orchestration-agent-reference'
+import type { OpenChatHostListing } from '#shared/chat-mentions/open-chat-contracts'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+} from '#shared/agent-session/identity/orca-session-address'
 import type { NativeChatRoomMention } from '../composer/native-chat-composer-types'
 import {
   openChatStatus,
@@ -15,7 +15,7 @@ import {
   type AgentMentions as CrewAgentMentions
 } from './open-chat-agent-mentions'
 import { encodeOpenChatHostKey } from './open-chat-reference'
-import { openChatKindLabel } from '../../../../../shared/chat-routing/chat-directory-contracts'
+import { openChatKindLabel } from '#shared/chat-routing/chat-directory-contracts'
 
 const OPEN_CHAT_VALUE = 'open-chat:'
 const SEPARATOR = ' · '

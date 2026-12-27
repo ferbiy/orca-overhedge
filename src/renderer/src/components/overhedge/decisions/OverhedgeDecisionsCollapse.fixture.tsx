@@ -9,7 +9,7 @@ import {
   WORKER_DOCK_SURFACE_CLASS,
   WorkerDockPill
 } from '../../native-chat/tools/tasks/dock/WorkerDockPill'
-import { openSessionDecisionState } from '../../../../../shared/overhedge-decisions/decision-session'
+import { openSessionDecisionState } from '#shared/overhedge-decisions/decision-session'
 import { collapseDecisions } from './decision-collapse-store'
 import { publishOpenDecisions } from './decision-session-store'
 import {

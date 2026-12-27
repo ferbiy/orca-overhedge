@@ -22,23 +22,23 @@ import { OverhedgeClaudeHooksView } from './OverhedgeClaudeHooksView'
 import {
   OVERHEDGE_CLAUDE_HOOKS_METHOD,
   type OverhedgeClaudeHooks
-} from '../../../../../shared/rpc-contract/overhedge-claude-hooks-params'
-import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
+} from '#shared/rpc-contract/overhedge-claude-hooks-params'
+import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
 import { callClaudePanel, readClaudePanel, type ClaudePanelRead } from './claude-panel-read'
 import { OverhedgeClaudeFoldersView } from './OverhedgeClaudeFoldersView'
 import {
   OVERHEDGE_CLAUDE_FOLDERS_METHOD,
   type OverhedgeClaudeFolders
-} from '../../../../../shared/rpc-contract/overhedge-claude-folders-params'
+} from '#shared/rpc-contract/overhedge-claude-folders-params'
 import { OverhedgeClaudeExportView } from './OverhedgeClaudeExportView'
 import {
   OVERHEDGE_CLAUDE_EXPORT_METHOD,
   type OverhedgeClaudeExport
-} from '../../../../../shared/rpc-contract/overhedge-claude-export-params'
+} from '#shared/rpc-contract/overhedge-claude-export-params'
 import {
   OVERHEDGE_CLAUDE_MEMORY_METHOD,
   type OverhedgeClaudeMemory
-} from '../../../../../shared/rpc-contract/overhedge-claude-memory-params'
+} from '#shared/rpc-contract/overhedge-claude-memory-params'
 
 function StatusPanel({ request }: { request: OverhedgeClaudePanelRequest }): React.JSX.Element {
   const t = useTranslate()

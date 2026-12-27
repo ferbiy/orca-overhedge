@@ -14,8 +14,8 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { useTranslate } from '@/i18n/use-translate'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
-import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
-import type { OverhedgeTeamServer } from '../../../../../shared/rpc-contract/overhedge-team-params'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
+import type { OverhedgeTeamServer } from '#shared/rpc-contract/overhedge-team-params'
 import {
   addTeamServer,
   listTeamServers,

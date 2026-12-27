@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type {
   PluginTaskBoard,
   PluginTaskItem
-} from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
+} from '#shared/plugins/tasks/plugin-task-source-schema'
 import {
   buildPluginTaskBoardSections,
   movePluginTaskItem,

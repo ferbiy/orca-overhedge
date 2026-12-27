@@ -1,11 +1,11 @@
 // Overhedge: usage readings the account rules fetch themselves (watched accounts, every 4 min),
 // kept per host process so choosing a target sees them too, not only upstream's cache.
 // See OVERHEDGE.md, "Account rules".
-import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { ProviderRateLimits } from '#shared/agent-usage/rate-limits/rate-limit-types'
 import {
   indexAccountUsageObservations,
   type AccountUsageObservations
-} from '../../../shared/agent-usage/rate-limits/account-usage-observations'
+} from '#shared/agent-usage/rate-limits/account-usage-observations'
 
 const fresh = new Map<string, { limits: ProviderRateLimits; at: number }>()
 
@@ -36,9 +36,4 @@ export function withFreshClaudeUsage(
     }
   }
   return merged
-}
-
-/** Test seam. */
-export function resetFreshClaudeUsageForTests(): void {
-  fresh.clear()
 }

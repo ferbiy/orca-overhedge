@@ -20,7 +20,18 @@ const FOLDER = /^src\/main\/([^/]+)\/./
 const IMPORT = /\b(?:from|import|require)\s*\(?\s*(['"])([^'"\n]+)\1/g
 const SHOWN_IMPORTS = 3
 /** Approved exceptions as 'bots <-> git', names in alphabetical order, each with a comment that says why. */
-const ALLOWED_PAIRS = new Set([])
+const ALLOWED_PAIRS = new Set([
+  // overhedge fork: the patch keeps its code in folders of its own and hooks into upstream's with
+  // one-line slots, so each folder both uses upstream's code and is called by it.
+  'chat-routing <-> ipc',
+  'chat-routing <-> native-chat',
+  'chat-routing <-> runtime',
+  'claude-accounts <-> runtime',
+  'message-bookmarks <-> runtime',
+  'overhedge-self-update <-> runtime',
+  'overhedge-team <-> runtime',
+  'runtime <-> update-notices'
+])
 
 function isCheckedSource(file) {
   return FOLDER.test(file) && isProductTypeScriptPath(file) && !isTestOnlySourcePath(file)

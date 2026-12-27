@@ -2,7 +2,7 @@
 // export, one just saved (with Open), a refused save, a chat too large to copy, an empty chat, and
 // the real dialog opened by `/export release-notes.txt` with the name in its field.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { OverhedgeClaudeExport } from '../../../../../shared/rpc-contract/overhedge-claude-export-params'
+import type { OverhedgeClaudeExport } from '#shared/rpc-contract/overhedge-claude-export-params'
 import { OverhedgeClaudePanelsHost } from './OverhedgeClaudePanelsHost'
 import { OverhedgeClaudeExportView } from './OverhedgeClaudeExportView'
 import { closeOverhedgeClaudePanel, openOverhedgeClaudePanel } from './claude-panels-open'

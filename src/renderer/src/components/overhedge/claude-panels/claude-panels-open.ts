@@ -2,8 +2,8 @@
 // (Option B: `/status`, later `/help`, `/memory`, ...). The composer calls `openOverhedgeClaudePanel`;
 // `OverhedgeClaudePanelsHost` (mounted once in App.tsx) shows it.
 import { useSyncExternalStore } from 'react'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { AgentSessionSlashCommand } from '../../../../../shared/agent-session/agent-session-wire'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { AgentSessionSlashCommand } from '#shared/agent-session/agent-session-wire'
 
 export type OverhedgeClaudePanel = 'status' | 'help' | 'memory' | 'hooks' | 'add-dir' | 'export'
 

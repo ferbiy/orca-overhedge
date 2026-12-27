@@ -15,7 +15,7 @@ import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import type {
   PluginTaskAction,
   PluginTaskItem
-} from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
+} from '#shared/plugins/tasks/plugin-task-source-schema'
 import { invokePluginTaskSource, type PluginTaskSourceTarget } from './plugin-task-source-client'
 import { PluginTaskComments } from './PluginTaskComments'
 import { PluginTaskProperties } from './PluginTaskProperties'
@@ -23,7 +23,7 @@ import { PluginTaskStatusPill } from './PluginTaskStatusPill'
 import { createPluginTaskFieldEditor, withPluginTaskFields } from './plugin-task-field-editor'
 import { PluginStatusColorDot } from '@/components/plugins/status-color/PluginStatusColorDot'
 import { usePluginTaskDetail } from './use-plugin-task-source-data'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 /** Overhedge fork: the selected plugin task, its body and the actions its source offers. */
 export function PluginTaskDetailPane({

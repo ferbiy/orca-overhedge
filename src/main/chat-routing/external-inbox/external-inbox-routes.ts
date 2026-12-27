@@ -1,7 +1,7 @@
 // Overhedge: external inbox principals and routes in the inbox file. A route binds one principal
 // and source to one exact chat (its Orca session, running session and context epoch) under a
 // generation; nothing here resolves names. See OVERHEDGE.md, "External inbox".
-import type { ExternalInboxRouteView } from '../../../shared/chat-routing/external-inbox-contract'
+import type { ExternalInboxRouteView } from '#shared/chat-routing/external-inbox-contract'
 import { inTransaction, type ExternalInboxDb } from './external-inbox-db'
 
 export type RouteState = 'active' | 'fenced' | 'removed'

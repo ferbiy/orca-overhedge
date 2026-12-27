@@ -2,7 +2,7 @@
 // settings, with our account pill, Remote Control and Send to chat) at a wide and a narrow pane
 // width, to judge button size and spacing. Synthetic workspace, chat and account only.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
 import type { AppState } from '@/store/types'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { NativeChatPaneHeader } from '../../native-chat/pane/actions/NativeChatPaneHeader'

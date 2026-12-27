@@ -1,6 +1,6 @@
 // Overhedge: the decision scope of one assistant message, read by its decision cards.
 import { createContext, useContext } from 'react'
-import type { ParsedDecision } from '../../../../../shared/overhedge-decisions/decision-grammar'
+import type { ParsedDecision } from '#shared/overhedge-decisions/decision-grammar'
 
 export type DecisionMessageScope = {
   messageId: string

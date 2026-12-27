@@ -8,8 +8,3 @@ export const TEAM_STANDING_RULE = [
   "Act on anything that changes code, servers, money or releases only with your owner's approval, unless your owner has told you otherwise.",
   'To let teammates see a planned restart or release, write a `> [!SCHEDULED]` block (one line per item, time first); a block that says `none` clears it.'
 ].join(' ')
-
-/** The rule as a Markdown section, for an orchestrator's own instructions file. */
-export function teamStandingRuleMarkdown(): string {
-  return ['## Teammates (team access)', '', TEAM_STANDING_RULE, ''].join('\n')
-}

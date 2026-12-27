@@ -3,13 +3,13 @@
 // whether or not Claude runs. Save writes one new file in the chat's folder; it never replaces one.
 import { isAbsolute, join } from 'node:path'
 import { writeFile } from 'node:fs/promises'
-import type { NativeChatMessage } from '../../shared/native-chat/native-chat-types'
-import { formatWorkerTranscriptMessage } from '../../shared/native-chat/transcript/worker-transcript-text'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import { formatWorkerTranscriptMessage } from '#shared/native-chat/transcript/worker-transcript-text'
 import {
   OVERHEDGE_CLAUDE_EXPORT_NAME_MAX,
   type OverhedgeClaudeExport
-} from '../../shared/rpc-contract/overhedge-claude-export-params'
-import { errorMessage } from '../../shared/errors/error-message'
+} from '#shared/rpc-contract/overhedge-claude-export-params'
+import { errorMessage } from '#shared/errors/error-message'
 
 /** Larger exports are saved, not sent to the panel for Copy. */
 export const CLAUDE_EXPORT_TEXT_MAX_BYTES = 2 * 1024 * 1024

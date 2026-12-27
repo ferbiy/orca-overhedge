@@ -14,8 +14,8 @@ import {
   DropdownMenuTrigger
 } from '../../ui/dropdown-menu'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
-import type { OverhedgeUsageScope } from '../../../../../shared/overhedge-usage/usage-range-contract'
-import { formatUsageDay } from '../../../../../shared/overhedge-usage/usage-range-contract'
+import type { OverhedgeUsageScope } from '#shared/overhedge-usage/usage-range-contract'
+import { formatUsageDay } from '#shared/overhedge-usage/usage-range-contract'
 import {
   describeUsagePeriod,
   type UsagePeriod,

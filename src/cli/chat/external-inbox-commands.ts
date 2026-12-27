@@ -14,8 +14,8 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import {
   EXTERNAL_INBOX_METHODS as M,
   type ExternalInboxEnqueueResult
-} from '../../shared/chat-routing/external-inbox-contract'
-import { newPrincipalKey, principalKeyHash } from '../../shared/chat-routing/external-inbox-key'
+} from '#shared/chat-routing/external-inbox-contract'
+import { newPrincipalKey, principalKeyHash } from '#shared/chat-routing/external-inbox-key'
 import { TEAM_ACCESS_HANDLERS } from './team-access-commands'
 
 type Answer = { ok?: boolean; code?: string; message?: string; [key: string]: unknown }

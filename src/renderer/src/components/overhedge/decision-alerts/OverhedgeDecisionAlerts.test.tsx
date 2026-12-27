@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getDefaultNotificationSettings } from '../../../../../shared/notifications/notification-settings-defaults'
-import { chatPaneKey } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
+import { getDefaultNotificationSettings } from '#shared/notifications/notification-settings-defaults'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 import { OverhedgeDecisionSettings } from './OverhedgeDecisionSettings'
 import { OverhedgeDecisionRowBadge } from './OverhedgeDecisionRowBadge'
 import { OverhedgeDecisionDot, decisionSessionIds } from './OverhedgeDecisionPillDot'

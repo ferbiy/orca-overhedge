@@ -1,7 +1,7 @@
 // Overhedge: what the chat header's Remote Control button shows, from `agentSession.remoteControl`'s
 // answer. Pure, so it is tested without React. See OVERHEDGE.md, "Remote Control button".
-import type { OverhedgeRemoteControlAnswer } from '../../../../../shared/rpc-contract/overhedge-remote-control-params'
-import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { OverhedgeRemoteControlAnswer } from '#shared/rpc-contract/overhedge-remote-control-params'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
 
 /** The button's view: the host's answer, or why there is none. */
 export type RemoteControlView =

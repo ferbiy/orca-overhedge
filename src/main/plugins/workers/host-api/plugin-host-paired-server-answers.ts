@@ -1,8 +1,8 @@
 // Overhedge: the parts of a paired Orca server's answers that plugin projects on paired servers
 // read (see OVERHEDGE.md "Plugin projects on paired servers"); the rest is dropped.
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import { AGENT_STATUS_STATES } from '../../../../shared/agent-status/contracts/agent-status-types'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { AGENT_STATUS_STATES } from '#shared/agent-status/contracts/agent-status-types'
 
 export const repoRow = lazyZodSchema(() =>
   z.object({

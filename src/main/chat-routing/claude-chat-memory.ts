@@ -8,7 +8,7 @@ import type {
   OverhedgeClaudeMemory,
   OverhedgeClaudeMemoryFile,
   OverhedgeClaudeMemoryScope
-} from '../../shared/rpc-contract/overhedge-claude-memory-params'
+} from '#shared/rpc-contract/overhedge-claude-memory-params'
 
 export const CLAUDE_MEMORY_PREVIEW_BYTES = 4096
 const MAX_PARENT_LEVELS = 24

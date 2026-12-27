@@ -2,9 +2,9 @@
 // the Team panel's three calls to each team server over its encrypted team access connection.
 // Only this computer's own window and CLI may call them. See OVERHEDGE.md, "Team orchestrators".
 import { defineMethod, type RpcContext } from '../runtime/rpc/core'
-import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { RemoteRuntimeRequestConnection } from '../../shared/remote-runtime/requests/remote-runtime-request-connection'
-import { TEAM_ACCESS_METHODS } from '../../shared/overhedge-team/team-contract'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { RemoteRuntimeRequestConnection } from '#shared/remote-runtime/requests/remote-runtime-request-connection'
+import { TEAM_ACCESS_METHODS } from '#shared/overhedge-team/team-contract'
 import {
   OVERHEDGE_TEAM_METHODS as M,
   OverhedgeTeamAddServerParams,
@@ -14,7 +14,7 @@ import {
   OverhedgeTeamStatusParams,
   OverhedgeTeamThreadParams,
   type OverhedgeTeamCall
-} from '../../shared/rpc-contract/overhedge-team-params'
+} from '#shared/rpc-contract/overhedge-team-params'
 import { publicTeamServer, TeamServersStore, type TeamServerEntry } from './team-servers-store'
 
 const CALL_TIMEOUT_MS = 20_000

@@ -5,7 +5,7 @@
 // OVERHEDGE.md, "Team orchestrators".
 import { useEffect } from 'react'
 import { translate } from '@/i18n/i18n'
-import type { TeamMessageForYou } from '../../../../../shared/overhedge-team/team-contract'
+import type { TeamMessageForYou } from '#shared/overhedge-team/team-contract'
 import { listTeamServers, readTeamStatus } from './team-client'
 import { freshForYou } from './team-panel-model'
 

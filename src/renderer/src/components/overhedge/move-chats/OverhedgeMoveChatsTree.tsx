@@ -11,7 +11,7 @@ import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { selectKnownWorktreeById } from '@/store/workspaces/selection/known-worktree-selection'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { resolveWorktreeDisplayName } from '@/lib/workspace/display/worktree-default-display-name'
-import type { ClaudeMigrationPlanRow } from '../../../../../shared/claude-accounts/claude-chat-migration-plan'
+import type { ClaudeMigrationPlanRow } from '#shared/claude-accounts/claude-chat-migration-plan'
 import { ResumeTreeRow } from '../../native-chat-recovery/tree/NativeChatResumeTreeRow'
 import {
   resumeSelectionState,

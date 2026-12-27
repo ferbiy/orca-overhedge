@@ -2,10 +2,10 @@
 // database. Reads only; the chat's facts are cached per journal cursor, as the open-decisions read
 // is. See OVERHEDGE.md, "Team orchestrators".
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { projectStructuredAgentSessionMessages } from '../../../shared/agent-session/view/structured-agent-session-message-projection'
-import { decisionMessageWords } from '../../../shared/overhedge-decisions/decision-words'
-import { teamChatMessageFacts } from '../../../shared/overhedge-team/team-chat-facts'
-import type { NativeChatMessage } from '../../../shared/native-chat/native-chat-types'
+import { projectStructuredAgentSessionMessages } from '#shared/agent-session/view/structured-agent-session-message-projection'
+import { decisionMessageWords } from '#shared/overhedge-decisions/decision-words'
+import { teamChatMessageFacts } from '#shared/overhedge-team/team-chat-facts'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import {
   isObject,
   orchestrationDbOf
@@ -15,10 +15,6 @@ import type { TeamReplyPort } from './team-messages'
 
 const CACHE_MAX = 200
 const cache = new Map<string, { key: string; facts: Omit<TeamChatFacts, 'turnRunning'> }>()
-
-export function resetTeamHostCacheForTests(): void {
-  cache.clear()
-}
 
 function textOf(message: NativeChatMessage): string {
   return decisionMessageWords(message)
@@ -41,8 +37,7 @@ async function chatFacts(sessionId: string): Promise<TeamChatFacts | null> {
   const context = await reads.continuationContext()
   const messages = projectStructuredAgentSessionMessages(context.items, [], context.submissions)
   // Lazy: the decision grammar's markdown parser stays out of the startup and worker chunks.
-  const { openSessionDecisions } =
-    await import('../../../shared/overhedge-decisions/decision-session')
+  const { openSessionDecisions } = await import('#shared/overhedge-decisions/decision-session')
   const facts = {
     lastActivityAt: lastActivityAt > 0 ? lastActivityAt : null,
     ...teamChatMessageFacts(messages, textOf, openSessionDecisions)

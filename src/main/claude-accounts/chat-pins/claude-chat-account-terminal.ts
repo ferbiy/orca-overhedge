@@ -1,7 +1,7 @@
 // Overhedge: per-chat account pins for terminal Claude tabs, keyed by the pane (`<tabId>:<leafId>`),
 // which survives restore and restart of the pane's shell.
-import { CLAUDE_INJECTED_CONFIG_DIR_ENV } from '../../../shared/agent-accounts/claude/claude-profile-routing'
-import type { ClaudeManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
+import { CLAUDE_INJECTED_CONFIG_DIR_ENV } from '#shared/agent-accounts/claude/claude-profile-routing'
+import type { ClaudeManagedAccount } from '#shared/agent-accounts/managed-account-types'
 import { pinnedClaudeAccountForTerminal } from './claude-chat-account-pins'
 import { claudeAccountPreparation } from './claude-chat-account-preparation'
 import type { ClaudeProfileRouter } from '../profiles/routing/claude-profile-router'

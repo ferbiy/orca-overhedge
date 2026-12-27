@@ -4,8 +4,8 @@ import { defineFixture } from '../../../component-fixtures/component-fixture'
 import {
   registerDemoTaskSource,
   type DemoTask
-} from '../../../../../shared/plugins/tasks/demo-plugin-task-source.fake'
-import type { PluginTaskItem } from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
+} from '#shared/plugins/tasks/demo-plugin-task-source.fake'
+import type { PluginTaskItem } from '#shared/plugins/tasks/plugin-task-source-schema'
 import { PluginTaskDetailPane } from './PluginTaskDetailPane'
 
 const TARGET = { pluginKey: 'overhedge.demo-tasks', sourceId: 'demo' }

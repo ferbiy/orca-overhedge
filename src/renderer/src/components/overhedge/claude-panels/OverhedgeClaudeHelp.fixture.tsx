@@ -1,7 +1,7 @@
 // Overhedge: the `/help` panel for a Claude chat whose catalog has Claude Code built-ins, a user
 // command, plugin commands, skills and Orca's rows. Inline at three widths, plus the real dialog.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { AgentSessionSlashCommand } from '../../../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionSlashCommand } from '#shared/agent-session/agent-session-wire'
 import { OverhedgeClaudePanelsHost } from './OverhedgeClaudePanelsHost'
 import { OverhedgeClaudeHelpView } from './OverhedgeClaudeHelpView'
 import { closeOverhedgeClaudePanel, openOverhedgeClaudePanel } from './claude-panels-open'

@@ -6,11 +6,11 @@
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { storePeerReply } from '../runtime/orchestration/federation/peer-mail/peer-reply-store'
-import { replySubject } from '../../shared/orchestration/mailbox/reply-subject'
+import { replySubject } from '#shared/orchestration/mailbox/reply-subject'
 import {
   HUB_RELAY_ADDRESS_PREFIX,
   parseHubRelayAddress
-} from '../../shared/chat-routing/hub-relay-address'
+} from '#shared/chat-routing/hub-relay-address'
 import { auditChatSend } from './chat-send-limits'
 
 type QueuedRow = { dispatch_id: string; message_id: string; payload: string }

@@ -7,7 +7,7 @@ import {
   EXTERNAL_INBOX_METHODS as M,
   externalInboxRequestSchema,
   type ExternalInboxEnqueueResult
-} from '../../../../../shared/chat-routing/external-inbox-contract'
+} from '#shared/chat-routing/external-inbox-contract'
 import {
   ExternalInboxCapabilitiesParams,
   ExternalInboxEnqueueParams,
@@ -21,7 +21,7 @@ import {
   ExternalInboxTeamChatRemoveParams,
   ExternalInboxTeamChatSetParams,
   ExternalInboxTeamHostKeyParams
-} from '../../../../../shared/rpc-contract/external-inbox-params'
+} from '#shared/rpc-contract/external-inbox-params'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { localHostLabel } from '../../../../chat-routing/chat-directory'
 import { EXTERNAL_INBOX_CAPABILITIES } from '../../../../chat-routing/external-inbox/external-inbox-service'

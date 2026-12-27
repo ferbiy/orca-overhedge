@@ -1,12 +1,12 @@
 // Overhedge: the comments of a plugin task, read only when asked for; see
 // docs/reference/plugin-authoring.md "Editing a task".
-import type { PluginTaskComment } from '../../../../../shared/plugins/tasks/plugin-task-edit-schema'
+import type { PluginTaskComment } from '#shared/plugins/tasks/plugin-task-edit-schema'
 import {
   invokePluginTaskOperation,
   type PluginCommandInvoker,
   type PluginTaskSourceTarget
 } from './plugin-task-source-client'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 export type PluginTaskThreadComment = PluginTaskComment & { sending?: boolean }
 

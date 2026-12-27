@@ -1,6 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { pluginLinkPatternsText } from '../../../../../shared/plugins/contributions/plugin-link-handler-match'
+import { pluginLinkPatternsText } from '#shared/plugins/contributions/plugin-link-handler-match'
 import type { PluginContribution } from './plugin-contributions'
 
 export function withMode(

@@ -5,8 +5,8 @@ import type {
   ExternalInboxEnqueueResult,
   ExternalInboxRecordDisposition,
   ExternalInboxRequest
-} from '../../../shared/chat-routing/external-inbox-contract'
-import { slackTsKey } from '../../../shared/chat-routing/external-inbox-render'
+} from '#shared/chat-routing/external-inbox-contract'
+import { slackTsKey } from '#shared/chat-routing/external-inbox-render'
 import { inTransaction, type ExternalInboxDb } from './external-inbox-db'
 import { newRecordId, payloadFingerprint, receiptIdOf } from './external-inbox-keys'
 import { readRoute, type RouteRow } from './external-inbox-routes'

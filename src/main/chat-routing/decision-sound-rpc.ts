@@ -5,13 +5,13 @@
 import { readFile, stat } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { defineMethod } from '../runtime/rpc/core'
-import type { NotificationSettings } from '../../shared/notifications/notification-settings-types'
+import type { NotificationSettings } from '#shared/notifications/notification-settings-types'
 import { loadDecisionSoundSelection, type DecisionSoundSelection } from './decision-sound-selection'
 import {
   OVERHEDGE_DECISION_SOUND_METHOD,
   OverhedgeDecisionSoundParams,
   type OverhedgeDecisionSound
-} from '../../shared/rpc-contract/overhedge-open-decisions-params'
+} from '#shared/rpc-contract/overhedge-open-decisions-params'
 
 const MAX_SOUND_BYTES = 10 * 1024 * 1024
 

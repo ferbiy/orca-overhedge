@@ -5,14 +5,14 @@ import { useMemo, useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import type { AgentSessionSlashCommand } from '../../../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionSlashCommand } from '#shared/agent-session/agent-session-wire'
 import {
   CLAUDE_HELP_GROUP_ORDER,
   claudeHelpEntries,
   filterClaudeHelpEntries,
   type ClaudeHelpEntry,
   type ClaudeHelpGroup
-} from '../../../../../shared/chat-routing/claude-chat-help'
+} from '#shared/chat-routing/claude-chat-help'
 
 function useGroupTitle(): (group: ClaudeHelpGroup) => string {
   const t = useTranslate()

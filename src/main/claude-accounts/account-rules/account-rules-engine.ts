@@ -2,14 +2,14 @@
 // chat usage-limit sweep and the terminal turn-end observer each call one slot here); time, cron
 // and usage rules are checked on a 60 s tick. Every switch goes through runAccountSwitch.
 // See OVERHEDGE.md, "Account rules".
-import type { AgentStatusIpcPayload } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'
-import type { AgentSessionUsageLimitWindow } from '../../../shared/agent-session/failures/agent-session-usage-limit'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
+import type { AgentSessionUsageLimitWindow } from '#shared/agent-session/failures/agent-session-usage-limit'
 import {
   ACCOUNT_RULE_DEFAULT_CHAT,
   accountRuleLimitCovers,
   type AccountRule,
   type AccountRuleTarget
-} from '../../../shared/claude-accounts/claude-account-rules'
+} from '#shared/claude-accounts/claude-account-rules'
 import type { HostUsageLimitCut } from '../../native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-chain'
 import { detectClaudeTerminalUsageLimit } from '../../runtime/terminal/recovery/terminal-usage-limit-detect'
 import {

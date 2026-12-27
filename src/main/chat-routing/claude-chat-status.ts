@@ -4,7 +4,7 @@
 import type {
   OverhedgeClaudeStatus,
   OverhedgeClaudeStatusMcpServer
-} from '../../shared/rpc-contract/overhedge-claude-status-params'
+} from '#shared/rpc-contract/overhedge-claude-status-params'
 import type { ClaudeChatStatusSession } from '../claude/chat-status/claude-chat-status-sessions'
 
 /** A live process answers at once; this only covers one still starting. */

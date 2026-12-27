@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { registerDemoTaskSource } from '../../../../../shared/plugins/tasks/demo-plugin-task-source.fake'
+import { registerDemoTaskSource } from '#shared/plugins/tasks/demo-plugin-task-source.fake'
 import { invokePluginTaskSource, type PluginCommandInvoker } from './plugin-task-source-client'
 
 function mountDemo(): {

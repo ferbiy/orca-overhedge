@@ -5,7 +5,7 @@ import {
   type ClaudeChatCommandHost
 } from './claude-chat-command-guard'
 import { OrcaCommandReplyLedger } from '../native-chat/agent-session-wire/orca-commands/structured-agent-session-orca-notice'
-import { SETTINGS_CONFIRM_WINDOW_MS } from '../../shared/chat-routing/claude-chat-commands'
+import { SETTINGS_CONFIRM_WINDOW_MS } from '#shared/chat-routing/claude-chat-commands'
 
 const CHAT = 'chat-1'
 

@@ -4,12 +4,12 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { BellRing, FileAudio, ListChecks, Play, Upload, VolumeX } from 'lucide-react'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import {
   isOverhedgeDecisionBuiltInSound,
   isOverhedgeDecisionSoundId
-} from '../../../../../shared/overhedge-decisions/decision-notification-settings'
-import { usesCustomNotificationSound } from '../../../../../shared/notifications/notification-settings-types'
+} from '#shared/overhedge-decisions/decision-notification-settings'
+import { usesCustomNotificationSound } from '#shared/notifications/notification-settings-types'
 import { getNotificationSoundOptions } from '@/components/notifications/notification-sound-options'
 import { NotificationSettingToggle } from '@/components/settings/notifications/NotificationSettingToggle'
 import { Button } from '@/components/ui/button'

@@ -6,14 +6,14 @@ import { toast } from 'sonner'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { onBotsChanged } from '@/lib/bots-changed-window-event'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import {
   HUB_RELAY_CARDS_METHOD,
   HUB_RELAY_DECIDE_METHOD,
   parseHubRelayCardList,
   type HubRelayCard
-} from '../../../../../shared/chat-routing/hub-relay-card-contract'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+} from '#shared/chat-routing/hub-relay-card-contract'
+import { errorMessage } from '#shared/errors/error-message'
 
 export type HubRelayDecision = 'once' | 'always' | 'deny'
 

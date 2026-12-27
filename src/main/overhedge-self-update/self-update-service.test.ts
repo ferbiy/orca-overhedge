@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { ForkRelease } from '../../shared/overhedge-self-update/fork-release-selection'
+import type { ForkRelease } from '#shared/overhedge-self-update/fork-release-selection'
 import type { OverhedgeSelfUpdateInstaller } from './self-update-installer-slot'
 import { OverhedgeSelfUpdateService } from './self-update-service'
 

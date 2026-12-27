@@ -8,7 +8,7 @@ import type {
   OverhedgeUsageProviderId,
   OverhedgeUsageProviderRange,
   OverhedgeUsageRangeResult
-} from '../../../../../shared/overhedge-usage/usage-range-contract'
+} from '#shared/overhedge-usage/usage-range-contract'
 import { buildUsageOverview } from '../../stats/usage-overview-model'
 import type { UsageOverviewInput } from '../../stats/usage-overview-types'
 

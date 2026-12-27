@@ -7,12 +7,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { formatUsageCost } from '../../stats/usage-overview-model'
 import { formatTokens } from '../../stats/usage-formatters'
-import { shiftUsageDay } from '../../../../../shared/overhedge-usage/usage-range-contract'
-import type { OverhedgeUsageProviderId } from '../../../../../shared/overhedge-usage/usage-range-contract'
+import { shiftUsageDay } from '#shared/overhedge-usage/usage-range-contract'
+import type { OverhedgeUsageProviderId } from '#shared/overhedge-usage/usage-range-contract'
 import { formatShare, type UsageRangeView } from './usage-range-model'
 import { formatUsageDayLabel } from './UsagePeriodBar'
-
-export const COST_DISCLAIMER = 'API list-price equivalent, not your subscription bill'
 
 export function providerName(id: OverhedgeUsageProviderId): string {
   return id === 'claude'

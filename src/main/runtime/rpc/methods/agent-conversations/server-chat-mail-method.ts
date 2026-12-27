@@ -11,7 +11,7 @@ import {
   ServerChatMailListParams,
   ServerChatMailSetParams,
   type ServerChatMailList
-} from '../../../../../shared/chat-routing/server-chat-mail-contract'
+} from '#shared/chat-routing/server-chat-mail-contract'
 import {
   listClientChatGrants,
   setClientChatServerAllowed

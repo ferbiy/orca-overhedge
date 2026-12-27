@@ -1,7 +1,7 @@
 // Overhedge: Settings -> Updates rows for the fork's own update check. Hidden on official Orca and on
 // hosts without the methods. Checks are on by default; installing stays on click unless auto-install.
 import { toast } from 'sonner'
-import type { OverhedgeSelfUpdateStatus } from '../../../../../shared/overhedge-self-update/self-update-contract'
+import type { OverhedgeSelfUpdateStatus } from '#shared/overhedge-self-update/self-update-contract'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
 import { SettingsRow, SettingsSwitchRow } from '../../settings/form-controls/SettingsFormControls'

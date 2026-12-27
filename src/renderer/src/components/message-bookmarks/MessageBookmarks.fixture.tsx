@@ -3,11 +3,11 @@ import { PortalContainerContext } from '../ui/portal-container-context'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { NativeChatMessageList } from '../native-chat/NativeChatMessageList'
 import { NativeChatPaneHeader } from '../native-chat/pane/actions/NativeChatPaneHeader'
-import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import type {
   MessageBookmark,
   MessageBookmarkSnapshot
-} from '../../../../shared/message-bookmarks/message-bookmark-contract'
+} from '#shared/message-bookmarks/message-bookmark-contract'
 import {
   nextFrames,
   pressTrigger,

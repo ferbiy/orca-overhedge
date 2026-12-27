@@ -1,8 +1,8 @@
 // Overhedge: agent.launch `claudeAccount` (`--account` on `orca agent launch` and
 // `orca worktree create --agent claude`). Validates before anything is created, reserves the new
 // chat's pane and session id, and pins both so the first Claude process already runs under it.
-import type { AgentLaunchResult } from '../../../../../shared/agent-launch/contracts/agent-launch-intent'
-import type { AgentLaunchParams } from '../../../../../shared/rpc-contract/agent-launch/agent-launch-params'
+import type { AgentLaunchResult } from '#shared/agent-launch/contracts/agent-launch-intent'
+import type { AgentLaunchParams } from '#shared/rpc-contract/agent-launch/agent-launch-params'
 import { getClaudeProfileRouter } from '../../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import {
   CLAUDE_LAUNCH_ACCOUNT_AGENT_ONLY,

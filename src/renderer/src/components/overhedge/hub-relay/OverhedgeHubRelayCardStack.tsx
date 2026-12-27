@@ -7,8 +7,8 @@ import { useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { NativeChatApprovalCard } from '@/components/native-chat/prompts/NativeChatApprovalCard'
 import { nativeChatWorkerApprovalParty } from '@/components/native-chat/worker-approvals/NativeChatWorkerApprovals'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { HubRelayCard } from '../../../../../shared/chat-routing/hub-relay-card-contract'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { HubRelayCard } from '#shared/chat-routing/hub-relay-card-contract'
 import {
   decideHubRelay,
   useHubRelayCardsForChat,

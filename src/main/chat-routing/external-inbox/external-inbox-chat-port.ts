@@ -1,6 +1,6 @@
 // Overhedge: what the external inbox needs from the chat a route binds. The real port reads the
 // native chat host (external-inbox-host-port.ts); tests use a fake. See OVERHEDGE.md, "External inbox".
-import type { AgentWaitVerdict } from '../../../shared/agent-conversations/agent-conversation-contracts'
+import type { AgentWaitVerdict } from '#shared/agent-conversations/agent-conversation-contracts'
 
 export type BindingCheck =
   /** The chat's current lease fence and context epoch, which the next batch is sealed against. */

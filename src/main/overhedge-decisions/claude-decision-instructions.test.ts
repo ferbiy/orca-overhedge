@@ -3,7 +3,7 @@ import {
   CLAUDE_DECISION_INSTRUCTIONS,
   withClaudeDecisionInstructions
 } from './claude-decision-instructions'
-import { parseDecisions } from '../../shared/overhedge-decisions/decision-grammar'
+import { parseDecisions } from '#shared/overhedge-decisions/decision-grammar'
 
 describe('withClaudeDecisionInstructions', () => {
   it("adds the guidance after the chat's own instructions", () => {

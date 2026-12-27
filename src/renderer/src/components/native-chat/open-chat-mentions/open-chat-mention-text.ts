@@ -5,7 +5,7 @@
 // The note is `openChatReferenceNote`'s line; messages sent before this change have the same shape,
 // so no marker is needed. A line that does not parse is left as text.
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 
 /** One open chat a sent message mentions, as its note describes it. */
 export type OpenChatMention = {

@@ -1,9 +1,9 @@
 // Overhedge: which chat an external inbox route binds. Only this host's open native chats; only a
 // user-given name (exactly, any case) or an `orca_session_id:` address; never a title, never a
 // terminal, never a guess among several. See OVERHEDGE.md, "External inbox".
-import type { OpenChatRow } from '../../../shared/chat-mentions/open-chat-contracts'
-import { parseOrcaSessionAddress } from '../../../shared/agent-session/identity/orca-session-address'
-import { EXTERNAL_INBOX_ADAPTERS } from '../../../shared/chat-routing/external-inbox-contract'
+import type { OpenChatRow } from '#shared/chat-mentions/open-chat-contracts'
+import { parseOrcaSessionAddress } from '#shared/agent-session/identity/orca-session-address'
+import { EXTERNAL_INBOX_ADAPTERS } from '#shared/chat-routing/external-inbox-contract'
 import type { StructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import {
   conversationRecordReader,

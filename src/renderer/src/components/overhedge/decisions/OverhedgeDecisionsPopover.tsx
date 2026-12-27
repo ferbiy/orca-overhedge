@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
-import { answeredCount } from '../../../../../shared/overhedge-decisions/decision-session'
+import { answeredCount } from '#shared/overhedge-decisions/decision-session'
 import { findNear } from './decision-pane-dom'
 import {
   DecisionsHideButton,

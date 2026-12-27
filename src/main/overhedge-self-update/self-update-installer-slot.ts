@@ -4,11 +4,11 @@ import type {
   ForkRelease,
   ForkReleaseAsset,
   ForkUpdateAssetKind
-} from '../../shared/overhedge-self-update/fork-release-selection'
+} from '#shared/overhedge-self-update/fork-release-selection'
 import type {
   OverhedgeSelfUpdateInstallKind,
   OverhedgeSelfUpdateNoticeReason
-} from '../../shared/overhedge-self-update/self-update-contract'
+} from '#shared/overhedge-self-update/self-update-contract'
 
 export type StagedForkUpdate = { tag: string; incoming: string; staging: string }
 

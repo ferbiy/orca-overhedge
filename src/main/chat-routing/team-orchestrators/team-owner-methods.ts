@@ -4,9 +4,9 @@
 // outside agent sessions. See OVERHEDGE.md, "Team orchestrators".
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { E2EE_KEYPAIR_FILENAME } from '../../../shared/remote-runtime/host-store/runtime-e2ee-keypair-file'
-import { isExcludedTeamChat, TEAM_SOURCE } from '../../../shared/overhedge-team/team-contract'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { E2EE_KEYPAIR_FILENAME } from '#shared/remote-runtime/host-store/runtime-e2ee-keypair-file'
+import { isExcludedTeamChat, TEAM_SOURCE } from '#shared/overhedge-team/team-contract'
 import type { ExternalInboxDb } from '../external-inbox/external-inbox-db'
 import { readPrincipal } from '../external-inbox/external-inbox-routes'
 import { removeTeamChat, setTeamChat } from './team-chats-store'

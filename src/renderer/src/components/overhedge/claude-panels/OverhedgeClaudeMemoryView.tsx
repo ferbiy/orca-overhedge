@@ -8,7 +8,7 @@ import type {
   OverhedgeClaudeMemory,
   OverhedgeClaudeMemoryFile,
   OverhedgeClaudeMemoryScope
-} from '../../../../../shared/rpc-contract/overhedge-claude-memory-params'
+} from '#shared/rpc-contract/overhedge-claude-memory-params'
 import type { ClaudePanelRead } from './claude-panel-read'
 
 function scopeLabel(t: Translate, scope: OverhedgeClaudeMemoryScope): string {

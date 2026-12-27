@@ -18,7 +18,7 @@ import {
 import type {
   PluginTaskBoardColumn,
   PluginTaskItem
-} from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
+} from '#shared/plugins/tasks/plugin-task-source-schema'
 import { PluginStatusColorDot } from '@/components/plugins/status-color/PluginStatusColorDot'
 import type { PluginTaskBoardSection } from './plugin-task-board-columns'
 import { PluginTaskStatusPill } from './PluginTaskStatusPill'

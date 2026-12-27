@@ -6,7 +6,7 @@ import {
   decisionAnswersBlock,
   withDecisionAnswers,
   type SessionDecision
-} from '../../../../../shared/overhedge-decisions/decision-session'
+} from '#shared/overhedge-decisions/decision-session'
 import { markDecisionAnswersSent, readDecisionAnswers } from './decision-answers-store'
 
 type Send = NativeChatStructuredComposerTransport['send']

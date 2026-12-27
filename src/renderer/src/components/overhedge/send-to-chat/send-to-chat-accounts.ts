@@ -1,9 +1,9 @@
 // Overhedge: the Claude account each "Send to chat…" row runs under, as its host reports it through
 // `accounts.claudeChatAccounts` (the read behind the chat header's Account pill). Pure, so the rules
 // are tested without React. See OVERHEDGE.md, "Send to chat".
-import type { OpenChatRow } from '../../../../../shared/chat-mentions/open-chat-contracts'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { ClaudeChatAccountsChat } from '../../../../../shared/claude-accounts/claude-chat-accounts-view'
+import type { OpenChatRow } from '#shared/chat-mentions/open-chat-contracts'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { ClaudeChatAccountsChat } from '#shared/claude-accounts/claude-chat-accounts-view'
 import type { OpenChatSourceListing } from '../../native-chat/open-chat-mentions/open-chat-mention-rows'
 import {
   claudeChatAccountShortLabel,

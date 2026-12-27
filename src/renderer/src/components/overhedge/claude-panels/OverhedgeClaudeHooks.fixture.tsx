@@ -2,7 +2,7 @@
 // the account's settings, a project file and a plugin, an unreadable local file, and a chat whose
 // settings turn every hook off. Inline at three widths, plus the real dialog.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { OverhedgeClaudeHooks } from '../../../../../shared/rpc-contract/overhedge-claude-hooks-params'
+import type { OverhedgeClaudeHooks } from '#shared/rpc-contract/overhedge-claude-hooks-params'
 import { OverhedgeClaudePanelsHost } from './OverhedgeClaudePanelsHost'
 import { OverhedgeClaudeHooksView } from './OverhedgeClaudeHooksView'
 import { closeOverhedgeClaudePanel, openOverhedgeClaudePanel } from './claude-panels-open'

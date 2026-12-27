@@ -5,7 +5,7 @@ import {
   formatUsageDay,
   isUsageDay,
   shiftUsageDay
-} from '../../../../../shared/overhedge-usage/usage-range-contract'
+} from '#shared/overhedge-usage/usage-range-contract'
 
 export type UsagePeriodPreset = 'today' | '7d' | '30d' | '90d' | 'all' | 'custom'
 

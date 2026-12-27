@@ -1,6 +1,6 @@
 // Overhedge: tag and member lists for the plugin task pickers, asked for when a picker first opens
 // and then kept for the session; see docs/reference/plugin-authoring.md "Editing a task".
-import type { PluginTaskFieldOption } from '../../../../../shared/plugins/tasks/plugin-task-edit-schema'
+import type { PluginTaskFieldOption } from '#shared/plugins/tasks/plugin-task-edit-schema'
 import {
   invokePluginTaskOperation,
   type PluginCommandInvoker,

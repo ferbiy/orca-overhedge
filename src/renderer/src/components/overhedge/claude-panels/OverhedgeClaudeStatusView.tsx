@@ -8,7 +8,7 @@ import { cn } from '@/lib/class-names'
 import type {
   OverhedgeClaudeStatus,
   OverhedgeClaudeStatusMcpServer
-} from '../../../../../shared/rpc-contract/overhedge-claude-status-params'
+} from '#shared/rpc-contract/overhedge-claude-status-params'
 import type { ClaudeStatusView } from './claude-status-client'
 
 const DOT_CLASS: Record<string, string> = {

@@ -5,7 +5,7 @@
 // them again when Orca publishes it (claude-chat-status-sessions.ts).
 import { isAbsolute, normalize } from 'node:path'
 import { stat } from 'node:fs/promises'
-import type { OverhedgeClaudeFolders } from '../../shared/rpc-contract/overhedge-claude-folders-params'
+import type { OverhedgeClaudeFolders } from '#shared/rpc-contract/overhedge-claude-folders-params'
 
 export const CLAUDE_FOLDERS_APPLY_TIMEOUT_MS = 10_000
 

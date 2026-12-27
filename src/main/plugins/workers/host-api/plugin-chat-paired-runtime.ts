@@ -32,7 +32,7 @@ async function transport() {
     import('../../../runtime/environments/requests/runtime-environment-transport-routing'),
     import('../../../runtime/environments/catalog/runtime-environment-registry-root'),
     import('../../../runtime/environments/connectivity/runtime-environment-manual-disconnect'),
-    import('../../../../shared/remote-runtime/host-store/runtime-environment-store')
+    import('#shared/remote-runtime/host-store/runtime-environment-store')
   ])
   return { ...routing, ...root, ...disconnect, ...store }
 }

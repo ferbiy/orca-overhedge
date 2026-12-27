@@ -8,7 +8,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import type { OverhedgeRemoteControlAnswer } from '../../../../../shared/rpc-contract/overhedge-remote-control-params'
+import type { OverhedgeRemoteControlAnswer } from '#shared/rpc-contract/overhedge-remote-control-params'
 import { OverhedgeRemoteControlButton } from './OverhedgeRemoteControlButton'
 import { OverhedgeRemoteControlMenuItem } from './OverhedgeRemoteControlMenuItem'
 import { resetRemoteControlClientForTests } from './remote-control-client'

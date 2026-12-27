@@ -13,8 +13,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { openSystemHttpLinkReportingOutcome } from '@/lib/browser/navigation/http-link-routing'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { OVERHEDGE_REMOTE_CONTROL_NAME_MAX } from '../../../../../shared/rpc-contract/overhedge-remote-control-params'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import { OVERHEDGE_REMOTE_CONTROL_NAME_MAX } from '#shared/rpc-contract/overhedge-remote-control-params'
 import {
   registerRemoteControlButton,
   remoteControlHostKey,

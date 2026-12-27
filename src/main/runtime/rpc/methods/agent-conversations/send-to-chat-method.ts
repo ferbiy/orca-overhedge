@@ -8,7 +8,7 @@ import {
   SEND_TO_CHAT_METHOD,
   SendToChatParams,
   type SendToChatResult
-} from '../../../../../shared/chat-mentions/send-to-chat-contract'
+} from '#shared/chat-mentions/send-to-chat-contract'
 import {
   refuseUnlessOwnerDesktop,
   sendToChatMail,

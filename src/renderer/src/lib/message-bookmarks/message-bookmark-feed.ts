@@ -2,13 +2,13 @@ import { subscribeRuntimeRpc } from '@/runtime/rpc/subscriptions/runtime-rpc-sub
 import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   MESSAGE_BOOKMARK_METHODS_BY_ACTION as METHOD,
   MessageBookmarkSnapshotSchema,
   type MessageBookmark,
   type MessageBookmarkChat
-} from '../../../../shared/message-bookmarks/message-bookmark-contract'
+} from '#shared/message-bookmarks/message-bookmark-contract'
 
 const RETRY_MS = 5_000
 /** A host that answers this way has no bookmarks to offer until it reconnects, perhaps updated. */

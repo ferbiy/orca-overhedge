@@ -5,13 +5,13 @@ import type {
   PluginTaskDetail,
   PluginTaskFilter,
   PluginTaskItem
-} from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
+} from '#shared/plugins/tasks/plugin-task-source-schema'
 import { invokePluginTaskSource, type PluginTaskSourceTarget } from './plugin-task-source-client'
 import type { PluginTaskItemsUpdate } from './plugin-task-board-move'
 import type { PluginTaskFieldEditor } from './plugin-task-field-editor'
 import { effectivePluginTaskFilters } from './plugin-task-filter-selection'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 /** Overhedge fork: list and detail state for one plugin task source. */
 

@@ -2,8 +2,8 @@
 // defaults, a chosen own file with "Only decisions" on, and alerts off (sound disabled).
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { SettingsGroup } from '../../settings/section-layout/SettingsGroup'
-import { getDefaultNotificationSettings } from '../../../../../shared/notifications/notification-settings-defaults'
-import type { NotificationSettings } from '../../../../../shared/notifications/notification-settings-types'
+import { getDefaultNotificationSettings } from '#shared/notifications/notification-settings-defaults'
+import type { NotificationSettings } from '#shared/notifications/notification-settings-types'
 import { OverhedgeDecisionSettings } from './OverhedgeDecisionSettings'
 
 function section(overrides: Partial<NotificationSettings>, width: number) {

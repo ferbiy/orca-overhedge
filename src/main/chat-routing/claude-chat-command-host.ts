@@ -1,7 +1,7 @@
 // Overhedge: the structured-session host as claude-chat-command-guard.ts uses it. Every call goes
 // through methods the host already has (rename, regenerate name, setOption, Orca notes), so no new
 // RPC is involved and released clients need nothing new.
-import { structuredAgentSessionPayloadFingerprint } from '../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
+import { structuredAgentSessionPayloadFingerprint } from '#shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { orcaNotices } from '../native-chat/agent-session-wire/orca-commands/structured-agent-session-orca-notice'
 import type { StructuredAgentSessionCaller } from '../native-chat/agent-session-wire/host/structured-agent-session-host-types'
@@ -16,7 +16,7 @@ import { claudeChatFolders } from './claude-chat-folders-rpc'
 import { claudeFoldersLine } from './claude-chat-folders'
 import { claudeChatExport } from './claude-chat-export-rpc'
 import { claudeExportLine } from './claude-chat-export'
-import { claudeHelpEntries, claudeHelpLine } from '../../shared/chat-routing/claude-chat-help'
+import { claudeHelpEntries, claudeHelpLine } from '#shared/chat-routing/claude-chat-help'
 
 const FAST_MODE_OPTION = 'fastMode'
 

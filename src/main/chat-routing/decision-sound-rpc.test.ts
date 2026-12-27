@@ -7,8 +7,8 @@ vi.mock('../notifications/notification-focus-state', () => ({
   isOrcaSilencedByFocus: async () => false
 }))
 
-import { getDefaultNotificationSettings } from '../../shared/notifications/notification-settings-defaults'
-import type { NotificationSettings } from '../../shared/notifications/notification-settings-types'
+import { getDefaultNotificationSettings } from '#shared/notifications/notification-settings-defaults'
+import type { NotificationSettings } from '#shared/notifications/notification-settings-types'
 import { decisionSoundPath, readDecisionSound } from './decision-sound-rpc'
 import type { DecisionSoundSelection } from './decision-sound-selection'
 

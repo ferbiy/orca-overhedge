@@ -12,15 +12,15 @@
 import type { z } from 'zod'
 import type { LocalChatsRuntime } from '../runtime/rpc/methods/agent-conversations/open-chat-list-method'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import type { PeerMailClientAsksPull } from '../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
-import type { OpenChatRow } from '../../shared/chat-mentions/open-chat-contracts'
+import type { PeerMailClientAsksPull } from '#shared/rpc-contract/orchestration/orchestration-peer-mail-params'
+import type { OpenChatRow } from '#shared/chat-mentions/open-chat-contracts'
 import {
   CLIENT_CHAT_QUEUE_TTL_MS,
   clientChatRosterOf,
   clientChatRowsOf,
   type ClientChatRosterWire
-} from '../../shared/chat-routing/client-chat-roster-contract'
-import { toSafeDisplayLine } from '../../shared/text/display-text-safety'
+} from '#shared/chat-routing/client-chat-roster-contract'
+import { toSafeDisplayLine } from '#shared/text/display-text-safety'
 import type { RuntimeKey } from '../runtime/construction/runtime-key'
 import { isClientChatServerAllowed } from './client-chat-grant'
 

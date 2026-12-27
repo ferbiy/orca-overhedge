@@ -1,8 +1,8 @@
 // Overhedge: external inbox intake: commit before acknowledge, dedup, conflicts, scoping and
 // backpressure, on a real inbox file. See OVERHEDGE.md, "External inbox".
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest'
-import { EXTERNAL_INBOX_LIMITS } from '../../../shared/chat-routing/external-inbox-contract'
-import { newPrincipalKey, principalKeyHash } from '../../../shared/chat-routing/external-inbox-key'
+import { EXTERNAL_INBOX_LIMITS } from '#shared/chat-routing/external-inbox-contract'
+import { newPrincipalKey, principalKeyHash } from '#shared/chat-routing/external-inbox-key'
 import {
   BINDING,
   createInboxRig,

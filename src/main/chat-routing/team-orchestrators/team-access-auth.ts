@@ -3,12 +3,12 @@
 // only by team-access-dispatch.ts, never by the RPC dispatcher. See OVERHEDGE.md, "Team
 // orchestrators". Kept light on purpose: the socket auth files import it, so it must not import the
 // inbox service or the runtime; team-access-dispatch.ts registers the inbox it reads.
-import { principalKeyHash } from '../../../shared/chat-routing/external-inbox-key'
+import { principalKeyHash } from '#shared/chat-routing/external-inbox-key'
 import {
   TEAM_SOURCE,
   teamPersonOf,
   type TeamAccessGrant
-} from '../../../shared/overhedge-team/team-contract'
+} from '#shared/overhedge-team/team-contract'
 import type { E2EEAuthenticatedDevice } from '../../runtime/rpc/server/mobile-e2ee-authenticated-device'
 import { fingerprintAuthenticatedPairingCredential } from '../../runtime/rpc/server/pairing/device-principal'
 

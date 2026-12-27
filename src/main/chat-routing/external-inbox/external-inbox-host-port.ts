@@ -2,9 +2,9 @@
 // own send path (sendAgentTurn with queue delivery, as `orca agent send` without --now), its hold
 // facts (as mail idle wake reads them), its operation ledger and `orca agent wait`'s verdict. See
 // OVERHEDGE.md, "External inbox".
-import type { AgentJournalMessageItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentMessageSource } from '../../../shared/agent-session/journal/agent-session-message-source'
-import { agentSessionSendBodyFingerprint } from '../../../shared/agent-session/requests/structured-agent-session-send-mutation'
+import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import type { AgentMessageSource } from '#shared/agent-session/journal/agent-session-message-source'
+import { agentSessionSendBodyFingerprint } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
 import {
   getStructuredAgentSessionHost,
   onStructuredAgentSessionHostChanged

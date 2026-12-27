@@ -4,8 +4,8 @@
 // Synthetic text only.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
-import { openSessionDecisionState } from '../../../../../shared/overhedge-decisions/decision-session'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import { openSessionDecisionState } from '#shared/overhedge-decisions/decision-session'
 import { NativeChatMessageList } from '../../native-chat/NativeChatMessageList'
 import { NativeChatVisualOwnerContext } from '@/lib/agent-session/tab-identity/native-chat-visual-owner'
 import { structuredAgentSessionDraftScopeKey } from '@/store/native-chat/drafts/native-chat-draft-scope'

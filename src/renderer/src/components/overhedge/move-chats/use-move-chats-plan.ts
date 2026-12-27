@@ -6,7 +6,7 @@ import { translate } from '@/i18n/i18n'
 import type {
   ClaudeMigrationAccountChoice,
   ClaudeMigrationPlanRow
-} from '../../../../../shared/claude-accounts/claude-chat-migration-plan'
+} from '#shared/claude-accounts/claude-chat-migration-plan'
 import { callMigrateClaudeChats, MOVE_TERMINAL_IDLE_WAIT_SECONDS } from './move-chats-client'
 import type { OverhedgeMoveChatsRequest } from './move-chats-open'
 import {

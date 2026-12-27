@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import type {
   UpdateNoticeRun,
   UpdateNoticeTool
-} from '../../../../shared/update-notices/update-notice-contract'
+} from '#shared/update-notices/update-notice-contract'
 
 const TOOL: UpdateNoticeTool = {
   id: 'acme-tools',

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import type { OverhedgeClaudeFolders } from '../../../../../shared/rpc-contract/overhedge-claude-folders-params'
+import type { OverhedgeClaudeFolders } from '#shared/rpc-contract/overhedge-claude-folders-params'
 import type { ClaudePanelRead } from './claude-panel-read'
 
 export function OverhedgeClaudeFoldersBody({

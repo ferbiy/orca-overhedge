@@ -5,7 +5,7 @@ import { useCallback, useMemo } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AgentStatusProjection } from '@/store/slices/agent-status/projection/agent-status-projection'
 import { useAgentPresentation } from '@/components/sidebar/workspace-card/activity/useWorktreeAgentRows'
-import { chatPaneKeySessionId } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKeySessionId } from '#shared/agent-session/view/structured-agent-session-projection'
 import { useDecisionTotal } from './decision-alerts-store'
 
 export function OverhedgeDecisionDot({ count }: { count: number }): React.JSX.Element | null {

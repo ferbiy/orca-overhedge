@@ -11,7 +11,7 @@ import { emitNativeChatPickerItemAccepted } from '@/lib/agent-session/telemetry/
 import {
   applyOrcaSlashArgument,
   isOrcaSlashArgumentItem
-} from '../../../../../../shared/native-chat/input/composer/orca-command-arguments'
+} from '#shared/native-chat/input/composer/orca-command-arguments'
 import {
   applyNativeChatMention as applyMention,
   writeNativeChatComposerText,

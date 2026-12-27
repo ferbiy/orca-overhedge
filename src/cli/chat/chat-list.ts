@@ -1,11 +1,11 @@
 // Overhedge: `orca chat list`, the chat directory as a person or an agent reads it. See
 // OVERHEDGE.md, "Send to any chat by name".
-import { formatChatAddress } from '../../shared/chat-routing/chat-address'
+import { formatChatAddress } from '#shared/chat-routing/chat-address'
 import {
   openChatKindLabel,
   type ChatDirectory
-} from '../../shared/chat-routing/chat-directory-contracts'
-import { chatHostSelector, chatRouteOf, clientNote } from '../../shared/chat-routing/chat-route'
+} from '#shared/chat-routing/chat-directory-contracts'
+import { chatHostSelector, chatRouteOf, clientNote } from '#shared/chat-routing/chat-route'
 
 export type ChatListView = {
   hosts: {

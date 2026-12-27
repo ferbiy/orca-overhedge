@@ -1,5 +1,5 @@
 import type { Processor } from 'unified'
-import type { NativeChatNamedFolders } from '../../../../shared/native-chat/file-access/native-chat-named-folders'
+import type { NativeChatNamedFolders } from '#shared/native-chat/file-access/native-chat-named-folders'
 
 declare module 'unified' {
   // oxlint-disable-next-line typescript/consistent-type-definitions -- module augmentation

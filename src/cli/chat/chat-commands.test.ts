@@ -1,7 +1,7 @@
 // Overhedge: `orca chat list | send | reply` are routed, documented and parse their switches.
 import { describe, expect, it } from 'vitest'
 import { HANDLER_GROUPS } from '../dispatch/handler-group-manifest'
-import { CLI_BOOLEAN_FLAGS } from '../../shared/cli/cli-argument-boundary'
+import { CLI_BOOLEAN_FLAGS } from '#shared/cli/cli-argument-boundary'
 import { COMMAND_SPECS } from '../specs/index'
 import { OVERHEDGE_CHAT_COMMAND_SPECS } from './chat-specs'
 

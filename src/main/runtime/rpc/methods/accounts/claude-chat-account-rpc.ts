@@ -16,7 +16,7 @@ import {
   orcaCommandReplies,
   orcaNotices
 } from '../../../../native-chat/agent-session-wire/orca-commands/structured-agent-session-orca-notice'
-import { refuseUnclassified } from '../../../../../shared/agent-session/failures/agent-session-wire-refusals'
+import { refuseUnclassified } from '#shared/agent-session/failures/agent-session-wire-refusals'
 import { defineMethod, type RpcContext } from '../../core'
 import type { OrcadFeature } from '../../startup/orcad-readiness'
 import { runClaudeChatMigrationWithRestarts } from '../../../../claude-accounts/terminal-restart/claude-terminal-migration'
@@ -28,10 +28,10 @@ import { claudeChatAccountsView } from '../../../../claude-accounts/chat-pins/cl
 import {
   ClaudeChatAccountsParams,
   ClaudeChatMigrationParams
-} from '../../../../../shared/rpc-contract/claude-chat-accounts-params'
-import type { ClaudeChatAccountsResult } from '../../../../../shared/claude-accounts/claude-chat-accounts-view'
+} from '#shared/rpc-contract/claude-chat-accounts-params'
+import type { ClaudeChatAccountsResult } from '#shared/claude-accounts/claude-chat-accounts-view'
 import { gateClaudeChatMigration } from '../../../../claude-accounts/account-rules/account-switch-manual-gate'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 const MIGRATE_METHOD = 'accounts.migrateClaudeChats'
 

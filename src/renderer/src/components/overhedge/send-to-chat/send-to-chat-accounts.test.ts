@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { OpenChatSourceListing } from '../../native-chat/open-chat-mentions/open-chat-mention-rows'
-import type { OpenChatRow } from '../../../../../shared/chat-mentions/open-chat-contracts'
+import type { OpenChatRow } from '#shared/chat-mentions/open-chat-contracts'
 import {
   SEND_TO_CHAT_UNKNOWN_ACCOUNT,
   sendToChatAccountChatIds,

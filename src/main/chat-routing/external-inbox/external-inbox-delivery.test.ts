@@ -2,7 +2,7 @@
 // idle and busy chats, holds, refusals, unknown outcomes, fences and rebinds. See OVERHEDGE.md,
 // "External inbox".
 import { afterEach, describe, expect, it } from 'vitest'
-import { EXTERNAL_INBOX_LIMITS } from '../../../shared/chat-routing/external-inbox-contract'
+import { EXTERNAL_INBOX_LIMITS } from '#shared/chat-routing/external-inbox-contract'
 import { refusalBackoffMs } from './external-inbox-delivery'
 import {
   BINDING,

@@ -1,7 +1,7 @@
 // Overhedge: a chat's Claude account as its host reports it, re-read after moves and now and then
 // (the running account changes at the chat's next message). See OVERHEDGE.md, "Account pill".
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   onClaudeChatAccountsChanged,
   readClaudeChatAccount,

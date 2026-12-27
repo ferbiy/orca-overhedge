@@ -1,6 +1,6 @@
 // Overhedge: an admitted external inbox batch's turn, read the way `orca agent wait` judges a send
 // (the chat's own journal, under the batch's operation id). See OVERHEDGE.md, "External inbox".
-import type { AgentWaitVerdict } from '../../../shared/agent-conversations/agent-conversation-contracts'
+import type { AgentWaitVerdict } from '#shared/agent-conversations/agent-conversation-contracts'
 import type { ExternalInboxDb } from './external-inbox-db'
 import { markTurn, type BatchRow, type BatchTurnState } from './external-inbox-batches'
 import type { ExternalInboxChatPort } from './external-inbox-chat-port'

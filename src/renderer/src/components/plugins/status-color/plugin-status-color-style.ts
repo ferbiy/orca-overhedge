@@ -4,7 +4,7 @@ import {
   getLinearStateMarkerStyle,
   getLinearStatePillStyle
 } from '@/components/task-page/linear/issues/linear-state-pill-style'
-import { isPluginHexColor } from '../../../../../shared/plugins/tasks/plugin-status-color'
+import { isPluginHexColor } from '#shared/plugins/tasks/plugin-status-color'
 
 // Why: the colour comes from a plugin. It was checked when the answer was parsed; checking again
 // here keeps anything but a plain hex value out of `style`, whoever calls these.

@@ -2,10 +2,10 @@
 // orchestrator: no transcript, tool output, files, secrets, keys or account details; teammates'
 // messages are listed only to the orchestrator's owner. See OVERHEDGE.md, "Team orchestrators".
 import { afterEach, describe, expect, it } from 'vitest'
-import { newPrincipalKey, principalKeyHash } from '../../../shared/chat-routing/external-inbox-key'
-import type { NativeChatMessage } from '../../../shared/native-chat/native-chat-types'
-import { teamChatMessageFacts } from '../../../shared/overhedge-team/team-chat-facts'
-import { openSessionDecisions } from '../../../shared/overhedge-decisions/decision-session'
+import { newPrincipalKey, principalKeyHash } from '#shared/chat-routing/external-inbox-key'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import { teamChatMessageFacts } from '#shared/overhedge-team/team-chat-facts'
+import { openSessionDecisions } from '#shared/overhedge-decisions/decision-session'
 import {
   BINDING,
   createInboxRig,

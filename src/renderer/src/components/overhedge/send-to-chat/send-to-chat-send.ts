@@ -6,10 +6,10 @@ import {
   type SendToChatDelivery,
   type SendToChatKind,
   type SendToChatReceipt
-} from '../../../../../shared/chat-mentions/send-to-chat-contract'
+} from '#shared/chat-mentions/send-to-chat-contract'
 import type { SendToChatRow } from './send-to-chat-view-model'
 import { translate } from '@/i18n/i18n'
-import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
+import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
 
 /** Calls a method on this computer's Orca; the dialog passes `callRuntimeRpc` bound to local. */
 export type SendToChatCall = (method: RpcMethodName, params: unknown) => Promise<unknown>

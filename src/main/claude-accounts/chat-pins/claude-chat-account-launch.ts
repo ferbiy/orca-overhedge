@@ -3,9 +3,9 @@
 // pins both, and drops the one the launch did not use. Explicit `--account` and, for orchestration
 // workers, the coordinator's effective account both go through here.
 import { createHash, randomUUID } from 'node:crypto'
-import type { ClaudeManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
-import { makePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
-import { createOrcaSessionId } from '../../../shared/agent-session/identity/orca-session-address'
+import type { ClaudeManagedAccount } from '#shared/agent-accounts/managed-account-types'
+import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
+import { createOrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
 import { claudeChatAccountPinsFor } from './claude-chat-account-pin-store'
 import {
   pinnedClaudeAccountForChat,

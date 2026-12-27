@@ -6,7 +6,7 @@ import { NativeChatPacedMarkdown } from '../../native-chat/markdown/NativeChatPa
 import { useNativeChatVisualOwner } from '@/lib/agent-session/tab-identity/native-chat-visual-owner'
 import { NativeChatInSubagentSheet } from '../../native-chat/subagents/native-chat-subagent-sheet-context'
 import { structuredAgentSessionDraftScopeKey } from '@/store/native-chat/drafts/native-chat-draft-scope'
-import { parseDecisions } from '../../../../../shared/overhedge-decisions/decision-grammar'
+import { parseDecisions } from '#shared/overhedge-decisions/decision-grammar'
 import { DecisionMessageScopeContext, type DecisionMessageScope } from './decision-message-context'
 
 export function OverhedgeDecisionScope({

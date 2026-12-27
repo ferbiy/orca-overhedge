@@ -1,5 +1,5 @@
 import { mkdir } from 'node:fs/promises'
-import { updateNoticesFolder } from '../../shared/update-notices/update-notice-folder'
+import { updateNoticesFolder } from '#shared/update-notices/update-notice-folder'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { rejectRemoteSelectionFlags } from '../dispatch/remote-selection-flag-rejection'
 

@@ -4,7 +4,7 @@
 import { Bot, Clock, GitPullRequest } from 'lucide-react'
 import { StatCard } from '../../stats/StatCard'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import type { StatsSummary } from '../../../../../shared/diagnostics/process-stats-types'
+import type { StatsSummary } from '#shared/diagnostics/process-stats-types'
 
 /** StatsPane reads this to keep its own three cards out when ours show. */
 export const OVERHEDGE_LIFETIME_CARDS = true

@@ -2,12 +2,12 @@
 // then its fallbacks); `next` walks the host's account order after the chat's account. Every
 // candidate must pass the switch gate (hooks, allow-list) and upstream's own checks for an
 // automatic switch: not paused, signed in, not spent. See OVERHEDGE.md, "Account rules".
-import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
-import type { AccountRule } from '../../../shared/claude-accounts/claude-account-rules'
-import { normalizeProviderAccountOrder } from '../../../shared/agent-accounts/provider-account-order'
-import { accountsAfterInOrder } from '../../../shared/agent-accounts/next-account-in-order'
-import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
-import type { AccountUsageObservations } from '../../../shared/agent-usage/rate-limits/account-usage-observations'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
+import type { AccountRule } from '#shared/claude-accounts/claude-account-rules'
+import { normalizeProviderAccountOrder } from '#shared/agent-accounts/provider-account-order'
+import { accountsAfterInOrder } from '#shared/agent-accounts/next-account-in-order'
+import type { ProviderRateLimits } from '#shared/agent-usage/rate-limits/rate-limit-types'
+import type { AccountUsageObservations } from '#shared/agent-usage/rate-limits/account-usage-observations'
 import { resolveNextHostAccount } from '../../providers/accounts/next-account-resolution'
 import type {
   AccountSwitchSettings,

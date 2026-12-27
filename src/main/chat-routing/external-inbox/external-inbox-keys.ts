@@ -1,6 +1,6 @@
 // Overhedge: external inbox fingerprints, ids and principal keys. See OVERHEDGE.md, "External inbox".
 import { createHash, randomBytes } from 'node:crypto'
-import type { ExternalInboxRecordInput } from '../../../shared/chat-routing/external-inbox-contract'
+import type { ExternalInboxRecordInput } from '#shared/chat-routing/external-inbox-contract'
 
 function sha256(text: string): string {
   return createHash('sha256').update(text).digest('hex')

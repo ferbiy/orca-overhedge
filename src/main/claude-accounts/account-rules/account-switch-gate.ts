@@ -7,7 +7,7 @@
 // A refusal names what is missing. See OVERHEDGE.md, "Account rules".
 import { access, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import { nonOrcaHookEntries } from '../profiles/setup/overhedge-profile-hooks'
 import { claudeAccountPreparation } from '../chat-pins/claude-chat-account-preparation'
 import type { ClaudeChatAccountDeps } from '../chat-pins/claude-chat-account-current'

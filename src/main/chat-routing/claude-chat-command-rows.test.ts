@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { AgentSessionSlashCommand } from '../../shared/agent-session/agent-session-wire'
+import type { AgentSessionSlashCommand } from '#shared/agent-session/agent-session-wire'
 import { withClaudeChatCommandRows } from './claude-chat-command-rows'
 
 const catalog: AgentSessionSlashCommand[] = [

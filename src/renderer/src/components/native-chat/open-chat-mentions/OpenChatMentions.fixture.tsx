@@ -1,7 +1,7 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { NativeChatRoomContext } from '../native-chat-room-context'
 import { NativeChatMentionMenu } from '../composer/pickers/NativeChatAutocompleteMenus'
-import type { OpenChatRow } from '../../../../../shared/chat-mentions/open-chat-contracts'
+import type { OpenChatRow } from '#shared/chat-mentions/open-chat-contracts'
 import { openChatMentions, rankOpenChatMentions } from './open-chat-mention-rows'
 import { showOpenChatsForFixture } from './use-open-chat-mentions'
 

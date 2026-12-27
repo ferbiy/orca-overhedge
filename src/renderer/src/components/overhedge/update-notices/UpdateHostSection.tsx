@@ -1,7 +1,7 @@
 // Overhedge: one host in the version popover: its Overhedge build, then the tools it told us about.
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import type { UpdateNoticeTool } from '../../../../../shared/update-notices/update-notice-contract'
+import type { UpdateNoticeTool } from '#shared/update-notices/update-notice-contract'
 import { Button } from '../../ui/button'
 import { runNeedsPerson } from './update-badge-summary'
 

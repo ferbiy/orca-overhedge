@@ -3,12 +3,12 @@ import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { getOptionalStringFlag, getRequiredStringFlag } from '../arguments/flags'
 import { readTextOrFileFlag } from '../arguments/command-body-input'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { readInjectedAgentSessionId } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { readInjectedAgentSessionId } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import {
   CHAT_DIRECTORY_METHOD,
   parseChatDirectory,
   type ChatDirectory
-} from '../../shared/chat-routing/chat-directory-contracts'
+} from '#shared/chat-routing/chat-directory-contracts'
 import { callOrchestrationMutation } from '../orchestration/recovery/mutation-request'
 import { isDevCliInvocation } from '../orchestration/recovery/runtime-compatibility'
 import { requirePeerMailCarrier } from '../orchestration/identity/agent-server-route'
@@ -20,7 +20,7 @@ import {
   HUB_RELAY_COMPUTERS_METHOD,
   type ChatSendLimitResult,
   type HubRelayComputersResult
-} from '../../shared/chat-routing/chat-send-limit-contract'
+} from '#shared/chat-routing/chat-send-limit-contract'
 import {
   CHAT_MESSAGE_TYPES,
   ChatSendRefusal,

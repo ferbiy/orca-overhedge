@@ -1,7 +1,7 @@
 import { buildHttpLinkActions } from '@/lib/browser/navigation/http-link-destinations'
 import { withPluginLinkActions } from '@/lib/browser/navigation/plugin-link-handlers'
 import { usePluginPanelsStore } from '@/store/plugins/catalog/plugin-contribution-catalog'
-import type { PluginHostListEntry } from '../../../../shared/plugins/plugin-list-entry'
+import type { PluginHostListEntry } from '#shared/plugins/plugin-list-entry'
 import { defineFixture, type ComponentFixture } from '../../component-fixtures/component-fixture'
 import { LinkActionPopover } from './LinkActionPopover'
 

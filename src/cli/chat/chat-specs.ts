@@ -2,7 +2,7 @@
 // OVERHEDGE.md, "Send to any chat by name".
 import type { CommandSpec } from '../discovery/command-spec'
 import type { HandlerGroup } from '../dispatch/handler-group-manifest'
-import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
+import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '#shared/cli/cli-argument-boundary'
 import { EXTERNAL_INBOX_COMMAND_SPECS, EXTERNAL_INBOX_HANDLER_KEYS } from './external-inbox-specs'
 import {
   ACCOUNT_RULE_COMMAND_SPECS,

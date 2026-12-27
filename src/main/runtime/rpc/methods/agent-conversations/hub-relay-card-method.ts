@@ -12,7 +12,7 @@ import {
   HubRelayCardsParams,
   HubRelayDecideParams,
   type HubRelayCardList
-} from '../../../../../shared/chat-routing/hub-relay-card-contract'
+} from '#shared/chat-routing/hub-relay-card-contract'
 
 // Loaded on first use: the decisions pull in the paired-server loop.
 const hubRelayCards = () => import('../../../../chat-routing/hub-relay-cards')

@@ -2,8 +2,8 @@
 import type {
   AgentSessionAccountHome,
   LegacyAgentSessionAccountHome
-} from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
+} from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import type { StructuredAgentSessionHostDeps } from '../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
 import { getClaudeProfileRouter } from '../profiles/routing/claude-profile-installed-router'
 import { pinnedClaudeAccountForChat } from './claude-chat-account-pins'

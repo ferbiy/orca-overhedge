@@ -54,7 +54,7 @@ import {
   pluginCommandUnavailableReason
 } from './plugin-contribution-action-availability'
 import { shadowedKeybindingTitles } from '../presentation/plugin-keybinding-conflicts'
-import type { PluginManifest } from '../../../../../shared/plugins/manifest/plugin-manifest'
+import type { PluginManifest } from '#shared/plugins/manifest/plugin-manifest'
 import type { PluginContributionSummaryItem } from '../../../../../shared/plugins/contributions/plugin-contribution-summary'
 import {
   describePluginContributions,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { structuredAgentSessionTabId } from '../../shared/agent-session/view/structured-agent-session-projection'
+import { structuredAgentSessionTabId } from '#shared/agent-session/view/structured-agent-session-projection'
 import {
   projectOpenChats,
   type OpenChatConversationFacts,

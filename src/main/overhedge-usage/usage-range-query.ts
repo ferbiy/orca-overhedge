@@ -1,9 +1,9 @@
 // Overhedge: pure parts of `overhedge.usage.range` (see usage-range-service.ts): cutting a usage
 // store's persisted state to a day range, and splitting Claude sessions by the account folder
 // they ran under.
-import type { OverhedgeUsageProviderId } from '../../shared/overhedge-usage/usage-range-contract'
+import type { OverhedgeUsageProviderId } from '#shared/overhedge-usage/usage-range-contract'
 import * as z from 'zod'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { getLocalUsageDay } from '../usage/reporting/range-query/usage-calendar-range'
 import { estimateCostUsd } from '../claude-usage/claude-model-pricing'
 import {
@@ -18,8 +18,8 @@ import {
  */
 export const KNOWN_USAGE_SCHEMA_VERSIONS: Record<OverhedgeUsageProviderId, readonly number[]> = {
   claude: [6, 7],
-  codex: [7],
-  opencode: [7, 8],
+  codex: [7, 8],
+  opencode: [7, 8, 9],
   muse: [2]
 }
 

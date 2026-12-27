@@ -4,7 +4,7 @@
 import type {
   AccountRule,
   AccountSwitchTriggerKind
-} from '../../../shared/claude-accounts/claude-account-rules'
+} from '#shared/claude-accounts/claude-account-rules'
 import { claudeAccountPreparation } from '../chat-pins/claude-chat-account-preparation'
 import { orcaNotices } from '../../native-chat/agent-session-wire/orca-commands/structured-agent-session-orca-notice'
 import { accountRuleStoreFor } from './account-rule-store'

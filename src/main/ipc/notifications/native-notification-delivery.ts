@@ -26,7 +26,7 @@ import {
   openNotificationClickRoute,
   resolveNotificationClickRoute
 } from './notification-click-route'
-import { overhedgeDecisionBannerSilent } from '../../../shared/overhedge-decisions/decision-notification-settings'
+import { overhedgeDecisionBannerSilent } from '#shared/overhedge-decisions/decision-notification-settings'
 import {
   cancelPendingDesktopNotification,
   closeDesktopNotification,

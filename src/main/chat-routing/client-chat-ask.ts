@@ -17,7 +17,7 @@ import { resolveBareOrchestrationRecipient } from '../runtime/rpc/methods/orches
 import {
   CLIENT_CHAT_QUEUE_TTL_MS,
   isClientChatTarget
-} from '../../shared/chat-routing/client-chat-roster-contract'
+} from '#shared/chat-routing/client-chat-roster-contract'
 import {
   clientChatRosterFor,
   rememberedClientChatRostersFor,

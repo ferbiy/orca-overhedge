@@ -1,7 +1,7 @@
 // Overhedge: the Kanban board of a plugin task source; see OVERHEDGE.md "Plugin task board".
 import { describe, expect, it } from 'vitest'
-import { registerDemoTaskSource } from '../../../../../shared/plugins/tasks/demo-plugin-task-source.fake'
-import type { PluginTaskItem } from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
+import { registerDemoTaskSource } from '#shared/plugins/tasks/demo-plugin-task-source.fake'
+import type { PluginTaskItem } from '#shared/plugins/tasks/plugin-task-source-schema'
 import { invokePluginTaskSource, type PluginCommandInvoker } from './plugin-task-source-client'
 import { runPluginTaskBoardMove, type PluginTaskItemsUpdate } from './plugin-task-board-move'
 

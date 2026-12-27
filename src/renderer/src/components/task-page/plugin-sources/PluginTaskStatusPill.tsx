@@ -5,7 +5,7 @@ import { pluginStatusPillStyle } from '@/components/plugins/status-color/plugin-
 import type {
   PluginTaskItem,
   PluginTaskStatusTone
-} from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
+} from '#shared/plugins/tasks/plugin-task-source-schema'
 
 const TONE_CLASSES: Record<PluginTaskStatusTone, string> = {
   open: 'border-border/50 bg-muted/40 text-muted-foreground',

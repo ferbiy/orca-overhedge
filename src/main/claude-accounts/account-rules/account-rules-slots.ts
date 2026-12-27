@@ -1,7 +1,7 @@
 // Overhedge: the two one-line slots upstream's limit observers call. Kept free of the engine's
 // imports, so loading an observer loads nothing else; the engine fills them in at install.
 // See OVERHEDGE.md, "Account rules".
-import type { AgentStatusIpcPayload } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import type { HostUsageLimitCut } from '../../native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-chain'
 
 export type AccountRulesSlotTarget = {

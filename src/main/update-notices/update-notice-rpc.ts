@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import {
   UPDATE_NOTICE_METHOD as METHOD,
   type UpdateNoticeStartResult
-} from '../../shared/update-notices/update-notice-contract'
+} from '#shared/update-notices/update-notice-contract'
 import {
   UpdateNoticeChooseParams,
   UpdateNoticeDismissRunParams,
@@ -10,7 +10,7 @@ import {
   UpdateNoticeStartParams,
   UpdateNoticeSubscribeParams,
   UpdateNoticeUnsubscribeParams
-} from '../../shared/rpc-contract/update-notice-params'
+} from '#shared/rpc-contract/update-notice-params'
 import { defineMethod, defineStreamingMethod } from '../runtime/rpc/core'
 import { isConsentDesktop } from '../runtime/rpc/methods/host-management/agent-cli-consent-desktop'
 import { updateNoticeService } from './update-notice-service'

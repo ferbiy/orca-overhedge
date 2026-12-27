@@ -1,5 +1,4 @@
 import { app } from 'electron'
-import { releaseUpdatesEnabled } from '../overhedge-release-updates'
 import {
   getVersionChannel,
   hasDedicatedReleaseRepo,
@@ -14,6 +13,7 @@ import {
   PROFILE_STATE_LATEST_JSON_ROLLBACK_COMMAND
 } from '../../../shared/updater/profile-state-build-compatibility'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
+import { releaseUpdatesEnabled } from '../overhedge-release-updates'
 import type { AvailableUpdate } from '../lifecycle/available-update'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'
 import { UpdaterCodedError, updaterErrorMessage } from '../lifecycle/updater-coded-error'

@@ -2,11 +2,11 @@
 import { callRuntimeRpc } from '../../../runtime/rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '../../../runtime/rpc/calls/runtime-rpc-result'
 import { executionHostIdForStructuredTarget } from '../../../runtime/native-chat/session-ownership/structured-agent-session-owner'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
   ClaudeChatAccountsChat,
   ClaudeChatAccountsResult
-} from '../../../../../shared/claude-accounts/claude-chat-accounts-view'
+} from '#shared/claude-accounts/claude-chat-accounts-view'
 import type { claudeChatMoveRequest } from './claude-chat-account-view-model'
 
 export const CLAUDE_CHAT_ACCOUNTS_METHOD = 'accounts.claudeChatAccounts'

@@ -8,8 +8,8 @@ import type { PairedServerAskRow } from '../runtime/orchestration/db/federation/
 import type { PairedServerAsks } from '../runtime/orchestration/federation/paired-server-asks/paired-server-asks-pull'
 import { queuePeerMailReply } from '../runtime/orchestration/federation/peer-mail/peer-mail-delivery'
 import { notifyPeerMailQueued } from '../runtime/orchestration/federation/peer-mail/peer-mail-waiters'
-import { ClientAskPayload } from '../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
-import { replySubject } from '../../shared/orchestration/mailbox/reply-subject'
+import { ClientAskPayload } from '#shared/rpc-contract/orchestration/orchestration-peer-mail-params'
+import { replySubject } from '#shared/orchestration/mailbox/reply-subject'
 import { HUB_RELAY_GRANT_PREFIX } from './overhedge-grants'
 import {
   auditChatSend,

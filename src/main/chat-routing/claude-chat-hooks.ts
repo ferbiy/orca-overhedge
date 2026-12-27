@@ -8,7 +8,7 @@ import type {
   OverhedgeClaudeHooks,
   OverhedgeClaudeHooksScope,
   OverhedgeClaudeHooksSource
-} from '../../shared/rpc-contract/overhedge-claude-hooks-params'
+} from '#shared/rpc-contract/overhedge-claude-hooks-params'
 
 const MAX_FILE_BYTES = 1024 * 1024
 const MAX_HOOKS = 500

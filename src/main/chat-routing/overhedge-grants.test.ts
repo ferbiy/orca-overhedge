@@ -18,16 +18,16 @@ import { CHAT_SEND_LIMIT_METHODS } from '../runtime/rpc/methods/agent-conversati
 import {
   SERVER_CHAT_MAIL_LIST_METHOD,
   SERVER_CHAT_MAIL_SET_METHOD
-} from '../../shared/chat-routing/server-chat-mail-contract'
-import { HUB_RELAY_COMPUTERS_METHOD } from '../../shared/chat-routing/chat-send-limit-contract'
+} from '#shared/chat-routing/server-chat-mail-contract'
+import { HUB_RELAY_COMPUTERS_METHOD } from '#shared/chat-routing/chat-send-limit-contract'
 import {
   HUB_RELAY_CARDS_METHOD,
   HUB_RELAY_DECIDE_METHOD
-} from '../../shared/chat-routing/hub-relay-card-contract'
+} from '#shared/chat-routing/hub-relay-card-contract'
 import {
   HUB_RELAY_HIDDEN,
   SERVER_CHAT_MAIL_HIDDEN
-} from '../../shared/chat-routing/overhedge-hidden-features'
+} from '#shared/chat-routing/overhedge-hidden-features'
 import { isClientChatServerAllowed, setClientChatServerAllowed } from './client-chat-grant'
 import { overhedgeGrants } from './overhedge-grants'
 

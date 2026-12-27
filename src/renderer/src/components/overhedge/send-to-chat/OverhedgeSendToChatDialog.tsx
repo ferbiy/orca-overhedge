@@ -22,7 +22,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { openChatStatus } from '../../native-chat/open-chat-mentions/open-chat-agent-mentions'
 import { useOpenChatSnapshotFor } from '../../native-chat/open-chat-mentions/use-open-chat-mentions'
-import type { SendToChatKind } from '../../../../../shared/chat-mentions/send-to-chat-contract'
+import type { SendToChatKind } from '#shared/chat-mentions/send-to-chat-contract'
 import {
   SEND_TO_CHAT_KIND_OPTIONS,
   describeSendToChatSenderProblem,
@@ -44,7 +44,7 @@ import {
   localSendToChatCall,
   type SendToChatOpen
 } from './send-to-chat-store'
-import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
 
 function newRequestId(): string {
   return createNonSecureContextUuid()

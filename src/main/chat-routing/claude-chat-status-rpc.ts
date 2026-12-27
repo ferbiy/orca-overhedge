@@ -10,7 +10,7 @@ import {
   OVERHEDGE_CLAUDE_STATUS_METHOD,
   OverhedgeClaudeStatusParams,
   type OverhedgeClaudeStatus
-} from '../../shared/rpc-contract/overhedge-claude-status-params'
+} from '#shared/rpc-contract/overhedge-claude-status-params'
 import { claudeChatStatusFrom, liveClaudeChatStatusFacts } from './claude-chat-status'
 import { CLAUDE_CHAT_MEMORY_METHODS } from './claude-chat-memory-rpc'
 import { CLAUDE_CHAT_HOOKS_METHODS } from './claude-chat-hooks-rpc'

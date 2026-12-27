@@ -6,14 +6,14 @@ import { defineMethod } from '../runtime/rpc/core'
 import { requireInstalledStructuredHost } from '../runtime/rpc/methods/structured-sessions/creation/structured-agent-session-gate'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { AgentSessionJournalReads } from '../native-chat/agent-session-journal/journal-reads'
-import { projectStructuredAgentSessionMessages } from '../../shared/agent-session/view/structured-agent-session-message-projection'
-import { decisionMessageWords } from '../../shared/overhedge-decisions/decision-words'
+import { projectStructuredAgentSessionMessages } from '#shared/agent-session/view/structured-agent-session-message-projection'
+import { decisionMessageWords } from '#shared/overhedge-decisions/decision-words'
 import {
   OVERHEDGE_OPEN_DECISION_QUESTION_MAX,
   OVERHEDGE_OPEN_DECISIONS_METHOD,
   OverhedgeOpenDecisionsParams,
   type OverhedgeOpenDecisions
-} from '../../shared/rpc-contract/overhedge-open-decisions-params'
+} from '#shared/rpc-contract/overhedge-open-decisions-params'
 
 export type DecisionReads = Pick<
   AgentSessionJournalReads,
@@ -53,7 +53,7 @@ export async function readOpenDecisions(
   const context = await reads.continuationContext()
   const messages = projectStructuredAgentSessionMessages(context.items, [], context.submissions)
   // Lazy: the decision grammar's markdown parser stays out of the startup and worker chunks.
-  const { openSessionDecisions } = await import('../../shared/overhedge-decisions/decision-session')
+  const { openSessionDecisions } = await import('#shared/overhedge-decisions/decision-session')
   const value: OverhedgeOpenDecisions = {
     sessionId,
     open: openSessionDecisions(messages, decisionMessageWords).map((decision) => ({

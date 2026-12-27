@@ -7,8 +7,8 @@ import {
   OVERHEDGE_USAGE_RANGE_OPERATION,
   OVERHEDGE_USAGE_RANGE_VERSION,
   type OverhedgeUsageRangeResult
-} from '../../../../../shared/overhedge-usage/usage-range-contract'
-import { OverhedgeUsageRangeParams } from '../../../../../shared/rpc-contract/overhedge-usage-range-params'
+} from '#shared/overhedge-usage/usage-range-contract'
+import { OverhedgeUsageRangeParams } from '#shared/rpc-contract/overhedge-usage-range-params'
 import { invokeHostUsageAnalytics } from '../../../../usage/host-usage-analytics'
 import { getClaudeProfileRouter } from '../../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { labelClaudeAccountRows } from '../../../../overhedge-usage/claude-account-labels'

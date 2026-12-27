@@ -13,10 +13,10 @@ import {
   HubRelayComputersParams,
   type ChatSendLimitResult,
   type HubRelayComputersResult
-} from '../../../../../shared/chat-routing/chat-send-limit-contract'
-import { HUB_RELAY_QUEUE_TTL_MS } from '../../../../../shared/chat-routing/hub-relay-address'
+} from '#shared/chat-routing/chat-send-limit-contract'
+import { HUB_RELAY_QUEUE_TTL_MS } from '#shared/chat-routing/hub-relay-address'
 import { auditChatSend, chatSendLimits } from '../../../../chat-routing/chat-send-limits'
-import { HUB_RELAY_HIDDEN } from '../../../../../shared/chat-routing/overhedge-hidden-features'
+import { HUB_RELAY_HIDDEN } from '#shared/chat-routing/overhedge-hidden-features'
 import { HUB_RELAY_CARD_METHODS } from './hub-relay-card-method'
 
 // Loaded on first use, so the agent methods never pull the orchestration mail code in at startup.

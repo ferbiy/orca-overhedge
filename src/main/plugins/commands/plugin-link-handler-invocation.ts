@@ -1,4 +1,4 @@
-import { PLUGIN_LINK_HANDLER_TIMEOUT_MS } from '../../../shared/plugins/contributions/plugin-link-handler-match'
+import { PLUGIN_LINK_HANDLER_TIMEOUT_MS } from '#shared/plugins/contributions/plugin-link-handler-match'
 import type { ValidDiscoveredPlugin } from '../discovery/plugin-discovery'
 import type { PluginWorkerController } from '../workers/plugin-worker-controller'
 

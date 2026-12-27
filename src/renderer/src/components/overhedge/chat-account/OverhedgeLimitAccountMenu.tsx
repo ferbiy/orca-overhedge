@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { useClaudeChatAccount } from './use-claude-chat-account'
 import { useClaudeChatAccountUsage } from './use-claude-chat-account-usage'
 import { useClaudeChatAccountMove } from './use-claude-chat-account-move'

@@ -10,9 +10,6 @@ export { CLIENT_CHAT_ROSTER_MAX, ClientChatRosterWire } from './client-chat-rost
 /** How long mail for a desktop's chat waits on the server while that desktop is away. */
 export const CLIENT_CHAT_QUEUE_TTL_MS = 24 * 60 * 60 * 1000
 
-/** The warning a receipt carries when the desktop is away and the mail waits on the server. */
-export const CLIENT_CHAT_QUEUED_WARNING = 'client_chat_queued'
-
 const CHAT_SESSION_ADDRESS = /^orca_session_id:[A-Za-z0-9_-]{8,128}$/
 
 /** A chat (`orca_session_id:`) or terminal (`term_`) address, as `--on-client --to` takes it. */

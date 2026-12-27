@@ -2,18 +2,18 @@
 // the chats `orca chat send` reaches. See OVERHEDGE.md, "Chat mentions of open chats" and "Send
 // to any chat by name".
 import { defineMethod } from '../../core'
-import { OpenChatListParams } from '../../../../../shared/rpc-contract/open-chat-list-params'
-import { ChatDirectoryParams } from '../../../../../shared/rpc-contract/chat-directory-params'
+import { OpenChatListParams } from '#shared/rpc-contract/open-chat-list-params'
+import { ChatDirectoryParams } from '#shared/rpc-contract/chat-directory-params'
 import {
   OPEN_CHAT_LIST_METHOD,
   type OpenChatListResult,
   type OpenChatRow
-} from '../../../../../shared/chat-mentions/open-chat-contracts'
+} from '#shared/chat-mentions/open-chat-contracts'
 import {
   CHAT_DIRECTORY_METHOD,
   type ChatDirectory
-} from '../../../../../shared/chat-routing/chat-directory-contracts'
-import { agentSessionProviderHandleChainHead } from '../../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
+} from '#shared/chat-routing/chat-directory-contracts'
+import { agentSessionProviderHandleChainHead } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import { readAgentSessionRecordStore } from '../../../orchestration/addressing/session-lineage/structured-session-lineage'
 import { agentHookServer } from '../../../../agent-hooks/server/agent-hook-server'
 import { claudeSessionRegistry } from '../../../../chat-mentions/claude-session-registry'
@@ -21,7 +21,7 @@ import { projectOpenChats } from '../../../../chat-mentions/open-chat-list'
 import { buildChatDirectory, hostPairedServers } from '../../../../chat-routing/chat-directory'
 import { clientChatDirectoryHosts } from '../../../../chat-routing/client-chat-directory'
 import { SERVER_CHAT_MAIL_METHODS } from './server-chat-mail-method'
-import { SERVER_CHAT_MAIL_HIDDEN } from '../../../../../shared/chat-routing/overhedge-hidden-features'
+import { SERVER_CHAT_MAIL_HIDDEN } from '#shared/chat-routing/overhedge-hidden-features'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 
 // As `agent.list`: every workspace's open agents, so no workspace page hides one.

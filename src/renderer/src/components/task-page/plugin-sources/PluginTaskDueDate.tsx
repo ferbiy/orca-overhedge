@@ -10,7 +10,7 @@ import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useNowSnapshot } from '@/lib/window-activity/use-now'
-import type { PluginTaskDue } from '../../../../../shared/plugins/tasks/plugin-task-edit-schema'
+import type { PluginTaskDue } from '#shared/plugins/tasks/plugin-task-edit-schema'
 import { PluginTaskOverlayButton } from './PluginTaskOverlayButton'
 
 const THIS_YEAR: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' }

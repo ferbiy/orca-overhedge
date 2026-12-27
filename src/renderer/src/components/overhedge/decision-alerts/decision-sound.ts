@@ -4,11 +4,11 @@
 // decision-notification-settings.ts); "Off" plays nothing.
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { playDesktopNotificationSound } from '@/lib/notifications/desktop-notification-sound'
-import type { NotificationSettings } from '../../../../../shared/notifications/notification-settings-types'
+import type { NotificationSettings } from '#shared/notifications/notification-settings-types'
 import {
   OVERHEDGE_DECISION_SOUND_METHOD,
   type OverhedgeDecisionSound
-} from '../../../../../shared/rpc-contract/overhedge-open-decisions-params'
+} from '#shared/rpc-contract/overhedge-open-decisions-params'
 
 type SoundSettings = Pick<
   NotificationSettings,

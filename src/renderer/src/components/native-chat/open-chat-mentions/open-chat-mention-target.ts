@@ -1,6 +1,6 @@
 // Overhedge: where an open-chat mention chip leads. See OVERHEDGE.md, "Open-chat mention chips".
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import { parseOrcaSessionAddress } from '#shared/agent-session/identity/orca-session-address'
 import type { OpenChatMention } from './open-chat-mention-text'
 import { ownWorkspaceValues } from '@/lib/workspace/ownership/own-workspace-entries'
 

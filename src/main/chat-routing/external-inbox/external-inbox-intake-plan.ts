@@ -6,11 +6,11 @@ import {
   type ExternalInboxEnqueueResult,
   type ExternalInboxRecordInput,
   type ExternalInboxRefusalCode
-} from '../../../shared/chat-routing/external-inbox-contract'
+} from '#shared/chat-routing/external-inbox-contract'
 import {
   EXTERNAL_BATCH_WRAPPER_BYTES,
   externalRecordBytes
-} from '../../../shared/chat-routing/external-inbox-render'
+} from '#shared/chat-routing/external-inbox-render'
 import type { ExternalInboxDb } from './external-inbox-db'
 import { contentFingerprint, payloadFingerprint } from './external-inbox-keys'
 import type { RouteRow } from './external-inbox-routes'

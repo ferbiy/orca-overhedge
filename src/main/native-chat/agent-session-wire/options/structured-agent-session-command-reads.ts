@@ -4,7 +4,7 @@ import { AT_REST_COMMANDS_READ_BUDGET_MS } from './at-rest-command-catalog'
 import { withOrcaAccountCommands } from '../../../claude-accounts/chat-pins/claude-chat-account-slash'
 import { claudeChatAccountChoices } from '../../../claude-accounts/chat-pins/claude-chat-account-slash-choices'
 import { getClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
-import type { AgentSessionSlashCommand } from '../../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionSlashCommand } from '#shared/agent-session/agent-session-wire'
 import { withClaudeChatCommandRows } from '../../../chat-routing/claude-chat-command-rows'
 
 const LIVE_COMMANDS_REFRESH_BUDGET_MS = 3_000

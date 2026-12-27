@@ -1,6 +1,6 @@
 // Overhedge: a paired server's own fork update status, in its row under Settings -> Servers. Read
 // only: the server checks GitHub itself and is updated by hand (deb, serve); nothing installs here.
-import type { OverhedgeSelfUpdateStatus } from '../../../../../shared/overhedge-self-update/self-update-contract'
+import type { OverhedgeSelfUpdateStatus } from '#shared/overhedge-self-update/self-update-contract'
 import { useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { useSelfUpdateStatus } from './use-self-update-status'

@@ -6,7 +6,7 @@ import type { NativeChatRailItem } from '../native-chat/viewport/rail/native-cha
 import type {
   MessageBookmark,
   MessageBookmarkChat
-} from '../../../../shared/message-bookmarks/message-bookmark-contract'
+} from '#shared/message-bookmarks/message-bookmark-contract'
 import type { MessageBookmarkFeed } from '@/lib/message-bookmarks/message-bookmark-feed'
 
 export type MessageBookmarkRowData = {

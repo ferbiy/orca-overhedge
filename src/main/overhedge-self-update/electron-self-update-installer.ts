@@ -5,12 +5,12 @@ import { app } from 'electron'
 import { spawnProcess } from '@orca/process-host'
 import { appendFile, mkdir } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
-import type { AgentStatusIpcPayload } from '../../shared/agent-status/contracts/agent-status-ipc-payload'
-import type { ForkUpdateAssetKind } from '../../shared/overhedge-self-update/fork-release-selection'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
+import type { ForkUpdateAssetKind } from '#shared/overhedge-self-update/fork-release-selection'
 import type {
   OverhedgeSelfUpdateInstallKind,
   OverhedgeSelfUpdateNoticeReason
-} from '../../shared/overhedge-self-update/self-update-contract'
+} from '#shared/overhedge-self-update/self-update-contract'
 import { hasWorkingUpdateAgents } from '../updater/lifecycle/update-agent-activity'
 import { setStartupUpdateInstallInProgress } from '../updater/updater-service-slot'
 import {

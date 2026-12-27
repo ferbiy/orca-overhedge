@@ -24,7 +24,7 @@ import { setPairedServerAgentAccess } from '../runtime/orchestration/federation/
 import {
   ORCHESTRATION_PEER_MAIL_RUNTIME_CAPABILITY,
   ORCHESTRATION_PEER_MAIL_TYPES_RUNTIME_CAPABILITY
-} from '../../shared/orchestration/orchestration-runtime-capabilities'
+} from '#shared/orchestration/orchestration-runtime-capabilities'
 import {
   forwardHubRelayReply,
   forwardHubRelayRow,

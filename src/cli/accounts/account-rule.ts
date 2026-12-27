@@ -11,7 +11,7 @@ import {
   localizeAccountRuleTimes,
   type AccountRulesView,
   type AccountRuleTrigger
-} from '../../shared/claude-accounts/claude-account-rules'
+} from '#shared/claude-accounts/claude-account-rules'
 
 type Lines = { ok: boolean; lines: string[] }
 

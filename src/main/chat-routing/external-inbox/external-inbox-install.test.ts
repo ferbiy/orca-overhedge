@@ -6,7 +6,7 @@ import { EXTERNAL_INBOX_DB_FILE } from './external-inbox-db'
 
 const userData = { dir: '' }
 
-vi.mock('../../../shared/app-lifecycle/app-environment', () => ({
+vi.mock('#shared/app-lifecycle/app-environment', () => ({
   getAppEnvironment: () => ({ getPath: () => userData.dir })
 }))
 

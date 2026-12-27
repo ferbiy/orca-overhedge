@@ -7,7 +7,6 @@ import { lazyZodSchema } from '../schema/lazy-zod-schema'
 export const EXTERNAL_INBOX_VERSION = 1
 // `team`: a teammate's message through team access (OVERHEDGE.md, "Team orchestrators").
 export const EXTERNAL_INBOX_SOURCES = ['slack', 'team'] as const
-export type ExternalInboxSource = (typeof EXTERNAL_INBOX_SOURCES)[number]
 
 /** Native chat agents whose routes are accepted; terminals and other agents are refused at route add. */
 export const EXTERNAL_INBOX_ADAPTERS = ['claude', 'codex'] as const

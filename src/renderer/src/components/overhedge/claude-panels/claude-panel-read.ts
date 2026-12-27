@@ -2,11 +2,11 @@
 // the chat's own host. A host whose Orca answers `method_not_found` is remembered per method, so
 // the composer sends that command to the host as text instead of opening a panel that can't load.
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { isMethodNotFound } from '../remote-control/remote-control-view-model'
 import { remoteControlHostKey } from '../remote-control/remote-control-client'
-import { errorMessage } from '../../../../../shared/errors/error-message'
-import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
+import { errorMessage } from '#shared/errors/error-message'
+import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
 
 const PANEL_READ_TIMEOUT_MS = 15_000
 

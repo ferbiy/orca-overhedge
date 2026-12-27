@@ -14,7 +14,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { appStoreActions } from '@/store/actions'
-import type { PluginTaskItem } from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
+import type { PluginTaskItem } from '#shared/plugins/tasks/plugin-task-source-schema'
 import { PluginTaskDetailPane } from './PluginTaskDetailPane'
 import { PluginTaskSourceButtons } from './PluginTaskSourceButtons'
 import { PluginTaskStatusPill } from './PluginTaskStatusPill'

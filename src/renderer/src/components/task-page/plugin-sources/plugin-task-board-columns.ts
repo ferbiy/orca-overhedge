@@ -3,7 +3,7 @@ import type {
   PluginTaskBoard,
   PluginTaskBoardColumn,
   PluginTaskItem
-} from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
+} from '#shared/plugins/tasks/plugin-task-source-schema'
 
 export type PluginTaskBoardSection = {
   key: string

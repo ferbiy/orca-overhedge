@@ -1,4 +1,4 @@
-import type { PluginTaskFilter } from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
+import type { PluginTaskFilter } from '#shared/plugins/tasks/plugin-task-source-schema'
 
 /** The filter values to send: only picks the source still offers, so the request and the pickers
  *  agree. A filter without a pick is left to the source's own default. */

@@ -5,7 +5,7 @@ import type {
   ExternalInboxRecordState,
   ExternalInboxRecordStatus,
   ExternalInboxStatusResult
-} from '../../../shared/chat-routing/external-inbox-contract'
+} from '#shared/chat-routing/external-inbox-contract'
 import type { ExternalInboxDb } from './external-inbox-db'
 import { externalIdsOf, readBatch, type BatchRow } from './external-inbox-batches'
 import type { RouteRow } from './external-inbox-routes'

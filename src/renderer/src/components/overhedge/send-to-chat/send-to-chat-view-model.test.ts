@@ -11,8 +11,8 @@ import {
   sendToChatSenderProblem,
   type SendToChatSender
 } from './send-to-chat-view-model'
-import { sendToChatMailType } from '../../../../../shared/chat-mentions/send-to-chat-contract'
-import type { OpenChatRow } from '../../../../../shared/chat-mentions/open-chat-contracts'
+import { sendToChatMailType } from '#shared/chat-mentions/send-to-chat-contract'
+import type { OpenChatRow } from '#shared/chat-mentions/open-chat-contracts'
 
 const SELF = '11111111-2222-4333-8444-555555555555'
 const sender: SendToChatSender = { sessionId: SELF, environmentId: null }

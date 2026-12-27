@@ -2,8 +2,8 @@
 // (the host asks GitHub at most every few hours), re-reads every half hour, and every second while a
 // download or restart runs.
 import { useCallback, useState, useSyncExternalStore } from 'react'
-import type { OverhedgeSelfUpdateStatus } from '../../../../../shared/overhedge-self-update/self-update-contract'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { OverhedgeSelfUpdateStatus } from '#shared/overhedge-self-update/self-update-contract'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { readSelfUpdateStatus } from './self-update-client'
 
 const IDLE_POLL_MS = 30 * 60_000

@@ -2,7 +2,7 @@
 // replaced by upstream's outgrown-child path: at the chat's next send, once no turn or child work is
 // owed, the host stops the old process (serialized, proven exit) and resumes the same session id
 // under the pinned account in the same tab, keeping the Orca session id that orchestration keys on.
-import type { ClaudeManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
+import type { ClaudeManagedAccount } from '#shared/agent-accounts/managed-account-types'
 import {
   claudeAccountLabel,
   matchClaudeAccount,

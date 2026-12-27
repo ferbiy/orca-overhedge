@@ -18,8 +18,8 @@ import {
   AccountUsageNotChecked
 } from '@/components/status-bar/accounts/AccountUsageGauge'
 import { InlineUsageSkeleton } from '@/components/status-bar/usage/InlineProviderUsage'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { ProviderRateLimits } from '#shared/agent-usage/rate-limits/rate-limit-types'
 
 const EMPTY_CLAUDE_ACCOUNTS = emptyClaudeAccountsState()
 

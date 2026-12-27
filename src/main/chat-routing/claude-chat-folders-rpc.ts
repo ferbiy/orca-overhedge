@@ -14,7 +14,7 @@ import {
   OverhedgeClaudeFoldersParams,
   type OverhedgeClaudeFolders,
   type OverhedgeClaudeFoldersAction
-} from '../../shared/rpc-contract/overhedge-claude-folders-params'
+} from '#shared/rpc-contract/overhedge-claude-folders-params'
 import { liveClaudeChatStatusFacts } from './claude-chat-status'
 import {
   CLAUDE_FOLDERS_APPLY_TIMEOUT_MS,

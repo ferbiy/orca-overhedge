@@ -1,6 +1,6 @@
 import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import { openUpdateCard, SELF_UPDATE_CARD } from '@/lib/update-notices/update-notice-cards'
-import type { OverhedgeSelfUpdateStatus } from '../../../../../shared/overhedge-self-update/self-update-contract'
+import type { OverhedgeSelfUpdateStatus } from '#shared/overhedge-self-update/self-update-contract'
 import { LOCAL_TARGET } from '../self-update/self-update-client'
 import { useSelfUpdateStatus } from '../self-update/use-self-update-status'
 import { updateBadgeSummary } from './update-badge-summary'

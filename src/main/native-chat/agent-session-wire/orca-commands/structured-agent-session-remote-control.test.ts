@@ -10,8 +10,8 @@ import {
   acceptedOrcaCommandReply,
   OrcaCommandReplyLedger
 } from './structured-agent-session-orca-notice'
-import type { AgentJournalCursor } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
-import { structuredAgentSessionSendEvidence } from '../../../../shared/agent-session/requests/structured-agent-session-send-evidence'
+import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
+import { structuredAgentSessionSendEvidence } from '#shared/agent-session/requests/structured-agent-session-send-evidence'
 
 const send = (blocks: unknown[], sessionId = 's') => ({
   envelope: { sessionId, clientOperationId: 'op-1' },

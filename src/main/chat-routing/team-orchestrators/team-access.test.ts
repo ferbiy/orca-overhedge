@@ -3,9 +3,9 @@
 // messages enter the chat signed "via team access" with the standing rule. See OVERHEDGE.md,
 // "Team orchestrators".
 import { afterEach, describe, expect, it } from 'vitest'
-import { newPrincipalKey, principalKeyHash } from '../../../shared/chat-routing/external-inbox-key'
-import { TEAM_ACCESS_METHODS } from '../../../shared/overhedge-team/team-contract'
-import { TEAM_STANDING_RULE } from '../../../shared/overhedge-team/team-standing-rule'
+import { newPrincipalKey, principalKeyHash } from '#shared/chat-routing/external-inbox-key'
+import { TEAM_ACCESS_METHODS } from '#shared/overhedge-team/team-contract'
+import { TEAM_STANDING_RULE } from '#shared/overhedge-team/team-standing-rule'
 import { sealBatch } from '../external-inbox/external-inbox-batches'
 import {
   BINDING,

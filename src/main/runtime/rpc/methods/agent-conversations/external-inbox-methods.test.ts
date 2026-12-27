@@ -2,7 +2,7 @@
 // session, nothing accepted on a refusal, no body or key in an answer. See OVERHEDGE.md, "External
 // inbox".
 import { afterEach, describe, expect, it } from 'vitest'
-import { EXTERNAL_INBOX_METHODS } from '../../../../../shared/chat-routing/external-inbox-contract'
+import { EXTERNAL_INBOX_METHODS } from '#shared/chat-routing/external-inbox-contract'
 import { resetExternalInboxForTests } from '../../../../chat-routing/external-inbox/external-inbox-install'
 import {
   createInboxRig,

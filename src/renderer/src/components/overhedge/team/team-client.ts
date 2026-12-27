@@ -1,17 +1,13 @@
 // Overhedge: the Team panel's calls to this computer's Orca (`overhedge.team.*`), which keeps the
 // team server entries and relays to each team server. See OVERHEDGE.md, "Team orchestrators".
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import type {
-  TeamSendResult,
-  TeamStatus,
-  TeamThread
-} from '../../../../../shared/overhedge-team/team-contract'
+import type { TeamSendResult, TeamStatus, TeamThread } from '#shared/overhedge-team/team-contract'
 import {
   OVERHEDGE_TEAM_METHODS as M,
   type OverhedgeTeamCall,
   type OverhedgeTeamServer
-} from '../../../../../shared/rpc-contract/overhedge-team-params'
-import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
+} from '#shared/rpc-contract/overhedge-team-params'
+import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
 
 const LOCAL = { kind: 'local' } as const
 

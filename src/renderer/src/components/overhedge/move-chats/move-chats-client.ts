@@ -2,14 +2,14 @@
 // lives on. A host that predates the method (or its `plan`) reads as unsupported, and the dialog
 // and its entry points hide.
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { hasRuntimeRpcErrorCode } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { hasRuntimeRpcErrorCode } from '#shared/remote-runtime/rpc/runtime-rpc-error-code'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   MIGRATE_CLAUDE_CHATS_METHOD,
   type MigrateClaudeChatsParams,
   type MigrateClaudeChatsResult
-} from '../../../../../shared/claude-accounts/claude-chat-migration-plan'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+} from '#shared/claude-accounts/claude-chat-migration-plan'
+import { errorMessage } from '#shared/errors/error-message'
 
 export type MoveChatsCallResult =
   | {

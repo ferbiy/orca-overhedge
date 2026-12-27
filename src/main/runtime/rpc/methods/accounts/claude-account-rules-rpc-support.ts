@@ -6,9 +6,9 @@ import {
   ACCOUNT_RULE_DEFAULT_CHAT,
   describeAccountRule,
   type AccountRule
-} from '../../../../../shared/claude-accounts/claude-account-rules'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
-import { nextAutomationOccurrenceAfter } from '../../../../../shared/automations/scheduling/automation-schedule-occurrences'
+} from '#shared/claude-accounts/claude-account-rules'
+import { parseOrcaSessionAddress } from '#shared/agent-session/identity/orca-session-address'
+import { nextAutomationOccurrenceAfter } from '#shared/automations/scheduling/automation-schedule-occurrences'
 import { getClaudeProfileRouter } from '../../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {

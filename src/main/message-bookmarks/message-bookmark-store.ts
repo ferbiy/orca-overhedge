@@ -2,16 +2,16 @@ import { randomUUID } from 'node:crypto'
 import { copyFile, mkdir, readFile, rename } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import * as z from 'zod'
-import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
+import { runKeyedSerializedOperation } from '#shared/concurrency/keyed-serialized-operations'
 import {
   MESSAGE_BOOKMARK_LIMITS,
   MessageBookmarkSchema,
   type MessageBookmark
-} from '../../shared/message-bookmarks/message-bookmark-contract'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+} from '#shared/message-bookmarks/message-bookmark-contract'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-file-write'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
-import { isFileMissing } from '../../shared/errors/errno-code'
+import { isFileMissing } from '#shared/errors/errno-code'
 
 export const MESSAGE_BOOKMARKS_FILE = 'message-bookmarks.json'
 const FILE_VERSION = 1

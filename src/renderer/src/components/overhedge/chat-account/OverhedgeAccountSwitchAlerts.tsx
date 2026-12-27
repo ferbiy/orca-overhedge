@@ -6,11 +6,11 @@
 import { useEffect } from 'react'
 import { translate } from '@/i18n/i18n'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   localizeAccountRuleTimes,
   type AccountSwitchEvent
-} from '../../../../../shared/claude-accounts/claude-account-rules'
+} from '#shared/claude-accounts/claude-account-rules'
 import { readAccountRules } from './claude-account-rules-client'
 
 const POLL_MS = 60_000

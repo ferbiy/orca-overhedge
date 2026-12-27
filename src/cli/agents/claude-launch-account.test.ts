@@ -1,6 +1,6 @@
 // Overhedge: `--account <id|email>` on the CLI commands that start a Claude agent.
 import { describe, expect, it, vi } from 'vitest'
-import { CLAUDE_LAUNCH_ACCOUNT_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/protocol/account-runtime-capabilities'
+import { CLAUDE_LAUNCH_ACCOUNT_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/account-runtime-capabilities'
 import {
   assertClaudeAccountSupported,
   readCliAgentLaunch,

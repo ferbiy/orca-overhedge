@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LinkActionRequest } from '@/components/link-actions/link-action-request'
 import type * as HttpLinkRouting from './http-link-routing'
-import type { PluginHostListEntry } from '../../../../../shared/plugins/plugin-list-entry'
+import type { PluginHostListEntry } from '#shared/plugins/plugin-list-entry'
 
 const { openHttpLink, toastError, invokeCommand } = vi.hoisted(() => ({
   openHttpLink: vi.fn(),
@@ -10,6 +10,8 @@ const { openHttpLink, toastError, invokeCommand } = vi.hoisted(() => ({
 }))
 vi.mock('./http-link-routing', async (original) => ({
   ...(await original<typeof HttpLinkRouting>()),
+  // The person chose that holding Shift opens the other browser.
+  httpLinkModifierInverts: () => true,
   openHttpLink
 }))
 vi.mock('sonner', () => ({ toast: { error: toastError } }))

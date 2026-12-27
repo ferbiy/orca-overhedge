@@ -6,12 +6,9 @@ import { randomUUID } from 'node:crypto'
 import { chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import * as z from 'zod'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import {
-  TeamAccessFileSchema,
-  type TeamAccessFile
-} from '../../shared/overhedge-team/team-contract'
-import type { OverhedgeTeamServer } from '../../shared/rpc-contract/overhedge-team-params'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { TeamAccessFileSchema, type TeamAccessFile } from '#shared/overhedge-team/team-contract'
+import type { OverhedgeTeamServer } from '#shared/rpc-contract/overhedge-team-params'
 
 export const TEAM_SERVERS_FILE = 'overhedge-team-servers.json'
 

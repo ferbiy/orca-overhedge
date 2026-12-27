@@ -1,9 +1,9 @@
 // Overhedge: `orca chat send`'s types, refusal, receipt reading and send-limit calls, shared by the
 // direct routes (chat-send.ts) and the hub relay (chat-send-hub.ts). See OVERHEDGE.md, "Send to any
 // chat by name" and "Chat send limits and hub relay".
-import type { ChatDirectory } from '../../shared/chat-routing/chat-directory-contracts'
-import type { ChatCandidate, ChatRoute } from '../../shared/chat-routing/chat-route'
-import type { ChatSendLimitResult } from '../../shared/chat-routing/chat-send-limit-contract'
+import type { ChatDirectory } from '#shared/chat-routing/chat-directory-contracts'
+import type { ChatCandidate, ChatRoute } from '#shared/chat-routing/chat-route'
+import type { ChatSendLimitResult } from '#shared/chat-routing/chat-send-limit-contract'
 
 export const CHAT_MESSAGE_TYPES = ['status', 'question', 'handoff'] as const
 export type ChatMessageType = (typeof CHAT_MESSAGE_TYPES)[number]

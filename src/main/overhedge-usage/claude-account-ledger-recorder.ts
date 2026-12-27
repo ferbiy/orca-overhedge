@@ -3,7 +3,7 @@
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import type { ClaudeAccountLedger } from './claude-account-ledger'
 import { getClaudeObservedConfigDirs } from '../claude-accounts/profiles/routing/claude-profile-installed-router'
 

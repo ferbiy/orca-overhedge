@@ -1,6 +1,6 @@
 // overhedge: a chat's Remote Control as the header button shows it (`agentSession.remoteControl`).
 // Kept apart from the registry so that file stays small. See OVERHEDGE.md, "Remote Control button".
-import type { OverhedgeRemoteControlState } from '../../../shared/rpc-contract/overhedge-remote-control-params'
+import type { OverhedgeRemoteControlState } from '#shared/rpc-contract/overhedge-remote-control-params'
 
 /** The registry's per-chat fields the snapshot reads (connections compared by identity). */
 export type RemoteControlSnapshotSource = {

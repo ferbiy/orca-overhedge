@@ -2,7 +2,7 @@
 // Send to chat) above a reply with decision cards, the decision answers panel and a stand-in
 // composer, to judge both together. Synthetic workspace, chat, account and text only.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
 import type { AppState } from '@/store/types'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { NativeChatPaneHeader } from '../../native-chat/pane/actions/NativeChatPaneHeader'

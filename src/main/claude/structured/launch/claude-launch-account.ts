@@ -37,7 +37,7 @@ import { isWslGuestProcessAsync } from '../../../wsl/filesystem/wsl-guest-window
 import { pinnedClaudeAccountForChat } from '../../../claude-accounts/chat-pins/claude-chat-account-pins'
 import { claudeAccountPreparation } from '../../../claude-accounts/chat-pins/claude-chat-account-preparation'
 import { pinnedClaudeLaunchAccountHome } from '../../../claude-accounts/chat-pins/claude-chat-account-pin-home'
-import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 
 /** A WSL host has no local router; its desktop sends the profile pointer for every account choice. */
 export async function followsDesktopClaudeSelection(

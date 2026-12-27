@@ -8,7 +8,7 @@ import {
   TeamSendParams,
   TeamStatusParams,
   TeamThreadParams
-} from '../../../shared/overhedge-team/team-contract'
+} from '#shared/overhedge-team/team-contract'
 import { getExternalInboxService } from '../external-inbox/external-inbox-install'
 import type { ExternalInboxService } from '../external-inbox/external-inbox-service'
 import {

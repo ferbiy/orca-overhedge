@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { HANDLER_GROUPS } from './handler-group-manifest'
 import { ACCOUNT_COMMAND_SPECS } from '../specs/account'
-import { CLI_BOOLEAN_FLAGS } from '../../shared/cli/cli-argument-boundary'
+import { CLI_BOOLEAN_FLAGS } from '#shared/cli/cli-argument-boundary'
 import { COMMAND_SPECS } from '../specs/index'
 import { formatCommandHelp } from '../discovery/help'
 

@@ -3,11 +3,11 @@
 // request; the Agent SDK exposes it as the undeclared Query.enableRemoteControl.
 
 import type { ClaudeControlQuery } from '../sdk-transport/claude-agent-sdk-control-requests'
-import type { AgentSessionSlashCommand } from '../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionSlashCommand } from '#shared/agent-session/agent-session-wire'
 import type {
   OrcaSlashArguments,
   WithOrcaSlashArguments
-} from '../../../shared/native-chat/input/composer/orca-command-arguments'
+} from '#shared/native-chat/input/composer/orca-command-arguments'
 
 export type ClaudeRemoteControlCommand =
   | { action: 'enable'; name?: string }

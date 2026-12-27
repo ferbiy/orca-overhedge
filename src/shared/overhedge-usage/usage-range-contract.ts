@@ -9,12 +9,6 @@ export const OVERHEDGE_USAGE_RANGE_VERSION = 1
 
 export type OverhedgeUsageScope = 'orca' | 'all'
 export type OverhedgeUsageProviderId = 'claude' | 'codex' | 'opencode' | 'muse'
-export const OVERHEDGE_USAGE_PROVIDER_IDS: readonly OverhedgeUsageProviderId[] = [
-  'claude',
-  'codex',
-  'opencode',
-  'muse'
-]
 
 export type OverhedgeUsageRangeParams = {
   /** Inclusive local calendar days of the answering host, `YYYY-MM-DD`. */

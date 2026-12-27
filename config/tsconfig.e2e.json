@@ -9,6 +9,7 @@
     "../tests/**/*.tsx",
     "../src/renderer/src/env.d.ts",
     "../src/renderer/src/lib/editor/monaco/monaco-internal-module-types.ts",
+    "../src/renderer/src/components/mobile/qrcode-browser-entry.d.ts",
     "../src/types/**/*"
   ],
   "exclude": ["../tests/e2e/.cross-version-checkouts/**"],

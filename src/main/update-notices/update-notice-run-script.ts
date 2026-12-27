@@ -2,13 +2,13 @@
 import {
   quotePosixShell,
   quotePosixShellUnlessPlain
-} from '../../shared/shell/launch/shell-argument-quoting'
+} from '#shared/shell/launch/shell-argument-quoting'
 import {
   getPowerShellEscapeNativeArgsFunction,
   quotePowerShellLiteral
-} from '../../shared/shell/launch/powershell-native-argument'
+} from '#shared/shell/launch/powershell-native-argument'
 
-import type { UpdateNoticeCommandProblem } from '../../shared/update-notices/update-notice-contract'
+import type { UpdateNoticeCommandProblem } from '#shared/update-notices/update-notice-contract'
 
 export type UpdateRunPaths = {
   script: string

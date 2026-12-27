@@ -5,8 +5,8 @@
 // it sends with no sender, never as a guessed terminal: only a status message, since nobody could
 // get the answer to a question or take a handoff.
 import { RuntimeClientError } from '../runtime/connection/types'
-import { readInjectedAgentSessionId } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
-import { hasStructuredSessionMarker } from '../../shared/agent-launch/environment/structured-session-marker'
+import { readInjectedAgentSessionId } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { hasStructuredSessionMarker } from '#shared/agent-launch/environment/structured-session-marker'
 
 export type ChatSenderDeps = {
   env: NodeJS.ProcessEnv

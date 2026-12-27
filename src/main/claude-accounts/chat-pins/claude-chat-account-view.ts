@@ -4,7 +4,7 @@ import {
   CLAUDE_CHAT_ACCOUNT_SHORT_ID_LENGTH,
   type ClaudeChatAccountsChat,
   type ClaudeChatAccountsResult
-} from '../../../shared/claude-accounts/claude-chat-accounts-view'
+} from '#shared/claude-accounts/claude-chat-accounts-view'
 import {
   claudeAccountLabel,
   pinnedClaudeAccountForTerminal,

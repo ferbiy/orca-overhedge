@@ -2,11 +2,11 @@
 // would bounce between spent accounts every tick), and fresh usage reads of our own must count
 // when a target is chosen.
 import { expect, it } from 'vitest'
-import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { ProviderRateLimits } from '#shared/agent-usage/rate-limits/rate-limit-types'
 import {
   getObservedAccountUsage,
   indexAccountUsageObservations
-} from '../../../shared/agent-usage/rate-limits/account-usage-observations'
+} from '#shared/agent-usage/rate-limits/account-usage-observations'
 import type { AccountSwitchSettings } from '../../providers/accounts/automatic-switch-reason'
 import { chooseAccountTarget } from './account-rule-target'
 import { withFreshClaudeUsage } from './account-rule-usage'

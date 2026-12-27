@@ -8,7 +8,7 @@
 import type {
   OverhedgeOpenDecision,
   OverhedgeOpenDecisions
-} from '../../../../../shared/rpc-contract/overhedge-open-decisions-params'
+} from '#shared/rpc-contract/overhedge-open-decisions-params'
 import type { DecisionSeenSet } from './decision-alerts-seen'
 
 export type DecisionRead =

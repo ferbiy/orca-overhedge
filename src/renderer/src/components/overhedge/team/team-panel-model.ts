@@ -5,7 +5,7 @@ import type {
   TeamMessageForYou,
   TeamOrchestratorStatus,
   TeamStatus
-} from '../../../../../shared/overhedge-team/team-contract'
+} from '#shared/overhedge-team/team-contract'
 
 /** Quiet longer than this and the row is dimmed. */
 export const TEAM_DIM_AFTER_MS = 24 * 60 * 60 * 1000

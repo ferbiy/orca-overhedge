@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { SessionDecision } from '../../../../../shared/overhedge-decisions/decision-session'
+import type { SessionDecision } from '#shared/overhedge-decisions/decision-session'
 import {
   nativeChatAnswerSendIntent,
   nativeChatSendFollowUp
-} from '../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
+} from '#shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import {
   structuredAgentSessionQueueRequest,
   type StructuredAgentSessionQueueDelivery

@@ -5,8 +5,8 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { runKeyedSerializedOperation } from '../../../shared/concurrency/keyed-serialized-operations'
-import { renameFileWithWindowsRetryAsync } from '../../../shared/file-write/windows-retry-file-operations'
+import { runKeyedSerializedOperation } from '#shared/concurrency/keyed-serialized-operations'
+import { renameFileWithWindowsRetryAsync } from '#shared/file-write/windows-retry-file-operations'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 
 export const CLAUDE_CHAT_FOLDERS_FILE = 'overhedge-chat-folders.json'

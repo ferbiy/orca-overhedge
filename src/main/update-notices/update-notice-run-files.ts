@@ -1,6 +1,6 @@
 import { readdir, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { UPDATE_NOTICE_ID } from '../../shared/update-notices/update-notice-contract'
+import { UPDATE_NOTICE_ID } from '#shared/update-notices/update-notice-contract'
 import { readRunRecord } from './update-notice-run-record'
 import type { UpdateRunPaths } from './update-notice-run-script'
 

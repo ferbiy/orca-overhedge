@@ -1,7 +1,7 @@
 // Overhedge: what the Stats & Usage overview is set to show (period, scope, all computers). Kept for
 // the window's life so leaving Settings and coming back keeps the choice.
 import { create } from 'zustand'
-import type { OverhedgeUsageScope } from '../../../../../shared/overhedge-usage/usage-range-contract'
+import type { OverhedgeUsageScope } from '#shared/overhedge-usage/usage-range-contract'
 import { DEFAULT_USAGE_PERIOD, type UsagePeriodSelection } from './usage-period'
 
 type UsageViewState = {

@@ -4,7 +4,7 @@ import { defineFixture } from '../../../component-fixtures/component-fixture'
 import {
   registerDemoTaskSource,
   type DemoTask
-} from '../../../../../shared/plugins/tasks/demo-plugin-task-source.fake'
+} from '#shared/plugins/tasks/demo-plugin-task-source.fake'
 import { PluginTaskSourcePage } from './PluginTaskSourcePage'
 import { pluginTaskSourceKey, type ActivePluginTaskSource } from './plugin-task-source-state'
 import { usePluginTaskViewModes } from './plugin-task-view-mode'

@@ -5,13 +5,13 @@
 import { claudePanelTarget, openOverhedgeClaudePanel } from './claude-panels-open'
 import { claudeStatusPanelSupported } from './claude-status-client'
 import { claudePanelReadSupported } from './claude-panel-read'
-import { isNotInChatRow } from '../../../../../shared/chat-routing/claude-chat-commands'
+import { isNotInChatRow } from '#shared/chat-routing/claude-chat-commands'
 import { openClaudeMemoryFile } from './claude-memory-open'
-import { OVERHEDGE_CLAUDE_MEMORY_METHOD } from '../../../../../shared/rpc-contract/overhedge-claude-memory-params'
-import { OVERHEDGE_CLAUDE_HOOKS_METHOD } from '../../../../../shared/rpc-contract/overhedge-claude-hooks-params'
-import { OVERHEDGE_CLAUDE_FOLDERS_METHOD } from '../../../../../shared/rpc-contract/overhedge-claude-folders-params'
-import { OVERHEDGE_CLAUDE_EXPORT_METHOD } from '../../../../../shared/rpc-contract/overhedge-claude-export-params'
-import type { AgentSessionSlashCommand } from '../../../../../shared/agent-session/agent-session-wire'
+import { OVERHEDGE_CLAUDE_MEMORY_METHOD } from '#shared/rpc-contract/overhedge-claude-memory-params'
+import { OVERHEDGE_CLAUDE_HOOKS_METHOD } from '#shared/rpc-contract/overhedge-claude-hooks-params'
+import { OVERHEDGE_CLAUDE_FOLDERS_METHOD } from '#shared/rpc-contract/overhedge-claude-folders-params'
+import { OVERHEDGE_CLAUDE_EXPORT_METHOD } from '#shared/rpc-contract/overhedge-claude-export-params'
+import type { AgentSessionSlashCommand } from '#shared/agent-session/agent-session-wire'
 
 type PanelTransport = {
   sessionId: string

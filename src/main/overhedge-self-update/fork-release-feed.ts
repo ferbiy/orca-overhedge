@@ -1,8 +1,8 @@
 // Overhedge: reads the fork's published releases from the public GitHub API (no token). The repo is
 // ferbiy/orca-overhedge unless ORCA_OVERHEDGE_RELEASES_REPO names another fork (owner/name).
 import * as z from 'zod'
-import type { ForkRelease } from '../../shared/overhedge-self-update/fork-release-selection'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import type { ForkRelease } from '#shared/overhedge-self-update/fork-release-selection'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 
 export const OVERHEDGE_RELEASES_REPO = 'ferbiy/orca-overhedge'
 const FETCH_TIMEOUT_MS = 20_000

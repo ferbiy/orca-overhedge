@@ -2,7 +2,7 @@
 import type {
   PluginTaskBoardColumn,
   PluginTaskItem
-} from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
+} from '#shared/plugins/tasks/plugin-task-source-schema'
 import {
   invokePluginTaskSource,
   type PluginCommandInvoker,
@@ -13,7 +13,7 @@ import {
   replacePluginTaskItem,
   revertPluginTaskItemMove
 } from './plugin-task-board-columns'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 export type PluginTaskItemsUpdate = (
   update: (items: readonly PluginTaskItem[]) => PluginTaskItem[]

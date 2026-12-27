@@ -11,8 +11,8 @@ import {
 } from '../runtime/orchestration/db/federation/paired-server-asks-store'
 import { admitPairedServerAsksNow } from '../runtime/orchestration/federation/paired-server-asks/paired-server-asks-loop'
 import { notifyPairedServerCardsChanged } from '../runtime/orchestration/federation/paired-server-asks/paired-server-card-notices'
-import type { HubRelayCard } from '../../shared/chat-routing/hub-relay-card-contract'
-import { toSafeDisplayLine } from '../../shared/text/display-text-safety'
+import type { HubRelayCard } from '#shared/chat-routing/hub-relay-card-contract'
+import { toSafeDisplayLine } from '#shared/text/display-text-safety'
 import { overhedgeGrants } from './overhedge-grants'
 import { declineHubRelay, hubRelayGrantId, readHeld } from './hub-relay-shared'
 import {

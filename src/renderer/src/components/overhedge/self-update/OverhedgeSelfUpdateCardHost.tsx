@@ -10,7 +10,7 @@ import {
 import { installSelfUpdate, LOCAL_TARGET } from './self-update-client'
 import { selfUpdateBusy, useSelfUpdateStatus } from './use-self-update-status'
 import { OverhedgeSelfUpdateCard } from './OverhedgeSelfUpdateCard'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 const DISMISSED_KEY = 'overhedge.selfUpdate.dismissedTag'
 

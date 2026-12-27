@@ -7,13 +7,13 @@
 //   settings.json, need the same command sent again within 2 minutes;
 // - `/rename [name]` renames the Orca chat (bare: Orca names it from the conversation);
 // - `/fast [on|off]` sets the chat's fast-mode option.
-import type { ClaudeHelpCatalogRow } from '../../shared/chat-routing/claude-chat-help'
-import { refuseUnclassified } from '../../shared/agent-session/failures/agent-session-wire-refusals'
+import type { ClaudeHelpCatalogRow } from '#shared/chat-routing/claude-chat-help'
+import { refuseUnclassified } from '#shared/agent-session/failures/agent-session-wire-refusals'
 import type {
   AgentSessionMutationResult,
   AgentSessionSendResult
-} from '../../shared/agent-session/agent-session-wire'
-import type { AgentJournalCursor } from '../../shared/agent-session/journal/agent-session-journal-identity'
+} from '#shared/agent-session/agent-session-wire'
+import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
 import {
   SETTINGS_CONFIRM_WINDOW_MS,
   claudeSettingsGuardNotice,
@@ -22,13 +22,13 @@ import {
   parseChatSlashCommand,
   settingsCommandKey,
   writesClaudeUserSettings
-} from '../../shared/chat-routing/claude-chat-commands'
+} from '#shared/chat-routing/claude-chat-commands'
 import {
   acceptedOrcaCommandReply,
   orcaCommandReplies,
   type OrcaCommandReplyLedger
 } from '../native-chat/agent-session-wire/orca-commands/structured-agent-session-orca-notice'
-import { errorMessage } from '../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 const MAX_NAME_LENGTH = 4096
 const ROW_PREFIX = 'overhedge-chat-command:'

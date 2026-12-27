@@ -14,7 +14,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { useOpenClaudeAccountSettings } from '@/components/status-bar/accounts/claude-account-card-sign-in'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { useClaudeChatAccount } from './use-claude-chat-account'
 import { useClaudeChatAccountUsage } from './use-claude-chat-account-usage'
 import { useClaudeChatAccountMove } from './use-claude-chat-account-move'

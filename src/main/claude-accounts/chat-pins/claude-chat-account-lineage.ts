@@ -1,5 +1,5 @@
 // Overhedge: a chat's /clear lineage for per-chat account pins (claude-chat-account-pins.ts).
-import { isOrcaSessionId } from '../../../shared/agent-session/identity/orca-session-address'
+import { isOrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
 import {
   clearedInto,
   readAgentSessionRecordStore,

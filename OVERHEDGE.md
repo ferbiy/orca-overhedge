@@ -59,6 +59,14 @@ hold each other, so 31 files conflicted:
   `db.relayAcks`; `runtime.parts.overview`, `.restarts`, `.tabClose`; `host.mutations`, `host.reads`.
   Two of our calls only looked for the old member at run time, so the type check could not find them:
   `account-switch-run.ts` (typed now) and `client-chat-roster.ts` (looks for `parts.overview`).
+- Upstream's ratchets: our imports of `src/shared` are `#shared/...` now (#84575); exports nothing
+  read are deleted (#82825); the eight folder pairs our slots create are in `ALLOWED_PAIRS` (#84210);
+  the blocking baselines have `# overhedge fork:` rows for SQLite calls that are not new but counted
+  since #82326; `tsconfig.e2e.json` includes upstream's `qrcode-browser-entry.d.ts`.
+- Usage range: Codex cache schema 8 (cache writes, fast prices) and OpenCode 9 (usage dated by
+  message) are known. Totals still come from upstream's own snapshot, so nothing else changes.
+- Shift+Cmd/Ctrl+click on a link follows upstream's Hold Shift setting (#35094), also when a plugin
+  opens that link by default.
 
 Port 322 -> 323 (2026-12-25, scheduled; upstream 323): the squashed `v1.4.322..overhedge/main` diff
 (`170f521453`) cherry-picked onto v1.4.323, because `git apply` refuses files upstream deleted. 26

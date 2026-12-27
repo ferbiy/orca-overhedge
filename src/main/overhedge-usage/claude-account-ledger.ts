@@ -7,7 +7,7 @@
 import { readFile } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import * as z from 'zod'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 
 export const CLAUDE_ACCOUNT_LEDGER_FILE = 'overhedge-claude-account-ledger.json'
 const LEDGER_VERSION = 1

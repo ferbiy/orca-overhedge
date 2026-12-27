@@ -11,7 +11,7 @@ import {
   type ClaudeRemoteControlConnection
 } from './claude-remote-control-registry'
 import { createOverhedgeClaudeControlSurface as createClaudeControlSurface } from './claude-remote-control-surface'
-import type { AgentSessionSlashCommand } from '../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionSlashCommand } from '#shared/agent-session/agent-session-wire'
 
 describe('parseClaudeRemoteControlCommand', () => {
   it('reads the command forms', () => {

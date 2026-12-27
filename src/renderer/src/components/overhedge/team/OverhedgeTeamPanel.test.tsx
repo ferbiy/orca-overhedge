@@ -4,10 +4,7 @@
 // OVERHEDGE.md, "Team orchestrators".
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import type {
-  TeamOrchestratorStatus,
-  TeamStatus
-} from '../../../../../shared/overhedge-team/team-contract'
+import type { TeamOrchestratorStatus, TeamStatus } from '#shared/overhedge-team/team-contract'
 import { freshForYou, TEAM_DIM_AFTER_MS, teamRows } from './team-panel-model'
 import { OverhedgeTeamPanelView, type OverhedgeTeamPanelViewProps } from './OverhedgeTeamPanelView'
 

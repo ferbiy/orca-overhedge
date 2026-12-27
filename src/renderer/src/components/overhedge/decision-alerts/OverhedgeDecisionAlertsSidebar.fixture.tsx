@@ -6,7 +6,7 @@ import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { CompactAgentRow } from '../../sidebar/workspace-card/activity/worktree-card-compact-agent-row'
 import DashboardAgentRow from '../../dashboard/DashboardAgentRow'
 import type { DashboardAgentRow as AgentRowData } from '@/lib/agent-status/presentation/dashboard-agent-row'
-import { chatPaneKey } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 import { publishHostDecisions, resetDecisionAlertsStoreForTests } from './decision-alerts-store'
 
 const WORKTREE = 'repo-1::/repos/orca'

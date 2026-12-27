@@ -5,7 +5,7 @@ import { translate } from '@/i18n/i18n'
 import type {
   ClaudeMigrationPlanRow,
   MigrateClaudeChatsParams
-} from '../../../../../shared/claude-accounts/claude-chat-migration-plan'
+} from '#shared/claude-accounts/claude-chat-migration-plan'
 
 export type MoveChatsNode = {
   row: ClaudeMigrationPlanRow

@@ -5,7 +5,7 @@
 import { existsSync } from 'node:fs'
 import { access } from 'node:fs/promises'
 import { join } from 'node:path'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { EXTERNAL_INBOX_DB_FILE } from './external-inbox-db'
 import {
   createExternalInboxHostPort,

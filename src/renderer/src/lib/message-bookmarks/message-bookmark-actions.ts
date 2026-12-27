@@ -1,6 +1,6 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import type { MessageBookmark } from '../../../../shared/message-bookmarks/message-bookmark-contract'
+import type { MessageBookmark } from '#shared/message-bookmarks/message-bookmark-contract'
 import type { MessageBookmarkFeed } from './message-bookmark-feed'
 
 function failed(title: string, error: unknown): void {

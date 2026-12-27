@@ -1,8 +1,8 @@
 // Overhedge: the fork update notice, the Settings rows and a server's row, in each state. Synthetic
 // release data only.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { OverhedgeSelfUpdateStatus } from '../../../../../shared/overhedge-self-update/self-update-contract'
-import { forkReleaseNotesForNotice } from '../../../../../shared/overhedge-self-update/fork-release-selection'
+import type { OverhedgeSelfUpdateStatus } from '#shared/overhedge-self-update/self-update-contract'
+import { forkReleaseNotesForNotice } from '#shared/overhedge-self-update/fork-release-selection'
 import { OverhedgeSelfUpdateCard } from './OverhedgeSelfUpdateCard'
 import { OverhedgeSelfUpdateSettingsView } from './OverhedgeSelfUpdateSettings'
 import { OverhedgeServerSelfUpdateNoticeView } from './OverhedgeServerSelfUpdateNotice'

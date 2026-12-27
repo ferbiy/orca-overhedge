@@ -12,7 +12,7 @@ import {
   keyedPluginContribution,
   usePluginPanelsStore
 } from '@/store/plugins/catalog/plugin-contribution-catalog'
-import { withTimeout } from '../../../../../shared/concurrency/promise-timeout-fallback'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 import {
   isPluginLinkOpenedReply,
   matchablePluginLinkUrl,
@@ -21,9 +21,9 @@ import {
   pluginLinkPatternsMatch,
   type PluginLinkHandlerArgs,
   type PluginOpenedLink
-} from '../../../../../shared/plugins/contributions/plugin-link-handler-match'
-import type { PluginHostLinkHandler } from '../../../../../shared/plugins/plugin-list-entry'
-import { pluginWorkspaceId } from '../../../../../shared/plugins/workers/plugin-workspace-id'
+} from '#shared/plugins/contributions/plugin-link-handler-match'
+import type { PluginHostLinkHandler } from '#shared/plugins/plugin-list-entry'
+import { pluginWorkspaceId } from '#shared/plugins/workers/plugin-workspace-id'
 import type { HttpLinkAction, HttpLinkActions } from './http-link-destinations'
 
 /** Extra wait for main's answer, which rejects at the deadline itself. */

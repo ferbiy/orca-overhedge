@@ -1,21 +1,18 @@
 // Overhedge: `orca chat send`, mail to a chat by the name its user gave it, on this host or a
 // server this host paired, or through a paired computer to one it did not (chat-send-hub.ts). See
 // OVERHEDGE.md, "Send to any chat by name".
-import { parseChatAddress } from '../../shared/chat-routing/chat-address'
+import { parseChatAddress } from '#shared/chat-routing/chat-address'
 import {
   openChatKindLabel,
   type ChatDirectory
-} from '../../shared/chat-routing/chat-directory-contracts'
+} from '#shared/chat-routing/chat-directory-contracts'
 import {
   chatDisplayName,
   matchChatHosts,
   resolveChatAddress,
   type ChatCandidate
-} from '../../shared/chat-routing/chat-route'
-import {
-  chatMessageTextProblem,
-  defaultChatSubject
-} from '../../shared/chat-routing/chat-message-text'
+} from '#shared/chat-routing/chat-route'
+import { chatMessageTextProblem, defaultChatSubject } from '#shared/chat-routing/chat-message-text'
 import {
   ChatSendRefusal,
   checkChatSendLimit,
@@ -33,8 +30,6 @@ export {
   CHAT_MESSAGE_TYPES,
   ChatSendRefusal,
   isChatMessageType,
-  type ChatHubRoute,
-  type ChatMessageType,
   type ChatSendDeps,
   type ChatSendLimitCall,
   type ChatSendMail,

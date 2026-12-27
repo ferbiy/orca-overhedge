@@ -1,11 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import * as z from 'zod'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import {
-  UPDATE_NOTICE_ID,
-  type UpdateNotice
-} from '../../shared/update-notices/update-notice-contract'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { UPDATE_NOTICE_ID, type UpdateNotice } from '#shared/update-notices/update-notice-contract'
 import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-file-write'
 
 const RecordSchema = lazyZodSchema(() =>

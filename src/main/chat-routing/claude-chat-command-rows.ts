@@ -3,12 +3,12 @@
 // commands are listed as "Not in chat: <where it is in Orca>". Picking one sends it, and
 // claude-chat-command-guard.ts answers with the full pointer. A name the session itself reports
 // keeps its own row (the drift guard), so a command a newer Claude Code runs headless shows as is.
-import type { AgentSessionSlashCommand } from '../../shared/agent-session/agent-session-wire'
+import type { AgentSessionSlashCommand } from '#shared/agent-session/agent-session-wire'
 import {
   CLAUDE_HIDDEN_CATALOG_COMMANDS,
   CLAUDE_TUI_ONLY_COMMANDS,
   claudeTuiOnlyMenuDescription
-} from '../../shared/chat-routing/claude-chat-commands'
+} from '#shared/chat-routing/claude-chat-commands'
 
 const NOT_IN_CHAT_ROWS: readonly AgentSessionSlashCommand[] = CLAUDE_TUI_ONLY_COMMANDS.flatMap(
   (entry) => {

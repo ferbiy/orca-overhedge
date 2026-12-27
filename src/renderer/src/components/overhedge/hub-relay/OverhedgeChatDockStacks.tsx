@@ -4,8 +4,8 @@
 import { NativeChatPairedServerAskStack } from '@/components/native-chat/paired-server-asks/NativeChatPairedServerAskStack'
 import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
 import { useOverhedgeRemoteControlRowWatch } from '@/components/overhedge/remote-control/use-remote-control'
-import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
-import type { Bot } from '../../../../../shared/bot-types'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import type { Bot } from '#shared/bot-types'
 import { OverhedgeHubRelayCardStack } from './OverhedgeHubRelayCardStack'
 
 export function OverhedgeChatDockStacks({

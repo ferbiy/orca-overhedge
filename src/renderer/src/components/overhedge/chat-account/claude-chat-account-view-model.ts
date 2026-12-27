@@ -4,7 +4,7 @@ import type {
   ClaudeChatAccountsAccount,
   ClaudeChatAccountsChat,
   ClaudeChatAccountSource
-} from '../../../../../shared/claude-accounts/claude-chat-accounts-view'
+} from '#shared/claude-accounts/claude-chat-accounts-view'
 import type { Translate } from '@/i18n/use-translate'
 
 /** A host account as the menus show it: the RPC's entry plus the name the user gave it, if any. */

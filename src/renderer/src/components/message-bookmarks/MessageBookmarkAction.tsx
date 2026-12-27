@@ -15,7 +15,7 @@ import type { MessageBookmarkFeed } from '@/lib/message-bookmarks/message-bookma
 import {
   MESSAGE_BOOKMARK_LIMITS,
   type MessageBookmark
-} from '../../../../shared/message-bookmarks/message-bookmark-contract'
+} from '#shared/message-bookmarks/message-bookmark-contract'
 import { useMessageBookmark } from './message-bookmark-scope'
 
 /** Bookmark in a message's action row: a click bookmarks it at once, then offers a name. */

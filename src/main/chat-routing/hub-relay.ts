@@ -22,11 +22,8 @@ import {
 import { getHubRelayCard, holdHubRelayCard } from './hub-relay-card-store'
 import type { PairedServerAsks } from '../runtime/orchestration/federation/paired-server-asks/paired-server-asks-pull'
 import { notifyPairedServerCardsChanged } from '../runtime/orchestration/federation/paired-server-asks/paired-server-card-notices'
-import { ClientAskPayload } from '../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
-import {
-  isHubRelayAddress,
-  parseHubRelayAddress
-} from '../../shared/chat-routing/hub-relay-address'
+import { ClientAskPayload } from '#shared/rpc-contract/orchestration/orchestration-peer-mail-params'
+import { isHubRelayAddress, parseHubRelayAddress } from '#shared/chat-routing/hub-relay-address'
 import { checkChatSendHops } from './chat-send-limits'
 import { overhedgeGrants } from './overhedge-grants'
 import {
@@ -44,8 +41,6 @@ import {
 
 export {
   declineHubRelay,
-  HUB_RELAY_GRANT_PREFIX,
-  HUB_RELAY_PARTY_PREFIX,
   hubRelayGrantId,
   isHubRelayRow,
   type HubRelayDeps,

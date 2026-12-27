@@ -1,6 +1,6 @@
 import type { ValidDiscoveredPlugin } from '../discovery/plugin-discovery'
 import type { PluginWorkerController } from '../workers/plugin-worker-controller'
-import { declaresPluginLinkHandlerCommand } from '../../../shared/plugins/contributions/plugin-link-handler-contribution'
+import { declaresPluginLinkHandlerCommand } from '#shared/plugins/contributions/plugin-link-handler-contribution'
 import { invokePluginLinkHandler } from './plugin-link-handler-invocation'
 import { runPluginReplacementWithinDeadline } from './plugin-command-replacement-deadline'
 

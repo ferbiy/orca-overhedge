@@ -4,7 +4,7 @@ import {
   shiftUsageDay,
   type OverhedgeUsageAccountRow,
   type OverhedgeUsageRangeResult
-} from '../../../../../shared/overhedge-usage/usage-range-contract'
+} from '#shared/overhedge-usage/usage-range-contract'
 
 export type SampleHost = {
   hostId: string

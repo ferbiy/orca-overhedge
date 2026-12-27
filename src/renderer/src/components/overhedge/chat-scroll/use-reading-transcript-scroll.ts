@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { nativeChatFollowsNewMessages } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import { nativeChatFollowsNewMessages } from '#shared/native-chat/settings/native-chat-appearance-settings'
 import type { NativeChatTranscriptSlot } from '../../native-chat/conversation/slots/native-chat-transcript-slots'
 import type { NativeChatTranscriptWindow } from '../../native-chat/viewport/virtualization/native-chat-transcript-window-types'
 import { useNativeChatTranscriptScroll } from '../../native-chat/viewport/scroll/use-native-chat-transcript-scroll'

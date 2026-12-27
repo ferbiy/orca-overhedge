@@ -1,6 +1,6 @@
 // Overhedge: `orca chat send` picks the transport, sends nothing it can't route, and dry-runs.
 import { describe, expect, it } from 'vitest'
-import type { ChatDirectory } from '../../shared/chat-routing/chat-directory-contracts'
+import type { ChatDirectory } from '#shared/chat-routing/chat-directory-contracts'
 import {
   ChatSendRefusal,
   formatChatSendReceipt,

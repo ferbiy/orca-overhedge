@@ -11,8 +11,8 @@ import type {
   TeamStatus,
   TeamThread,
   TeamThreadMessage
-} from '../../../../../shared/overhedge-team/team-contract'
-import type { OverhedgeTeamServer } from '../../../../../shared/rpc-contract/overhedge-team-params'
+} from '#shared/overhedge-team/team-contract'
+import type { OverhedgeTeamServer } from '#shared/rpc-contract/overhedge-team-params'
 import { teamAge, teamRows, type TeamRow } from './team-panel-model'
 
 export type TeamStatusLoad =

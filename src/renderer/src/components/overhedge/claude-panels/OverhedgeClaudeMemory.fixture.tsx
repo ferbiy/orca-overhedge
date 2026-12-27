@@ -2,7 +2,7 @@
 // chat with account, folder-above, project and auto memory files, and a resting one with only
 // the places the files would go. Inline at three widths, a preview opened, and the real dialog.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { OverhedgeClaudeMemory } from '../../../../../shared/rpc-contract/overhedge-claude-memory-params'
+import type { OverhedgeClaudeMemory } from '#shared/rpc-contract/overhedge-claude-memory-params'
 import { OverhedgeClaudePanelsHost } from './OverhedgeClaudePanelsHost'
 import { OverhedgeClaudeMemoryView } from './OverhedgeClaudeMemoryView'
 import { closeOverhedgeClaudePanel, openOverhedgeClaudePanel } from './claude-panels-open'

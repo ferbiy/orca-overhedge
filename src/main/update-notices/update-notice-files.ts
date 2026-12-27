@@ -8,9 +8,9 @@ import {
   UpdateNoticeProgressSchema,
   type UpdateNotice,
   type UpdateNoticeProgress
-} from '../../shared/update-notices/update-notice-contract'
-import { errorMessage } from '../../shared/errors/error-message'
-import { isFileMissing } from '../../shared/errors/errno-code'
+} from '#shared/update-notices/update-notice-contract'
+import { errorMessage } from '#shared/errors/error-message'
+import { isFileMissing } from '#shared/errors/errno-code'
 
 const MAX_FILE_BYTES = 64 * 1024
 const MAX_TOOLS = 50

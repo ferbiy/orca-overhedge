@@ -1,7 +1,7 @@
 // Overhedge: the `/status` panel against a stand-in `agentSession.claudeStatus` answer, for a chat
 // whose Claude runs (with MCP servers in each state) and for one at rest. Synthetic account only.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { OverhedgeClaudeStatus } from '../../../../../shared/rpc-contract/overhedge-claude-status-params'
+import type { OverhedgeClaudeStatus } from '#shared/rpc-contract/overhedge-claude-status-params'
 import { OverhedgeClaudePanelsHost } from './OverhedgeClaudePanelsHost'
 import { closeOverhedgeClaudePanel, openOverhedgeClaudePanel } from './claude-panels-open'
 import { resetClaudeStatusClientForTests } from './claude-status-client'

@@ -1,11 +1,11 @@
 // Overhedge: what the "Send to chat…" dialog lists and why a row can't be picked. Pure, so the
 // rules are tested without React. See OVERHEDGE.md, "Send to chat".
 import type { OpenChatSourceListing } from '../../native-chat/open-chat-mentions/open-chat-mention-rows'
-import { openChatKindLabel } from '../../../../../shared/chat-routing/chat-directory-contracts'
+import { openChatKindLabel } from '#shared/chat-routing/chat-directory-contracts'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+} from '#shared/agent-session/identity/orca-session-address'
 import {
   SEND_TO_CHAT_KINDS,
   SEND_TO_CHAT_MESSAGE_MAX,
@@ -13,7 +13,7 @@ import {
   isSendToChatRecipient,
   sendToChatTextProblem,
   type SendToChatKind
-} from '../../../../../shared/chat-mentions/send-to-chat-contract'
+} from '#shared/chat-mentions/send-to-chat-contract'
 
 import { translate } from '@/i18n/i18n'
 import { sendToChatAccountLabel, type SendToChatAccounts } from './send-to-chat-accounts'

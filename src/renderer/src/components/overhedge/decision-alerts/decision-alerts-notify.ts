@@ -5,16 +5,16 @@
 // opens the chat and shows its first open decision (decision-alerts-click.ts).
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { OverhedgeOpenDecision } from '../../../../../shared/rpc-contract/overhedge-open-decisions-params'
-import type { NotificationDispatchRequest } from '../../../../../shared/notifications/notification-settings-types'
-import { OVERHEDGE_DECISION_ATTENTION_PREFIX } from '../../../../../shared/overhedge-decisions/decision-notification-settings'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { OverhedgeOpenDecision } from '#shared/rpc-contract/overhedge-open-decisions-params'
+import type { NotificationDispatchRequest } from '#shared/notifications/notification-settings-types'
+import { OVERHEDGE_DECISION_ATTENTION_PREFIX } from '#shared/overhedge-decisions/decision-notification-settings'
 import {
   notificationExecutionHostForOwner,
   notificationSourceForOwner,
   notificationWorkspaceExecutionHostForOwner
-} from '../../../../../shared/notifications/notification-source'
-import { chatPaneKey } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
+} from '#shared/notifications/notification-source'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 import { resolveNotificationTabOwner } from '@/attention/notification-subject-owner'
 import { getNotificationWorkspaceLabels } from '@/attention/notification-workspace-labels'
 import { isWorktreeNotificationDeliveryMuted } from '@/attention/worktree-notification-mute'

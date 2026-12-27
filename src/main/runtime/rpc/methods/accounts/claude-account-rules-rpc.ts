@@ -9,7 +9,7 @@ import {
   ClaudeAccountRuleRemoveParams,
   ClaudeAccountRuleSettingsParams,
   ClaudeAccountRulesParams
-} from '../../../../../shared/rpc-contract/claude-account-rules-params'
+} from '#shared/rpc-contract/claude-account-rules-params'
 import {
   ACCOUNT_RULE_DEFAULT_CHAT,
   DEFAULT_ACCOUNT_RULE_SETTINGS,
@@ -17,8 +17,8 @@ import {
   formatAccountRuleTime,
   type AccountRule,
   type AccountRulesView
-} from '../../../../../shared/claude-accounts/claude-account-rules'
-import { isRunnableAutomationCronSchedule } from '../../../../../shared/automations/scheduling/automation-schedule-parsing'
+} from '#shared/claude-accounts/claude-account-rules'
+import { isRunnableAutomationCronSchedule } from '#shared/automations/scheduling/automation-schedule-parsing'
 import { getClaudeProfileRouter } from '../../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { resolveClaudeMigrationTarget } from '../../../../claude-accounts/chat-pins/claude-chat-account-migration'
 import {

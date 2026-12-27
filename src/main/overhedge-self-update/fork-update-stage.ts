@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 import type {
   ForkRelease,
   ForkReleaseAsset
-} from '../../shared/overhedge-self-update/fork-release-selection'
+} from '#shared/overhedge-self-update/fork-release-selection'
 import { downloadVerified, expectedSha256 } from './fork-update-download'
 import {
   FORK_UPDATE_SWAP_SCRIPT,

@@ -7,8 +7,8 @@ import {
   SERVER_CHAT_MAIL_LIST_METHOD,
   SERVER_CHAT_MAIL_SET_METHOD,
   type ServerChatMailList
-} from '../../../../../shared/chat-routing/server-chat-mail-contract'
-import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
+} from '#shared/chat-routing/server-chat-mail-contract'
+import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
 
 export type ServerChatMailCall = (method: RpcMethodName, params: unknown) => Promise<unknown>
 

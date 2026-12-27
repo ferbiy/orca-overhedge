@@ -5,8 +5,8 @@
 // "Account rules".
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { isRunnableAutomationCronSchedule } from '../../../shared/automations/scheduling/automation-schedule-parsing'
-import { nextAutomationOccurrenceAfter } from '../../../shared/automations/scheduling/automation-schedule-occurrences'
+import { isRunnableAutomationCronSchedule } from '#shared/automations/scheduling/automation-schedule-parsing'
+import { nextAutomationOccurrenceAfter } from '#shared/automations/scheduling/automation-schedule-occurrences'
 
 /** Recurring session crons expire by themselves after this long (Claude Code's limit). */
 const RECURRING_CRON_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000

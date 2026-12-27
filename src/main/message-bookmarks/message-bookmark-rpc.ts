@@ -4,8 +4,8 @@ import {
   type MessageBookmark,
   type MessageBookmarkChat,
   type MessageBookmarkSnapshot
-} from '../../shared/message-bookmarks/message-bookmark-contract'
-import { messageBookmarkPreview } from '../../shared/message-bookmarks/message-bookmark-preview'
+} from '#shared/message-bookmarks/message-bookmark-contract'
+import { messageBookmarkPreview } from '#shared/message-bookmarks/message-bookmark-preview'
 import {
   MessageBookmarkAddParams,
   MessageBookmarkListParams,
@@ -13,7 +13,7 @@ import {
   MessageBookmarkRenameParams,
   MessageBookmarkSubscribeParams,
   MessageBookmarkUnsubscribeParams
-} from '../../shared/rpc-contract/message-bookmark-params'
+} from '#shared/rpc-contract/message-bookmark-params'
 import { defineMethod, defineStreamingMethod, type RpcContext } from '../runtime/rpc/core'
 import { InvalidArgumentError } from '../runtime/rpc/rpc-argument-errors'
 import { requireInstalledStructuredHost } from '../runtime/rpc/methods/structured-sessions/creation/structured-agent-session-gate'

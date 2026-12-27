@@ -1,9 +1,9 @@
 // Overhedge: what the open-chat `@` rows took from upstream's crew mentions, which 1.4.287
 // deleted with the disabled Crew UI (#53753). See OVERHEDGE.md, "Chat mentions of open chats".
 import { mapAgentStatusStateToVisualStatus } from '@/lib/agent-status/aggregation/worktree-agent-status'
-import type { WorktreeStatus } from '../../../../../shared/worktree/row-display/worktree-status-rollup'
-import { isAgentStatusState } from '../../../../../shared/agent-status/contracts/agent-status-types'
-import type { OrchestrationAgentReference } from '../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
+import type { WorktreeStatus } from '#shared/worktree/row-display/worktree-status-rollup'
+import { isAgentStatusState } from '#shared/agent-status/contracts/agent-status-types'
+import type { OrchestrationAgentReference } from '#shared/orchestration/mailbox/orchestration-agent-reference'
 import type { NativeChatRoomMention } from '../composer/native-chat-composer-types'
 
 /** Agent rows of the `@` menu and the mail reference each one inserts as upstream's agent pill. */

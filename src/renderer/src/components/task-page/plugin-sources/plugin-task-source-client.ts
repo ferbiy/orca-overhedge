@@ -1,21 +1,21 @@
 import {
   pluginTaskSourceCommandId,
   type PluginTaskSourceOperation
-} from '../../../../../shared/plugins/tasks/plugin-task-source-commands'
+} from '#shared/plugins/tasks/plugin-task-source-commands'
 import type {
   PluginTaskOperationId,
   PluginTaskOperationParams,
   PluginTaskOperationResults
-} from '../../../../../shared/plugins/tasks/plugin-task-edit-schema'
+} from '#shared/plugins/tasks/plugin-task-edit-schema'
 import {
   parsePluginTaskOperationResult,
   parsePluginTaskSourceResult,
   type PluginTaskActionParams,
   type PluginTaskListParams,
   type PluginTaskSourceResult
-} from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
-import { PLUGIN_TASK_SOURCE_FEATURES } from '../../../../../shared/plugins/tasks/plugin-task-source-features'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+} from '#shared/plugins/tasks/plugin-task-source-schema'
+import { PLUGIN_TASK_SOURCE_FEATURES } from '#shared/plugins/tasks/plugin-task-source-features'
+import { errorMessage } from '#shared/errors/error-message'
 
 /**
  * Overhedge fork: calls a plugin task source through the plugin's own worker command. The worker

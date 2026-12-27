@@ -6,7 +6,7 @@ import type {
 import type { NotificationSettings } from '../../../shared/notifications/notification-settings-types'
 import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
 import { getDefaultNotificationSettings } from '../../../shared/notifications/notification-settings-defaults'
-import { normalizeOverhedgeDecisionNotificationSettings } from '../../../shared/overhedge-decisions/decision-notification-settings'
+import { normalizeOverhedgeDecisionNotificationSettings } from '#shared/overhedge-decisions/decision-notification-settings'
 import { normalizeVisibleExecutionHostIds } from '../../../shared/execution-host/execution-host'
 import {
   getDefaultOnboardingState,

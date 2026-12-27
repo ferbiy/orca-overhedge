@@ -3,16 +3,16 @@ import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { dismissUpdateCard } from '@/lib/update-notices/update-notice-cards'
-import { toRemoteRuntimePtyId } from '../../../../../shared/remote-runtime/remote-runtime-pty-id'
+import { toRemoteRuntimePtyId } from '#shared/remote-runtime/remote-runtime-pty-id'
 import type {
   UpdateNoticeRun,
   UpdateNoticeStartResult,
   UpdateNoticeTool
-} from '../../../../../shared/update-notices/update-notice-contract'
+} from '#shared/update-notices/update-notice-contract'
 import { ToolUpdateCard } from './ToolUpdateCard'
 import type { UpdateNoticeHost } from './use-update-notice-hosts'
 import { useSeenUpdate } from './use-seen-update'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 const AgentTerminalPreview = lazy(() =>
   import('../../dashboard/terminal-preview/AgentTerminalPreview').then((module) => ({

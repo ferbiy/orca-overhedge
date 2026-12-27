@@ -1,4 +1,4 @@
-import type { UpdateNoticeTool } from '../../../../../shared/update-notices/update-notice-contract'
+import type { UpdateNoticeTool } from '#shared/update-notices/update-notice-contract'
 
 export type UpdateBadgeTool = { id: string; name: string; versions: readonly string[] }
 

@@ -1,9 +1,9 @@
 // Overhedge: grammar of the `/orca-account` and `/orca-migrate` chat commands.
-import type { AgentSessionSlashCommand } from '../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionSlashCommand } from '#shared/agent-session/agent-session-wire'
 import type {
   OrcaSlashArgumentChoice,
   WithOrcaSlashArguments
-} from '../../../shared/native-chat/input/composer/orca-command-arguments'
+} from '#shared/native-chat/input/composer/orca-command-arguments'
 
 export const ORCA_ACCOUNT_USAGE = [
   'Usage:',

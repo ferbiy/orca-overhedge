@@ -8,7 +8,7 @@
 // `--on` peer mail all apply. Only the owner's desktop window may ask for this (see
 // refuseUnlessOwnerDesktop).
 import type { RpcContext } from '../runtime/rpc/core'
-import type { OrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
+import type { OrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
 import type { OrchestrationSessionParty } from '../runtime/orchestration/addressing/orchestration-party'
 import type { OrchestrationSessionCaller } from '../runtime/orchestration/addressing/orchestration-caller-identity'
 import { OrchestrationError } from '../runtime/orchestration/orchestration-error'
@@ -22,7 +22,7 @@ import {
   type SendToChatReceipt,
   type SendToChatRequest,
   type SendToChatWarning
-} from '../../shared/chat-mentions/send-to-chat-contract'
+} from '#shared/chat-mentions/send-to-chat-contract'
 
 const NOTHING_SENT = { effectsApplied: false } as const
 

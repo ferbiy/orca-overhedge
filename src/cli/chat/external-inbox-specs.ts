@@ -1,7 +1,7 @@
 // Overhedge: CLI specs of the external inbox (`orca chat enqueue-external` and friends). See
 // OVERHEDGE.md, "External inbox" and decisions/external-inbox/api.md.
 import type { CommandSpec } from '../discovery/command-spec'
-import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
+import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '#shared/cli/cli-argument-boundary'
 import { TEAM_ACCESS_COMMAND_SPECS } from './team-access-specs'
 
 const HOST_ONLY =

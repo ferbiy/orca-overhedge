@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { registerDemoTaskSource } from '../../../../../shared/plugins/tasks/demo-plugin-task-source.fake'
+import { registerDemoTaskSource } from '#shared/plugins/tasks/demo-plugin-task-source.fake'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { PluginTaskDetailPane } from './PluginTaskDetailPane'
 

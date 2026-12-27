@@ -9,7 +9,7 @@ import {
   type AccountRule,
   type AccountRuleSettings,
   type AccountSwitchEvent
-} from '../../../shared/claude-accounts/claude-account-rules'
+} from '#shared/claude-accounts/claude-account-rules'
 
 export const CLAUDE_ACCOUNT_RULES_FILE = 'chat-account-rules.json'
 /** Switch events kept for the CLI, the pill and the desktop notifications. */

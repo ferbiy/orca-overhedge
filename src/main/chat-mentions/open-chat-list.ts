@@ -3,12 +3,12 @@
 import type {
   RuntimeWorktreeAgentRow,
   RuntimeWorktreePsSummary
-} from '../../shared/worktree/catalog/runtime-worktree-contracts'
+} from '#shared/worktree/catalog/runtime-worktree-contracts'
 import {
   chatSessionIdOfPaneKey,
   openChatAddress,
   type OpenChatRow
-} from '../../shared/chat-mentions/open-chat-contracts'
+} from '#shared/chat-mentions/open-chat-contracts'
 import type { ClaudeLiveSession } from './claude-session-registry'
 
 /** What the chat's record says about its name and its Claude conversation. */

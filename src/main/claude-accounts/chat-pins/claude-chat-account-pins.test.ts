@@ -10,7 +10,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { ClaudeManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
+import type { ClaudeManagedAccount } from '#shared/agent-accounts/managed-account-types'
 import {
   installClaudeChatCoordinatorLookup,
   installClaudeChatLineage,
@@ -31,7 +31,7 @@ import { parseAccountSlashCommand } from './claude-chat-account-slash'
 import { orderClaudeChatMigration, planClaudeChatMigration } from './claude-chat-account-migration'
 import { applyClaudeTerminalPin, pinnedClaudeTerminalHome } from './claude-chat-account-terminal'
 import { acceptedOrcaCommandReply } from '../../native-chat/agent-session-wire/orca-commands/structured-agent-session-orca-notice'
-import { structuredAgentSessionSendEvidence } from '../../../shared/agent-session/requests/structured-agent-session-send-evidence'
+import { structuredAgentSessionSendEvidence } from '#shared/agent-session/requests/structured-agent-session-send-evidence'
 
 function account(id: string, email: string): ClaudeManagedAccount {
   return {

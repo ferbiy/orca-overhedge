@@ -1,11 +1,11 @@
 // Overhedge: the words of the Claude account commands: the terminal resume line and instruction,
 // the "no managed accounts" notice and `/orca-account`'s answer.
-import type { ClaudeManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
+import type { ClaudeManagedAccount } from '#shared/agent-accounts/managed-account-types'
 import { claudeAccountLabel, readClaudeChatPin } from './claude-chat-account-pins'
 import { claudeChatAccountPinsFor } from './claude-chat-account-pin-store'
 import { claudeAccountNames } from './claude-chat-account-migration'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { CLAUDE_INJECTED_CONFIG_DIR_ENV } from '../../../shared/agent-accounts/claude/claude-profile-routing'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
+import { CLAUDE_INJECTED_CONFIG_DIR_ENV } from '#shared/agent-accounts/claude/claude-profile-routing'
 import {
   claudeChatAccount,
   type ClaudeChatAccountDeps,

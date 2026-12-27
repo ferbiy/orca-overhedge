@@ -1,6 +1,6 @@
 // Overhedge: what a Claude chat or terminal pane runs under now (its pin, its coordinator's, or the
 // host's selection), for the account commands and the Move dialog's plan rows.
-import type { ClaudeManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
+import type { ClaudeManagedAccount } from '#shared/agent-accounts/managed-account-types'
 import {
   pinnedClaudeAccountForChat,
   pinnedClaudeAccountForTerminal

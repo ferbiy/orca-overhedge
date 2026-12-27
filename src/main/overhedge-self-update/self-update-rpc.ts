@@ -7,12 +7,12 @@ import {
   OVERHEDGE_SELF_UPDATE_PREFS_METHOD,
   OVERHEDGE_SELF_UPDATE_STATUS_METHOD,
   type OverhedgeSelfUpdateInstallResult
-} from '../../shared/overhedge-self-update/self-update-contract'
+} from '#shared/overhedge-self-update/self-update-contract'
 import {
   OverhedgeSelfUpdateInstallParams,
   OverhedgeSelfUpdatePrefsParams,
   OverhedgeSelfUpdateStatusParams
-} from '../../shared/rpc-contract/overhedge-self-update-params'
+} from '#shared/rpc-contract/overhedge-self-update-params'
 import { getOverhedgeSelfUpdateService } from './self-update-host-service'
 
 export const OVERHEDGE_SELF_UPDATE_METHODS = [

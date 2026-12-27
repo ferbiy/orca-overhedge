@@ -8,7 +8,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type {
   PluginTaskBoardColumn,
   PluginTaskItem
-} from '../../../../../shared/plugins/tasks/plugin-task-source-schema'
+} from '#shared/plugins/tasks/plugin-task-source-schema'
 import type { PluginTaskSourceTarget } from './plugin-task-source-client'
 import { buildPluginTaskBoardSections } from './plugin-task-board-columns'
 import { runPluginTaskBoardMove } from './plugin-task-board-move'

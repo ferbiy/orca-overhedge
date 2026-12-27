@@ -12,8 +12,8 @@ import {
   type ExternalInboxRequest,
   type ExternalInboxRouteView,
   type ExternalInboxStatusResult
-} from '../../../shared/chat-routing/external-inbox-contract'
-import { principalKeyMatches } from '../../../shared/chat-routing/external-inbox-key'
+} from '#shared/chat-routing/external-inbox-contract'
+import { principalKeyMatches } from '#shared/chat-routing/external-inbox-key'
 import { openExternalInboxDb, type ExternalInboxDb } from './external-inbox-db'
 import { enqueueExternalRecords } from './external-inbox-intake'
 import { refusal } from './external-inbox-intake-plan'

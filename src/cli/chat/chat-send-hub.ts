@@ -1,10 +1,10 @@
 // Overhedge: `orca chat send` to a server this host is not paired with, through a paired computer
 // that is (routing.md 2.2 case 4). See OVERHEDGE.md, "Chat send limits and hub relay".
-import type { ChatAddress } from '../../shared/chat-routing/chat-address'
+import type { ChatAddress } from '#shared/chat-routing/chat-address'
 import {
   formatHubRelayAddress,
   HUB_RELAY_QUEUE_TTL_MS
-} from '../../shared/chat-routing/hub-relay-address'
+} from '#shared/chat-routing/hub-relay-address'
 import {
   ChatSendRefusal,
   checkChatSendLimit,

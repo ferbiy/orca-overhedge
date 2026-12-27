@@ -1,22 +1,19 @@
 // Overhedge: plugin projects on paired Orca servers; see OVERHEDGE.md "Plugin projects on paired servers".
 import { z } from 'zod'
-import type {
-  PluginHostParams,
-  PluginHostResult
-} from '../../../../shared/plugins/workers/plugin-host-api'
+import type { PluginHostParams, PluginHostResult } from '#shared/plugins/workers/plugin-host-api'
 import {
   PLUGIN_HOST_ID_MAX_LENGTH,
   PLUGIN_PROJECT_LIST_LIMIT,
   isPluginPlainLine,
   pluginWorkspaceId
-} from '../../../../shared/plugins/workers/plugin-host-api-workspace-methods'
+} from '#shared/plugins/workers/plugin-host-api-workspace-methods'
 import {
   LOCAL_EXECUTION_HOST_ID,
   getRepoExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import { isRepoHidden } from '../../../../shared/project/catalog/hidden-projects'
-import { PLUGIN_AGENT_LIST_LIMIT } from '../../../../shared/plugins/workers/plugin-host-api-panel-methods'
-import { suggestCreatureNameForPaths } from '../../../../shared/worktree/naming/worktree-name-suggestion'
+} from '#shared/execution-host/execution-host'
+import { isRepoHidden } from '#shared/project/catalog/hidden-projects'
+import { PLUGIN_AGENT_LIST_LIMIT } from '#shared/plugins/workers/plugin-host-api-panel-methods'
+import { suggestCreatureNameForPaths } from '#shared/worktree/naming/worktree-name-suggestion'
 import type { PluginHostMethodContext } from './plugin-host-method-bind'
 import { PluginHostCallError } from './plugin-host-call-scope'
 import {

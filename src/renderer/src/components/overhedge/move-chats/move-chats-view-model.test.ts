@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ClaudeMigrationPlanRow } from '../../../../../shared/claude-accounts/claude-chat-migration-plan'
+import type { ClaudeMigrationPlanRow } from '#shared/claude-accounts/claude-chat-migration-plan'
 import {
   defaultMoveChatsSelection,
   groupMoveChatRows,

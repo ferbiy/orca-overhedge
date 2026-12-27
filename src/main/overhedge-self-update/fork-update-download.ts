@@ -9,7 +9,7 @@ import {
   parseSha256Sums,
   type ForkRelease,
   type ForkReleaseAsset
-} from '../../shared/overhedge-self-update/fork-release-selection'
+} from '#shared/overhedge-self-update/fork-release-selection'
 import type { FetchLike } from './fork-release-feed'
 
 export const SHA256SUMS_ASSET = 'SHA256SUMS'

@@ -1,8 +1,8 @@
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import {
   nativeChatFollowsNewMessages,
   nativeChatScrollsToLatestOnSend
-} from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
+} from '#shared/native-chat/settings/native-chat-appearance-settings'
 import { SettingsSwitchRow } from '../../settings/form-controls/SettingsFormControls'
 import type { SettingsSearchEntry } from '../../settings/search/settings-search'
 import { SearchableSetting } from '../../settings/section-layout/SearchableSetting'

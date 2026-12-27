@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { formatBytes } from '../../../../../shared/text/format-bytes'
-import type { OverhedgeClaudeExport } from '../../../../../shared/rpc-contract/overhedge-claude-export-params'
+import { formatBytes } from '#shared/text/format-bytes'
+import type { OverhedgeClaudeExport } from '#shared/rpc-contract/overhedge-claude-export-params'
 import type { ClaudePanelRead } from './claude-panel-read'
 
 export type ClaudeExportActions = {

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { SessionDecision } from '../../../../../shared/overhedge-decisions/decision-session'
+import type { SessionDecision } from '#shared/overhedge-decisions/decision-session'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { OverhedgeDecisionAnswersView } from './OverhedgeDecisionAnswers'
 

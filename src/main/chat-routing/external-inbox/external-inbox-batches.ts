@@ -8,7 +8,7 @@ import {
   renderExternalInboxBatch,
   takeBatchWithinBudget,
   type ExternalInboxRenderRecord
-} from '../../../shared/chat-routing/external-inbox-render'
+} from '#shared/chat-routing/external-inbox-render'
 import { inTransaction, type ExternalInboxDb } from './external-inbox-db'
 import { newBatchId, newNonce } from './external-inbox-keys'
 import type { StoredRecordMeta } from './external-inbox-intake-plan'

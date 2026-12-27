@@ -1,12 +1,12 @@
 // overhedge: per-chat Claude Code Remote Control state (see claude-remote-control.ts).
-import type { OverhedgeRemoteControlState } from '../../../shared/rpc-contract/overhedge-remote-control-params'
+import type { OverhedgeRemoteControlState } from '#shared/rpc-contract/overhedge-remote-control-params'
 import { remoteControlSnapshot } from './claude-remote-control-snapshot'
 import {
   CLAUDE_REMOTE_CONTROL_USAGE,
   type ClaudeRemoteControlCommand,
   type ClaudeRemoteControlResponse
 } from './claude-remote-control'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 /** The part of a Claude connection this feature uses. */
 export type ClaudeRemoteControlConnection = {

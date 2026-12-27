@@ -17,7 +17,7 @@ import {
   alertsOnViewedPrompts,
   isNotificationSourceEnabled
 } from '../../shared/notifications/notification-source-gate'
-import { overhedgeNotificationAllowed } from '../../shared/overhedge-decisions/decision-notification-settings'
+import { overhedgeNotificationAllowed } from '#shared/overhedge-decisions/decision-notification-settings'
 import { notificationDeliveryId } from '../../shared/notifications/notification-delivery-id'
 import { unscopeSharedFolderWorkspaceKey } from '../../shared/workspace/identity/shared-folder-workspace-id'
 

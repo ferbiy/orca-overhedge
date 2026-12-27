@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { UpdateNoticeTool } from '../../../../../shared/update-notices/update-notice-contract'
+import type { UpdateNoticeTool } from '#shared/update-notices/update-notice-contract'
 
 /** Long enough that a click already on its way lands on nothing. */
 const LOOK_AGAIN_MS = 2_000

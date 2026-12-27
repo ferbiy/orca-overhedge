@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { isOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
+import { isOrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
 import { OrchestrationError } from '../runtime/orchestration/orchestration-error'
 import {
   refuseUnlessOwnerDesktop,
@@ -7,7 +7,7 @@ import {
   SendToChatRequests,
   type SendToChatDeps
 } from './send-to-chat-mail'
-import type { SendToChatRequest } from '../../shared/chat-mentions/send-to-chat-contract'
+import type { SendToChatRequest } from '#shared/chat-mentions/send-to-chat-contract'
 
 const SENDER = '11111111-2222-4333-8444-555555555555'
 

@@ -11,8 +11,8 @@ import {
   type TeamOrchestratorStatus,
   type TeamStatus,
   type TeamWork
-} from '../../../shared/overhedge-team/team-contract'
-import { teamSafeLine } from '../../../shared/overhedge-team/team-chat-facts'
+} from '#shared/overhedge-team/team-contract'
+import { teamSafeLine } from '#shared/overhedge-team/team-chat-facts'
 import type { ExternalInboxDb } from '../external-inbox/external-inbox-db'
 import type { RouteRow } from '../external-inbox/external-inbox-routes'
 import { readTeamChats } from './team-chats-store'

@@ -14,7 +14,7 @@ import {
   hookDefinitionHasManagedCommand
 } from '../../../agent-hooks/installation/commands/managed-hook-command-matching'
 import type { HookDefinition } from '../../../agent-hooks/installation/configuration/hook-config-schema'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
+import { isPlainRecord } from '#shared/validation/plain-record'
 import { readClaudeProfileObject, type ClaudeProfileRead } from '../claude-profile-paths'
 
 type EntryDigests = Record<string, string[]>

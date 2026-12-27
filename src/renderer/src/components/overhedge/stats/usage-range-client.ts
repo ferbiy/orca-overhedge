@@ -5,11 +5,11 @@ import {
   OVERHEDGE_USAGE_RANGE_METHOD,
   type OverhedgeUsageRangeParams,
   type OverhedgeUsageRangeResult
-} from '../../../../../shared/overhedge-usage/usage-range-contract'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/overhedge-usage/usage-range-contract'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import type { UsageRangeHostAnswer } from './usage-range-model'
-import { errorMessage } from '../../../../../shared/errors/error-message'
-import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
+import { errorMessage } from '#shared/errors/error-message'
+import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
 
 export const USAGE_RANGE_TIMEOUT_MS = 20_000
 

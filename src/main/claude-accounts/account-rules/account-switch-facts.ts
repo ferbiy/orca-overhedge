@@ -1,6 +1,6 @@
 // Overhedge: small facts about a switch the account rules engine and its triggers share: what
 // decides a chat's account now, and a limit in plain words. See OVERHEDGE.md, "Account rules".
-import { formatAccountRuleIn } from '../../../shared/claude-accounts/claude-account-rules'
+import { formatAccountRuleIn } from '#shared/claude-accounts/claude-account-rules'
 import {
   pinnedClaudeAccountForChat,
   pinnedClaudeAccountForTerminal

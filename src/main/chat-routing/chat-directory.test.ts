@@ -2,7 +2,7 @@
 // composer's "Open chats" reads them.
 import { describe, expect, it } from 'vitest'
 import { buildChatDirectory } from './chat-directory'
-import { parseChatDirectory } from '../../shared/chat-routing/chat-directory-contracts'
+import { parseChatDirectory } from '#shared/chat-routing/chat-directory-contracts'
 
 const chat = {
   address: 'orca_session_id:remote-0001',

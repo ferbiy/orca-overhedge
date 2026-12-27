@@ -34,7 +34,7 @@ import {
   linkNativeChatFilePaths,
   type FileLinkExists
 } from '../../../../shared/native-chat/file-access/native-chat-file-link-tree'
-import { findNativeChatNamedFolders } from '../../../../shared/native-chat/file-access/native-chat-named-folders'
+import { findNativeChatNamedFolders } from '#shared/native-chat/file-access/native-chat-named-folders'
 import { namedFoldersAroundBlock } from './comment-markdown-named-folders'
 import { CommentMarkdownBlockLineContext } from './comment-markdown-code-renderers'
 import { MARKDOWN_CLOSING_FENCE, remarkMarkdownClosingFence } from './comment-markdown-code-fence'
