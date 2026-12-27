@@ -4,8 +4,6 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import type { OverhedgeOpenDecision } from '#shared/rpc-contract/overhedge-open-decisions-params'
 
-const NONE: readonly OverhedgeOpenDecision[] = []
-
 const hostOpen = new Map<string, readonly OverhedgeOpenDecision[]>()
 const localCount = new Map<string, number>()
 const listeners = new Map<string, Set<() => void>>()
