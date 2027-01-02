@@ -18,6 +18,7 @@ import {
   type PluginFrameElement
 } from './plugin-frame-element'
 import { createPanelWatchdog } from '../../right-sidebar/plugin-panels/health/plugin-panel-watchdog'
+import { receivePluginPanelLinks } from './plugin-panel-link-delivery'
 import { usePluginFrameThemeSync } from './use-plugin-panel-theme-revision'
 
 /** Wires one plugin frame (panel or editor, iframe or guest): message host, watchdog and live theme. */
@@ -27,6 +28,8 @@ export function usePluginFrameHost(options: {
   /** Changes whenever a new document mounts; null while none is ready. */
   frameKey: string | null
   sessionToken: string | null
+  /** The panel's tab, which links its plugin opened are addressed to. */
+  panelTabKey?: string
   editor?: PluginFrameEditorChannel
   declarative?: PluginFrameDeclarativeChannel
   /** Must be stable: a one-shot grant from presses on Orca's own controls. */
@@ -44,6 +47,7 @@ export function usePluginFrameHost(options: {
     frameRef,
     frameKey,
     sessionToken,
+    panelTabKey,
     editor,
     declarative,
     consumeHostActivation,
@@ -160,6 +164,15 @@ export function usePluginFrameHost(options: {
       }
     })
   }, [frameKey, getFrameWindow, sessionToken])
+
+  useEffect(() => {
+    if (!panelTabKey || !frameKey || loadedFrameKey !== frameKey || !visible) {
+      return
+    }
+    return receivePluginPanelLinks(panelTabKey, (link) => {
+      getFrameWindow()?.postMessage(pluginEvent(FRAME_EVENTS.linkOpened, link), '*')
+    })
+  }, [frameKey, getFrameWindow, loadedFrameKey, panelTabKey, visible])
 
   useEffect(() => {
     // Why not while hidden: a hidden page's timers are throttled, so a late pong could suspend a

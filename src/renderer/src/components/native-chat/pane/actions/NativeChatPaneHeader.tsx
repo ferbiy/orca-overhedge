@@ -28,6 +28,7 @@ import type { NativeChatStructuredViewProps } from '../../native-chat-view-types
 import type { NativeChatHandOff } from './use-native-chat-hand-off'
 import { paneHandOffAction } from '../../../pane-header/PaneHandOffButton'
 import { PaneHeaderButtons, type PaneHeaderAction } from '../../../pane-header/PaneHeaderButtons'
+import { OverhedgeChatHeaderControls } from '../../../overhedge/chat-header/OverhedgeChatHeaderControls'
 
 const HEADER_STYLE: React.CSSProperties & Record<'--orca-pane-title-bg', string> = {
   '--orca-pane-title-bg': 'var(--chat-canvas)'
@@ -168,6 +169,12 @@ export const NativeChatPaneHeader = memo(function NativeChatPaneHeader({
         <BotHomeBanner bot={bot} note={homeNote} opensPage={sharedHost === null} />
       ) : null}
       <PaneHeaderButtons surface="chat" actions={buttons} className="ml-auto gap-0">
+        <OverhedgeChatHeaderControls
+          tabId={tabId}
+          worktreeId={worktreeId}
+          nativeChat={nativeChat}
+          focused={focused}
+        />
         <PaneHeaderEndButtons expansion={actions.expansion} close={actions.close} />
       </PaneHeaderButtons>
     </div>

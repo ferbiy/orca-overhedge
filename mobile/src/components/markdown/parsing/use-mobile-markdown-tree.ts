@@ -6,6 +6,10 @@ import {
   linkNativeChatFilePaths,
   type FileLinkExists
 } from '#shared/native-chat/file-access/native-chat-file-link-tree'
+import {
+  findNativeChatNamedFolders,
+  type NativeChatNamedFolders
+} from '#shared/native-chat/file-access/native-chat-named-folders'
 import type { NativeChatVisualDirective } from '#shared/native-chat/visuals/native-chat-visual-directive'
 import type { NativeChatDirectiveBotCard } from '#shared/native-chat/bot-cards/native-chat-bot-card-kind'
 import {
@@ -32,6 +36,8 @@ import { replaceMdastEmojiShortcodes } from '#shared/markdown/chat-emoji-shortco
 
 const NO_DIRECTIVES: NativeChatVisualDirective[] = []
 const NO_CARDS: NativeChatDirectiveBotCard[] = []
+/** A settled message is one tree (up to MAX_SETTLED_TREE_ENTRY_CHARS), so its folders are read from it. */
+const FOLDERS_IN_TREE: NativeChatNamedFolders = { before: [], after: [] }
 
 const settledTreeCache = createMobileMarkdownSettledCache()
 const resolveSettledTree = settledTreeCache.resolve
@@ -90,6 +96,11 @@ export function useMobileMarkdownTree(
     [text, visuals]
   )
   const source = visualLines?.text ?? text
+  // Growing text can end inside a folder's name, and its paths are not checked yet.
+  const namesFolder = useMemo(
+    () => !growing && fileLinkExists !== undefined && findNativeChatNamedFolders(source).length > 0,
+    [source, growing, fileLinkExists]
+  )
   const applyLink = useMemo(
     () => (tree: Root, exists: FileLinkExists | undefined) => {
       drawMobileMarkdownBotMentions(tree)
@@ -105,7 +116,14 @@ export function useMobileMarkdownTree(
       }
       // Same order as desktop: file links first, so a path's `#` never becomes an issue link.
       if (exists) {
-        linkNativeChatFilePaths(tree, exists, false, fileLinkRootName)
+        linkNativeChatFilePaths(
+          tree,
+          exists,
+          false,
+          fileLinkRootName,
+          undefined,
+          namesFolder ? FOLDERS_IN_TREE : undefined
+        )
       }
       if (githubRepo) {
         linkGitHubReferences(tree, githubRepo === 'qualified-only' ? null : githubRepo)
@@ -114,7 +132,15 @@ export function useMobileMarkdownTree(
         replaceMdastEmojiShortcodes(tree)
       }
     },
-    [emojiShortcodes, fileLinkRootName, githubRepo, invocations, slackMentions, slackPeople]
+    [
+      emojiShortcodes,
+      fileLinkRootName,
+      githubRepo,
+      invocations,
+      namesFolder,
+      slackMentions,
+      slackPeople
+    ]
   )
   const link = useMemo(
     () => (tree: Root) => applyLink(tree, fileLinkExists),

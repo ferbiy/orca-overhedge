@@ -23,6 +23,7 @@ import { SkillCloudService } from '../skills/cloud/skill-cloud-package-service'
 import { isArtifactSharingEnabled } from '#shared/artifacts/artifact-sharing-gate'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { skillPackageDownloadOrigins } from '../skills/runtime-transfer/skill-package-download-origins'
+import { startAccountRulesTick } from '../claude-accounts/account-rules/account-rules-engine' // Overhedge slot
 import type {
   RuntimeAccountsHostPort,
   RuntimeDesktopHostPorts,
@@ -122,6 +123,7 @@ export function createSharedOrcaRuntime(
     (store?.getWorkspaceSessionHostIds() ?? []).map((hostId) => store!.getWorkspaceSession(hostId))
   )
   const runtime = new OrcaRuntimeService(options.store, options.stats, deps)
+  startAccountRulesTick() // Overhedge slot: after construction installed the runtime
   // Fixed at startup: orcad has no desktop host, and Electron serve says so.
   if (!options.desktopHost || options.desktopHost.headlessServer) {
     runtime.parts.window.markHeadlessServer()

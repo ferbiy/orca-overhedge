@@ -30,6 +30,7 @@ import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { getAppQuickActions } from './app-quick-actions'
 import { getNativeChatSplitQuickActions } from './native-chat-split-quick-actions'
 import { getEditorReloadQuickAction } from './editor-reload-quick-action'
+import { overhedgeQuickActions } from './overhedge-quick-actions'
 
 type CmdJQuickActionRunResult =
   | { status: 'ok' }
@@ -231,6 +232,7 @@ export const getCmdJQuickActions = createLocalizedCatalog((): CmdJQuickAction[] 
   },
   ...getNativeChatSplitQuickActions(),
   getEditorReloadQuickAction(),
+  ...overhedgeQuickActions(),
   {
     id: CREATE_WORKSPACE_QUICK_ACTION_ID,
     kind: 'action',

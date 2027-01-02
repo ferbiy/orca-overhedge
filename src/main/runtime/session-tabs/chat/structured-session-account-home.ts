@@ -11,6 +11,7 @@ import * as codexAccount from '../../../codex/structured/launch/codex-structured
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { normalizeCodexRuntimeSelection } from '../../../codex-accounts/account-management/runtime-selection'
 import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
+import { pinnedClaudeLaunchAccountHome } from '../../../claude-accounts/chat-pins/claude-chat-account-pin-home'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type { RuntimeConstructionDependencies } from '../../construction/runtime-construction-dependencies'
 import type { RuntimeAccountController } from '../../agent-session/environment/runtime-account-controller'
@@ -119,6 +120,11 @@ export class StructuredAgentAccountHomes {
     const launchEnv = this.host.launchEnv(provider, this.host.requireStore().getSettings())
     if (!beforeFirstTurn && !(await metadata.launchFollowsSelection?.(launchEnv))) {
       return null
+    }
+    // Overhedge: a pinned chat compares against its pin, so the global switch leaves it alone.
+    const pinned = provider === 'claude' ? pinnedClaudeLaunchAccountHome(record.sessionId) : null
+    if (pinned) {
+      return pinned
     }
     const read = this.resolverFor(provider, '', beforeFirstTurn ? 'catalog' : purpose)
     return (await read?.({ launchEnv, location })) ?? null

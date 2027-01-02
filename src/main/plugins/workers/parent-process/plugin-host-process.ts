@@ -329,12 +329,12 @@ export async function startPluginWorker(
           }
         }
       : {}),
-    invokeCommand(commandId, args) {
+    invokeCommand(commandId, args, timeoutMs = invokeTimeoutMs) {
       return sendPluginWorkerRequest(
         requests,
         WORKER_METHODS.invokeCommand,
         { commandId, args },
-        invokeTimeoutMs,
+        timeoutMs,
         commandId
       )
     },

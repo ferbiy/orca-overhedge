@@ -12,6 +12,7 @@ import { NativeChatProviderSessionIdMenuItem } from './NativeChatProviderSession
 import { NativeChatCopyOrcaSessionIdMenuItem } from './NativeChatCopyOrcaSessionIdMenuItem'
 import { ChatPaneControls } from './ChatPaneControls'
 import { useStructuredChatPaneActions } from './use-structured-chat-pane-actions'
+import { OverhedgeChatPaneMenuItems } from '../../../overhedge/chat-header/OverhedgeChatPaneMenuItems'
 import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 
 export function NativeChatStructuredPaneMenuItems({
@@ -48,6 +49,7 @@ export function NativeChatStructuredPaneMenuItems({
         lockedHome={actions.lockedHome}
         showFocus={actions.hasFocusTarget()}
       />
+      <OverhedgeChatPaneMenuItems sessionId={pane.sessionId} />
       {providerSessionId || resolveOrcaSessionId ? (
         <>
           <DropdownMenuSeparator />

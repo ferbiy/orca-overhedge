@@ -23,6 +23,10 @@ import { sendToAgentConversation } from '../../../agent-conversations/agent-conv
 import { waitForAgentSend } from '../../../agent-conversations/agent-conversation-wait'
 import { agentsSeenBy } from '../../../../bots/team-share/bot-share-chats'
 import { MEMBER_FILTERED } from '../../callers/rpc-method-callers'
+import { OPEN_CHAT_METHODS } from './open-chat-list-method'
+import { SEND_TO_CHAT_METHODS } from './send-to-chat-method'
+import { CHAT_SEND_LIMIT_METHODS } from './chat-send-limit-method'
+import { EXTERNAL_INBOX_RPC_METHODS } from './external-inbox-methods'
 
 // Listing reads every workspace's open agents, so no workspace page may hide one.
 const AGENT_LIST_WORKTREE_LIMIT = 10_000
@@ -95,5 +99,10 @@ export const AGENT_CONVERSATION_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: AgentWaitParams,
     handler: async (params, ctx): Promise<AgentWaitResult> => waitForAgentSend(ctx, params)
-  })
+  }),
+  // Overhedge: the composer's "Open chats" mentions (OVERHEDGE.md).
+  ...OPEN_CHAT_METHODS,
+  ...SEND_TO_CHAT_METHODS,
+  ...CHAT_SEND_LIMIT_METHODS,
+  ...EXTERNAL_INBOX_RPC_METHODS
 ]

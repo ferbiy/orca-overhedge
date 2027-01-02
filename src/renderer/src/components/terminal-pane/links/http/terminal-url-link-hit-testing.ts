@@ -20,6 +20,10 @@ import {
   type HttpLinkRoutingPreferenceRequester
 } from '@/lib/browser/navigation/http-link-destinations'
 import {
+  openLinkInDefaultPlugin,
+  withPluginLinkActions
+} from '@/lib/browser/navigation/plugin-link-handlers'
+import {
   requestTerminalLinkAction,
   type TerminalLinkActionContext
 } from '../terminal-link-action-request'
@@ -63,7 +67,20 @@ export function handleTerminalHttpLink(
   event: MouseEvent | undefined,
   deps: UrlLinkHitTestDeps
 ): boolean {
+  const click = {
+    url,
+    worktreeId: deps.worktreeId,
+    openInBrowser: () =>
+      openRoutedHttpLink(url, {
+        ...deps,
+        modifierHeld: false,
+        forceDestination: deps.actionDestinations?.primary
+      })
+  }
   if (isTerminalHttpLinkActivation(event)) {
+    if (!event?.shiftKey && openLinkInDefaultPlugin(click)) {
+      return true
+    }
     const forceDestination =
       deps.actionDestinations &&
       httpLinkDirectClickDestination(deps.actionDestinations, Boolean(event?.shiftKey))
@@ -78,16 +95,19 @@ export function handleTerminalHttpLink(
   return requestTerminalLinkAction(event, deps.linkActionContext, {
     destination: deps.actionDestination ?? url,
     kind: 'url',
-    ...buildHttpLinkActions(
-      deps.actionDestinations,
-      (destination) =>
-        openRoutedHttpLink(url, { ...deps, modifierHeld: false, forceDestination: destination }),
-      {
-        ...deps,
-        url,
-        openInSourceGroup: () =>
-          openRoutedHttpLink(url, { ...deps, forceDestination: 'orca', openInSourceGroup: true })
-      }
+    ...withPluginLinkActions(
+      buildHttpLinkActions(
+        deps.actionDestinations,
+        (destination) =>
+          openRoutedHttpLink(url, { ...deps, modifierHeld: false, forceDestination: destination }),
+        {
+          ...deps,
+          url,
+          openInSourceGroup: () =>
+            openRoutedHttpLink(url, { ...deps, forceDestination: 'orca', openInSourceGroup: true })
+        }
+      ),
+      click
     )
   })
 }

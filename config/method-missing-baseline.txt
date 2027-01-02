@@ -20,16 +20,29 @@
 1 mobile/src/transport/rpc/mobile-method-unavailable.ts
 1 mobile/src/transport/rpc/rpc-acceptance-policies.ts
 1 mobile/src/transport/web-bundle/mobile-web-bundle-pack-fetch.ts
+2 src/cli/chat/chat-commands.ts # overhedge: only the fork has the method
+1 src/cli/chat/external-inbox-commands.ts # overhedge: only the fork has the method
+1 src/cli/chat/team-access-commands.ts # overhedge: only the fork has the method
 1 src/main/bots/team-share/bot-share-chats.ts
 2 src/main/bots/team-share/teammate-call-admission.ts
 1 src/main/browser/client-hosts/file-transfers/browser-client-download-relay.ts
+1 src/main/chat-routing/overhedge-grants.ts # overhedge: only the fork has the method
 1 src/main/orcad/browser-providers/electron/electron-sidecar-default-profile.ts
 1 src/main/runtime/mobile-desktop-relay/relay-antigravity-repo-override.ts
 2 src/main/runtime/rpc/dispatch/bot-share-call-admission.ts
 2 src/main/runtime/rpc/dispatch/rpc-request-admission-prologue.ts
 1 src/main/runtime/workspace-layout/remote-server-upstream-session.ts
+1 src/renderer/src/components/overhedge/chat-account/claude-chat-account-client.ts # overhedge: only the fork has the method
+1 src/renderer/src/components/overhedge/hub-relay/hub-relay-cards-client.ts # overhedge: only the fork has the method
+1 src/renderer/src/components/overhedge/move-chats/move-chats-client.ts # overhedge: only the fork has the method
+1 src/renderer/src/components/overhedge/remote-control/remote-control-view-model.ts # overhedge: only the fork has the method
+1 src/renderer/src/components/overhedge/self-update/self-update-client.ts # overhedge: only the fork has the method
+1 src/renderer/src/components/overhedge/send-to-chat/send-to-chat-send.ts # overhedge: only the fork has the method
+1 src/renderer/src/components/overhedge/stats/usage-range-client.ts # overhedge: only the fork has the method
 1 src/renderer/src/lib/agent-session/launch/structured-agent-session-launch-create-call.ts
 1 src/renderer/src/lib/bots/hosts/bot-read-retry.ts
+1 src/renderer/src/lib/message-bookmarks/message-bookmark-feed.ts # overhedge: only the fork has the method
+1 src/renderer/src/lib/update-notices/update-notice-feed.ts # overhedge: only the fork has the method
 1 src/renderer/src/runtime/browser/creation/web-runtime-browser-create-failure-code.ts
 1 src/renderer/src/runtime/hosts/updates/remote-server-update-errors.ts
 1 src/shared/agent-session/failures/agent-session-definitive-refusal.ts
@@ -38,6 +51,7 @@
 1 src/shared/agent-session/requests/structured-agent-session-send-evidence.ts
 1 src/shared/agent-session/view/open-structured-agent-session.ts
 1 src/shared/browser/client-hosting/browser-client-host-prepare-error-code.ts
+1 src/shared/chat-mentions/open-chat-paired-servers.ts # overhedge: only the fork has the method
 1 src/shared/remote-runtime/host-status/runtime-host-status.ts
 1 src/shared/remote-runtime/recipe-vm-wake.ts
 1 src/shared/remote-runtime/requests/runtime-rpc-staged-reply-adapter.ts

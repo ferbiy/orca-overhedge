@@ -18,6 +18,9 @@ import { fileList } from './plugin-contribution-file-list'
 import {
   chatAppContributionRows,
   fontContributionRows,
+  iconThemeContributionRows,
+  linkHandlerContributionRows,
+  linkHandlerListings,
   mcpServerContributionRows,
   statusBarContributionRows,
   vmRecipeContributionRows,
@@ -71,6 +74,8 @@ export type PluginContributionSource = {
   /** Each server's name with its URL or the command line that starts it. */
   mcpServers: readonly { name: string; detail: string }[]
   chatApps: readonly string[]
+  /** Each menu row's title with the links it opens. */
+  linkHandlers: readonly { title: string; links: string }[]
 }
 
 export const EMPTY_CONTRIBUTION_SOURCE: PluginContributionSource = {
@@ -86,7 +91,8 @@ export const EMPTY_CONTRIBUTION_SOURCE: PluginContributionSource = {
   newFiles: [],
   statusBarItems: [],
   mcpServers: [],
-  chatApps: []
+  chatApps: [],
+  linkHandlers: []
 }
 
 /** "recipes/ubuntu-dev.json" → "Ubuntu dev"; manifests name these files by path only. */
@@ -123,7 +129,8 @@ export function manifestContributionSource(manifest: PluginManifest): PluginCont
     newFiles: contributes.newFiles,
     statusBarItems: statusBarItemTitles(contributes.statusBarItems),
     mcpServers: contributes.mcpServers.map(pluginMcpServerListing),
-    chatApps: contributes.chatApps?.map((chatApp) => chatApp.name) ?? []
+    chatApps: contributes.chatApps?.map((chatApp) => chatApp.name) ?? [],
+    linkHandlers: linkHandlerListings(contributes.linkHandlers)
   }
 }
 
@@ -170,7 +177,8 @@ export function summaryContributionSource(
     // Why no detail: install checks a summary's names, not its details, so a catalog's address or
     // command line could differ from what runs.
     mcpServers: of('mcpServers').map((item) => ({ name: item.name, detail: '' })),
-    chatApps: of('chatApps').map((item) => item.name)
+    chatApps: of('chatApps').map((item) => item.name),
+    linkHandlers: of('linkHandlers').map((item) => ({ title: item.name, links: '' }))
   }
 }
 
@@ -238,15 +246,7 @@ export function describePluginContributions(
       tone: 'default'
     })
   }
-  for (const theme of source.iconThemes) {
-    rows.push({
-      key: `iconThemes:${theme.id}`,
-      kind: 'iconThemes',
-      title: theme.label,
-      detail: t('auto.components.settings.PluginDetailSections.typeIconTheme', 'File icon theme'),
-      tone: 'default'
-    })
-  }
+  rows.push(...iconThemeContributionRows(source.iconThemes, t))
   rows.push(...fontContributionRows(source.fonts, t))
   for (const syntax of source.syntaxes) {
     const files = fileList(syntax.extensions, syntax.filenames)
@@ -318,6 +318,7 @@ export function describePluginContributions(
   rows.push(...statusBarContributionRows(source.statusBarItems, t))
   rows.push(...mcpServerContributionRows(source.mcpServers, t))
   rows.push(...chatAppContributionRows(source.chatApps, t))
+  rows.push(...linkHandlerContributionRows(source.linkHandlers, t))
   rows.push(...vmRecipeContributionRows(source.vmRecipes, t))
   return rows
 }

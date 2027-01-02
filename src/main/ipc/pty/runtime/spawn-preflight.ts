@@ -1,6 +1,13 @@
 import { withManagedDataAccount } from '../../../managed-data-accounts/launch-environment'
-import { withClaudeProfileTerminalEnv } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { customCliNamesClaudeFolder } from '../../../claude-accounts/runtime-auth/pane-launch-account'
+import {
+  getClaudeProfileRouter,
+  withClaudeProfileTerminalEnv
+} from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
+import {
+  applyClaudeTerminalPin,
+  pinnedClaudeTerminalHome
+} from '../../../claude-accounts/chat-pins/claude-chat-account-terminal'
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
 import { LocalPtyProvider } from '../../../providers/local-pty/local-pty-provider'
 import { isValidTerminalTabId } from '../../../../shared/workspace-layout/terminal-surfaces/terminal-tab-id'
@@ -119,6 +126,16 @@ export async function prepareRuntimePtySpawn(
     ctx.isClaudeLaunch && !namesClaudeFolder && ctx.deps.prepareClaudeAuth
       ? await ctx.deps.prepareClaudeAuth(ctx.codexSelectionTarget)
       : null
+  // Overhedge: a pane pinned to a Claude account keeps it across the global switch and restores.
+  ;({ env: args.env, auth: ctx.claudeAuth } = applyClaudeTerminalPin(
+    pinnedClaudeTerminalHome(
+      getClaudeProfileRouter(),
+      ptySpawnPaneFromIds(args)?.paneKey,
+      ctx.codexSelectionTarget
+    ),
+    args.env,
+    ctx.claudeAuth
+  ))
 
   ctx.shouldPersistHostSessionBinding = args.persistHostSessionBinding === true
   if (ctx.shouldPersistHostSessionBinding) {

@@ -5,6 +5,7 @@ import Markdown from 'react-markdown'
 import { maskCodexFileCitations } from '#shared/native-chat/file-access/codex-file-citation'
 import type { CommentMarkdownExtension } from './CommentMarkdown'
 import { useChatMathRendering } from './chat-markdown-math-rendering'
+import { remarkNamedFolders } from './comment-markdown-named-folders'
 import { rehypeWordFade } from './comment-markdown-word-fade'
 import {
   CommentMarkdownClosingFenceContext,
@@ -39,6 +40,8 @@ type MemoizedMarkdownProps = React.ComponentProps<typeof Markdown> & {
   /** Where this block starts in the whole content. */
   fadeBase?: number
   block?: MarkdownBlock
+  /** Folders the rest of the content names (`namedFoldersAroundBlock`), for this block's file links. */
+  namedFolders?: string
   authoredCodeFenceSource?: string
 }
 
@@ -80,6 +83,7 @@ export const MemoizedMarkdown = React.memo(function DeferredMarkdown({
   fadeHoldTo,
   fadeBase = 0,
   block,
+  namedFolders,
   authoredCodeFenceSource,
   ...props
 }: MemoizedMarkdownProps) {
@@ -110,12 +114,15 @@ export const MemoizedMarkdown = React.memo(function DeferredMarkdown({
     [props.rehypePlugins, repeats, math, renderMath, fadeFrom, fadeHoldFrom, fadeHoldTo, fadeBase]
   )
   const parsedPlugins = React.useMemo<RemarkPlugins>(() => {
+    const plugins: RemarkPlugins = namedFolders
+      ? [[remarkNamedFolders, namedFolders], ...(props.remarkPlugins ?? [])]
+      : (props.remarkPlugins ?? [])
     if (!props.remarkPlugins || !repeats) {
-      return props.remarkPlugins ?? []
+      return plugins
     }
     const parsed = block?.tree && { source: markdownBlockContent(block), tree: block.tree }
-    return [sharedRemarkPlugin(props.remarkPlugins, parsed)]
-  }, [block, repeats, props.remarkPlugins])
+    return [sharedRemarkPlugin(plugins, parsed)]
+  }, [block, namedFolders, repeats, props.remarkPlugins])
   const drawn = props.children ?? ''
   const checkClosingFence = React.useMemo(
     () =>

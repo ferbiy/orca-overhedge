@@ -14,6 +14,7 @@ export class LazyPluginPanelBridge {
   private pending: Promise<PluginPanelBridge> | null = null
   private disposed = false
   private readonly pendingPanelCalls = new Set<{ panelId: string }>()
+  private readonly settingListeners = new Set<(pluginKey: string, key: string) => void>()
 
   constructor(private readonly deps: PluginPanelBridgeDependencies) {}
 
@@ -96,7 +97,17 @@ export class LazyPluginPanelBridge {
     return this.bridge?.publishEvent(event, raw, only) ?? 0
   }
 
+  /** Every plugin setting write, from Orca's Settings or the plugin itself. */
+  onSettingChanged(listener: (pluginKey: string, key: string) => void): void {
+    this.settingListeners.add(listener)
+  }
+
   dataChanged(pluginKey: string, area: PluginDataArea, key: string): void {
+    if (area === 'settings') {
+      for (const listener of this.settingListeners) {
+        listener(pluginKey, key)
+      }
+    }
     if (this.bridge) {
       this.bridge.dataChanged(pluginKey, area, key)
       return

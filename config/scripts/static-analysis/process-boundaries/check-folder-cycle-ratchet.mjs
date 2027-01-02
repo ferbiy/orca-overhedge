@@ -30,7 +30,34 @@ const TREES = [
 const IMPORT = /\b(?:from|import|require)\s*\(?\s*(['"])([^'"\n]+)\1/g
 const SHOWN_IMPORTS = 3
 /** Approved exceptions as 'src/main: bots <-> git', names in alphabetical order, each with a comment that says why. */
-const ALLOWED_PAIRS = new Set([])
+const ALLOWED_PAIRS = new Set([
+  // overhedge fork: the patch keeps its code in folders of its own and hooks into upstream's with
+  // one-line slots, so each folder both uses upstream's code and is called by it.
+  'src/main: chat-routing <-> ipc',
+  'src/main: chat-routing <-> native-chat',
+  'src/main: chat-routing <-> runtime',
+  'src/main: claude-accounts <-> runtime',
+  'src/main: message-bookmarks <-> runtime',
+  'src/main: overhedge-self-update <-> runtime',
+  'src/main: overhedge-team <-> runtime',
+  'src/main: runtime <-> update-notices',
+  'src/renderer/src: components/cmd-j <-> components/message-bookmarks',
+  'src/renderer/src: components/cmd-j <-> components/overhedge',
+  'src/renderer/src: components/dashboard <-> components/overhedge',
+  'src/renderer/src: components/message-bookmarks <-> components/native-chat',
+  'src/renderer/src: components/native-chat <-> components/overhedge',
+  'src/renderer/src: components/native-chat <-> components/plugins',
+  'src/renderer/src: components/native-chat <-> lib/agent-session',
+  'src/renderer/src: components/overhedge <-> components/settings',
+  'src/renderer/src: components/overhedge <-> components/sidebar',
+  'src/renderer/src: components/overhedge <-> components/stats',
+  'src/renderer/src: components/overhedge <-> components/status-bar',
+  'src/renderer/src: components/plugins <-> components/task-page',
+  'src/renderer/src: components/plugins <-> lib/browser',
+  'src/shared: agent-session <-> chat-routing',
+  'src/shared: chat-mentions <-> rpc-contract',
+  'src/shared: notifications <-> overhedge-decisions'
+])
 
 function isCheckedSource(file) {
   return (

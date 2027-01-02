@@ -34,7 +34,9 @@ export const FRAME_EVENTS = {
    *  the frame posted and sends it before the first document when the tab's editor opens again. */
   editorViewState: 'editor.viewState',
   /** host → frame, payload `PluginPanelPush`: a worker post, an event or a data change. */
-  push: 'plugin.push'
+  push: 'plugin.push',
+  /** host → frame, payload `PluginOpenedLink`: a link the worker accepted, once this panel shows. */
+  linkOpened: 'link.opened'
 } as const
 
 /** Frame-local methods a custom editor handles or calls on the same envelope. */

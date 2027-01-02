@@ -1,3 +1,4 @@
+import { declaresPluginLinkHandlerCommand } from '#shared/plugins/contributions/plugin-link-handler-contribution'
 import type { PluginCapabilityKind } from '../../../shared/plugins/capabilities/plugin-capabilities'
 import type { PluginHostCallOutcome } from '../../../shared/plugins/frames/plugin-protocol'
 import type { ValidDiscoveredPlugin } from '../discovery/plugin-discovery'
@@ -204,7 +205,10 @@ function assertRegisteredAsDeclared(
       .filter((command) => command.action === undefined)
       .map((command) => command.id)
   )
-  const undeclaredCommand = handle.commands.find((command) => !declaredCommands.has(command))
+  const undeclaredCommand = handle.commands.find(
+    (command) =>
+      !declaredCommands.has(command) && !declaresPluginLinkHandlerCommand(plugin.manifest, command)
+  )
   if (undeclaredCommand) {
     throw new PluginWorkerRefusedError(
       `plugin ${plugin.pluginKey} registered undeclared command ${undeclaredCommand}`

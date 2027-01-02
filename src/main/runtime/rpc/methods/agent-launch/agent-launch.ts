@@ -38,6 +38,7 @@ import {
 import { refuseCommandLaunchInMissingFolder } from './agent-launch-missing-folder'
 import { refuseAgentLaunchInStoppedDistro } from './agent-launch-stopped-distro'
 import { agentLaunchSurfaceFactory } from './agent-launch-surfaces'
+import { launchWithClaudeAccount } from './agent-launch-claude-account'
 import { prepareAgentHandoffCard } from './agent-launch-handoff-card'
 import {
   agentLaunchFailureCode,
@@ -301,7 +302,7 @@ export const AGENT_LAUNCH_METHODS = [
       }
       assertAgentLaunchTargetAuthorized(params.target, context)
       try {
-        return await runReplaySafeAgentLaunch(params, context)
+        return await launchWithClaudeAccount(params, context, runReplaySafeAgentLaunch)
       } catch (error) {
         throw agentLaunchReplayAnswer(error, context)
       }
@@ -318,7 +319,9 @@ export const AGENT_LAUNCH_METHODS = [
     },
     params: AgentLaunch,
     handler: (params, context): Promise<RpcResultByMethod['agent.launch']> =>
-      launchAgentOnHost(params, context, pluginAgentLaunchPolicy(context))
+      launchWithClaudeAccount(params, context, (launch, host) =>
+        launchAgentOnHost(launch, host, pluginAgentLaunchPolicy(host))
+      )
   }),
   ...CUSTOM_AGENT_LIST_METHODS,
   ...CUSTOM_CLI_AGENT_METHODS,

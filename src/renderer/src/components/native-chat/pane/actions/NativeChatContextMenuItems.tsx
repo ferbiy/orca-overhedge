@@ -4,6 +4,7 @@ import {
   FileText,
   Globe,
   History,
+  Plug,
   Quote,
   Reply,
   Search,
@@ -16,6 +17,7 @@ import {
 import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu'
 import { formatOptionalPrimaryShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { PluginContributionIcon } from '@/components/plugins/PluginContributionIcon'
 import type { LinkAction } from '@/components/link-actions/link-action-request'
 import { useTranslate } from '@/i18n/use-translate'
 import { formatKeybindingList } from '#shared/keybindings/formatting'
@@ -25,6 +27,7 @@ import {
   toCodeClipboardText,
   withoutRenderedCodeNewline
 } from '@/lib/clipboard/clipboard-line-endings'
+import { MessageBookmarkMenuItem } from '../../../message-bookmarks/MessageBookmarkAction'
 import type { NativeChatContextMenuTarget } from './native-chat-context-menu-target'
 import type { NativeChatRewindSurface } from '../../messages/actions/use-native-chat-rewind-host'
 
@@ -108,6 +111,7 @@ export function NativeChatContextMenuTargetItems({
           {t('components.native-chat.reply.action', 'Reply')}
         </DropdownMenuItem>
       ) : null}
+      {replyTo ? <MessageBookmarkMenuItem itemId={replyTo.source.messageId} /> : null}
       {rewindItemId && rewind ? (
         <NativeChatRewindMenuItem itemId={rewindItemId} rewind={rewind} />
       ) : null}
@@ -165,6 +169,9 @@ function NativeChatRewindMenuItem({
 }
 
 function LinkActionIcon({ action }: { action: LinkAction }): React.JSX.Element {
+  if (action.plugin) {
+    return <PluginContributionIcon url={action.plugin.iconUrl} fallback={Plug} className="size-4" />
+  }
   if (action.external === true) {
     return <ExternalLink />
   }

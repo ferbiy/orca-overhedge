@@ -47,6 +47,7 @@ import {
   UsageLimitActionsContext,
   type UsageLimitActions
 } from './native-chat-usage-limit-actions-context'
+import { overhedgeLimitAccount } from '@/components/overhedge/chat-account/OverhedgeLimitAccountMenu'
 
 export { UsageLimitActionsContext, type UsageLimitActions }
 
@@ -169,7 +170,7 @@ export function NativeChatUsageLimitActionsProvider({
     },
     [active, pane.sessionId, pane.target]
   )
-  const account = useMemo<ReactNode>(() => {
+  const upstreamAccount = useMemo<ReactNode>(() => {
     if (
       pane.agent === 'antigravity' &&
       hasUsageLimitStop &&
@@ -223,6 +224,17 @@ export function NativeChatUsageLimitActionsProvider({
     recovery.canSwitchAntigravityAccount,
     stillSwitchable
   ])
+  const account = useMemo(
+    () =>
+      overhedgeLimitAccount({
+        target: pane.target,
+        sessionId: pane.sessionId,
+        agent: pane.agent,
+        upstream: upstreamAccount,
+        continueUsageLimit: () => view.continueUsageLimit()
+      }),
+    [pane.agent, pane.sessionId, pane.target, upstreamAccount, view]
+  )
   const openHandOff = useCallback(async (): Promise<void> => {
     const usageLimitTurnItemId = view.usageLimitTurnItemId
     if (

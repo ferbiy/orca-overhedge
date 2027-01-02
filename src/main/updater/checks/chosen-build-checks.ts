@@ -13,6 +13,7 @@ import {
   PROFILE_STATE_LATEST_JSON_ROLLBACK_COMMAND
 } from '#shared/updater/profile-state-build-compatibility'
 import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
+import { releaseUpdatesEnabled } from '../overhedge-release-updates'
 import type { AvailableUpdate } from '../lifecycle/available-update'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'
 import { UpdaterCodedError, updaterErrorMessage } from '../lifecycle/updater-coded-error'
@@ -116,7 +117,7 @@ export class ChosenBuildChecks {
   /** Pin any published channel/tag, including deliberate downgrades that keep the daemon protocol. */
   async checkPinnedBuild(channel: ReleaseChannel, tag: string): Promise<void> {
     const { feed, available, check, status, results, nudges } = this.updater
-    if (!app.isPackaged) {
+    if (!releaseUpdatesEnabled()) {
       status.send({ state: 'not-available', userInitiated: true })
       return
     }

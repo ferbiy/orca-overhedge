@@ -50,7 +50,9 @@ function recordSurfaceStage(args: WorkerSurfaceFactoryArgs, worktreeId: string):
 export async function createWorkerChat(
   args: WorkerSurfaceFactoryArgs,
   worktreeId: string,
-  agent: string
+  agent: string,
+  /** Overhedge: the id reserved when the worker was pinned to a Claude account. */
+  sessionId?: string
 ) {
   recordSurfaceStage(args, worktreeId)
   const dispatch = args.db.dispatches.getDispatchContextById(args.dispatchId)
@@ -61,6 +63,7 @@ export async function createWorkerChat(
     dispatchId: args.dispatchId,
     parentPermission: args.parentPermission,
     ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
+    ...(sessionId ? { sessionId } : {}),
     effects: args.effects,
     person: workerTabPerson(args.runtime.parts.bots.records.list(), dispatch, worktreeId)
   })
@@ -73,11 +76,13 @@ export function workerSurfaceFactory(
   onTerminalCreation: (terminal: RuntimeTerminalCreate) => void,
   onStructuredSession: (session: WorkerStructuredSession) => void,
   startupPrompt: string | undefined,
-  onStartupPromptCarry: ((carried: boolean) => void) | undefined
+  onStartupPromptCarry: ((carried: boolean) => void) | undefined,
+  /** Overhedge: the new worker's reserved identity, pinned to a Claude account before it starts. */
+  claudePinKeys?: { paneKey: string; sessionId: string }
 ): AgentLaunchSurfaceFactory {
   return {
     createStructuredSession: async ({ worktreeId }) => {
-      const session = await createWorkerChat(args, worktreeId, agent)
+      const session = await createWorkerChat(args, worktreeId, agent, claudePinKeys?.sessionId)
       onStructuredSession(session)
       return {
         sessionId: session.identity.sessionId,
@@ -121,6 +126,7 @@ export function workerSurfaceFactory(
         ...(startupPrompt ? { startupPrompt } : {}),
         ...(onStartupPromptCarry ? { onStartupPromptCarry } : {}),
         title: args.terminalTitle,
+        ...(claudePinKeys ? { paneKey: claudePinKeys.paneKey } : {}),
         effects: args.effects,
         person: workerTabPerson(args.runtime.parts.bots.records.list(), dispatch, worktreeId)
       })

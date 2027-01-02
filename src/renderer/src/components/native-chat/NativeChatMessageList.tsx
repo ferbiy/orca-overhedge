@@ -9,6 +9,7 @@ import { useNativeChatNewRowsMarker } from './viewport/new-rows/native-chat-new-
 import { useNativeChatRowTypography } from './viewport/virtualization/use-native-chat-row-typography'
 import { useNativeChatShownRows } from './conversation/slots/use-native-chat-shown-rows'
 import { useCallback, useMemo, useRef } from 'react'
+import { ChatMessageBookmarks } from '../message-bookmarks/ChatMessageBookmarks'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { nativeChatShowsTurnDiffSummary } from '#shared/native-chat/settings/native-chat-appearance-settings'
 import { useNativeChatTranscriptProjection } from './conversation/projection/use-native-chat-transcript-projection'
@@ -53,7 +54,8 @@ import {
   useNativeChatSideChatForkOffer,
   useNativeChatSideChatForkPointReport
 } from './messages/actions/use-native-chat-side-chat'
-import { useNativeChatTranscriptScroll } from './viewport/scroll/use-native-chat-transcript-scroll'
+import { foldedItemOpener } from '../overhedge/decisions/folded-item-opener'
+import { useReadingTranscriptScroll } from '../overhedge/chat-scroll/use-reading-transcript-scroll'
 import { useNativeChatOlderHistoryAutoload } from './viewport/history/use-native-chat-older-history-autoload'
 import { NativeChatOlderHistoryRow } from './viewport/history/NativeChatOlderHistoryRow'
 import { useNativeChatSelectionHoldsPlace } from './viewport/history/use-native-chat-selection-holds-place'
@@ -261,7 +263,7 @@ export function NativeChatMessageList({
     typography,
     transcriptKey
   })
-  const transcriptScroll = useNativeChatTranscriptScroll({
+  const transcriptScroll = useReadingTranscriptScroll([slots, session, transcriptWindow], {
     scrollRef,
     contentRef,
     // While streaming, the resize observer follows measured growth before paint. Pinning each estimate can block on the compositor.
@@ -292,7 +294,6 @@ export function NativeChatMessageList({
     isVisible,
     { slots, journalItems, committedRowSizes: transcriptWindow.committedRowSizes, readerAtEnd }
   )
-  const toolRunScroll = useToolRunScroll(scrollRef, isVisible, transcriptWindow, transcriptScroll)
   const latestWait = useNativeChatLatestWait({
     isVisible,
     catchUp,
@@ -347,16 +348,13 @@ export function NativeChatMessageList({
     scrollRef,
     scrollMessageToTop,
     readerLeavesEnd,
-    readerAtEnd,
+    readerAtEnd: transcriptScroll.leavesFromEnd,
     scrollToBottom,
-    expandFoldedItem: (itemId) => {
-      const turnKey = transcript.foldedTurnOf(itemId)
-      if (turnKey === undefined) {
-        return false
-      }
-      expandTurn(turnKey)
-      return true
-    }
+    expandFoldedItem: foldedItemOpener(transcript.foldedTurnOf, expandTurn)
+  })
+  const toolRunScroll = useToolRunScroll(scrollRef, isVisible, transcriptWindow, {
+    ...transcriptScroll,
+    beginNavigation: navigation.beginNavigation
   })
   const { askForOlder } = historyRetention
   const { onTopScrollIntent } = olderHistory
@@ -442,6 +440,7 @@ export function NativeChatMessageList({
                   pendingId={navigation.pendingRailId}
                   listEnabled={isVisible}
                 />
+                {subagentId === null ? <ChatMessageBookmarks /> : null}
                 <NativeChatNewRowsAnnouncement marked={newRows.marker !== undefined} />
               </>
             }

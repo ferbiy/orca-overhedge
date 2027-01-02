@@ -37,7 +37,8 @@
               "**/mcp-host-list-epoch-sync",
               "**/pane-terminal-output-drain",
               "**/orchestration-db",
-              "**/github/api/rate-limit"
+              "**/github/api/rate-limit",
+              "**/claude-chat-account-router-members"
             ]
           }
         ]

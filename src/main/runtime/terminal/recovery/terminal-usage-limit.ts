@@ -23,6 +23,7 @@ import { takeTerminalOnward } from './terminal-usage-limit-onward'
 import { UNMOVED, type InFlightTerminalSwitch } from './terminal-usage-limit-join'
 import type { TerminalRunFactsRegister } from '../lifecycle/terminal-run-facts'
 import * as outcomes from './terminal-outcome-tracking'
+import { overhedgeNoteTerminalTurnEnd } from '../../../claude-accounts/account-rules/account-rules-slots'
 
 export type { TerminalLimitSwitchOutcome, TerminalUsageLimitDeps }
 
@@ -169,6 +170,7 @@ export class TerminalUsageLimit {
     }
     const now = this.deps.now()
     const isRemote = Boolean(change.workspace?.sshHostId)
+    overhedgeNoteTerminalTurnEnd(isTurnEnd, change.paneKey, eligibleRow, isRemote) // Overhedge
     if (!switchingEnabled || isRemote) {
       noteDisabledOrRemoteTerminalLimit(
         this.limitReached,

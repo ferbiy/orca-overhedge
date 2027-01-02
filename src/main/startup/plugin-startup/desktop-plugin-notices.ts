@@ -3,6 +3,7 @@ import type { PluginService } from '../../plugins/plugin-service'
 import type { Store } from '../../persistence/loading-store/store'
 import { setMainPluginLanguagePacks, setMainUiLanguage } from '../../i18n/main-i18n'
 import { isUsablePluginLanguagePack } from '#shared/plugins/languages/plugin-language-pack-usability'
+import { onPluginLinkDefaultChanged } from '../../plugins/contributions/plugin-link-handler-listing'
 import { rebuildAppMenu } from '../../menu/register-app-menu'
 import { rebuildSystemTrayMenu } from '../../tray/system-tray'
 
@@ -21,4 +22,7 @@ export function bindDesktopPluginNotices(pluginService: PluginService, store: St
     }
     broadcastToAllWindows('plugins:changed', event)
   })
+  onPluginLinkDefaultChanged(pluginService, () =>
+    broadcastToAllWindows('plugins:changed', { contentPacksChanged: false })
+  )
 }

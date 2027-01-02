@@ -7,6 +7,7 @@ declare module 'orca/frame' {
     HostApi,
     HostApiVersion,
     JsonValue,
+    OpenedLink,
     PluginBridgeApi,
     PluginEvents,
     SecretsApi,
@@ -35,6 +36,8 @@ declare module 'orca/frame' {
   export type FrameEvents = PluginEvents & {
     /** The `--orca-*` variables and the `light`/`dark` class on `<html>` already changed. */
     theme: FrameTheme
+    /** Panels: a link the plugin's worker accepted, once this panel shows it. */
+    'link.opened': OpenedLink
     /** Custom editors: a new document; `orca.document.onDidChange` is the usual way to listen. */
     'editor.document': EditorDocument
     /** Custom editors: post pending edits before a save; Orca waits for a returned promise. */

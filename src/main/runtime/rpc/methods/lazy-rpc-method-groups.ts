@@ -12,6 +12,7 @@ import {
   LAZY_INTEGRATION_RPC_METHOD_GROUPS
 } from './lazy-integration-rpc-method-groups'
 import { LAZY_REPOSITORY_RPC_METHOD_GROUPS } from './lazy-repository-rpc-method-groups'
+import { OVERHEDGE_LAZY_RPC_METHOD_GROUPS } from './lazy-overhedge-rpc-method-groups'
 
 const SERVICE_GROUPS = [
   group(['chatMove.'], async () => (await import('./chat-move')).CHAT_MOVE_METHODS),
@@ -130,7 +131,8 @@ const SESSION_GROUPS = [
     ]
   }),
   group(
-    ['agent.'],
+    // Overhedge: the external inbox's methods ship in this module (OVERHEDGE.md "External inbox").
+    ['agent.', 'externalInbox.'],
     async () =>
       (await import('./agent-conversations/agent-conversation-methods')).AGENT_CONVERSATION_METHODS
   ),
@@ -217,12 +219,15 @@ const SESSION_GROUPS = [
         .STRUCTURED_AGENT_SESSION_VISUAL_METHODS,
     { exactNames: ['agentSession.readVisual', 'agentSession.readVisualImage'] }
   ),
-  group(
-    ['agentSession.'],
-    async () =>
-      (await import('./structured-sessions/structured-agent-session'))
-        .STRUCTURED_AGENT_SESSION_METHODS
-  ),
+  group(['agentSession.'], async () => {
+    const [{ STRUCTURED_AGENT_SESSION_METHODS }, { OVERHEDGE_STRUCTURED_SESSION_METHODS }] =
+      await Promise.all([
+        import('./structured-sessions/structured-agent-session'),
+        // Overhedge: Remote Control button and /status (outside the upstream file's line cap).
+        import('./structured-sessions/overhedge-structured-session-methods')
+      ])
+    return [...STRUCTURED_AGENT_SESSION_METHODS, ...OVERHEDGE_STRUCTURED_SESSION_METHODS]
+  }),
   group(
     ['terminalDaemon.'],
     async () => (await import('./terminal/terminal-daemon')).TERMINAL_DAEMON_METHODS
@@ -254,6 +259,7 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly [
   ...typeof SERVICE_GROUPS,
   ...typeof LAZY_BROWSER_RPC_METHOD_GROUPS,
   ...typeof LAZY_REPOSITORY_RPC_METHOD_GROUPS,
+  ...typeof OVERHEDGE_LAZY_RPC_METHOD_GROUPS,
   ...typeof SESSION_GROUPS
 ] = [
   ...LAZY_BOT_RPC_METHOD_GROUPS,
@@ -262,5 +268,6 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly [
   ...SERVICE_GROUPS,
   ...LAZY_BROWSER_RPC_METHOD_GROUPS,
   ...LAZY_REPOSITORY_RPC_METHOD_GROUPS,
+  ...OVERHEDGE_LAZY_RPC_METHOD_GROUPS,
   ...SESSION_GROUPS
 ]

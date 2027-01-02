@@ -2,6 +2,10 @@ import { agentShownMessage } from '#shared/agent-status/presentation/agent-shown
 import React, { useState, useCallback } from 'react'
 import { cn } from '@/lib/class-names'
 import {
+  OVERHEDGE_DECISION_ROW_TINT,
+  OverhedgeDecisionRowBadge
+} from '@/components/overhedge/decision-alerts/OverhedgeDecisionRowBadge'
+import {
   opensClaudeParentConversation,
   viewClaudeAgentFromRow
 } from '@/lib/agent-session/navigation/claude-agent-row-view'
@@ -314,6 +318,7 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
         isLineageChild ? 'pl-5 pr-2' : 'px-2',
         // Why: hover wash stays softer than the enclosing card's highlight.
         'cursor-pointer rounded-sm worktree-agent-row-hover',
+        OVERHEDGE_DECISION_ROW_TINT,
         hasChildDisclosure && 'worktree-agent-lineage-parent-row',
         isLineageChild && 'worktree-agent-lineage-child-row',
         sendTargetStatus === 'sending' && 'cursor-progress opacity-75',
@@ -398,6 +403,7 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
             {label}
             {elsewhere ? <AgentElsewhereLabel label={elsewhere} highlighted={highlighted} /> : null}
             {childCountBadge}
+            <OverhedgeDecisionRowBadge paneKey={agent.paneKey} />
             {showModel && model ? (
               <span
                 className={cn(
@@ -414,6 +420,7 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
           <>
             {label}
             {childCountBadge}
+            <OverhedgeDecisionRowBadge paneKey={agent.paneKey} />
           </>
         )}
         <DashboardAgentRowTrailingControls
