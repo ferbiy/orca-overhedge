@@ -5,6 +5,9 @@ export type NativeChatToolRunScroll = {
   canAdjustToolRunScroll: () => boolean
   adjustToolRunScroll: (delta: number) => void
   readerLeavesEnd: () => void
+  /** Overhedge: the jumps' own scroll, for a decision card, and the end of any jump under way. */
+  scrollMessageToTop?: (element: HTMLElement, edge?: 'start', inset?: number) => void
+  beginNavigation?: () => void
 }
 
 export const NativeChatTranscriptScrollContext = createContext<NativeChatToolRunScroll | null>(null)
@@ -21,10 +24,14 @@ export function useNativeChatToolRunScroll(
   },
   {
     isFollowingEnd,
-    readerLeavesEnd
+    readerLeavesEnd,
+    scrollMessageToTop,
+    beginNavigation
   }: {
     isFollowingEnd: () => boolean
     readerLeavesEnd: () => void
+    scrollMessageToTop?: NativeChatToolRunScroll['scrollMessageToTop']
+    beginNavigation?: () => void
   }
 ): NativeChatToolRunScroll {
   const canAdjustToolRunScroll = useCallback(
@@ -45,7 +52,19 @@ export function useNativeChatToolRunScroll(
     [canAdjustToolRunScroll, markProgrammaticScroll, scrollRef]
   )
   return useMemo(
-    () => ({ canAdjustToolRunScroll, adjustToolRunScroll, readerLeavesEnd }),
-    [adjustToolRunScroll, canAdjustToolRunScroll, readerLeavesEnd]
+    () => ({
+      canAdjustToolRunScroll,
+      adjustToolRunScroll,
+      readerLeavesEnd,
+      scrollMessageToTop,
+      beginNavigation
+    }),
+    [
+      adjustToolRunScroll,
+      beginNavigation,
+      canAdjustToolRunScroll,
+      readerLeavesEnd,
+      scrollMessageToTop
+    ]
   )
 }

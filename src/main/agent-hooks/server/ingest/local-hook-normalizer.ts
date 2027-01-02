@@ -9,7 +9,8 @@ import { droidStopTranscriptPath } from '#shared/agent-hook-listener/providers/d
 import { withStopTranscriptReadsSkipped } from '#shared/agent-hook-listener/transcript-lines'
 import type { AgentHookSource } from '#shared/agent-hook-listener/transport/agent-hook-relay'
 import type { AgentStatusObservationSequencer } from '#shared/agent-status/contracts/agent-status-observation'
-import { getClaudeObservedConfigDirs } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
+// Overhedge: also records the session's account folder (overhedge-usage/).
+import { observeClaudeTranscript } from '../../../overhedge-usage/claude-account-ledger-recorder'
 import type { PaneStatusGate } from '../panes/pane-status-gate'
 import {
   retainOpenCodeWriterTopology,
@@ -95,7 +96,7 @@ export class LocalHookNormalizer {
     const transcriptPath = event?.providerSession?.transcriptPath
     if (transcriptPath) {
       // A wrapper's CLAUDE_CONFIG_DIR is only visible here; History scans it too (#23505).
-      getClaudeObservedConfigDirs()?.observeTranscriptPath(transcriptPath)
+      observeClaudeTranscript(transcriptPath, event?.providerSession)
     }
     const nextRunningTask = state.claudeRunningNonAgentTasksByPaneKey.get(paneKey)
     const nextActiveCron = state.claudeActiveSessionCronPaneKeys.has(paneKey)

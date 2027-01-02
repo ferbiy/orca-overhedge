@@ -1,6 +1,7 @@
 import type { ClipboardEvent, HTMLAttributes, ReactNode, Ref } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { copyNativeChatSelection } from '../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
+import { ChatScrollGlow } from '../overhedge/chat-scroll/ChatScrollGlow'
 import { NativeChatJumpToLatest } from './viewport/scroll/NativeChatJumpToLatest'
 import {
   NativeChatDisclosureContext,
@@ -76,6 +77,7 @@ export function NativeChatTranscriptViewport({
               {children}
             </NativeChatTranscriptScrollContext.Provider>
           </div>
+          <ChatScrollGlow visible={showJump} />
           {overlays}
           <NativeChatJumpToLatest visible={showJump} onJump={onJump} beside={besideJump} />
         </div>

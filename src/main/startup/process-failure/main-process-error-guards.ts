@@ -4,7 +4,10 @@ import { removeBootstrapFatalExitGuard } from './bootstrap-fatal-exit-guard'
 import { isNativePtyException } from '../../daemon/pty-subprocess/daemon-native-pty-exception'
 import { quitAfterFatalException } from './fatal-exception-quit'
 
-type FatalMainProcessErrorKind = 'main_uncaught_exception' | 'main_unhandled_rejection'
+type FatalMainProcessErrorKind =
+  | 'main_uncaught_exception'
+  | 'main_unhandled_rejection'
+  | 'main_destroyed_object_access'
 
 type FatalMainProcessErrorDetails = {
   errorName: string
@@ -65,8 +68,8 @@ let recordsSuppressed = 0
 
 /** Persist fatal/near-fatal evidence before default handling. */
 export function recordFatalMainProcessError(kind: FatalMainProcessErrorKind, error: unknown): void {
-  // Cap rejection storms only; never lose the final uncaught-exception record to their exhausted window.
-  if (kind === 'main_unhandled_rejection') {
+  // Cap survivable storms only; never lose the final uncaught-exception record to their exhausted window.
+  if (kind !== 'main_uncaught_exception') {
     const now = Date.now()
     // Reset after backward clock jumps so exhausted windows cannot suppress breadcrumbs until time catches up.
     if (now < recordWindowStartedAt || now - recordWindowStartedAt >= RECORD_WINDOW_MS) {
@@ -144,6 +147,14 @@ function isBenignNativePtyFault(error: unknown): boolean {
   }
 }
 
+/** Electron throws this before the call does anything, when a late event reaches a closed page or window. */
+function isDestroyedElectronObjectAccess(error: unknown): boolean {
+  return (
+    readErrorProperty(error, 'name') === 'TypeError' &&
+    readErrorProperty(error, 'message') === 'Object has been destroyed'
+  )
+}
+
 // Stays installed for good: Electron's default handler shows a modal that blocks main until someone clicks OK.
 export function installUncaughtExceptionQuitGuard(
   quit: () => void = quitAfterFatalException
@@ -153,6 +164,13 @@ export function installUncaughtExceptionQuitGuard(
     const errorCode = readErrorProperty(error, 'code')
     // A local PTY that died under us is not a main-process fault (same rule as the daemon and orcad).
     if (errorCode === 'EIO' || errorCode === 'EPIPE' || isBenignNativePtyFault(error)) {
+      return
+    }
+    // Quitting would end every running chat over one page that is already gone.
+    if (isDestroyedElectronObjectAccess(error)) {
+      if (!quitting) {
+        recordFatalMainProcessError('main_destroyed_object_access', error)
+      }
       return
     }
     // Faults during teardown (or while recording) are expected once main is broken; quit once.

@@ -6,6 +6,7 @@ export type PluginListProjectionContext = Pick<
 > & {
   options: Pick<
     PluginService['options'],
+    | 'userDataPath'
     | 'getPluginConsents'
     | 'getDisabledPlugins'
     | 'getPluginKillListEntry'

@@ -2,7 +2,6 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
 import { PLUGIN_COMMAND_ALIAS_ACTION_IDS } from '../contributions/plugin-command-actions'
-import { parseWorkspaceKey } from '../../workspace/identity/workspace-scope'
 import { spec, WORKER_ONLY } from './plugin-host-method-spec'
 
 /**
@@ -28,15 +27,7 @@ export const pluginTerminalIdSchema = lazyZodSchema(() => z.string().min(1).max(
 const workspaceId = pluginWorkspaceIdSchema
 const terminalId = pluginTerminalIdSchema
 
-/**
- * The id `workspace.list` gives a workspace: its host-qualified identity when it has one (no path,
- * and it survives the folder moving), else the raw id. Folder workspaces keep their `folder:` key.
- */
-export function pluginWorkspaceId(row: { id: string; identityKey?: string | null }): string {
-  return row.identityKey && parseWorkspaceKey(row.id)?.type !== 'folder'
-    ? `identity:${row.identityKey}`
-    : row.id
-}
+export { pluginWorkspaceId } from './plugin-workspace-id'
 
 const pluginHostIdSchema = lazyZodSchema(() => z.string().max(ID_MAX).nullable())
 
@@ -117,12 +108,16 @@ const projectListResult = lazyZodSchema(() =>
           path: z.string().max(ID_MAX),
           /** Hidden from Orca's sidebar on this host (`project.setHidden`); its workspaces still
            *  run. Absent before host API 1.9. */
-          hidden: z.boolean().optional()
+          hidden: z.boolean().optional(),
+          /** Overhedge: the paired Orca server's name, on a server's project. */
+          hostLabel: z.string().max(512).optional()
         })
       )
       .max(PLUGIN_PROJECT_LIST_LIMIT),
     /** More projects exist than the list holds, or some were left out for an over-long id or path. */
-    truncated: z.boolean()
+    truncated: z.boolean(),
+    /** Overhedge: paired Orca servers whose projects could not be read now (desktop app only). */
+    unreachableHostIds: z.array(z.string().max(PLUGIN_HOST_ID_MAX_LENGTH)).max(32).optional()
   })
 )
 
@@ -270,7 +265,7 @@ export const PLUGIN_WORKSPACE_ACTIONS_API = {
   }),
   'project.list': spec({
     summary:
-      'Lists your projects (repositories and folders) on every host; `id` is what `workspace.list` rows name as `projectId`. `hostId` is always named: `local`, `ssh:…` or `runtime:…`.',
+      'Lists your projects (repositories and folders) on every host, in the desktop app also those of each paired Orca server (Overhedge); `id` is what `workspace.list` rows name as `projectId`. `hostId` is always named: `local`, `ssh:…` or `runtime:…`.',
     since: 7,
     scope: 'any-workspace',
     capability: 'workspace:read',

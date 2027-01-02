@@ -14,6 +14,7 @@ import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-te
 import type { PaneRestarts } from '../pane-restarts-contract'
 import { AutomaticPaneHolderStore } from './automatic-pane-holders'
 import { startSpan } from '../../../observability/tracer'
+import { claudeRestartLaunchAccount } from '../../../claude-accounts/chat-pins/claude-terminal-restart-account'
 
 export type AutomaticPaneMoveDeps = {
   readTypedInputRevision?: (ptyId: string) => number
@@ -296,8 +297,9 @@ export class AutomaticPaneMover {
     terminal: AutomaticSwitchTerminalAdapter,
     pane: AutomaticSwitchTerminalPane,
     ptyId: string,
-    launchAccount: string | null | undefined
+    selectedAccount: string | null | undefined
   ) {
+    const launchAccount = claudeRestartLaunchAccount(provider, pane.paneKey, selectedAccount)
     if (launchAccount !== undefined || provider === 'claude') {
       terminal.noteRestarted?.(ptyId, launchAccount, {
         previousPtyId: pane.pty.ptyId,

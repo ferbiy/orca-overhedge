@@ -41,6 +41,7 @@ import {
 } from './structured-agent-session-usage-limit-disposition'
 
 import { SelectedAccountChats } from './structured-agent-session-usage-limit-selected'
+import { overhedgeNoteChatLimit } from '../../../claude-accounts/account-rules/account-rules-slots'
 
 /** Scheduling is derived from the current cut; only a person's cancellation survives restart. */
 export class StructuredAgentSessionUsageLimitContinue {
@@ -202,6 +203,7 @@ export class StructuredAgentSessionUsageLimitContinue {
   }
 
   private noteLimitReached = (id: string, read: HostUsageLimitCut | null): void => {
+    overhedgeNoteChatLimit(id, read) // Overhedge: account rules (OVERHEDGE.md "Account rules")
     if (
       !this.disposed &&
       read &&

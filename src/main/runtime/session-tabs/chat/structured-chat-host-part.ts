@@ -3,6 +3,7 @@ import type { StructuredAgentId } from '#shared/agent-session/lifecycle/provider
 import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import type { AgentModelCatalogService } from '../../../native-chat/agent-model-catalog/agent-model-catalog-service-contract'
 import type { StructuredAgentCliSourceRoute } from '../../../native-chat/conversation-adoption/structured-agent-cli-source'
+import { installClaudeChatPinWiring } from '../../../claude-accounts/chat-pins/claude-chat-account-commands'
 import {
   structuredAgentLaunchEnv,
   type StructuredAgentLaunchEnvSettings
@@ -98,7 +99,10 @@ export class StructuredChatHostPart implements StructuredChatHost {
     return this.chatWorkerEvents.beginChatWorkerMove(input)
   }
 
-  constructor(private readonly deps: StructuredChatHostDeps) {}
+  constructor(private readonly deps: StructuredChatHostDeps) {
+    // Overhedge: workers inherit their coordinator's pinned Claude account; pins follow /clear.
+    installClaudeChatPinWiring(() => this.deps.orchestration.openedDb)
+  }
 
   ensureStructuredAgentSessionHost(request?: StructuredAgentSessionHostRequest): Promise<void> {
     return startStructuredChatHost(this.deps, this.hostOwner(), request)

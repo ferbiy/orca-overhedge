@@ -61,6 +61,28 @@ export async function runtimePathsExist(
     }
     return fallback()
   }
+  // Why: a request names one folder, so a chat's scratch files and workspace files are asked apart.
+  const selectors = new Set(routes.map((route) => route?.worktreeSelector))
+  if (selectors.size > 1) {
+    const results = unverifiable()
+    await Promise.all(
+      [...selectors].map(async (selector) => {
+        const indexes = paths.flatMap((_, i) =>
+          routes[i]?.worktreeSelector === selector ? [i] : []
+        )
+        const rows = await runtimePathsExist(
+          context,
+          indexes.map((i) => paths[i]!),
+          expectedEnvironmentPairingRevision,
+          options
+        ).catch(() => [])
+        rows.forEach((row, i) => {
+          results[indexes[i]!] = row
+        })
+      })
+    )
+    return results
+  }
   try {
     if (
       !(await runtimeEnvironmentSupportsCapability(

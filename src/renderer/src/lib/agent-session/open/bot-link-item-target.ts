@@ -1,7 +1,14 @@
 import { create } from 'zustand'
+import type { HistoryJumpResult } from '@/components/native-chat/viewport/navigation/use-native-chat-history-jump'
 
 /** Without an item: the chat's newest output. */
-export type BotLinkTarget = { sessionId: string; itemId?: string }
+export type BotLinkTarget = {
+  sessionId: string
+  itemId?: string
+  /** Overhedge: given a way to call the jump off as it starts, then told how it ended. */
+  started?: (cancel: () => void) => void
+  settled?: (result: HistoryJumpResult) => void
+}
 
 /** Scroll once; the selected pending prompt stays selected until it resolves. */
 export const useBotLinkItemTarget = create<{

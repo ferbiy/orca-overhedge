@@ -13,8 +13,9 @@ import type { AgentTurnOutcome } from '../agent-status/lifecycle/agent-turn-outc
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { NotificationSourceId } from './notification-source'
 import type { ThreadNotification } from './thread-snooze'
+import type { OverhedgeDecisionNotificationSettings } from '../overhedge-decisions/decision-notification-settings'
 
-export type NotificationSettings = {
+export type NotificationSettings = OverhedgeDecisionNotificationSettings & {
   enabled: boolean
   /** An agent finished its turn; permission and question prompts use agentNeedsInput. */
   agentTaskComplete: boolean

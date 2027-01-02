@@ -23,6 +23,7 @@ import type { AgentPromptExpectedBinding } from '../../../../../../terminal/inpu
 import { createStructuredWorkerSession } from '../../../structured-workers/orchestration-structured-worker-session'
 import { dispatchReportMailbox } from '../../../../../../orchestration/workers/reports/dispatch-report-mailbox'
 import { WORKER_SETTLED_STATE_SET } from '../../../../../../orchestration/terminal-authority/release/worker-terminal-ownership'
+import { paneIdentity } from '../../../../../../terminal/identity/runtime-terminal-pane-identity'
 
 export type WorkerEffect = {
   kind: 'worktree' | 'terminal' | 'setup' | 'dispatch_input'
@@ -93,6 +94,8 @@ export async function createExistingWorktreeWorkerTerminal(args: {
   startupPrompt?: string
   onStartupPromptCarry?: (carried: boolean) => void
   title: string
+  /** Overhedge: a reserved fresh pane (pinned to a Claude account before the spawn). */
+  paneKey?: string
   effects: WorkerEffect[]
   /** Whom the worker's tab is for (`workerTabPerson`): a teammate's joins their own workspace. */
   person: NewChatTabPerson
@@ -108,6 +111,7 @@ export async function createExistingWorktreeWorkerTerminal(args: {
   const list = homeTabListOf(args.person, args.worktreeId, args.runtime.parts.bots.records.list())
   const terminal = await args.runtime.parts.launches.createTerminal(`id:${args.worktreeId}`, {
     ...(list !== 'host' ? { holder: list } : {}),
+    ...(args.paneKey ? { ...paneIdentity(args.paneKey), requireFreshPane: true } : {}),
     // Resolve ids through agent config; cursor alone opens the desktop app, its CLI is cursor-agent.
     startupAgent: args.agent,
     launchSource: 'orchestration',
@@ -139,6 +143,8 @@ export async function createStructuredWorkerSessionForWorktree(args: {
   parentPermission: CoordinatorChatPermission | undefined
   /** `--model`/`--effort`, matching a new chat picked onto that model; without `--model`, overlays the new-chat seed. */
   launchPreferences?: AgentLaunchPreferences
+  /** Overhedge: a reserved session id (pinned to a Claude account before the launch). */
+  sessionId?: string
   effects: WorkerEffect[]
   person: NewChatTabPerson
 }): Promise<Awaited<ReturnType<typeof createStructuredWorkerSession>>> {
@@ -169,6 +175,7 @@ export async function createStructuredWorkerSessionForWorktree(args: {
     agent: args.agent,
     dispatchId: args.dispatchId,
     person: args.person,
+    ...(args.sessionId ? { sessionId: args.sessionId } : {}),
     ...(options ? { options } : {})
   })
   args.effects.push({

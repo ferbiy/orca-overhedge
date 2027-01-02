@@ -7,6 +7,7 @@ import {
   type MermaidDrawnSourceRenderer
 } from './comment-markdown-mermaid-policy'
 import type { Components, Options as MarkdownOptions } from 'react-markdown'
+import type { Processor } from 'unified'
 import {
   commentMarkdownSanitizeSchema,
   commentMarkdownAllowedTagNames
@@ -34,6 +35,8 @@ import {
   linkNativeChatFilePaths,
   type FileLinkExists
 } from '../../../../shared/native-chat/file-access/native-chat-file-link-tree'
+import { findNativeChatNamedFolders } from '#shared/native-chat/file-access/native-chat-named-folders'
+import { namedFoldersAroundBlock } from './comment-markdown-named-folders'
 import { CommentMarkdownBlockLineContext } from './comment-markdown-code-renderers'
 import { MARKDOWN_CLOSING_FENCE, remarkMarkdownClosingFence } from './comment-markdown-code-fence'
 import { htmlRendersAsText } from '../../../../shared/markdown/comment-markdown-unknown-html-as-text'
@@ -70,14 +73,24 @@ function remarkNativeChatFileLinks(
   exists: FileLinkExists,
   windowsHost: boolean,
   rootName: string | undefined
-): () => (tree: Parameters<typeof linkNativeChatFilePaths>[0]) => void {
-  // Host Find sees the whole text run before desktop file checks split it into anchors.
-  return () => (tree) =>
-    linkNativeChatFilePaths(tree, exists, windowsHost, rootName, (children) => ({
-      type: 'nativeChatFileText',
-      data: { hName: 'span', hProperties: { dataNativeChatFileText: '' } },
-      children
-    }))
+): (this: Processor) => (tree: Parameters<typeof linkNativeChatFilePaths>[0]) => void {
+  return function (this: Processor) {
+    const namedFolders = this.data('nativeChatNamedFolders')
+    // Host Find sees the whole text run before desktop file checks split it into anchors.
+    return (tree) =>
+      linkNativeChatFilePaths(
+        tree,
+        exists,
+        windowsHost,
+        rootName,
+        (children) => ({
+          type: 'nativeChatFileText',
+          data: { hName: 'span', hProperties: { dataNativeChatFileText: '' } },
+          children
+        }),
+        namedFolders
+      )
+  }
 }
 
 export function remarkGitHubReferences(
@@ -277,6 +290,11 @@ const CommentMarkdown = React.memo(
       extension,
       htmlAsText ? unknownHtmlRendersAsText : undefined
     )
+    // Growing text can end inside a folder's name, and its paths are not checked yet.
+    const namedFolders = React.useMemo(
+      () => (fileLinkExists && !growing ? findNativeChatNamedFolders(content) : []),
+      [content, fileLinkExists, growing]
+    )
     return (
       <GitHubBodyImageUrlsContext.Provider value={bodyImageUrls}>
         <CommentMarkdownMermaidContext.Provider value={renderMermaid}>
@@ -327,6 +345,7 @@ const CommentMarkdown = React.memo(
                       fadeFrom={blockFadeFrom}
                       fadeSettled={!held && index < blocks.length - 1}
                       fadeBase={block.start}
+                      namedFolders={namedFoldersAroundBlock(namedFolders, block.start, blockEnd)}
                       authoredCodeFenceSource={trackCodeFences ? block.text : undefined}
                       {...(held
                         ? {

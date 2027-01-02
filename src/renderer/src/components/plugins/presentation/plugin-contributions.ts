@@ -14,6 +14,9 @@ import { customEditorTakeover } from './plugin-custom-editor-takeover'
 import { fileList } from './plugin-contribution-file-list'
 import {
   fontContributionRows,
+  iconThemeContributionRows,
+  linkHandlerContributionRows,
+  linkHandlerListings,
   mcpServerContributionRows,
   statusBarContributionRows,
   vmRecipeContributionRows,
@@ -66,6 +69,8 @@ export type PluginContributionSource = {
   statusBarItems: readonly string[]
   /** Each server's name with its URL or the command line that starts it. */
   mcpServers: readonly { name: string; detail: string }[]
+  /** Each menu row's title with the links it opens. */
+  linkHandlers: readonly { title: string; links: string }[]
 }
 
 export const EMPTY_CONTRIBUTION_SOURCE: PluginContributionSource = {
@@ -80,7 +85,8 @@ export const EMPTY_CONTRIBUTION_SOURCE: PluginContributionSource = {
   vmRecipes: [],
   newFiles: [],
   statusBarItems: [],
-  mcpServers: []
+  mcpServers: [],
+  linkHandlers: []
 }
 
 /** "recipes/ubuntu-dev.json" → "Ubuntu dev"; manifests name these files by path only. */
@@ -116,7 +122,8 @@ export function manifestContributionSource(manifest: PluginManifest): PluginCont
     vmRecipes: contributes.vmRecipes.map((recipe) => nameFromContributionPath(recipe.path)),
     newFiles: contributes.newFiles,
     statusBarItems: statusBarItemTitles(contributes.statusBarItems),
-    mcpServers: contributes.mcpServers.map(pluginMcpServerListing)
+    mcpServers: contributes.mcpServers.map(pluginMcpServerListing),
+    linkHandlers: linkHandlerListings(contributes.linkHandlers)
   }
 }
 
@@ -159,7 +166,8 @@ export function summaryContributionSource(
     statusBarItems: of('statusBarItems').map((item) => item.name),
     // Why no detail: install checks a summary's names, not its details, so a catalog's address or
     // command line could differ from what runs.
-    mcpServers: of('mcpServers').map((item) => ({ name: item.name, detail: '' }))
+    mcpServers: of('mcpServers').map((item) => ({ name: item.name, detail: '' })),
+    linkHandlers: of('linkHandlers').map((item) => ({ title: item.name, links: '' }))
   }
 }
 
@@ -227,15 +235,7 @@ export function describePluginContributions(
       tone: 'default'
     })
   }
-  for (const theme of source.iconThemes) {
-    rows.push({
-      key: `iconThemes:${theme.id}`,
-      kind: 'iconThemes',
-      title: theme.label,
-      detail: t('auto.components.settings.PluginDetailSections.typeIconTheme', 'File icon theme'),
-      tone: 'default'
-    })
-  }
+  rows.push(...iconThemeContributionRows(source.iconThemes, t))
   rows.push(...fontContributionRows(source.fonts, t))
   for (const syntax of source.syntaxes) {
     const files = fileList(syntax.extensions, syntax.filenames)
@@ -303,6 +303,7 @@ export function describePluginContributions(
   }
   rows.push(...statusBarContributionRows(source.statusBarItems, t))
   rows.push(...mcpServerContributionRows(source.mcpServers, t))
+  rows.push(...linkHandlerContributionRows(source.linkHandlers, t))
   rows.push(...vmRecipeContributionRows(source.vmRecipes, t))
   return rows
 }
