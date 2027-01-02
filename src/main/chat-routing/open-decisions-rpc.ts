@@ -91,7 +91,7 @@ export const OPEN_DECISIONS_METHODS = [
   defineMethod({
     name: OVERHEDGE_OPEN_DECISIONS_METHOD,
     permission: 'workspace',
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     share: 'not-shared',
     params: OverhedgeOpenDecisionsParams,
     handler: async (params, ctx): Promise<OverhedgeOpenDecisions> =>

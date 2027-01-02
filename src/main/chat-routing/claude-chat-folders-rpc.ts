@@ -67,7 +67,7 @@ export const CLAUDE_CHAT_FOLDERS_METHODS = [
   defineMethod({
     name: OVERHEDGE_CLAUDE_FOLDERS_METHOD,
     permission: 'workspace',
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     share: 'not-shared',
     params: OverhedgeClaudeFoldersParams,
     handler: async (params, ctx): Promise<OverhedgeClaudeFolders> =>

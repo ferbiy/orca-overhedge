@@ -62,7 +62,7 @@ export const CLAUDE_CHAT_HOOKS_METHODS = [
   defineMethod({
     name: OVERHEDGE_CLAUDE_HOOKS_METHOD,
     permission: 'workspace',
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     share: 'not-shared',
     params: OverhedgeClaudeHooksParams,
     handler: async (params, ctx): Promise<OverhedgeClaudeHooks> =>

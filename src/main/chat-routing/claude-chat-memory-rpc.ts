@@ -56,7 +56,7 @@ export const CLAUDE_CHAT_MEMORY_METHODS = [
   defineMethod({
     name: OVERHEDGE_CLAUDE_MEMORY_METHOD,
     permission: 'workspace',
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     share: 'not-shared',
     params: OverhedgeClaudeMemoryParams,
     handler: async (params, ctx): Promise<OverhedgeClaudeMemory> =>

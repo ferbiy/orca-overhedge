@@ -29,13 +29,11 @@ export const OVERHEDGE_LAZY_RPC_METHOD_GROUPS = [
   group(
     ['messageBookmarks.'],
     async () =>
-      (await import('../../../message-bookmarks/message-bookmark-rpc')).MESSAGE_BOOKMARK_METHODS,
-    { streamingNames: ['messageBookmarks.subscribe'] }
+      (await import('../../../message-bookmarks/message-bookmark-rpc')).MESSAGE_BOOKMARK_METHODS
   ),
   // Updates that other tools on this host announce.
   group(
     ['updateNotices.'],
-    async () => (await import('../../../update-notices/update-notice-rpc')).UPDATE_NOTICE_METHODS,
-    { streamingNames: ['updateNotices.subscribe'] }
+    async () => (await import('../../../update-notices/update-notice-rpc')).UPDATE_NOTICE_METHODS
   )
 ] as const satisfies readonly LazyRpcMethodGroup[]

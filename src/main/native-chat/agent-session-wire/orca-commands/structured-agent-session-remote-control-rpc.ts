@@ -120,7 +120,7 @@ export const STRUCTURED_AGENT_SESSION_REMOTE_CONTROL_METHODS = [
   defineMethod({
     name: OVERHEDGE_REMOTE_CONTROL_METHOD,
     permission: 'workspace',
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     share: 'not-shared',
     params: OverhedgeRemoteControlParams,
     handler: async (params, ctx): Promise<OverhedgeRemoteControlAnswer> => {
