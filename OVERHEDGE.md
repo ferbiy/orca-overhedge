@@ -3152,6 +3152,10 @@ until your message reaches the top, then stands still, so coming back later you 
 - **Coming back to a chat:** it stands where it was left, at the end too; what arrived meanwhile waits
   below. Orca remembers that place until it restarts. A chat opened for the first time since then opens
   at the last message of the reader's own.
+- **Upstream fix it needs:** `use-native-chat-kept-row-sizes.ts` (`dropRowSizesOutOfView`). Coming back
+  drops the remembered row heights; upstream then shrank each mounted row from its estimate and moved
+  the scroll with it, though nothing on screen had moved. A chat left near its end came back a screen
+  higher (872 px in our trial), other places only flickered. Worth sending upstream.
 - **Glow:** `ChatScrollGlow` shows with the arrow, while there is more below. It lies behind the
   whole chat, from a little above the message box to the pane's end, so the chat's strips clear the
   way they do over a theme image (`--chat-pane: transparent`) and only the root paints the canvas.

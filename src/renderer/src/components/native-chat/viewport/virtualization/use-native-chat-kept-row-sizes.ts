@@ -254,6 +254,22 @@ function createWindowRange(
 }
 
 /**
+ * Overhedge: mounted rows draw their own height, so going back to estimates and then to real sizes
+ * moves nothing on screen. Left to ResizeObserver, each of them would scroll a landed view away.
+ */
+function dropRowSizesOutOfView(virtualizer: VirtualizerHandle): void {
+  const adjusts = virtualizer.shouldAdjustScrollPositionOnItemSizeChange
+  virtualizer.shouldAdjustScrollPositionOnItemSizeChange = () => false
+  virtualizer.measure()
+  for (const row of Array.from(virtualizer.elementsCache.values())) {
+    if (row.isConnected) {
+      virtualizer.measureElement(row)
+    }
+  }
+  virtualizer.shouldAdjustScrollPositionOnItemSizeChange = adjusts
+}
+
+/**
  * Validates kept heights once per data swap (never on Activity reveal), drops any unmeasured
  * seeded keys that leave the visible range before ResizeObserver fires, and persists measured
  * visible rows on swap, hide, or unmount.
@@ -291,7 +307,7 @@ export function useNativeChatKeptRowSizesEffects({
       kept.rows.some((item) => !mounted.has(item.key))
     ) {
       pendingSeededWidths.delete(virtualizer)
-      virtualizer.measure()
+      dropRowSizesOutOfView(virtualizer)
     }
   }, [kept, transcriptKey, virtualizer])
 
@@ -320,7 +336,7 @@ export function useNativeChatKeptRowSizesEffects({
         virtualizer.itemSizeCache.delete(key)
       }
       pending.clear()
-      virtualizer.measure()
+      dropRowSizesOutOfView(virtualizer)
     }
   }, [virtualItems, virtualizer])
 
