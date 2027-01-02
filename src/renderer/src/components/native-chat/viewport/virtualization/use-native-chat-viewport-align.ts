@@ -216,7 +216,7 @@ export function useNativeChatViewportAlign({
   const rowTop = useCallback(
     (index: number) => {
       const row = virtualizer.measurementsCache[index]
-      return row ? Math.max(0, row.start - READING_TOP_ROOM_PX) : null
+      return row ? Math.max(0, row.start - READING_TOP_ROOM_PX - heldOffset(virtualizer)) : null
     },
     [virtualizer]
   )
@@ -226,8 +226,8 @@ export function useNativeChatViewportAlign({
       virtualizer.setOptions({ ...virtualizer.options, scrollPaddingStart: READING_TOP_ROOM_PX })
       holdJumpDrawnAbove(READING_TOP_ROOM_PX)
       const key = String(virtualizer.options.getItemKey(index))
-      alignRef.current = { index, edge: 'start', key, arrived: false }
-      virtualizer.scrollToIndex(index, { align: 'start', behavior: 'auto' })
+      alignRef.current = { index, aimed: index, edge: 'start', key }
+      jumpToRow(virtualizer, index, 'start')
     },
     [finishReaderTakeover, holdJumpDrawnAbove, virtualizer]
   )
