@@ -94,6 +94,7 @@ export const CLI_COMMAND_NAMES = [
   'terminal-daemon',
   'type',
   'uncheck',
+  'update-notices',
   'upload',
   'viewport',
   'vm',

@@ -18,8 +18,8 @@ import {
  */
 export const KNOWN_USAGE_SCHEMA_VERSIONS: Record<OverhedgeUsageProviderId, readonly number[]> = {
   claude: [6, 7],
-  codex: [7, 8],
-  opencode: [7, 8, 9],
+  codex: [7, 8, 9],
+  opencode: [7, 8, 9, 10],
   muse: [2]
 }
 

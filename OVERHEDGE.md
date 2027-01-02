@@ -29,6 +29,11 @@ relative imports of `src/shared` became `#shared/*`, and names only their own fi
 `relative-shared-imports.mjs`, only where 330 has the alias), which left 34 conflicts:
 
 - `README.md`: the fork's README taken whole. Generated files: generated again.
+- Checked by hand and by tests after the merge: `KNOWN_USAGE_SCHEMA_VERSIONS` takes Codex cache layout 9
+  and OpenCode 10 (new counts inside a day, same day rows); `update-notices` is in
+  `cli-command-names.ts`, so the packaged Linux app hands it to the CLI; upstream's stream check lists
+  `messageBookmarks.subscribe` and `updateNotices.subscribe` as going through main, where our feeds
+  reconnect by themselves.
 - `NativeChatPaneHeader.tsx`: upstream builds the buttons from a list with an overflow menu; ours stand
   before its expand and close buttons.
 - `NativeChatMessageList.tsx`: the loading line moved below the rows; the bookmarks stay where it was.

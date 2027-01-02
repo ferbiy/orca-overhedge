@@ -715,6 +715,7 @@ const NOT_FOLLOWED_BY_WINDOW = new Set([
   'jira.attachmentImage',
   'jira.getIssueStream',
   'jira.issueCommentsStream',
+  'messageBookmarks.subscribe',
   'mobileWeb.bundle.packStream',
   'nativeChat.subscribe',
   'network.browserTunnel',
@@ -724,6 +725,7 @@ const NOT_FOLLOWED_BY_WINDOW = new Set([
   'runtime.clientEvents.subscribe',
   'terminal.multiplex',
   'terminal.subscribe',
+  'updateNotices.subscribe',
   'workspaceCleanup.scanStream',
   'workspaceSpace.analyzeStream'
 ])

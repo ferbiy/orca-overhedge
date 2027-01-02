@@ -136,6 +136,7 @@ function fakes(router: ReturnType<typeof fixtureRouter>) {
       }
     }
   )
+  const workerDispatches = { getWorkerDispatch: () => undefined, mergeWorkerStartOptions: () => {} }
   const runtime = {
     parts: {
       workspaceCreation: { createManagedWorktree },
@@ -157,10 +158,14 @@ function fakes(router: ReturnType<typeof fixtureRouter>) {
         // Upstream 309 reads the saved settings when it places a chat-UI worker.
         requireStore: () => ({ getSettings: () => ({}) })
       },
-      bots: { records: { list: () => [] } },
+      bots: {
+        records: { list: () => [] },
+        getConnectorCloud: () => ({ cloudFeatures: () => new Set() })
+      },
       orchestration: {
         getOrchestrationDb: () => ({
-          dispatches: { getDispatchContextById: () => undefined }
+          dispatches: { getDispatchContextById: () => undefined },
+          workerDispatches
         })
       }
     },
@@ -169,6 +174,7 @@ function fakes(router: ReturnType<typeof fixtureRouter>) {
   const db = {
     workerStages: { recordWorkerStage: vi.fn() },
     dispatches: { getDispatchContextById: vi.fn(() => undefined) },
+    workerDispatches,
     // No earlier worker of the same name.
     db: { prepare: () => ({ all: () => [] }) }
   }
