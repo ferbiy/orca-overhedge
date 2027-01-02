@@ -100,20 +100,22 @@ describe('desktop hub relay', () => {
     db = new OrchestrationDb(join(dir, 'hub.db'))
     runtime = new OrcaRuntimeService(null)
     bOnline = true
-    vi.spyOn(runtime, 'readMachineName').mockReturnValue("Alice's Mac")
-    vi.spyOn(runtime.bots, 'list').mockReturnValue([])
-    vi.spyOn(runtime, 'ensureOrchestrationPeerMailRelay').mockImplementation(() => {})
-    vi.spyOn(runtime, 'resolveOrchestrationWorkerServer').mockImplementation(async (selector) => {
-      if (selector === 'build-b' || selector === 'env_b') {
-        return { environmentId: 'env_b', name: 'build-b', peerFingerprint: 'fp_b' }
+    vi.spyOn(runtime.parts.host, 'readMachineName').mockReturnValue("Alice's Mac")
+    vi.spyOn(runtime.parts.bots.records, 'list').mockReturnValue([])
+    vi.spyOn(runtime.parts.mail, 'ensureOrchestrationPeerMailRelay').mockImplementation(() => {})
+    vi.spyOn(runtime.parts.orchestration, 'resolveOrchestrationWorkerServer').mockImplementation(
+      async (selector) => {
+        if (selector === 'build-b' || selector === 'env_b') {
+          return { environmentId: 'env_b', name: 'build-b', peerFingerprint: 'fp_b' }
+        }
+        if (selector === 'server-a' || selector === 'env_a') {
+          return { environmentId: 'env_a', name: 'server-a', peerFingerprint: 'fp_a' }
+        }
+        throw new Error(`no server ${selector}`)
       }
-      if (selector === 'server-a' || selector === 'env_a') {
-        return { environmentId: 'env_a', name: 'server-a', peerFingerprint: 'fp_a' }
-      }
-      throw new Error(`no server ${selector}`)
-    })
+    )
     call = vi
-      .spyOn(runtime, 'callOrchestrationWorkerServer')
+      .spyOn(runtime.parts.orchestration, 'callOrchestrationWorkerServer')
       .mockImplementation(async (_environmentId, method) => {
         if (!bOnline) {
           throw new Error('connect ECONNREFUSED')
@@ -127,7 +129,7 @@ describe('desktop hub relay', () => {
             }
           : {}
       })
-    runtime.setOrchestrationDb(db)
+    runtime.parts.crew.setOrchestrationDb(db)
     conversationId = generateId('peerconv')
     deps = {
       limits: { check: () => ({ ok: true }), record: vi.fn() },
@@ -262,7 +264,9 @@ describe('desktop hub relay', () => {
 
   it("stays out of upstream's per-server prompt: allowing A's agents admits no relay", async () => {
     await importHubRelayAsk(runtime, db, asks, ask('hub-relay:build-b/term_1'), deps)
-    vi.spyOn(runtime, 'isOrchestrationEnvironmentPaired').mockResolvedValue(true)
+    vi.spyOn(runtime.parts.orchestration, 'isOrchestrationEnvironmentPaired').mockResolvedValue(
+      true
+    )
     expect(
       await setPairedServerAgentAccess(
         runtime,

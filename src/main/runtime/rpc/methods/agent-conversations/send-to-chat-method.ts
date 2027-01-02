@@ -77,7 +77,10 @@ export const SEND_TO_CHAT_METHODS = [
           readActingSession: (sessionId) =>
             readActingSessionRecord(ctx.runtime, sessionId, SEND_TO_CHAT_METHOD),
           partyOf: (sessionId) =>
-            resolveOrcaSessionParty(sessionId, ctx.runtime.getOrchestrationDb()),
+            resolveOrcaSessionParty(
+              sessionId,
+              ctx.runtime.parts.orchestration.getOrchestrationDb()
+            ),
           send: (mail, caller) => runOrchestrationSend(ctx, mail, caller),
           limits: chatSendLimits,
           audit: auditChatSend

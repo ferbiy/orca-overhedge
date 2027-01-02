@@ -61,7 +61,7 @@ export function expireQueuedHubRelays(
 ): number {
   let expired = 0
   try {
-    const db = runtime.getOrchestrationDb()
+    const db = runtime.parts.orchestration.getOrchestrationDb()
     for (const row of listExpiredHubRelays(db, now)) {
       const taken = db.db
         .prepare(
@@ -99,7 +99,7 @@ export function expireQueuedHubRelays(
         notice: { requestId: row.message_id }
       })
       if (stored) {
-        runtime.notifyMessageArrived(stored.to_handle, stored.type)
+        runtime.parts.mail.notifyMessageArrived(stored.to_handle, stored.type)
       }
     }
   } catch (error) {

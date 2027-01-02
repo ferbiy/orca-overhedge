@@ -25,7 +25,7 @@ const hubRelayQueue = () => import('../../../../chat-routing/hub-relay-queue')
 /** Who a reply goes to: the sender of the message it answers, as this host stored it. */
 function replyRecipient(runtime: OrcaRuntimeService, messageId: string): string | null {
   try {
-    const row = runtime
+    const row = runtime.parts.orchestration
       .getOrchestrationDb()
       .db.prepare('SELECT from_handle FROM messages WHERE id = ?')
       .get(messageId)

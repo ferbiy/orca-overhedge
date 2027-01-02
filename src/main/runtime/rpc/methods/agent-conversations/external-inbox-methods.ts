@@ -85,7 +85,7 @@ function service() {
 
 async function resolveChat(ctx: RpcContext, written: string) {
   if (!getStructuredAgentSessionHost()) {
-    await ctx.runtime.ensureStructuredAgentSessionHost().catch(() => undefined)
+    await ctx.runtime.parts.chatHost.ensureStructuredAgentSessionHost().catch(() => undefined)
   }
   return resolveRouteChat({
     written,

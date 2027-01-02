@@ -69,9 +69,12 @@ export async function decideHubRelayCard(
   messageId: string,
   decision: HubRelayDecision
 ): Promise<boolean> {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const card = getHubRelayCard(db, messageId)
-  if (!card || !(await runtime.isOrchestrationEnvironmentPaired(card.environment_id))) {
+  if (
+    !card ||
+    !(await runtime.parts.orchestration.isOrchestrationEnvironmentPaired(card.environment_id))
+  ) {
     return false
   }
   if (decision === 'deny') {
@@ -117,7 +120,7 @@ export async function decideHubRelayCard(
   })
   if (moved.length > 0) {
     notifyPairedServerCardsChanged(runtime)
-    runtime.ensureOrchestrationPeerMailRelay(card.environment_id)
+    runtime.parts.mail.ensureOrchestrationPeerMailRelay(card.environment_id)
     admitPairedServerAsksNow(runtime, card.environment_id)
   }
   return moved.some((each) => each.message_id === messageId)

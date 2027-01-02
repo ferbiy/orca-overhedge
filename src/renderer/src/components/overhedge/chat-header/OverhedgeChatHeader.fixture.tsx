@@ -70,7 +70,6 @@ function Pane(): React.JSX.Element {
         nativeChat={{ sessionId: SESSION, agent: 'claude' }}
         focused
         colorScheme={light ? 'light' : 'dark'}
-        handOff={{ open: () => {}, disabled: false }}
       />
       <div className="px-3 pt-[calc(var(--orca-pane-title-height)+8px)] text-sm text-muted-foreground">
         The transcript starts below the header.

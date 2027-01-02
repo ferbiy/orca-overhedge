@@ -46,7 +46,7 @@ export async function forwardHubRelayRow(
   row: PairedServerAskRow,
   deps: HubRelayDeps = DEFAULT_DEPS
 ): Promise<void> {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const held = readHeld(row.payload)
   const pairing = db.peerMail.getPeerMailConversation(row.conversation_id)?.peer_fingerprint
   const decline = (reason: string, outcome: string) => {
@@ -79,7 +79,7 @@ export async function forwardHubRelayRow(
     decline(`it expired before ${serverName} could take it. Nothing was sent.`, 'expired')
     return
   }
-  const machine = runtime.readMachineName()
+  const machine = runtime.parts.host.readMachineName()
   let server: Awaited<ReturnType<typeof requirePeerMailServer>>
   try {
     server = await requirePeerMailServer(runtime, environmentId, false, held.type)
@@ -134,7 +134,7 @@ export async function forwardHubRelayRow(
     `${target}@${environmentId}`
   )
   // B's reply comes back on this computer's pull of B.
-  runtime.ensureOrchestrationPeerMailRelay(server.environmentId)
+  runtime.parts.mail.ensureOrchestrationPeerMailRelay(server.environmentId)
   deps.audit({
     role: 'hub',
     path: 'hub-relay',
@@ -151,7 +151,12 @@ export async function forwardHubRelayRow(
  * to A's ask, on A's conversation, and is never stored here. Returns false for any other item.
  */
 export function forwardHubRelayReply(
-  runtime: Pick<OrcaRuntimeService, 'readMachineName' | 'ensureOrchestrationPeerMailRelay'>,
+  runtime: {
+    parts: {
+      host: Pick<OrcaRuntimeService['parts']['host'], 'readMachineName'>
+      mail: Pick<OrcaRuntimeService['parts']['mail'], 'ensureOrchestrationPeerMailRelay'>
+    }
+  },
   db: OrchestrationDb,
   environmentId: string,
   item: PulledRelayItem,
@@ -173,14 +178,14 @@ export function forwardHubRelayReply(
     console.warn(`[overhedge] Dropped hub relay reply ${item.messageId} from ${environmentId}`)
     return true
   }
-  const machine = runtime.readMachineName()
+  const machine = runtime.parts.host.readMachineName()
   queuePeerMailReply(db, origin.conversation_id, item.messageId, {
     ...payload.data,
     senderLabel: `${payload.data.senderLabel} via ${machine}`,
     replyTo: payload.data.replyTo ?? item.messageId
   })
   notifyPeerMailQueued(db.db)
-  runtime.ensureOrchestrationPeerMailRelay(origin.environment_id)
+  runtime.parts.mail.ensureOrchestrationPeerMailRelay(origin.environment_id)
   deps.audit({
     role: 'hub',
     path: 'hub-relay',

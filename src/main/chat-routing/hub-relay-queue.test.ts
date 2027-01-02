@@ -33,8 +33,8 @@ describe('queued hub relays on the sending server', () => {
     dir = mkdtempSync(join(tmpdir(), 'overhedge-hub-relay-queue-'))
     db = new OrchestrationDb(join(dir, 'server.db'))
     runtime = new OrcaRuntimeService(null)
-    vi.spyOn(runtime, 'readMachineName').mockReturnValue('server-a')
-    runtime.setOrchestrationDb(db)
+    vi.spyOn(runtime.parts.host, 'readMachineName').mockReturnValue('server-a')
+    runtime.parts.crew.setOrchestrationDb(db)
     conversationId = db.peerMail.openHomePeerMailConversation({
       environmentId: 'client:device_1/install_1',
       peerFingerprint: 'pair_mac',
@@ -50,7 +50,7 @@ describe('queued hub relays on the sending server', () => {
   })
 
   it('takes only queued relays past their TTL off the queue, and tells the asker once', () => {
-    const notify = vi.spyOn(runtime, 'notifyMessageArrived').mockImplementation(() => {})
+    const notify = vi.spyOn(runtime.parts.mail, 'notifyMessageArrived').mockImplementation(() => {})
     queue('msg_expired_01', 'hub-relay:build-b/term_1;until=1000')
     queue('msg_waiting_01', 'hub-relay:build-b/term_1;until=9000')
     queue('msg_now_00001', 'hub-relay:build-b/term_1')

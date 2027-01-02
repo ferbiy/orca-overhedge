@@ -46,7 +46,7 @@ export const OVERHEDGE_USAGE_METHODS = [
       })) as OverhedgeUsageRangeAnswer
       return {
         version: OVERHEDGE_USAGE_RANGE_VERSION,
-        hostId: runtime.getRuntimeId(),
+        hostId: runtime.parts.host.getRuntimeId(),
         from: params.from,
         to: params.to,
         scope: params.scope,

@@ -103,7 +103,9 @@ function log(line: string): void {
 let provided = false
 
 export function provideOverhedgeSelfUpdateInstaller(runtime: {
-  getAgentStatusSnapshotFn?: (() => readonly AgentStatusIpcPayload[]) | null
+  parts: {
+    host: { getAgentStatusSnapshotFn?: (() => readonly AgentStatusIpcPayload[]) | null }
+  }
 }): void {
   if (provided) {
     return
@@ -128,8 +130,9 @@ export function provideOverhedgeSelfUpdateInstaller(runtime: {
     noticeReason: detected.noticeReason,
     assetKind: detected.assetKind,
     workingAgents: () =>
-      (runtime.getAgentStatusSnapshotFn?.() ?? []).filter((row) => hasWorkingUpdateAgents([row]))
-        .length,
+      (runtime.parts.host.getAgentStatusSnapshotFn?.() ?? []).filter((row) =>
+        hasWorkingUpdateAgents([row])
+      ).length,
     log,
     stage: async (release, asset, onProgress) => {
       if (!target) {

@@ -154,12 +154,15 @@ export class UpdateNoticeRuns {
         updateRunScript(command, this.files.progressPath(notice.id), paths)
       )
       await writeRunRecord(this.folder, record)
-      const terminal = await terminals.createTerminal(`id:${FLOATING_TERMINAL_WORKTREE_ID}`, {
-        command: updateRunTerminalCommand(paths.script),
-        title: notice.name,
-        presentation: 'background',
-        wslUserAct: true
-      })
+      const terminal = await terminals.parts.launches.createTerminal(
+        `id:${FLOATING_TERMINAL_WORKTREE_ID}`,
+        {
+          command: updateRunTerminalCommand(paths.script),
+          title: notice.name,
+          presentation: 'background',
+          wslUserAct: true
+        }
+      )
       record.terminal = {
         handle: terminal.handle,
         paneKey: terminal.paneKey ?? null,

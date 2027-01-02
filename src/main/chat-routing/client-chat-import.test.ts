@@ -102,7 +102,7 @@ describe('the desktop side of server → Mac chat mail', () => {
   })
 
   it('names no chats to a server not allowed, and the newest open chats to one that is', async () => {
-    const runtime = { bots: {} }
+    const runtime = { parts: {} }
     expect(clientChatRosterParams(runtime, db, null)).toEqual({})
     expect(clientChatRosterParams(runtime, db, SERVER)).toEqual({
       chats: { allowed: false, rows: [] }
@@ -156,7 +156,7 @@ describe('server -> Mac chat mail while hidden (the HIDDEN_STORE switch, as on b
   it('allows no server, keeps no grant, and declines chat mail without storing it', async () => {
     expect(() => setClientChatServerAllowed(db, SERVER, true)).toThrow(/cannot do this yet/)
     expect(listClientChatGrants(db)).toEqual([])
-    expect(clientChatRosterParams({ bots: {} }, db, SERVER)).toEqual({
+    expect(clientChatRosterParams({ parts: {} }, db, SERVER)).toEqual({
       chats: { allowed: false, rows: [] }
     })
     const decline = vi.fn()

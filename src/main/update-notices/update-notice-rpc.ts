@@ -40,9 +40,9 @@ export const UPDATE_NOTICE_METHODS = [
           return
         }
         const key = `update-notices:${ctx.connectionId ?? 'local'}:${randomUUID()}`
-        const close = (): void => ctx.runtime.cleanupSubscription(key)
+        const close = (): void => ctx.runtime.parts.events.subscriptions.cleanup(key)
         const stop = updateNoticeService().subscribe(ctx.runtime, emit)
-        ctx.runtime.registerSubscriptionCleanup(
+        ctx.runtime.parts.events.subscriptions.register(
           key,
           () => {
             stop()
@@ -64,7 +64,7 @@ export const UPDATE_NOTICE_METHODS = [
     share: 'not-shared',
     params: UpdateNoticeUnsubscribeParams,
     handler: ({ subscriptionId }, { runtime, connectionId }): { unsubscribed: true } => {
-      runtime.releaseSubscriptionByRequest(connectionId, subscriptionId)
+      runtime.parts.events.subscriptions.releaseByRequest(connectionId, subscriptionId)
       return { unsubscribed: true }
     }
   }),

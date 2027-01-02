@@ -13,7 +13,7 @@ vi.mock('#shared/app-lifecycle/app-environment', () => ({
 const { installExternalInbox, resetExternalInboxForTests } =
   await import('./external-inbox-install')
 
-const owner = { ensureStructuredAgentSessionHost: async () => {} }
+const owner = { parts: { chatHost: { ensureStructuredAgentSessionHost: async () => {} } } }
 
 afterEach(() => {
   vi.useRealTimers()

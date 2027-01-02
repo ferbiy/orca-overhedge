@@ -130,14 +130,14 @@ async function replyOf(target: {
 }
 
 export function teamHostPorts(runtime: {
-  getOrchestrationDb(): unknown
+  parts: { orchestration: { getOrchestrationDb(): unknown } }
 }): TeamStatusPorts & TeamReplyPort {
   return {
     chatFacts,
     runWork: (orcaSessionId) => {
       let db: unknown = null
       try {
-        db = runtime.getOrchestrationDb()
+        db = runtime.parts.orchestration.getOrchestrationDb()
       } catch {
         return null
       }

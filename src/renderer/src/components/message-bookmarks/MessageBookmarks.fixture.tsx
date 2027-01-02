@@ -148,7 +148,6 @@ function Chat({ filler = 0 }: { filler?: number }): React.JSX.Element {
           nativeChat={{ sessionId: CHAT, agent: 'claude' }}
           focused
           colorScheme={undefined}
-          handOff={{ open: () => {}, disabled: false }}
         />
         <NativeChatMessageList
           session={{

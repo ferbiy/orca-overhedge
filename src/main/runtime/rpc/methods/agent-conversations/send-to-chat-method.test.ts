@@ -6,12 +6,18 @@ const method = SEND_TO_CHAT_METHODS[0]
 
 function ctx(overrides: Partial<RpcContext>): RpcContext {
   const runtime = {
-    ensureStructuredAgentSessionHost: vi.fn(async () => {
-      throw new Error('must not be reached')
-    }),
-    getOrchestrationDb: vi.fn(() => {
-      throw new Error('must not be reached')
-    })
+    parts: {
+      chatHost: {
+        ensureStructuredAgentSessionHost: vi.fn(async () => {
+          throw new Error('must not be reached')
+        })
+      },
+      orchestration: {
+        getOrchestrationDb: vi.fn(() => {
+          throw new Error('must not be reached')
+        })
+      }
+    }
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a refused call reads nothing past the caller fields; the fake runtime throws if it is touched.
   return { runtime, ...overrides } as unknown as RpcContext
@@ -59,6 +65,6 @@ describe('agent.sendToChat', () => {
       code: 'forbidden'
     })
     await expect(method.handler(SEND, context)).rejects.toMatchObject({ code: 'forbidden' })
-    expect(context.runtime.ensureStructuredAgentSessionHost).not.toHaveBeenCalled()
+    expect(context.runtime.parts.chatHost.ensureStructuredAgentSessionHost).not.toHaveBeenCalled()
   })
 })

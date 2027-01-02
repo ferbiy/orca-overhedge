@@ -29,7 +29,9 @@ registerTeamAccessInbox(() => getExternalInboxService({ create: false })?.db ?? 
 
 type TeamRequest = { id: string; method: string; params?: unknown }
 type TeamDevice = { deviceToken?: string; overhedgeTeam?: TeamAccessGrant }
-type TeamRuntime = { getRuntimeId(): string; getOrchestrationDb(): unknown }
+type TeamRuntime = {
+  parts: { host: { getRuntimeId(): string }; orchestration: { getOrchestrationDb(): unknown } }
+}
 
 export type TeamAccessAnswer =
   | { ok: true; result: unknown }
@@ -112,7 +114,7 @@ export async function answerTeamAccessRequest(
   device: TeamDevice,
   runtime: TeamRuntime
 ): Promise<string> {
-  const meta = { runtimeId: runtime.getRuntimeId() }
+  const meta = { runtimeId: runtime.parts.host.getRuntimeId() }
   let answer: TeamAccessAnswer
   try {
     answer = await answerTeamAccess({

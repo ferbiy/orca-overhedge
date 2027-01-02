@@ -31,7 +31,7 @@ async function pairedServers(): Promise<{ environmentId: string; name: string }[
 
 /** The server's key, which the choice is kept by: from a choice made before, else read now. */
 async function serverKeyOf(ctx: RpcContext, environmentId: string): Promise<string> {
-  const db = ctx.runtime.getOrchestrationDb()
+  const db = ctx.runtime.parts.orchestration.getOrchestrationDb()
   const known = listClientChatGrants(db).find((grant) => grant.environmentId === environmentId)
   if (known) {
     return known.serverKey
@@ -55,7 +55,7 @@ export const SERVER_CHAT_MAIL_METHODS = [
     share: 'not-shared',
     params: ServerChatMailListParams,
     handler: async (_params, ctx): Promise<ServerChatMailList> => {
-      const grants = listClientChatGrants(ctx.runtime.getOrchestrationDb())
+      const grants = listClientChatGrants(ctx.runtime.parts.orchestration.getOrchestrationDb())
       const allowed = new Set(
         grants.filter((grant) => grant.allowed).map((grant) => grant.environmentId)
       )
@@ -82,7 +82,7 @@ export const SERVER_CHAT_MAIL_METHODS = [
           NOTHING_CHANGED
         )
       }
-      const paired = await ctx.runtime
+      const paired = await ctx.runtime.parts.orchestration
         .resolveOrchestrationWorkerServer(params.environmentId)
         .catch(() => null)
       if (!paired) {
@@ -94,12 +94,12 @@ export const SERVER_CHAT_MAIL_METHODS = [
       }
       const serverKey = await serverKeyOf(ctx, params.environmentId)
       setClientChatServerAllowed(
-        ctx.runtime.getOrchestrationDb(),
+        ctx.runtime.parts.orchestration.getOrchestrationDb(),
         { serverKey, environmentId: params.environmentId },
         params.allowed
       )
       // The pull loop starts (or pulls once more), so the server hears the change within a pull.
-      ctx.runtime.ensureOrchestrationPeerMailRelay(params.environmentId)
+      ctx.runtime.parts.mail.ensureOrchestrationPeerMailRelay(params.environmentId)
       return { environmentId: params.environmentId, allowed: params.allowed }
     }
   })

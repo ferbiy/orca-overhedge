@@ -1,7 +1,7 @@
 // Overhedge: the runtime side of a terminal Claude restart (`orca account migrate --restart`). Reads
 // the pane's hook row and title state, and hands the restart itself to upstream's
-// runtime.parts.restarts.restartAgentPaneInPlace. Anything it cannot read reads as "unknown", and the restart then
-// refuses and prints the manual command instead.
+// restartAgentPaneInPlace. Anything it cannot read reads as "unknown", and the restart then refuses
+// and prints the manual command instead.
 import type { RpcContext } from '../../core'
 import type { ClaudeTerminalRestartPort } from '../../../../claude-accounts/terminal-restart/claude-terminal-restart'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
@@ -29,13 +29,8 @@ function hookRows(value: unknown): HookRow[] {
 }
 
 export function agentStatusRows(ctx: Pick<RpcContext, 'runtime'>): HookRow[] {
-  // The runtime keeps this snapshot reader as an instance field; it is absent before hooks start.
-  const runtime: unknown = ctx.runtime
-  const read =
-    runtime !== null && typeof runtime === 'object' && 'getAgentStatusSnapshotFn' in runtime
-      ? runtime.getAgentStatusSnapshotFn
-      : null
-  return hookRows(typeof read === 'function' ? read.call(runtime) : [])
+  // Absent before hooks start.
+  return hookRows(ctx.runtime.parts.host.getAgentStatusSnapshotFn?.())
 }
 
 export function terminalRestartPort(ctx: Pick<RpcContext, 'runtime'>): ClaudeTerminalRestartPort {
@@ -44,15 +39,15 @@ export function terminalRestartPort(ctx: Pick<RpcContext, 'runtime'>): ClaudeTer
   return {
     headless: () => {
       try {
-        return runtime.getStatus().authoritativeWindowId === HEADLESS_RUNTIME_WINDOW_ID
+        return runtime.parts.host.getStatus().authoritativeWindowId === HEADLESS_RUNTIME_WINDOW_ID
       } catch {
         return false
       }
     },
     terminalForPane: (paneKey) => {
       try {
-        const handle = runtime.getTerminalHandleForPaneKey(paneKey)
-        const ptyId = handle ? runtime.resolveLiveLeafForHandle(handle)?.ptyId : null
+        const handle = runtime.parts.records.getTerminalHandleForPaneKey(paneKey)
+        const ptyId = handle ? runtime.parts.records.resolveLiveLeafForHandle(handle)?.ptyId : null
         return handle && ptyId ? { handle, ptyId } : null
       } catch {
         return null
@@ -65,7 +60,7 @@ export function terminalRestartPort(ctx: Pick<RpcContext, 'runtime'>): ClaudeTer
     },
     agentStatus: async (handle) => {
       try {
-        const status = await runtime.getTerminalAgentStatus(handle)
+        const status = await runtime.parts.agents.getTerminalAgentStatus(handle)
         return { isRunningAgent: status.isRunningAgent, status: status.status }
       } catch {
         return { isRunningAgent: false, status: null }

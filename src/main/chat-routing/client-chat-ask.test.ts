@@ -43,15 +43,15 @@ describe('server → Mac chat mail over --on-client', () => {
     dir = mkdtempSync(join(tmpdir(), 'orca-client-chat-ask-'))
     db = new OrchestrationDb(join(dir, 'server.db'))
     runtime = new OrcaRuntimeService(null)
-    vi.spyOn(runtime, 'readMachineName').mockReturnValue('orca-ide')
-    vi.spyOn(runtime, 'getTerminalHandleForPaneKey').mockReturnValue(null)
-    vi.spyOn(runtime, 'getLiveTerminalPaneKey').mockImplementation((handle) =>
+    vi.spyOn(runtime.parts.host, 'readMachineName').mockReturnValue('orca-ide')
+    vi.spyOn(runtime.parts.records, 'getTerminalHandleForPaneKey').mockReturnValue(null)
+    vi.spyOn(runtime.parts.records, 'getLiveTerminalPaneKey').mockImplementation((handle) =>
       handle === 'term_s' ? ASKER_PANE : null
     )
-    vi.spyOn(runtime, 'getTerminalPaneKey').mockImplementation((handle) =>
+    vi.spyOn(runtime.parts.records, 'getTerminalPaneKey').mockImplementation((handle) =>
       handle === 'term_s' ? ASKER_PANE : null
     )
-    runtime.setOrchestrationDb(db)
+    runtime.parts.crew.setOrchestrationDb(db)
     dispatcher = new RpcDispatcher({ runtime, methods: ORCHESTRATION_METHODS })
   })
 

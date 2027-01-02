@@ -58,8 +58,14 @@ it('sends every change to an open stream, in order, until it is released', async
   }
   const ctx = {
     runtime: {
-      registerSubscriptionCleanup: (key: string, cleanup: () => void) => cleanups.set(key, cleanup),
-      cleanupSubscription: release
+      parts: {
+        events: {
+          subscriptions: {
+            register: (key: string, cleanup: () => void) => cleanups.set(key, cleanup),
+            cleanup: release
+          }
+        }
+      }
     }
   }
   const frames: unknown[] = []

@@ -2,7 +2,7 @@
 
 The server (`orca-ide`, Ubuntu 24.04, headless `orca serve` from the `orca-ide` .deb) runs patched
 code; from 1.4.273 on the fork also builds an ad-hoc-signed macOS app from the same branch (see
-"macOS app" below). Base: upstream tag `v1.4.324`; the patched code is `overhedge/main`, the
+"macOS app" below). Base: upstream tag `v1.4.327`; the patched code is `overhedge/main`, the
 fork's default branch.
 
 Branches, tags and releases (since 2026-11-26):
@@ -15,14 +15,38 @@ Branches, tags and releases (since 2026-11-26):
 - `overhedge/ci`: the CI workflows and the update tooling (`tools/overhedge/`,
   `docs/overhedge/UPDATE-RUNBOOK.md`). `main` mirrors upstream `main` and is never pushed by us.
 - Tags: `overhedge-port/vX.Y.Z` = the head of each port (linear history on the upstream tag:
-  `overhedge-port/v1.4.324`, `v1.4.323`, `v1.4.322`, `v1.4.319`, `v1.4.316`, `v1.4.311`, `v1.4.295`, `v1.4.291`, `v1.4.287`, `v1.4.285`, `v1.4.282`, `v1.4.280`, `v1.4.278`, `v1.4.273`, `v1.4.266`); `vX.Y.Z-overhedge.<n>` = a GitHub Release
+  `overhedge-port/v1.4.327`, `v1.4.323`, `v1.4.322`, `v1.4.319`, `v1.4.316`, `v1.4.311`, `v1.4.295`, `v1.4.291`, `v1.4.287`, `v1.4.285`, `v1.4.282`, `v1.4.280`, `v1.4.278`, `v1.4.273`, `v1.4.266`); `vX.Y.Z-overhedge.<n>` = a GitHub Release
   (<https://github.com/ferbiy/orca-overhedge/releases>), `<n>` = the server deb's build number;
   `archive/overhedge/<name>` = every former branch (`base-*`, `patch-*`, `patch` for 1.4.251,
   `peers`, `accounts-migration`, `remote-control`, `task-sources`, `status-colors`,
   `task-board`, `chat-send`), so `git log archive/overhedge/patch-273` still works. Branch names
   in the port notes below are the names those branches had at the time.
 
-Port 323 -> 324 (2026-12-27, scheduled; upstream 324): the squashed `v1.4.323..overhedge/main` diff
+Port 324 -> 327 (2027-01-02, attended; upstream 326 and 327, there is no 325): the squashed
+`v1.4.324..overhedge/port-324` diff (`4f02b334bb`, build 114, never released) cherry-picked onto
+v1.4.327. 25 files conflicted:
+
+- `README.md`: the fork's README taken whole. `orca-testing.mjs`, `declared-rpc-callers.generated.ts`
+  and `rpc-params-catalog.generated.ts`: generated again.
+- `OrcaRuntimeService` keeps no methods of its own besides the command surfaces; each job is in
+  `runtime.parts.<part>`. Ours now call `parts.orchestration.getOrchestrationDb`, `parts.mail.*`,
+  `parts.host.*`, `parts.records.*`, `parts.chatHost.*` and `parts.events.subscriptions.register`,
+  `cleanup` and `releaseByRequest` (were `registerSubscriptionCleanup` and so on). Where this document
+  names `runtime.X`, look for it there.
+- `check-main-folder-cycle-ratchet.mjs` is now `check-folder-cycle-ratchet.mjs`; our allowed pairs
+  moved there with the `src/main: ` prefix it asks for.
+- `use-native-chat-transcript-scroll.ts`: upstream's `followTo(offset?)` replaces
+  `scrollToEndWhenMeasurable` and animates growth frame by frame. `useChatFollowGrowth` has the same
+  shape and wraps it, so every frame asks the reading hold first and the animation stops when the chat
+  has to stand still.
+- `native-chat-file-link-tree.ts`, `CommentMarkdown.tsx`: upstream's `groupProse` is the fifth
+  argument of `linkNativeChatFilePaths`, our `namedFolders` the sixth.
+- `NativeChatUserMessageBody.tsx`: mention chips are drawn in the text upstream now lays out next to
+  attached images.
+- `NativeChatMessageList.tsx`: the closed turn of a jump's message comes from `transcript.foldedTurnOf`.
+- The rest are neighbouring imports and lines; both sides kept.
+
+Port 323 -> 324 (2026-12-27, scheduled; upstream 324; not released): the squashed `v1.4.323..overhedge/main` diff
 (`77b5e5b59e`) cherry-picked onto v1.4.324. Upstream replaced several class chains with parts that
 hold each other, so 31 files conflicted:
 
@@ -794,7 +818,12 @@ Remote Control test. Then the `overhedge/peers` code commits were cherry-picked 
   (checksum, data backup, one previous build kept, relaunch), servers only show it. Upstream's
   updater stays off. See "Fork self-update" below.
 
-## Overlap with upstream (checked against v1.4.324)
+## Overlap with upstream (checked against v1.4.327)
+
+Re-checked for 1.4.327 (2027-01-02): no `enableRemoteControl` in upstream `src`;
+`contributes.taskSources` unchanged. Upstream's file links now group a split text run for Find
+(`groupProse`), which sits beside our named folders. Its chat follows growing text with a short
+animation; ours decides first whether the chat may move at all.
 
 Re-checked for 1.4.324 (2026-12-27): no `enableRemoteControl`, bookmarks or plugin link handlers in
 upstream `src`; `contributes.taskSources` still reserved, #26282 still open; no `/rc`,
@@ -3147,7 +3176,7 @@ gh run watch <run-id> -R ferbiy/orca-overhedge --exit-status
 - It runs upstream's `qualified-orcad-template.yml` (the same server-template qualification
   release-cut uses, on GitHub-hosted runners), then builds and packages the deb only. That reusable
   workflow, `node-server-tests.yml` and `.github/actions` are taken from `overhedge/ci`, which is
-  synced to v1.4.324; keep them in step with the base when it moves again.
+  synced to v1.4.327; keep them in step with the base when it moves again.
 - No secrets are needed. The build is unsigned and has telemetry compiled to null.
 - Package version: `<package.json version>+overhedge.<run number>.g<sha10>`, e.g.
   `1.4.324+overhedge.21.g0123456789`. dpkg sorts it above `1.4.324`. The app's own version checks

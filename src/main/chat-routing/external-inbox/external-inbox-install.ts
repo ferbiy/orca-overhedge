@@ -13,7 +13,9 @@ import {
 } from './external-inbox-host-port'
 import { ExternalInboxService } from './external-inbox-service'
 
-type InboxRuntime = { ensureStructuredAgentSessionHost?: () => Promise<unknown> }
+type InboxRuntime = {
+  parts: { chatHost: { ensureStructuredAgentSessionHost: () => Promise<unknown> } }
+}
 
 let service: ExternalInboxService | null = null
 let runtime: InboxRuntime | null = null
@@ -40,9 +42,10 @@ export function getExternalInboxService(options: { create: boolean }): ExternalI
     return null
   }
   const owner = runtime
-  const ensure = owner?.ensureStructuredAgentSessionHost
+  // Read on use: the runtime hands itself over before its parts exist.
+  const ensure = owner
     ? async (): Promise<void> => {
-        await owner.ensureStructuredAgentSessionHost?.()
+        await owner.parts.chatHost.ensureStructuredAgentSessionHost()
       }
     : undefined
   service = new ExternalInboxService(

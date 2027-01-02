@@ -38,22 +38,25 @@ export function useChatFollowGrowth(
   move: { toEnd: (offset?: number) => boolean; leaveEnd: () => void; sync: () => void }
 ): (offset?: number) => boolean {
   const { toEnd, leaveEnd, sync } = move
-  return useCallback((offset?: number) => {
-    const element = scrollRef.current
-    if (!isVisibleRef.current || !hasMeasurableViewport(element)) {
+  return useCallback(
+    (offset?: number) => {
+      const element = scrollRef.current
+      if (!isVisibleRef.current || !hasMeasurableViewport(element)) {
+        return false
+      }
+      const step = hold.step(geometryOf(element))
+      if (step === 'follow') {
+        return toEnd(offset)
+      }
+      leaveEnd()
+      if (step === 'align') {
+        hold.align()
+        sync()
+      }
       return false
-    }
-    const step = hold.step(geometryOf(element))
-    if (step === 'follow') {
-      return toEnd(offset)
-    }
-    leaveEnd()
-    if (step === 'align') {
-      hold.align()
-      sync()
-    }
-    return false
-  }, [hold, isVisibleRef, leaveEnd, scrollRef, sync, toEnd])
+    },
+    [hold, isVisibleRef, leaveEnd, scrollRef, sync, toEnd]
+  )
 }
 
 /** Run as a chat hides: left at its end, it comes back to that place, not to a later end. */

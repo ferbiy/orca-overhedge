@@ -86,6 +86,7 @@ function mountChat() {
       subagentId: null,
       transcriptKey: 'chat',
       session: { sessionId: 'chat', readPhase: 'ready' },
+      catchUp: null,
       isVisible: true,
       loadEarlier: () => page.promise,
       holdHistory: noop,

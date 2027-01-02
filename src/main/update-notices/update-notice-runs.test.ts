@@ -26,16 +26,24 @@ beforeEach(async () => {
   shellConnected = false
   typed = []
   const fake = {
-    createTerminal: async (_workspace: string, { command }: { command: string }) => {
-      shells.push(spawn('sh', ['-c', command], { stdio: 'ignore', detached: true }))
-      return { handle: `t${shells.length}`, paneKey: null, ptyId: `p${shells.length}` }
-    },
-    parts: { tabClose: { closeTerminal: async () => {} } },
-    sendTerminal: async (handle: string, action: object) => {
-      typed.push([handle, action])
-      return { handle, accepted: true, bytesWritten: 1 }
-    },
-    resolveTerminalPane: () => ({ handle: 't1', ptyId: 'p1', connected: shellConnected })
+    parts: {
+      launches: {
+        createTerminal: async (_workspace: string, { command }: { command: string }) => {
+          shells.push(spawn('sh', ['-c', command], { stdio: 'ignore', detached: true }))
+          return { handle: `t${shells.length}`, paneKey: null, ptyId: `p${shells.length}` }
+        }
+      },
+      tabClose: { closeTerminal: async () => {} },
+      input: {
+        sendTerminal: async (handle: string, action: object) => {
+          typed.push([handle, action])
+          return { handle, accepted: true, bytesWritten: 1 }
+        }
+      },
+      queries: {
+        resolveTerminalPane: () => ({ handle: 't1', ptyId: 'p1', connected: shellConnected })
+      }
+    }
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only what a run uses.
   terminals = fake as unknown as UpdateRunTerminals
@@ -218,10 +226,14 @@ posix('a run that looked lost is taken back when its script starts after all', a
   const seen = await offer('exit 0')
   let typed = ''
   const slow = {
-    ...terminals,
-    createTerminal: async (_workspace: string, { command }: { command: string }) => {
-      typed = command
-      return { handle: 't1', paneKey: 'tab:leaf', ptyId: 'p1' }
+    parts: {
+      ...terminals.parts,
+      launches: {
+        createTerminal: async (_workspace: string, { command }: { command: string }) => {
+          typed = command
+          return { handle: 't1', paneKey: 'tab:leaf', ptyId: 'p1' }
+        }
+      }
     }
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only what a run uses.

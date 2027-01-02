@@ -38,14 +38,14 @@ export const accountRulesHost: AccountRulesHost = {
   host: () => getStructuredAgentSessionHost() ?? null,
   settings: () => {
     try {
-      return runtimeOrNull()?.requireStore().getSettings() ?? null
+      return runtimeOrNull()?.parts.host.requireStore().getSettings() ?? null
     } catch {
       return null
     }
   },
   rateLimits: () => {
     try {
-      return runtimeOrNull()?.getUsageRateLimits() ?? null
+      return runtimeOrNull()?.parts.host.accounts.usageRateLimits() ?? null
     } catch {
       return null
     }

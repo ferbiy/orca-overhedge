@@ -36,7 +36,6 @@ type RosterCache = { rows: OpenChatRow[]; readAt: number; reading: boolean }
 /** The desktop runtime a pull loop runs in, as `pairedServerPullParams` types it; the real one can
  *  also read this computer's workspaces. */
 export type ClientChatDesktop = {
-  bots: unknown
   parts?: Partial<LocalChatsRuntime['parts']>
 }
 

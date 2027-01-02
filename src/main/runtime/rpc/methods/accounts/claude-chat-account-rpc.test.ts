@@ -78,8 +78,12 @@ function context(callerScope?: RpcCallerScope): RpcContext {
   return {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the read reaches the runtime only for the orchestration db, whose failure it catches.
     runtime: {
-      getOrchestrationDb: () => {
-        throw new Error('no db')
+      parts: {
+        orchestration: {
+          getOrchestrationDb: () => {
+            throw new Error('no db')
+          }
+        }
       }
     } as unknown as RpcContext['runtime'],
     caller: { kind: 'local-cli' },

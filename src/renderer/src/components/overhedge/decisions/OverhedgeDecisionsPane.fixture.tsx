@@ -84,7 +84,6 @@ function Pane({ scopeKey, height }: { scopeKey: string; height: number }): React
         nativeChat={{ sessionId: SESSION, agent: 'claude' }}
         focused
         colorScheme={light ? 'light' : 'dark'}
-        handOff={{ open: () => {}, disabled: false }}
       />
       {/* As NativeChatStructuredSession lays it out: the transcript in its centered column, then the
           dock with the answers panel and the composer, each in the composer's own column. */}

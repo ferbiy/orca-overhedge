@@ -173,7 +173,7 @@ export const MESSAGE_BOOKMARK_METHODS = [
           return
         }
         const key = `message-bookmarks:${ctx.connectionId ?? 'local'}:${randomUUID()}`
-        const close = (): void => ctx.runtime.cleanupSubscription(key)
+        const close = (): void => ctx.runtime.parts.events.subscriptions.cleanup(key)
         let open = true
         // One send at a time, each read when it starts, so the last frame is always the newest.
         let sending = Promise.resolve()
@@ -192,7 +192,7 @@ export const MESSAGE_BOOKMARK_METHODS = [
           })
         }
         const stop = messageBookmarkStore().onChanged(send)
-        ctx.runtime.registerSubscriptionCleanup(
+        ctx.runtime.parts.events.subscriptions.register(
           key,
           () => {
             open = false
@@ -216,7 +216,7 @@ export const MESSAGE_BOOKMARK_METHODS = [
     share: 'not-shared',
     params: MessageBookmarkUnsubscribeParams,
     handler: ({ subscriptionId }, { runtime, connectionId }): { unsubscribed: true } => {
-      runtime.releaseSubscriptionByRequest(connectionId, subscriptionId)
+      runtime.parts.events.subscriptions.releaseByRequest(connectionId, subscriptionId)
       return { unsubscribed: true }
     }
   })

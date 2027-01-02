@@ -179,7 +179,7 @@ export function scheduleClientChatExpiry(
   runtime: OrcaRuntimeService,
   now: number = Date.now()
 ): void {
-  const oldest = oldestWaitingChatAsk(runtime.getOrchestrationDb())
+  const oldest = oldestWaitingChatAsk(runtime.parts.orchestration.getOrchestrationDb())
   if (oldest !== null) {
     armExpiry(runtime, oldest + CLIENT_CHAT_QUEUE_TTL_MS, now)
   }
@@ -250,7 +250,7 @@ export function expireClientChatAsks(
   runtime: OrcaRuntimeService,
   ttlMs: number = CLIENT_CHAT_QUEUE_TTL_MS
 ): number {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   let dropped = 0
   for (const row of waitingTooLong(db, ttlMs)) {
     const to = chatTargetOf(row.payload)
@@ -283,7 +283,7 @@ export function expireClientChatAsks(
       threadId: row.messageId,
       runId: recipient?.ok ? recipient.runId : undefined
     })
-    runtime.notifyMessageArrived(told.to_handle, told.type)
+    runtime.parts.mail.notifyMessageArrived(told.to_handle, told.type)
   }
   return dropped
 }

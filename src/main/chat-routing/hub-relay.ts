@@ -123,7 +123,9 @@ export async function importHubRelayAsk(
     decline(`it expired before it could be relayed to ${written}. Nothing was sent.`, 'expired')
     return true
   }
-  const server = await runtime.resolveOrchestrationWorkerServer(written).catch(() => null)
+  const server = await runtime.parts.orchestration
+    .resolveOrchestrationWorkerServer(written)
+    .catch(() => null)
   if (!server) {
     decline(
       `${written} is not a server this computer is paired with, so it can't relay there. Nothing was sent.`,

@@ -150,7 +150,7 @@ function mailChat(host: AccountRulesHost, chatId: string, subject: string, body:
   }
   const runtime = host.runtime()
   try {
-    runtime?.getOrchestrationDb().messages.insertMessage({
+    runtime?.parts.orchestration.getOrchestrationDb().messages.insertMessage({
       from: 'orca:account-switch',
       to: formatOrcaSessionAddress(chatId),
       subject,
@@ -164,7 +164,7 @@ function mailChat(host: AccountRulesHost, chatId: string, subject: string, body:
 
 function isCoordinator(host: AccountRulesHost, chatId: string): boolean {
   try {
-    const db = orchestrationDbOf(host.runtime()?.getOrchestrationDb())
+    const db = orchestrationDbOf(host.runtime()?.parts.orchestration.getOrchestrationDb())
     return workersOfCoordinator(db, chatId).some((worker) => worker !== chatId)
   } catch {
     return false

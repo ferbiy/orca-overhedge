@@ -24,7 +24,7 @@ export type ClaudeTerminalRestartPort = {
   agentStatus(
     handle: string
   ): Promise<{ isRunningAgent: boolean; status: 'working' | 'permission' | 'idle' | null }>
-  /** Upstream's runtime.restartAgentPaneInPlace for a Claude pane. */
+  /** Upstream's runtime.parts.restarts.restartAgentPaneInPlace for a Claude pane. */
   restartPane(
     ptyId: string,
     providerSession: AgentProviderSessionMetadata,

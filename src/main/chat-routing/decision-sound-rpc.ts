@@ -86,7 +86,7 @@ export const DECISION_SOUND_METHODS = [
     share: 'not-shared',
     params: OverhedgeDecisionSoundParams,
     handler: async (params, ctx): Promise<OverhedgeDecisionSound> =>
-      readDecisionSound(ctx.runtime.requireStore().getSettings().notifications, {
+      readDecisionSound(ctx.runtime.parts.host.requireStore().getSettings().notifications, {
         force: params.force
       })
   })

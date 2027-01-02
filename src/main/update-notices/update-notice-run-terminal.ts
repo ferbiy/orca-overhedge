@@ -5,15 +5,21 @@ import type {
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { RunRecord } from './update-notice-run-record'
 
-export type UpdateRunTerminals = Pick<
-  OrcaRuntimeService,
-  'createTerminal' | 'resolveTerminalPane' | 'sendTerminal'
-> & { parts: { tabClose: Pick<OrcaRuntimeService['parts']['tabClose'], 'closeTerminal'> } }
+type Parts = OrcaRuntimeService['parts']
+
+export type UpdateRunTerminals = {
+  parts: {
+    input: Pick<Parts['input'], 'sendTerminal'>
+    launches: Pick<Parts['launches'], 'createTerminal'>
+    queries: Pick<Parts['queries'], 'resolveTerminalPane'>
+    tabClose: Pick<Parts['tabClose'], 'closeTerminal'>
+  }
+}
 
 function pane(record: RunRecord, terminals: UpdateRunTerminals) {
   try {
     const paneKey = record.terminal?.paneKey
-    return paneKey ? terminals.resolveTerminalPane(paneKey) : null
+    return paneKey ? terminals.parts.queries.resolveTerminalPane(paneKey) : null
   } catch {
     return null
   }
@@ -47,7 +53,7 @@ export async function typeRunChoice(
   if (!terminal || !choices?.some((choice) => choice.input === input)) {
     return false
   }
-  const sent = await terminals.sendTerminal(
+  const sent = await terminals.parts.input.sendTerminal(
     terminal.handle,
     { text: input, enter: true },
     { inputKind: 'driving' }

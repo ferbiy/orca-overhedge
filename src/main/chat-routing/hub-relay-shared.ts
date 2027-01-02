@@ -116,14 +116,14 @@ export function isDeclined(
 
 /** A's asker hears why, on the reply route, so a question settles by its id; once per ask. */
 export function declineHubRelay(
-  runtime: Pick<OrcaRuntimeService, 'readMachineName'>,
+  runtime: { parts: { host: Pick<OrcaRuntimeService['parts']['host'], 'readMachineName'> } },
   db: OrchestrationDb,
   ask: { conversationId: string; messageId: string; to: string; subject: string; reason: string }
 ): void {
   if (isDeclined(db, ask.conversationId, ask.messageId)) {
     return
   }
-  const machine = runtime.readMachineName()
+  const machine = runtime.parts.host.readMachineName()
   queuePeerMailReply(db, ask.conversationId, `${ask.messageId}_declined`, {
     senderLabel: `Hub relay on ${machine}`,
     fromAddress: ask.to,

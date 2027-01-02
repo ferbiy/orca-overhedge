@@ -137,20 +137,34 @@ function fakes(router: ReturnType<typeof fixtureRouter>) {
     }
   )
   const runtime = {
-    parts: { workspaceCreation: { createManagedWorktree } },
-    showRepo: vi.fn(async () => ({ id: 'repo_1' })),
-    listTerminals: vi.fn(async () => ({ terminals: [] })),
-    createTerminal: vi.fn(async (_selector: string, opts: { tabId?: string; leafId?: string }) => {
-      pinnedAtSpawn.push(paneAccount(opts.tabId ? `${opts.tabId}:${opts.leafId}` : undefined))
-      return { handle: 'term_worker', surface: 'background' }
-    }),
-    getStructuredAgentSessionCreateSupport: vi.fn(async () => ({ supported: true })),
-    getClientSettings: vi.fn(() => ({})),
-    // Upstream 309 reads the saved settings when it places a chat-UI worker.
-    requireStore: () => ({ getSettings: () => ({}) }),
-    ensureStructuredAgentSessionHost: async () => {},
-    bots: { list: () => [] },
-    getOrchestrationDb: () => ({ dispatches: { getDispatchContextById: () => undefined } })
+    parts: {
+      workspaceCreation: { createManagedWorktree },
+      queries: { listTerminals: vi.fn(async () => ({ terminals: [] })) },
+      launches: {
+        createTerminal: vi.fn(
+          async (_selector: string, opts: { tabId?: string; leafId?: string }) => {
+            pinnedAtSpawn.push(paneAccount(opts.tabId ? `${opts.tabId}:${opts.leafId}` : undefined))
+            return { handle: 'term_worker', surface: 'background' }
+          }
+        )
+      },
+      chatHost: {
+        getStructuredAgentSessionCreateSupport: vi.fn(async () => ({ supported: true })),
+        ensureStructuredAgentSessionHost: async () => {}
+      },
+      host: {
+        getClientSettings: vi.fn(() => ({})),
+        // Upstream 309 reads the saved settings when it places a chat-UI worker.
+        requireStore: () => ({ getSettings: () => ({}) })
+      },
+      bots: { records: { list: () => [] } },
+      orchestration: {
+        getOrchestrationDb: () => ({
+          dispatches: { getDispatchContextById: () => undefined }
+        })
+      }
+    },
+    showRepo: vi.fn(async () => ({ id: 'repo_1' }))
   }
   const db = {
     workerStages: { recordWorkerStage: vi.fn() },
@@ -208,7 +222,7 @@ describe('worker placement pins the new worker before it starts', () => {
     const f = fakes(router)
     await place(f, { mode: TERMINAL, existing: true, claudeAccountId: PERSONAL.id })
     expect(f.pinnedAtSpawn).toEqual([PERSONAL.id])
-    expect(f.runtime.createTerminal).toHaveBeenCalledWith(
+    expect(f.runtime.parts.launches.createTerminal).toHaveBeenCalledWith(
       'id:wt_existing',
       expect.objectContaining({ requireFreshPane: true, startupAgent: 'claude' })
     )
@@ -239,7 +253,7 @@ describe('worker placement pins the new worker before it starts', () => {
     const router = installRouter()
     const f = fakes(router)
     await place(f, { mode: TERMINAL, existing: true })
-    expect(f.runtime.createTerminal).toHaveBeenCalledWith(
+    expect(f.runtime.parts.launches.createTerminal).toHaveBeenCalledWith(
       'id:wt_existing',
       expect.not.objectContaining({ tabId: expect.anything() })
     )

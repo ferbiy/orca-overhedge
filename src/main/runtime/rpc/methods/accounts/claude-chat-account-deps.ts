@@ -13,7 +13,7 @@ import type { ClaudeChatDirectory } from '../../../../claude-accounts/chat-pins/
 
 function orchestrationDb(ctx: Pick<RpcContext, 'runtime'>) {
   try {
-    return orchestrationDbOf(ctx.runtime.getOrchestrationDb())
+    return orchestrationDbOf(ctx.runtime.parts.orchestration.getOrchestrationDb())
   } catch {
     return null
   }

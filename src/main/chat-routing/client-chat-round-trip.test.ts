@@ -101,7 +101,7 @@ describe('a chat on a paired server mailing a chat on this desktop, end to end',
         pull.waitMs = Math.min(Number(pull.waitMs ?? 0), 100)
       }
       if (method === 'status.get') {
-        const status = server.runtime.getStatus()
+        const status = server.runtime.parts.host.getStatus()
         return {
           id: 'status',
           ok: true,
@@ -113,7 +113,7 @@ describe('a chat on a paired server mailing a chat on this desktop, end to end',
             ],
             hostDescriptor: { installationId: 'install_s' }
           },
-          _meta: { runtimeId: server.runtime.getRuntimeId() }
+          _meta: { runtimeId: server.runtime.parts.host.getRuntimeId() }
         }
       }
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a test double carrying only the fields the code under test reads.
@@ -139,19 +139,21 @@ describe('a chat on a paired server mailing a chat on this desktop, end to end',
     const runtime = new OrcaRuntimeService(null, undefined, {
       orchestrationEnvironmentTransport: withTransport ? transport : undefined
     })
-    vi.spyOn(runtime, 'readMachineName').mockReturnValue(machine)
-    vi.spyOn(runtime, 'getTerminalHandleForPaneKey').mockReturnValue(null)
-    vi.spyOn(runtime.bots, 'list').mockReturnValue([])
-    vi.spyOn(runtime.bots, 'enabled').mockReturnValue(true)
-    vi.spyOn(runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
+    vi.spyOn(runtime.parts.host, 'readMachineName').mockReturnValue(machine)
+    vi.spyOn(runtime.parts.records, 'getTerminalHandleForPaneKey').mockReturnValue(null)
+    vi.spyOn(runtime.parts.bots.records, 'list').mockReturnValue([])
+    vi.spyOn(runtime.parts.bots.records, 'enabled').mockReturnValue(true)
+    vi.spyOn(runtime.parts.chatHost, 'ensureStructuredAgentSessionHost').mockResolvedValue(
+      undefined
+    )
     vi.spyOn(runtime, 'listAutomationRuns').mockReturnValue([])
-    vi.spyOn(runtime, 'getLiveTerminalPaneKey').mockImplementation((handle) =>
+    vi.spyOn(runtime.parts.records, 'getLiveTerminalPaneKey').mockImplementation((handle) =>
       handle === ASKER ? ASKER_PANE : null
     )
-    vi.spyOn(runtime, 'getTerminalPaneKey').mockImplementation((handle) =>
+    vi.spyOn(runtime.parts.records, 'getTerminalPaneKey').mockImplementation((handle) =>
       handle === ASKER ? ASKER_PANE : null
     )
-    runtime.setOrchestrationDb(db)
+    runtime.parts.crew.setOrchestrationDb(db)
     return {
       db,
       runtime,
@@ -166,8 +168,8 @@ describe('a chat on a paired server mailing a chat on this desktop, end to end',
   })
 
   afterEach(() => {
-    computer.runtime.stopOrchestrationFederationRelay()
-    server.runtime.stopOrchestrationFederationRelay()
+    computer.runtime.parts.orchestration.stopOrchestrationFederationRelay()
+    server.runtime.parts.orchestration.stopOrchestrationFederationRelay()
     computer.db.close()
     server.db.close()
     rmSync(dir, { recursive: true, force: true })

@@ -25,7 +25,7 @@ export const HUB_RELAY_CARD_METHODS = [
     share: 'not-shared',
     params: HubRelayCardsParams,
     handler: async (_params, ctx): Promise<HubRelayCardList> => {
-      const rows = listHubRelayCards(ctx.runtime.getOrchestrationDb())
+      const rows = listHubRelayCards(ctx.runtime.parts.orchestration.getOrchestrationDb())
       if (rows.length === 0) {
         return { cards: [] }
       }
@@ -34,7 +34,7 @@ export const HUB_RELAY_CARD_METHODS = [
       for (const environmentId of new Set(rows.map((row) => row.environment_id))) {
         names.set(
           environmentId,
-          await ctx.runtime
+          await ctx.runtime.parts.orchestration
             .resolveOrchestrationWorkerServer(environmentId)
             .then((server) => pairedServerLabel(server).name)
             .catch(() => null)
