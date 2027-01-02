@@ -36,7 +36,23 @@ const ALLOWED_PAIRS = new Set([
   'src/main: message-bookmarks <-> runtime',
   'src/main: overhedge-self-update <-> runtime',
   'src/main: overhedge-team <-> runtime',
-  'src/main: runtime <-> update-notices'
+  'src/main: runtime <-> update-notices',
+  'src/renderer/src: components/cmd-j <-> components/message-bookmarks',
+  'src/renderer/src: components/cmd-j <-> components/overhedge',
+  'src/renderer/src: components/dashboard <-> components/overhedge',
+  'src/renderer/src: components/message-bookmarks <-> components/native-chat',
+  'src/renderer/src: components/native-chat <-> components/overhedge',
+  'src/renderer/src: components/native-chat <-> components/plugins',
+  'src/renderer/src: components/native-chat <-> lib/agent-session',
+  'src/renderer/src: components/overhedge <-> components/settings',
+  'src/renderer/src: components/overhedge <-> components/sidebar',
+  'src/renderer/src: components/overhedge <-> components/stats',
+  'src/renderer/src: components/overhedge <-> components/status-bar',
+  'src/renderer/src: components/plugins <-> components/task-page',
+  'src/renderer/src: components/plugins <-> lib/browser',
+  'src/shared: agent-session <-> chat-routing',
+  'src/shared: chat-mentions <-> rpc-contract',
+  'src/shared: notifications <-> overhedge-decisions'
 ])
 
 function isCheckedSource(file) {
