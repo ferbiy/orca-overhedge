@@ -267,7 +267,7 @@ jobs:
             dist/orca-ide_*_amd64.deb.sha256
           if-no-files-found: error
           compression-level: 0
-          retention-days: 30
+          retention-days: 3
 
       # Linux desktop: the same app tree as an AppImage (upstream ships AppImage + deb + rpm). After
       # the deb upload and continue-on-error, so it can never cost the server its deb. Built under
@@ -328,7 +328,7 @@ jobs:
             out-appimage/*.AppImage.sha256
           if-no-files-found: error
           compression-level: 0
-          retention-days: 30
+          retention-days: 3
 
   mac:
     needs: [resolve]
