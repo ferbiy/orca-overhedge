@@ -134,6 +134,7 @@ export function PluginDeclarativePanel({
   usePluginFrameHost({
     surface: 'panel',
     frameRef,
+    panelTabKey: tabKey,
     frameKey,
     sessionToken,
     declarative: channel,

@@ -19,9 +19,9 @@ import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { nativeChatQueueFollowUps } from '../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import {
   nativeChatLinksBareGitHubReferences,
-  nativeChatMarksNewMessages,
-  nativeChatScrollsToLatestOnSend
+  nativeChatMarksNewMessages
 } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import { ChatScrollSettings } from '../../overhedge/chat-scroll/ChatScrollSettings'
 import { ChatPromptSuggestionsSetting } from './ChatPromptSuggestionsSetting'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
@@ -75,6 +75,7 @@ export function ChatBehaviorSetting({
     entries.sendShortcut,
     entries.escapeToStop,
     ...(hostQueuesMessages ? [entries.queueFollowUps] : []),
+    entries.followNewMessages,
     entries.scrollToLatestOnSend,
     entries.markNewMessages,
     entries.linkPreviews,
@@ -91,7 +92,6 @@ export function ChatBehaviorSetting({
   }
   const sendShortcut = nativeChatSendShortcut(settings)
   const queueFollowUps = nativeChatQueueFollowUps(settings)
-  const scrollToLatestOnSend = nativeChatScrollsToLatestOnSend(settings)
   const markNewMessages = nativeChatMarksNewMessages(settings)
   const linkPreviewsEnabled = settings.nativeChatLinkPreviews !== false
   const linksBareGitHubReferences = nativeChatLinksBareGitHubReferences(settings)
@@ -266,20 +266,7 @@ export function ChatBehaviorSetting({
           />
         </SearchableSetting>
       ) : null}
-      <SearchableSetting
-        {...entries.scrollToLatestOnSend}
-        id={entries.scrollToLatestOnSend.targetSectionId}
-        forceVisible={forceVisible}
-        className="max-w-none"
-      >
-        <SettingsSwitchRow
-          label={entries.scrollToLatestOnSend.title}
-          description={entries.scrollToLatestOnSend.description}
-          checked={scrollToLatestOnSend}
-          ariaLabel={entries.scrollToLatestOnSend.title}
-          onChange={() => updateSettings({ nativeChatScrollToLatestOnSend: !scrollToLatestOnSend })}
-        />
-      </SearchableSetting>
+      <ChatScrollSettings {...{ entries, settings, updateSettings, forceVisible }} />
       <SearchableSetting
         {...entries.markNewMessages}
         id={entries.markNewMessages.targetSectionId}

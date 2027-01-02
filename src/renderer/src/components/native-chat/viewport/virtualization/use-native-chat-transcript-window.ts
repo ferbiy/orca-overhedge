@@ -158,6 +158,8 @@ export function useNativeChatTranscriptWindow({
 
   const {
     alignToViewportTop,
+    alignRowToTop,
+    rowTop,
     isAlignPending,
     endAlign,
     isAlignHeld,
@@ -315,6 +317,8 @@ export function useNativeChatTranscriptWindow({
     sizerRef,
     measureRow: useNativeChatRowMeasure(virtualizer, isVisible),
     alignToViewportTop,
+    alignRowToTop,
+    rowTop,
     isAlignPending,
     cancelAlign,
     releaseEndPin,

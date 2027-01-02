@@ -16,7 +16,7 @@ import {
   resolveWorkerStartRun,
   qualifyLiveWorkerFollowUp
 } from './start/admission/worker-start-authority'
-import { parseTaskDeps } from './start/admission/task-deps-argument'
+import { parseTaskDeps, withWorkerStartClaudeAccount } from './start/admission/task-deps-argument'
 import { WorkerStartParams } from '../../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
 import {
   isWorkerStartTimeoutWithinTimerLimit,
@@ -98,7 +98,7 @@ export async function startWorker(
       ? await checkedWorkerOrigin(startParams.origin, ctx, startFollowUp?.of)
       : undefined
   const prepared = await prepareWorkerStart(
-    withCheckedWorkerOrigin(startParams, checked),
+    withCheckedWorkerOrigin(withWorkerStartClaudeAccount(startParams, ctx), checked),
     ctx,
     startFollowUp
   )

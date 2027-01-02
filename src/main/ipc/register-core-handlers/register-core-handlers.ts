@@ -36,6 +36,8 @@ import { registerLazyNativeChatFrameCaptureHandler } from '../../window/capture/
 import { settleWithinMs } from '../../startup/quit/quit-teardown-deadline'
 import { WILL_QUIT_TEARDOWN_DEADLINE_MS } from '#shared/app-lifecycle/shutdown/quit-teardown-deadline'
 import { registerNotificationHandlers } from '../notifications/notifications'
+import { provideOverhedgeDecisionSound } from '../notifications/overhedge-decision-sound-provider'
+import { provideOverhedgeSelfUpdateInstaller } from '../../overhedge-self-update/electron-self-update-installer'
 import { registerLazyBrowserHubHandlers } from '../browser/lazy-browser-hub-ipc'
 import { registerSessionHandlers } from '../session'
 import { registerSettingsHandlers } from '../settings/settings'
@@ -165,6 +167,8 @@ export async function registerCoreHandlers({
       registerLazyCrashReportingHandlers(crashReports)
     }
     registerNotificationHandlers(store, runtime)
+    provideOverhedgeDecisionSound()
+    provideOverhedgeSelfUpdateInstaller(runtime)
     registerSettingsHandlers(store, agentAwakeService)
     app.once('will-quit', registerAgentCliAutoUpdate(runtime, store, ipcMain))
     registerDesktopReceipts(runtime)

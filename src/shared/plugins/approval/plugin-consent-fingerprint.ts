@@ -66,7 +66,7 @@ export function canonicalizePluginConsent(
   const declarativeIdentity = hasDeclarativePluginContributions(manifest)
     ? `\0instructional-content:${contentIdentity ?? 'unresolved'}`
     : ''
-  return `${capabilities}${executionIdentity}${workerIdentity}${executableIdentity}${declarativeIdentity}${replacementIdentity(manifest)}${chatAppIdentity(manifest)}`
+  return `${capabilities}${executionIdentity}${workerIdentity}${executableIdentity}${declarativeIdentity}${replacementIdentity(manifest)}${chatAppIdentity(manifest)}${linkHandlerIdentity(manifest)}`
 }
 
 /** Taking over a built-in action needs its own approval, also for a dev folder whose code may
@@ -87,6 +87,19 @@ function chatAppIdentity(manifest: PluginConsentSubject): string {
     .flatMap((chatApp) => (isPluginJsonObject(chatApp) ? [String(chatApp.id)] : []))
     .sort()
   return ids.length > 0 ? `\0chat-apps:${ids.join(',')}` : ''
+}
+
+/** Which links reach the plugin, and which it may take on Cmd/Ctrl+click, so a dev folder that widens
+ *  them asks again too; empty for every plugin that opens no links. */
+function linkHandlerIdentity(manifest: PluginConsentSubject): string {
+  const links = (manifest.contributes?.linkHandlers ?? []).flatMap((handler) => {
+    if (!isPluginJsonObject(handler) || !Array.isArray(handler.match)) {
+      return []
+    }
+    const reach = handler.defaultSetting === undefined ? 'menu' : 'default'
+    return handler.match.map((pattern) => `${reach} ${String(pattern)}`)
+  })
+  return links.length > 0 ? `\0links:${JSON.stringify([...new Set(links)].sort())}` : ''
 }
 
 export function fingerprintPluginConsent(

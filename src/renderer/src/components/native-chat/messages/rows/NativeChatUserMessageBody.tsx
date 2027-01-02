@@ -12,6 +12,7 @@ import {
 import { NativeChatUserMessageFold } from './NativeChatUserMessageFold'
 import { nativeChatAttachmentPaths } from '#shared/native-chat/attachments/native-chat-text-attachment-references'
 import { isAgentInlineImagePath } from '#shared/native-chat/input/composer/agent-inline-image-types'
+import { openChatMentionMarkdown } from '../../open-chat-mentions/open-chat-mention-text' // Overhedge: chips
 
 // Path detection on a huge paste would cost a visible pause on every render.
 const MAX_PATH_LINK_TEXT_LENGTH = 16_000
@@ -93,7 +94,7 @@ export function NativeChatUserMessageBody({
         className="-mx-3.5 px-3.5"
       >
         <NativeChatTextAttachments
-          content={content}
+          content={openChatMentionMarkdown(content, runtimeContext?.target)}
           hiddenCardPaths={imagePaths}
           structured={structuredAttachments}
           runtimeContext={runtimeContext}

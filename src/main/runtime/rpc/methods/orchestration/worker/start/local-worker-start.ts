@@ -1,7 +1,7 @@
 import type { WorkerStartReceipt } from '#shared/orchestration/workers/orchestration-worker-start-result'
 import { refuseAgentWorkerInStoppedDistro } from './admission/agent-worker-stopped-distro'
 import { createLocalWorkerStartDispatch } from './local-worker-start-dispatch'
-import { resolveLocalWorkerStartLaunch } from './launch/worker-opencode-model-preflight'
+import * as overhedge from './worker-start-claude-account'
 import { resolveDispatchCallerWorktreeId } from '../../orchestration-caller-workspace'
 import {
   refuseUnmatchedWorkerSelector,
@@ -75,7 +75,8 @@ export async function startLocalWorker(args: LocalWorkerStartRequest): Promise<W
     })
   })
   const targetLabel = workerStartTargetLabel({ ...args.params, createsWorktree, requestedWorktree })
-  const resolvedLaunch = await resolveLocalWorkerStartLaunch({
+  // Overhedge: also resolves the new worker's Claude account, before the Run is bound.
+  const resolvedLaunch = await overhedge.resolveLocalWorkerStartLaunchWithClaudeAccount(args, {
     params,
     createsWorktree,
     existingWorktree,
@@ -117,16 +118,20 @@ export async function startLocalWorker(args: LocalWorkerStartRequest): Promise<W
     resolvedLaunch
   })
   let { mode } = preflight
-  const { warning: retryLaunchWarning } = preflight
+  // Overhedge: the settled launch keeps the worker's Claude account.
+  const { launch: settled, warning: retryLaunchWarning } = overhedge.keepAccount(
+    preflight,
+    resolvedLaunch
+  )
   if (followUp?.retainedChat) {
     await runtime.parts.chatHost.ensureStructuredAgentSessionHost()
   }
   const launch = terminal
     ? {
-        ...preflight.launch,
-        receipt: reusedWorkerLaunchReceipt(runtime.parts.mail, preflight.launch.receipt, terminal)
+        ...settled,
+        receipt: reusedWorkerLaunchReceipt(runtime.parts.mail, settled.receipt, terminal)
       }
-    : preflight.launch
+    : settled
   const { run, started, retained, effects } = createLocalWorkerStartDispatch(args, {
     params,
     requestedWorktree,

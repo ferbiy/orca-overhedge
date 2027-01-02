@@ -1,8 +1,9 @@
 import type { RefObject } from 'react'
 import { RecoverableRenderErrorBoundary } from '@/components/error-boundaries/RecoverableRenderErrorBoundary'
 import { structuredAgentSessionDraftScopeKey } from '@/store/native-chat/drafts/native-chat-draft-scope'
-import { NativeChatComposer } from '../../composer/NativeChatComposer'
 import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
+import type { NativeChatComposer } from '../../composer/NativeChatComposer'
+import { OverhedgeDecisionComposer } from '@/components/overhedge/decisions/OverhedgeDecisionComposer'
 import { NativeChatInstallSlot } from '../../host-access/NativeChatInstallSlot'
 import type { NativeChatStructuredViewProps } from '../../native-chat-view-types'
 import { useUsageLimitHoldsQueue } from '../../queue/use-usage-limit-holds-queue'
@@ -56,7 +57,7 @@ export function NativeChatStructuredDockFooter({
         </RecoverableRenderErrorBoundary>
       )}
       {composerShown ? (
-        <NativeChatComposer
+        <OverhedgeDecisionComposer
           ref={composerRef}
           terminalTabId={pane.tabId}
           paneKey={paneKey}

@@ -29,6 +29,7 @@ import {
   paneHeaderButtonShown,
   type PaneHeaderButtonId
 } from '../../../pane-header/PaneHeaderButtons'
+import { OverhedgeChatHeaderControls } from '../../../overhedge/chat-header/OverhedgeChatHeaderControls'
 
 const HEADER_STYLE: React.CSSProperties & Record<'--orca-pane-title-bg', string> = {
   '--orca-pane-title-bg': 'var(--chat-canvas)'
@@ -140,6 +141,12 @@ export function NativeChatPaneHeader({
             onSplitDown={actions.onSplitDown}
           />
         ) : null}
+        <OverhedgeChatHeaderControls
+          tabId={tabId}
+          worktreeId={worktreeId}
+          nativeChat={nativeChat}
+          focused={focused}
+        />
         <NativeChatSettingsButton />
       </PaneHeaderButtons>
     </div>

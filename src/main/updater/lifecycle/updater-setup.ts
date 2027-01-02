@@ -8,6 +8,7 @@ import {
   requiredMinimumVersion,
   sameTeamUpdatePolicy
 } from '../releases/updater-release-policy'
+import { releaseUpdatesEnabled } from '../overhedge-release-updates'
 import type {
   InstallReadiness,
   LinuxPackageInstallInstructions,
@@ -226,7 +227,7 @@ export class UpdaterSetup {
       })
     }
 
-    if (!app.isPackaged) {
+    if (!releaseUpdatesEnabled()) {
       return
     }
 

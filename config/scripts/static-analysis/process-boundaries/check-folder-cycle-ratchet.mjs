@@ -26,7 +26,18 @@ const TREES = [
 const IMPORT = /\b(?:from|import|require)\s*\(?\s*(['"])([^'"\n]+)\1/g
 const SHOWN_IMPORTS = 3
 /** Approved exceptions as 'src/main: bots <-> git', names in alphabetical order, each with a comment that says why. */
-const ALLOWED_PAIRS = new Set([])
+const ALLOWED_PAIRS = new Set([
+  // overhedge fork: the patch keeps its code in folders of its own and hooks into upstream's with
+  // one-line slots, so each folder both uses upstream's code and is called by it.
+  'src/main: chat-routing <-> ipc',
+  'src/main: chat-routing <-> native-chat',
+  'src/main: chat-routing <-> runtime',
+  'src/main: claude-accounts <-> runtime',
+  'src/main: message-bookmarks <-> runtime',
+  'src/main: overhedge-self-update <-> runtime',
+  'src/main: overhedge-team <-> runtime',
+  'src/main: runtime <-> update-notices'
+])
 
 function isCheckedSource(file) {
   return (

@@ -5,8 +5,12 @@ import type {
 import { WSL_PROJECTS_NEED_APP_CODE } from '#shared/remote-runtime/protocol/runtime-capability-degradation'
 import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import { describePtyProcessCeiling } from '../../shared/terminal/pty/native-process/pty-process-ceiling-state'
+import { hidePairingFromJournal } from './overhedge-journal-pairing'
 
-export type ServePairingUnavailableReason = PairingOfferUnavailableReason | 'disabled_by_operator'
+export type ServePairingUnavailableReason =
+  | PairingOfferUnavailableReason
+  | 'disabled_by_operator'
+  | 'hidden'
 
 export type ServePairingReadiness =
   | {
@@ -60,7 +64,8 @@ export class ServeReadinessPublisher {
     }
     this.state = 'publishing'
     try {
-      await this.write(`${renderServeReadiness(readiness, output)}\n`)
+      const logged = await hidePairingFromJournal(readiness, output)
+      await this.write(`${renderServeReadiness(logged, output)}\n`)
       this.state = 'published'
     } catch (error) {
       this.state = 'failed'

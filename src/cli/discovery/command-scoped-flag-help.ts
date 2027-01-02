@@ -1,7 +1,10 @@
 import { COMPUTER_WAIT_DEFAULT_TIMEOUT_MS } from '../../shared/computer/computer-wait-timeout'
 import { BROWSER_COMMAND_SCOPED_FLAG_HELP } from './browser-command-flag-help'
 import { LINEAR_COMMAND_SCOPED_FLAG_HELP } from './linear-command-flag-help'
-import { ORCHESTRATION_COMMAND_SCOPED_FLAG_HELP } from './orchestration-command-flag-help'
+import {
+  CLAUDE_LAUNCH_ACCOUNT_HELP,
+  ORCHESTRATION_COMMAND_SCOPED_FLAG_HELP
+} from './orchestration-command-flag-help'
 
 // File focus differs from terminal create's shared --focus help.
 const FILE_OPEN_FOCUS_HELP =
@@ -19,6 +22,7 @@ const SKILLS_FORCE_FLAG_HELP =
   '--force                Replace skipped copies where possible, moving each to ~/.agents/.orca-skill-backups first.'
 
 const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
+  'agent launch': { account: CLAUDE_LAUNCH_ACCOUNT_HELP },
   'bot item add': {
     title: BOT_ITEM_TITLE_HELP,
     for: '--for bot:<name>       Make the item for another bot'
@@ -118,7 +122,8 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     'project-host-setup':
       '--project-host-setup <id> Create on this project host setup (see orca project setups)',
     'run-hooks':
-      '--run-hooks            Legacy alias for --setup run that also reveals the worktree'
+      '--run-hooks            Legacy alias for --setup run that also reveals the worktree',
+    account: CLAUDE_LAUNCH_ACCOUNT_HELP
   },
   'skills get': {
     full: '--full                 Print the full guide with bundled references',

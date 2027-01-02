@@ -22,6 +22,7 @@ import { PLUGIN_COMMAND_REPLACES_SINCE } from '../contributions/plugin-command-c
 import { PLUGIN_APPEARANCE_SINCE } from '../workers/plugin-host-api-appearance'
 import { PLUGIN_CHAT_APPS_ENABLED } from '../contributions/plugin-chat-app-contribution'
 import { PLUGIN_FONTS_SINCE } from '../contributions/plugin-font-contribution'
+import { PLUGIN_LINK_HANDLERS_SINCE } from '../contributions/plugin-link-handler-contribution'
 import { PLUGIN_MCP_SERVERS_SINCE } from '../contributions/plugin-mcp-server-contribution'
 import { PLUGIN_EDITOR_TYPOGRAPHY_SINCE } from '../workers/plugin-host-api-editor-typography'
 import { PLUGIN_HOST_API_1_7_SINCE } from '../workers/plugin-host-api-workspace-methods'
@@ -57,7 +58,8 @@ export const PLUGIN_SCHEMA_NEWEST_SINCE = [
   PLUGIN_HOST_API_1_10_SINCE,
   PLUGIN_HOST_API_1_11_SINCE,
   PLUGIN_MCP_SERVERS_SINCE,
-  ...(PLUGIN_CHAT_APPS_ENABLED ? [PLUGIN_CHAT_APPS_SINCE] : [])
+  ...(PLUGIN_CHAT_APPS_ENABLED ? [PLUGIN_CHAT_APPS_SINCE] : []),
+  PLUGIN_LINK_HANDLERS_SINCE
 ].reduce((newest, version) => (satisfiesOrcaEngineRange(version, `>=${newest}`) ? version : newest))
 
 /**

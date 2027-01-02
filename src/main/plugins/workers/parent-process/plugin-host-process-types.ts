@@ -39,11 +39,12 @@ export type PluginWorkerChatHandle = {
 }
 
 export type PluginWorkerHandle = {
-  /** Command ids the worker registered on activate (⊆ manifest commands). */
+  /** Command ids the worker registered on activate (⊆ manifest commands and link handlers). */
   commands: readonly string[]
   /** `orca.chat`; only for a worker that holds a connection. */
   chat?: PluginWorkerChatHandle
-  invokeCommand(commandId: string, args?: unknown): Promise<unknown>
+  /** `timeoutMs` shortens the usual wait; the handler's signal aborts when it runs out. */
+  invokeCommand(commandId: string, args?: unknown, timeoutMs?: number): Promise<unknown>
   deliverEvent(event: PluginEventName, payload: unknown): void
   /** A panel's `plugin.request`; rejects with a {@link PluginWorkerRequestError}. */
   requestFromPanel(request: PluginWorkerPanelRequest): Promise<unknown>

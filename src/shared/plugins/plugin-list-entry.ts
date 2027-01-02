@@ -4,6 +4,7 @@ import type { PluginExecutionProfile } from './contributions/plugin-execution-pr
 import type { ResolvedPluginPanelPathIcon } from './contributions/plugin-panel-path-icon'
 import type { PluginHostImages } from './images/plugin-image-url'
 import type { PluginStatusBarItemContribution } from './contributions/plugin-status-bar-item-contribution'
+import type { PluginHostTaskSource } from './tasks/plugin-task-source-commands'
 
 /** One installed plugin as main projects it for every client (preload IPC and the `plugins.list`
  *  RPC). Optional fields are absent on older hosts, so paired clients must tolerate them. */
@@ -53,6 +54,17 @@ export type PluginHostNewFile = {
   extension: string
   /** orca-plugin-image URL; absent when it declares none. */
   icon?: string
+}
+
+export type PluginHostLinkHandler = {
+  id: string
+  title: string
+  /** Validated patterns (plugin-link-handler-match). */
+  match: string[]
+  /** The panel to reveal once the worker opened the link. */
+  panelTabKey?: PluginHostPanel['tabKey']
+  /** Its `defaultSetting` is on now, so Cmd/Ctrl+click may open the link here. */
+  opensByDefault: boolean
 }
 
 export type PluginHostFont = {
@@ -115,11 +127,15 @@ export type PluginHostListEntry = {
     /** Another plugin, installed earlier, replaces the same action, so this one does not. */
     replacedBy?: string
   }[]
+  /** Overhedge: task sources its `taskSource.*` commands declare (not listed in `commands`). */
+  taskSources?: PluginHostTaskSource[]
   /** The manifest's status bar items; a worker's changes arrive separately. Absent on older hosts. */
   statusBarItems?: PluginStatusBarItemContribution[]
   /** The hooks its manifest lists, so a window can skip asking when none applies. Absent on older
    *  hosts. */
   hooks?: string[]
+  /** Absent when it declares none, and on older hosts. */
+  linkHandlers?: PluginHostLinkHandler[]
   hasWorker: boolean
   /** The MCP servers its manifest adds, each with its URL or command line. Absent on older hosts. */
   mcpServers?: { name: string; detail: string }[]

@@ -29,6 +29,11 @@ import {
 } from './plugin-event-contribution'
 import { PLUGIN_HOOK_LIMIT, pluginHookContributionSchema } from './plugin-hook-contribution'
 import {
+  PLUGIN_LINK_HANDLERS_SINCE,
+  pluginLinkHandlerContributionSchema
+} from './plugin-link-handler-contribution'
+import { PLUGIN_LINK_HANDLER_LIMIT } from './plugin-link-handler-match'
+import {
   PLUGIN_FONT_LIMIT,
   PLUGIN_FONTS_SINCE,
   pluginFontContributionSchema
@@ -85,7 +90,8 @@ export const PLUGIN_CONTRIBUTION_POINTS = [
   'settings',
   'statusBarItems',
   'mcpServers',
-  'chatApps'
+  'chatApps',
+  'linkHandlers'
 ] as const
 
 export type PluginContributionPoint = (typeof PLUGIN_CONTRIBUTION_POINTS)[number]
@@ -256,6 +262,12 @@ export const pluginContributesFields = {
     PLUGIN_MCP_SERVER_LIMIT,
     'MCP servers Orca offers to the agents it launches on this host, listed under From plugins in Settings → MCP servers.',
     PLUGIN_MCP_SERVERS_SINCE
+  ),
+  linkHandlers: contributionList(
+    pluginLinkHandlerContributionSchema,
+    PLUGIN_LINK_HANDLER_LIMIT,
+    'Links the plugin opens, as a row in the link menu and, when its setting says so, on Cmd/Ctrl+click.',
+    PLUGIN_LINK_HANDLERS_SINCE
   )
 } satisfies Record<Exclude<PluginContributionPoint, 'chatApps'>, z.ZodType>
 
@@ -330,5 +342,7 @@ export const PLUGIN_CONTRIBUTION_POINT_POLICY: Record<
   // Why bound: a command server runs on the host for every agent session, so approval names it.
   mcpServers: { execution: 'declarative', catalogType: 'instructions', bindsContent: true },
   // Why no catalog type: a chat app needs a worker, which `main` already declares.
-  chatApps: { execution: 'trusted-worker', catalogType: null, bindsContent: false }
+  chatApps: { execution: 'trusted-worker', catalogType: null, bindsContent: false },
+  // Why no catalog type: a link handler needs a worker, which `main` already declares.
+  linkHandlers: { execution: 'trusted-worker', catalogType: null, bindsContent: false }
 }

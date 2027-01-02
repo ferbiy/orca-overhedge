@@ -71,11 +71,8 @@ import {
 } from './serve/supervision/serve-supervised-stop'
 import type { SupervisedOrcadUpdate } from './serve/updates/serve-orcad-update-controller'
 import { openServeBundlePark } from '../../shared/remote-runtime/serve-supervisor/serve-bundle-park'
-import {
-  redactingSpawn,
-  shouldRedactSupervisedStdout,
-  type ServeSpawnChild
-} from './serve/startup/serve-pairing-redaction'
+import { redactingSpawn, type ServeSpawnChild } from './serve/startup/serve-pairing-redaction'
+import { shouldRedactServeStdout } from './serve/startup/overhedge-serve-pairing-redaction'
 
 const STARTUP_ABORT_MS = 30_000
 
@@ -365,7 +362,7 @@ function spawnElectronServe(
           : 'inherit',
     env: childEnv
   }
-  const spawnServer: ServeSpawnChild = shouldRedactSupervisedStdout(args.supervise === true)
+  const spawnServer: ServeSpawnChild = shouldRedactServeStdout(args.recipeJson === true)
     ? redactingSpawn(spawnProcess)
     : spawnProcess
   // Check before every spawn after stop/park gates; overrides are not replaced by app updates.

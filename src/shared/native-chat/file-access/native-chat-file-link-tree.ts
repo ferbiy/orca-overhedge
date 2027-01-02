@@ -13,6 +13,7 @@ import {
   INLINE_PHRASING_WRAPPERS
 } from '../../github/markdown/github-reference-links'
 import { stripNativeChatRootName } from './native-chat-root-name'
+import { findInNamedFolders, type NativeChatNamedFolders } from './native-chat-named-folders'
 
 /**
  * A chat link's mdast `data` says where it came from: Orca found the path in plain text, or the
@@ -46,10 +47,15 @@ type MarkdownNode = {
 }
 
 /** Whether a detected path names a file on the chat's host; the terminal's own check. */
-export type FileLinkExists = (link: ParsedTerminalFileLink) => boolean
+export type FileLinkExists = (link: NativeChatFileLinkCandidate) => boolean
 
-/** The link as written when it exists, else under the chat's folder when it starts with that folder's name. */
-type FindFileLink = (link: ParsedTerminalFileLink) => ParsedTerminalFileLink | null
+/** `inferred`: Orca guessed the folder, so only a host answer may link it. */
+export type NativeChatFileLinkCandidate = ParsedTerminalFileLink & { inferred?: true }
+
+/** The link as written when it exists, else under the chat's folder when it starts with that folder's
+ *  name, else in a folder the message names. */
+export type FindFileLink = (link: ParsedTerminalFileLink) => ParsedTerminalFileLink | null
+type FindIn = (node: MarkdownNode) => FindFileLink
 
 function looksLikeFilePath(link: ParsedTerminalFileLink, isProse: boolean): boolean {
   const hasRootedPrefix = ROOTED_PATH_START_PATTERN.test(link.pathText)
@@ -315,7 +321,7 @@ type GroupProse = (children: MarkdownNode[]) => MarkdownNode
 
 function transformFileLinks(
   node: MarkdownNode,
-  find: FindFileLink,
+  findIn: FindIn,
   windowsHost: boolean,
   groupProse?: GroupProse,
   insideAnchor = false
@@ -347,7 +353,7 @@ function transformFileLinks(
     const child = node.children[index]
     if (!insideAnchor && child.type === 'text' && child.value !== undefined) {
       const start = children.length
-      appendTextNode(child.value, find, windowsHost, children)
+      appendTextNode(child.value, findIn(child), windowsHost, children)
       // Literal tags are separate text siblings, but the host joins them into the same Find run.
       split ||= children.length > start + 1 || children[start]?.type === 'link'
       if (groupProse && split && node.children[index + 1]?.type !== 'text') {
@@ -359,12 +365,12 @@ function transformFileLinks(
       continue
     }
     if (!insideAnchor && child.type === 'inlineCode') {
-      children.push(inlineCodeFileLink(child, find, windowsHost) ?? child)
+      children.push(inlineCodeFileLink(child, findIn(child), windowsHost) ?? child)
     } else {
       insideAnchor =
         child.type === 'html' && child.value && INLINE_CONTAINERS.has(node.type)
           ? endsInsideRawAnchor(child.value, insideAnchor)
-          : transformFileLinks(child, find, windowsHost, groupProse, insideAnchor)
+          : transformFileLinks(child, findIn, windowsHost, groupProse, insideAnchor)
       children.push(child)
     }
     runStart = children.length
@@ -373,13 +379,15 @@ function transformFileLinks(
   return insideAnchor && INLINE_PHRASING_WRAPPERS.has(node.type)
 }
 
-/** Explicit markdown links stay links; detected paths in an mdast tree link only once `exists` confirms them, in place. */
+/** Explicit markdown links stay links; detected paths in an mdast tree link only once `exists` confirms them, in place.
+ *  `namedFolders` lets a missing relative path be found in a folder the message names. */
 export function linkNativeChatFilePaths(
   tree: MarkdownNode,
   exists: FileLinkExists,
   windowsHost = false,
   rootName?: string,
-  groupProse?: GroupProse
+  groupProse?: GroupProse,
+  namedFolders?: NativeChatNamedFolders
 ): void {
   const find: FindFileLink = (link) => {
     if (exists(link)) {
@@ -389,5 +397,6 @@ export function linkNativeChatFilePaths(
     const stripped = pathText === null ? null : { ...link, pathText }
     return stripped && exists(stripped) ? stripped : null
   }
-  transformFileLinks(tree, find, windowsHost, groupProse)
+  const findIn = namedFolders ? findInNamedFolders(tree, namedFolders, find, exists) : () => find
+  transformFileLinks(tree, findIn, windowsHost, groupProse)
 }
