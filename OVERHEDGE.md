@@ -39,6 +39,10 @@ relative imports of `src/shared` became `#shared/*`, and names only their own fi
   `local-worker-start.ts` keeps the account and upstream's `isAway`.
 - `peer-mail-relay.ts`: a shared server's mail carries `teammate` instead of `stripBotIdentity`.
 - `serve-pairing-redaction.ts`: upstream's text, which now names `orca pair` itself.
+- `client-chat-import.ts` loads `peer-mail-agent-store` on use: the chunk guard fails the build when the
+  relay pulls the worker start code into the orchestration database's chunk.
+- `update-notice-service.ts` checks the folder's time instead of watching it: a directory watch can freeze
+  the main process on macOS (upstream's new lint rule).
 - The rest are neighbouring lines; both sides kept.
 
 Port 327 -> 328 (2027-01-02, attended; upstream 328; not released): `v1.4.327..overhedge/port-327` cherry-picked

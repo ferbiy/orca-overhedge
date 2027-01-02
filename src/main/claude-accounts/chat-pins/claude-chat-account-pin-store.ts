@@ -2,6 +2,7 @@
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 export const CLAUDE_CHAT_ACCOUNT_PINS_FILE = 'chat-account-pins.json'
 
@@ -26,10 +27,6 @@ function pruneCorruptCopies(path: string): void {
 }
 
 type PinRead = { chats: Readonly<Record<string, string>>; corrupt: boolean }
-
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
 
 /** Null when the text is not a pin file this build can read. */
 export function parseClaudeChatAccountPinFile(text: string): Record<string, string> | null {

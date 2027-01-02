@@ -7,7 +7,8 @@ import {
 } from './claude-chat-account-pins'
 import type { ClaudeChatDirectory, ClaudeCurrentAccount } from './claude-chat-account-plan'
 import type { ClaudeProfileRouter } from '../profiles/routing/claude-profile-router'
-import { isObject, type OrchestrationDbLike } from './claude-chat-account-orchestration'
+import type { OrchestrationDbLike } from './claude-chat-account-orchestration'
+import { isRecord } from '#shared/validation/record'
 
 export type ClaudeChatRecordLike = {
   sessionId: string
@@ -37,8 +38,8 @@ export type ClaudeChatAccountDeps = {
 
 export function acquiredManagedAccountId(record: ClaudeChatRecordLike): string | null {
   const acquired = record.acquiredAccount
-  const recipe = isObject(acquired) ? acquired.recipe : undefined
-  return isObject(recipe) && recipe.route === 'managed' && typeof recipe.accountId === 'string'
+  const recipe = isRecord(acquired) ? acquired.recipe : undefined
+  return isRecord(recipe) && recipe.route === 'managed' && typeof recipe.accountId === 'string'
     ? recipe.accountId
     : null
 }

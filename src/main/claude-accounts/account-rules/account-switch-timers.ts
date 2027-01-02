@@ -7,6 +7,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isRunnableAutomationCronSchedule } from '#shared/automations/scheduling/automation-schedule-parsing'
 import { nextAutomationOccurrenceAfter } from '#shared/automations/scheduling/automation-schedule-occurrences'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 /** Recurring session crons expire by themselves after this long (Claude Code's limit). */
 const RECURRING_CRON_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000
@@ -19,17 +20,13 @@ export type SessionTimer =
 
 type ToolUse = { id: string; name: string; input: Record<string, unknown>; at: number }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
-
 function resultText(content: unknown): string {
   if (typeof content === 'string') {
     return content
   }
   return Array.isArray(content)
     ? content
-        .map((part) => (isRecord(part) && typeof part.text === 'string' ? part.text : ''))
+        .map((part) => (isPlainRecord(part) && typeof part.text === 'string' ? part.text : ''))
         .join('\n')
     : ''
 }
@@ -60,19 +57,23 @@ export function liveSessionTimers(transcript: string, since: number, now: number
     } catch {
       continue
     }
-    if (!isRecord(entry) || !isRecord(entry.message) || !Array.isArray(entry.message.content)) {
+    if (
+      !isPlainRecord(entry) ||
+      !isPlainRecord(entry.message) ||
+      !Array.isArray(entry.message.content)
+    ) {
       continue
     }
     const at = typeof entry.timestamp === 'string' ? Date.parse(entry.timestamp) : Number.NaN
     for (const part of entry.message.content) {
-      if (!isRecord(part)) {
+      if (!isPlainRecord(part)) {
         continue
       }
       if (
         part.type === 'tool_use' &&
         typeof part.id === 'string' &&
         typeof part.name === 'string' &&
-        isRecord(part.input) &&
+        isPlainRecord(part.input) &&
         Number.isFinite(at)
       ) {
         uses.set(part.id, { id: part.id, name: part.name, input: part.input, at })

@@ -9,6 +9,7 @@ import type {
   OverhedgeClaudeHooksScope,
   OverhedgeClaudeHooksSource
 } from '#shared/rpc-contract/overhedge-claude-hooks-params'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 const MAX_FILE_BYTES = 1024 * 1024
 const MAX_HOOKS = 500
@@ -73,29 +74,25 @@ export function claudeHooksSources(input: {
   return sources
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 function text(value: unknown): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value.slice(0, MAX_DETAIL) : undefined
 }
 
 /** The hooks a parsed settings or hooks.json file defines, in file order. */
 export function claudeHooksIn(parsed: unknown, source: SourceSpec): OverhedgeClaudeHook[] {
-  const table = isRecord(parsed) && isRecord(parsed.hooks) ? parsed.hooks : undefined
+  const table = isPlainRecord(parsed) && isPlainRecord(parsed.hooks) ? parsed.hooks : undefined
   if (!table) {
     return []
   }
   const hooks: OverhedgeClaudeHook[] = []
   for (const [event, groups] of Object.entries(table)) {
     for (const group of Array.isArray(groups) ? groups : []) {
-      if (!isRecord(group)) {
+      if (!isPlainRecord(group)) {
         continue
       }
       const matcher = text(group.matcher)
       for (const hook of Array.isArray(group.hooks) ? group.hooks : []) {
-        if (!isRecord(hook)) {
+        if (!isPlainRecord(hook)) {
           continue
         }
         const detail = text(hook.command) ?? text(hook.prompt) ?? text(hook.url)
@@ -138,7 +135,7 @@ export async function readClaudeHooksFiles(
           spec,
           exists: true,
           hooks: claudeHooksIn(parsed, spec),
-          disablesAll: isRecord(parsed) && parsed.disableAllHooks === true
+          disablesAll: isPlainRecord(parsed) && parsed.disableAllHooks === true
         }
       } catch (error) {
         return {

@@ -18,7 +18,8 @@ import {
   type ClaudeChatAccountDeps,
   type ClaudeChatRecordLike
 } from './claude-chat-account-commands'
-import { isObject, TERMINAL_PREFIX } from './claude-chat-account-orchestration'
+import { TERMINAL_PREFIX } from './claude-chat-account-orchestration'
+import { isRecord } from '#shared/validation/record'
 
 /** The account the chat's running Claude was launched with: an id (managed), null (System
  *  default) or undefined (none running, or a record Orca cannot read). */
@@ -28,8 +29,8 @@ export function runningClaudeAccountId(
   effectiveAccountId: string | null
 ): string | null | undefined {
   const acquired = record.acquiredAccount
-  const recipe = isObject(acquired) ? acquired.recipe : undefined
-  if (!isObject(recipe)) {
+  const recipe = isRecord(acquired) ? acquired.recipe : undefined
+  if (!isRecord(recipe)) {
     return undefined
   }
   if (recipe.route === 'managed') {

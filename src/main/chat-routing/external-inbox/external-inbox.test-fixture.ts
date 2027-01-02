@@ -1,6 +1,6 @@
 // Overhedge: external inbox test fixture: a real inbox file in a temp dir, a manual clock and a
 // fake chat port whose ledger and turns the test drives. See OVERHEDGE.md, "External inbox".
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { AgentWaitVerdict } from '#shared/agent-conversations/agent-conversation-contracts'
@@ -17,6 +17,7 @@ import type {
   ExternalInboxChatPort,
   Readiness
 } from './external-inbox-chat-port'
+import { removeTreeKeepingLinkTargetsSync } from '#shared/file-write/windows-transient-lock-removal'
 import type { DeliveryClock } from './external-inbox-delivery'
 import type { RouteBinding } from './external-inbox-routes'
 import { ExternalInboxService } from './external-inbox-service'
@@ -173,7 +174,7 @@ export function createInboxRig(options: { routeId?: string } = {}): Rig {
       } catch {
         // already closed
       }
-      rmSync(dir, { recursive: true, force: true })
+      removeTreeKeepingLinkTargetsSync(dir)
     }
   }
   rig.service.addPrincipal({ principal: 'kit', source: 'slack', keyHash: principalKeyHash(key) })

@@ -12,12 +12,9 @@ import {
 } from '#shared/rpc-contract/overhedge-claude-memory-params'
 import { liveClaudeChatStatusFacts } from './claude-chat-status'
 import { readClaudeMemoryFiles, type ClaudeMemoryFs } from './claude-chat-memory'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 export const CLAUDE_CHAT_MEMORY_ONLY_CLAUDE = '/memory is available in Claude chats only.'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 /** The running Claude's folder, account home and auto memory folder; at rest, the chat's launch
  *  folder and account home (auto memory needs the running Claude to say where it is). */
@@ -31,7 +28,7 @@ export async function readClaudeChatMemory(
     throw new Error(CLAUDE_CHAT_MEMORY_ONLY_CLAUDE)
   }
   const live = await liveClaudeChatStatusFacts(liveClaudeChatStatusSession(sessionId))
-  const paths = isRecord(live?.init?.memory_paths) ? live.init.memory_paths : undefined
+  const paths = isPlainRecord(live?.init?.memory_paths) ? live.init.memory_paths : undefined
   const auto = typeof paths?.auto === 'string' && paths.auto.length > 0 ? paths.auto : undefined
   const initCwd = typeof live?.init?.cwd === 'string' ? live.init.cwd : undefined
   const cwd = initCwd ?? live?.cwd ?? record.launchDirectory

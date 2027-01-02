@@ -6,10 +6,8 @@ import { projectStructuredAgentSessionMessages } from '#shared/agent-session/vie
 import { decisionMessageWords } from '#shared/overhedge-decisions/decision-words'
 import { teamChatMessageFacts } from '#shared/overhedge-team/team-chat-facts'
 import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
-import {
-  isObject,
-  orchestrationDbOf
-} from '../../claude-accounts/chat-pins/claude-chat-account-orchestration'
+import { orchestrationDbOf } from '../../claude-accounts/chat-pins/claude-chat-account-orchestration'
+import { isRecord } from '#shared/validation/record'
 import type { TeamChatFacts, TeamRunWork, TeamStatusPorts } from './team-status'
 import type { TeamReplyPort } from './team-messages'
 
@@ -69,14 +67,14 @@ export function readRunWork(orchestrationDb: unknown, orcaSessionId: string): Te
         'SELECT id, objective FROM runs WHERE coordinator_orca_session_id = ? AND legacy = 0 ORDER BY updated_at DESC LIMIT 1'
       )
       .all(orcaSessionId)[0]
-    if (!isObject(run) || typeof run.id !== 'string' || typeof run.objective !== 'string') {
+    if (!isRecord(run) || typeof run.id !== 'string' || typeof run.objective !== 'string') {
       return null
     }
     const counts = new Map<string, number>()
     for (const row of db.db
       .prepare('SELECT status, COUNT(*) AS n FROM tasks WHERE run_id = ? GROUP BY status')
       .all(run.id)) {
-      if (isObject(row) && typeof row.status === 'string') {
+      if (isRecord(row) && typeof row.status === 'string') {
         counts.set(row.status, numberOf(row.n))
       }
     }

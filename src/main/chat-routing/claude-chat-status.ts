@@ -6,16 +6,13 @@ import type {
   OverhedgeClaudeStatusMcpServer
 } from '#shared/rpc-contract/overhedge-claude-status-params'
 import type { ClaudeChatStatusSession } from '../claude/chat-status/claude-chat-status-sessions'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 /** A live process answers at once; this only covers one still starting. */
 export const CLAUDE_STATUS_FACTS_WAIT_MS = 1500
 const MAX_MCP_SERVERS = 200
 const MAX_DIRECTORIES = 50
 const MAX_TEXT = 500
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function text(source: Record<string, unknown> | undefined, key: string): string | undefined {
   const value = source?.[key]
@@ -27,8 +24,8 @@ function mcpServers(value: unknown): OverhedgeClaudeStatusMcpServer[] | undefine
     return undefined
   }
   return value.slice(0, MAX_MCP_SERVERS).flatMap((entry) => {
-    const name = isRecord(entry) ? text(entry, 'name') : undefined
-    if (!isRecord(entry) || name === undefined) {
+    const name = isPlainRecord(entry) ? text(entry, 'name') : undefined
+    if (!isPlainRecord(entry) || name === undefined) {
       return []
     }
     const source = text(entry, 'source')
@@ -73,9 +70,9 @@ export type ClaudeChatStatusInput = {
 
 export function claudeChatStatusFrom(input: ClaudeChatStatusInput): OverhedgeClaudeStatus {
   const { record, live } = input
-  const reply = live && isRecord(live.initialization) ? live.initialization : undefined
+  const reply = live && isPlainRecord(live.initialization) ? live.initialization : undefined
   const init = live?.init
-  const signedIn = isRecord(reply?.account) ? reply.account : undefined
+  const signedIn = isPlainRecord(reply?.account) ? reply.account : undefined
   const account: NonNullable<OverhedgeClaudeStatus['account']> = {}
   assign(account, 'email', text(signedIn, 'email'))
   assign(account, 'organization', text(signedIn, 'organization'))

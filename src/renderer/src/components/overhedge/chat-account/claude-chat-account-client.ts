@@ -8,6 +8,7 @@ import type {
   ClaudeChatAccountsResult
 } from '#shared/claude-accounts/claude-chat-accounts-view'
 import type { claudeChatMoveRequest } from './claude-chat-account-view-model'
+import { isRecord } from '#shared/validation/record'
 
 export const CLAUDE_CHAT_ACCOUNTS_METHOD = 'accounts.claudeChatAccounts'
 const MIGRATE_METHOD = 'accounts.migrateClaudeChats'
@@ -36,25 +37,21 @@ export function isMethodNotFound(error: unknown): boolean {
   return error instanceof RuntimeRpcCallError && error.code === 'method_not_found'
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object'
-}
-
 function readResults(value: unknown, chatIds: readonly string[]): ClaudeChatAccountsRead {
-  if (!isObject(value) || !Array.isArray(value.accounts) || !Array.isArray(value.chats)) {
+  if (!isRecord(value) || !Array.isArray(value.accounts) || !Array.isArray(value.chats)) {
     return { kind: 'ready', accounts: [], chats: [], canChange: false }
   }
   const wanted = new Set(chatIds)
   const accounts = value.accounts.filter(
     (entry): entry is ClaudeChatAccountsResult['accounts'][number] =>
-      isObject(entry) &&
+      isRecord(entry) &&
       typeof entry.id === 'string' &&
       typeof entry.label === 'string' &&
       typeof entry.shortId === 'string'
   )
   const chats = value.chats.filter(
     (entry): entry is ClaudeChatAccountsChat =>
-      isObject(entry) &&
+      isRecord(entry) &&
       typeof entry.chatId === 'string' &&
       wanted.has(entry.chatId) &&
       typeof entry.source === 'string'
@@ -129,7 +126,7 @@ export async function moveClaudeChat(
   const result = await callRuntimeRpc<unknown>(target, MIGRATE_METHOD, request, {
     timeoutMs: MOVE_TIMEOUT_MS
   })
-  if (!isObject(result)) {
+  if (!isRecord(result)) {
     return { ok: false, lines: [], moved: [] }
   }
   const strings = (value: unknown): string[] =>

@@ -33,14 +33,15 @@ it('tells its listeners while a tool keeps writing without a pause', async () =>
   )
   await expect.poll(() => seen.has('first')).toBe(true)
   let writes = 0
-  const seenWhileWriting = expect.poll(
-    async () => {
-      await put(`write ${(writes += 1)}`)
-      return seen.size
-    },
-    { interval: 20, timeout: 5_000 }
-  )
-  await seenWhileWriting.toBeGreaterThanOrEqual(3)
+  await expect
+    .poll(
+      async () => {
+        await put(`write ${(writes += 1)}`)
+        return seen.size
+      },
+      { interval: 20, timeout: 5_000 }
+    )
+    .toBeGreaterThanOrEqual(3)
   stop()
   await rm(root, { recursive: true, force: true })
 })

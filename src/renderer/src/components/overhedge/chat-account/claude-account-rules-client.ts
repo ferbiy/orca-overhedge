@@ -9,6 +9,7 @@ import type {
   AccountRulesView
 } from '#shared/claude-accounts/claude-account-rules'
 import { isMethodNotFound } from './claude-chat-account-client'
+import { isRecord } from '#shared/validation/record'
 
 const READ_TIMEOUT_MS = 15_000
 const WRITE_TIMEOUT_MS = 30_000
@@ -19,17 +20,13 @@ export type AccountRulesRead = { kind: 'unsupported' } | { kind: 'ready'; view: 
 
 export type AccountRulesWrite = { ok: boolean; lines: string[] }
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object'
-}
-
 function isView(value: unknown): value is AccountRulesView {
   return (
-    isObject(value) &&
+    isRecord(value) &&
     Array.isArray(value.rules) &&
     Array.isArray(value.events) &&
     Array.isArray(value.accounts) &&
-    isObject(value.settings)
+    isRecord(value.settings)
   )
 }
 
@@ -72,7 +69,7 @@ export async function readAccountRules(
 }
 
 function writeResult(value: unknown): AccountRulesWrite {
-  if (!isObject(value)) {
+  if (!isRecord(value)) {
     return { ok: false, lines: [] }
   }
   const lines = Array.isArray(value.lines)

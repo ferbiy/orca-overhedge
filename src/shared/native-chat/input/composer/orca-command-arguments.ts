@@ -5,6 +5,7 @@
 import type { AgentSessionSlashCommand } from '../../../agent-session/agent-session-wire'
 import type { ComposerAutocomplete } from './native-chat-composer-autocomplete'
 import type { NativeChatPickerItem } from './native-chat-picker-items'
+import { isRecord } from '../../../validation/record'
 
 export type OrcaSlashArgumentChoice = {
   /** Exactly what a pick inserts; one word. */
@@ -32,10 +33,6 @@ const ID_PREFIX = 'orca-arg:'
 
 function text(value: unknown): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value.slice(0, MAX_TEXT) : undefined
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function readChoice(entry: unknown): OrcaSlashArgumentChoice | null {

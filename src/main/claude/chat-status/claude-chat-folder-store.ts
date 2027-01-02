@@ -8,13 +8,10 @@ import { dirname, join } from 'node:path'
 import { runKeyedSerializedOperation } from '#shared/concurrency/keyed-serialized-operations'
 import { renameFileWithWindowsRetryAsync } from '#shared/file-write/windows-retry-file-operations'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 export const CLAUDE_CHAT_FOLDERS_FILE = 'overhedge-chat-folders.json'
 const MAX_FOLDERS_PER_CHAT = 32
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 // One write at a time per file: each rewrites the whole record from a fresh read.
 const writes = new Map<string, Promise<void>>()
@@ -29,7 +26,7 @@ export class ClaudeChatFolderStore {
     } catch {
       return {}
     }
-    const chats = isRecord(parsed) && isRecord(parsed.chats) ? parsed.chats : {}
+    const chats = isPlainRecord(parsed) && isPlainRecord(parsed.chats) ? parsed.chats : {}
     const out: Record<string, string[]> = {}
     for (const [chatId, folders] of Object.entries(chats)) {
       if (Array.isArray(folders)) {

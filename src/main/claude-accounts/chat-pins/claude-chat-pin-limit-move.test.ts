@@ -80,7 +80,7 @@ function limitedChatOnA(): Session {
       reads: {
         outgrownChild: async () => ({
           signedOut: false,
-          usageLimited: true,
+          limitedTurn: { turnItemId: 'limited' },
           nextMessage: null,
           newestTurnCompletedAt: undefined
         })

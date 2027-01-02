@@ -10,6 +10,7 @@ import {
   type AccountRuleSettings,
   type AccountSwitchEvent
 } from '#shared/claude-accounts/claude-account-rules'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 export const CLAUDE_ACCOUNT_RULES_FILE = 'chat-account-rules.json'
 /** Switch events kept for the CLI, the pill and the desktop notifications. */
@@ -32,16 +33,12 @@ function emptyState(): AccountRulesState {
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
-
 function strings(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string' && !!v) : []
 }
 
 function parseTrigger(value: unknown): AccountRule['trigger'] | null {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     return null
   }
   if (
@@ -73,11 +70,11 @@ function parseTrigger(value: unknown): AccountRule['trigger'] | null {
 }
 
 function parseRule(value: unknown): AccountRule | null {
-  if (!isRecord(value) || typeof value.id !== 'string' || typeof value.chatId !== 'string') {
+  if (!isPlainRecord(value) || typeof value.id !== 'string' || typeof value.chatId !== 'string') {
     return null
   }
   const trigger = parseTrigger(value.trigger)
-  const target = isRecord(value.target)
+  const target = isPlainRecord(value.target)
     ? value.target.kind === 'next'
       ? ({ kind: 'next' } as const)
       : value.target.kind === 'account' && typeof value.target.accountId === 'string'
@@ -101,7 +98,7 @@ function parseRule(value: unknown): AccountRule | null {
 
 function parseSettings(value: unknown): AccountRuleSettings {
   const settings: AccountRuleSettings = { ...DEFAULT_ACCOUNT_RULE_SETTINGS, allowedAccounts: [] }
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     return settings
   }
   settings.allowedAccounts = strings(value.allowedAccounts)
@@ -123,7 +120,7 @@ function parseSettings(value: unknown): AccountRuleSettings {
 
 function parseEvent(value: unknown): AccountSwitchEvent | null {
   if (
-    !isRecord(value) ||
+    !isPlainRecord(value) ||
     typeof value.id !== 'string' ||
     typeof value.at !== 'number' ||
     typeof value.chatId !== 'string' ||
@@ -143,11 +140,11 @@ export function parseAccountRulesFile(text: string): AccountRulesState | null {
   } catch {
     return null
   }
-  if (!isRecord(parsed)) {
+  if (!isPlainRecord(parsed)) {
     return null
   }
   const restartedAt: Record<string, number> = {}
-  if (isRecord(parsed.restartedAt)) {
+  if (isPlainRecord(parsed.restartedAt)) {
     for (const [chatId, at] of Object.entries(parsed.restartedAt)) {
       if (typeof at === 'number') {
         restartedAt[chatId] = at

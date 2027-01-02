@@ -12,7 +12,6 @@ import { OrchestrationError } from '../runtime/orchestration/orchestration-error
 import type { ClientAskPayload } from '#shared/rpc-contract/orchestration/orchestration-peer-mail-params'
 import { isClientChatTarget } from '#shared/chat-routing/client-chat-roster-contract'
 import { peerMailSenderSnapshot } from '../runtime/orchestration/federation/peer-mail/peer-mail-sender-snapshot'
-import { storePeerMailForAgent } from '../runtime/rpc/methods/orchestration/federation/peer-mail-agent-store'
 import { isClientChatServerAllowed } from './client-chat-grant'
 
 export type ClientChatImportDeps = {
@@ -78,8 +77,11 @@ export async function importPairedServerChatItem(
   }
   return importClientChatAsk(db, asks, item, ask, {
     decline: (declined) => decline(runtime, db, declined),
-    store: () =>
-      storePeerMailForAgent(
+    store: async () => {
+      // Loaded on use: the relay starts at boot, and this brings in the whole worker start code.
+      const { storePeerMailForAgent } =
+        await import('../runtime/rpc/methods/orchestration/federation/peer-mail-agent-store')
+      return storePeerMailForAgent(
         runtime,
         {
           conversationId: item.conversationId,
@@ -98,6 +100,7 @@ export async function importPairedServerChatItem(
         },
         () => (db.peerMail.getPeerMailMessage(item.messageId) ? true : null)
       )
+    }
   })
 }
 

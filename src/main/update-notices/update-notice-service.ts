@@ -1,5 +1,4 @@
-import { watch, type FSWatcher } from 'node:fs'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { updateNoticesFolder } from '#shared/update-notices/update-notice-folder'
 import type { UpdateNoticeSnapshot } from '#shared/update-notices/update-notice-contract'
@@ -8,8 +7,9 @@ import { UpdateNoticeFiles } from './update-notice-files'
 import type { UpdateRunTerminals } from './update-notice-run-terminal'
 import { UpdateNoticeRuns } from './update-notice-runs'
 
-const SETTLE_MS = 100
-/** Covers a watch the system dropped, and a folder that was replaced. */
+/** Polled: an open directory watch can freeze the main process on macOS. */
+const FOLDER_CHECK_MS = 500
+/** Covers a file that was written in place, which leaves its folder's time alone. */
 const IDLE_READ_MS = 30_000
 const RUNNING_READ_MS = 1_000
 
@@ -17,9 +17,9 @@ const RUNNING_READ_MS = 1_000
 export class UpdateNoticeService {
   readonly runs: UpdateNoticeRuns
   private readonly listeners = new Set<(snapshot: UpdateNoticeSnapshot) => void>()
-  private watcher: FSWatcher | null = null
   private timer: ReturnType<typeof setTimeout> | undefined
-  private dueAt = 0
+  private readDueAt = 0
+  private folderChangedAt = 0
   private terminals: UpdateRunTerminals | null = null
   private last = ''
   private reading = false
@@ -44,7 +44,6 @@ export class UpdateNoticeService {
     this.listeners.add(listener)
     // Everyone gets the next frame, so a new listener has one without a read of its own.
     this.last = ''
-    void this.watch()
     void this.publish()
     return () => {
       this.listeners.delete(listener)
@@ -80,47 +79,40 @@ export class UpdateNoticeService {
       console.warn('[update-notices] could not read the notices', error)
     } finally {
       this.reading = false
-      this.schedule(this.again ? 0 : running ? RUNNING_READ_MS : IDLE_READ_MS)
+      this.readDueAt =
+        performance.now() + (this.again ? 0 : running ? RUNNING_READ_MS : IDLE_READ_MS)
+      this.scheduleCheck(this.again ? 0 : FOLDER_CHECK_MS)
       this.again = false
     }
   }
 
-  /** Never puts an earlier read off, or a tool that keeps writing would stop them all. */
-  private schedule(ms: number): void {
-    const dueAt = performance.now() + ms
-    if (this.timer && this.dueAt <= dueAt) {
-      return
-    }
+  private scheduleCheck(ms: number): void {
     clearTimeout(this.timer)
     this.timer = undefined
     if (this.listeners.size > 0) {
-      this.dueAt = dueAt
-      this.timer = setTimeout(() => {
-        this.timer = undefined
-        void this.watch()
-        void this.publish()
-      }, ms)
+      this.timer = setTimeout(() => void this.check(), ms)
       this.timer.unref?.()
     }
   }
 
-  // Kept for the process's life: closing a directory watch on macOS can block for seconds.
-  private async watch(): Promise<void> {
-    if (this.watcher) {
-      return
+  /** Reads the files only when the folder changed since the last check, or a read is due. */
+  private async check(): Promise<void> {
+    const changedAt = await this.readFolderChangedAt()
+    if (changedAt !== this.folderChangedAt || performance.now() >= this.readDueAt) {
+      this.folderChangedAt = changedAt
+      await this.publish()
+    } else {
+      this.scheduleCheck(FOLDER_CHECK_MS)
     }
+  }
+
+  private async readFolderChangedAt(): Promise<number> {
     try {
-      await mkdir(this.folder, { recursive: true, mode: 0o700 })
-      if (this.watcher) {
-        return
-      }
-      const watcher = watch(this.folder, { persistent: false }, () => this.schedule(SETTLE_MS))
-      watcher.on('error', () => {
-        this.watcher = null
-      })
-      this.watcher = watcher
+      return (await stat(this.folder)).mtimeMs
     } catch {
-      // The timed reads still find changes.
+      // Tools write into this folder, so it has to exist before they do.
+      await mkdir(this.folder, { recursive: true, mode: 0o700 }).catch(() => undefined)
+      return 0
     }
   }
 }

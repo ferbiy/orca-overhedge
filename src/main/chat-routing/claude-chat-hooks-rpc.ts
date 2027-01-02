@@ -12,18 +12,15 @@ import {
 } from '#shared/rpc-contract/overhedge-claude-hooks-params'
 import { liveClaudeChatStatusFacts } from './claude-chat-status'
 import { readClaudeHooksFiles, type ClaudeHooksRead } from './claude-chat-hooks'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 export const CLAUDE_CHAT_HOOKS_ONLY_CLAUDE = '/hooks is available in Claude chats only.'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 /** The plugins the running Claude reported loading (`system/init` `plugins`). */
 function initPlugins(init: Record<string, unknown> | undefined): { name: string; path: string }[] {
   const plugins = Array.isArray(init?.plugins) ? init.plugins : []
   return plugins.flatMap((entry) =>
-    isRecord(entry) && typeof entry.name === 'string' && typeof entry.path === 'string'
+    isPlainRecord(entry) && typeof entry.name === 'string' && typeof entry.path === 'string'
       ? [{ name: entry.name, path: entry.path }]
       : []
   )

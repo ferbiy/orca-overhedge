@@ -12,16 +12,9 @@ import {
   parseHubRelayAddress
 } from '#shared/chat-routing/hub-relay-address'
 import { auditChatSend } from './chat-send-limits'
+import { parseJsonOrNull } from '#shared/json/parse-json-or-null'
 
 type QueuedRow = { dispatch_id: string; message_id: string; payload: string }
-
-function safeJson(value: string): unknown {
-  try {
-    return JSON.parse(value)
-  } catch {
-    return null
-  }
-}
 
 function field(value: unknown, key: string): unknown {
   if (!value || typeof value !== 'object' || !(key in value)) {
@@ -45,7 +38,7 @@ export function listExpiredHubRelays(db: OrchestrationDb, now: number): QueuedRo
       payload: String(row.payload)
     }))
   return rows.filter((row) => {
-    const to = field(safeJson(row.payload), 'to')
+    const to = field(parseJsonOrNull(row.payload), 'to')
     if (typeof to !== 'string') {
       return false
     }
@@ -73,7 +66,7 @@ export function expireQueuedHubRelays(
         continue
       }
       expired += 1
-      const payload = safeJson(row.payload)
+      const payload = parseJsonOrNull(row.payload)
       const to = String(field(payload, 'to') ?? '')
       const subject = String(field(payload, 'subject') ?? 'Message')
       const conversation = db.peerMail.getPeerMailConversation(row.dispatch_id)

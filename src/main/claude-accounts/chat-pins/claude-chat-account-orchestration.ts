@@ -2,17 +2,14 @@
 // dispatched, and which coordinator dispatched a worker. Chat-UI chats are keyed by Orca session id
 // (their /clear root), terminal chats by `terminal:<pane>`.
 import { canonicalClaudeChatId } from './claude-chat-account-pins'
+import { isRecord } from '#shared/validation/record'
 
 type SqlDb = { prepare(sql: string): { all(...args: unknown[]): unknown[] } }
 export type OrchestrationDbLike = { db: SqlDb } | null
 
-export function isObject(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object'
-}
-
 /** The orchestration database when `value` exposes a prepared-statement handle; else null. */
 export function orchestrationDbOf(value: unknown): OrchestrationDbLike {
-  if (!isObject(value) || !isObject(value.db)) {
+  if (!isRecord(value) || !isRecord(value.db)) {
     return null
   }
   const db = value.db
@@ -24,7 +21,7 @@ export function orchestrationDbOf(value: unknown): OrchestrationDbLike {
     db: {
       prepare: (sql) => {
         const statement: unknown = prepare.call(db, sql)
-        if (!isObject(statement) || typeof statement.all !== 'function') {
+        if (!isRecord(statement) || typeof statement.all !== 'function') {
           throw new Error('orchestration statement has no all()')
         }
         const all = statement.all
@@ -47,7 +44,7 @@ function rows(db: OrchestrationDbLike, sql: string, arg: string): string[] {
     return db.db
       .prepare(sql)
       .all(arg)
-      .map((row) => (isObject(row) ? row.id : undefined))
+      .map((row) => (isRecord(row) ? row.id : undefined))
       .filter((value): value is string => typeof value === 'string' && value.length > 0)
   } catch {
     // Older or missing schema: no orchestration lineage, so nothing to inherit or include.
