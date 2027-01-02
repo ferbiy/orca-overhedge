@@ -31,8 +31,7 @@ export const AGENT_LAUNCH_COMMAND_SPECS: CommandSpec[] = [
       'The tab opens without switching focus; pass --focus to switch to it.',
       'If the launch reply is lost, re-issue the same command from the same directory on the same host with --retry-launch <operationId> from the error. Never retry as a fresh launch; older hosts require inspecting the workspace first.',
       'Custom CLI agents from Settings → Agents can be passed to --agent by id or unique name. They launch in a terminal with their configured command, arguments, and environment; --surface chat, --model/--effort, and --retry-launch are refused for them.',
-      'Custom ACP agents from Settings → Agents can be passed to --agent by id or unique name (with or without --surface chat). They open a native chat session and accept --prompt, --model, --effort, and --focus; --surface terminal and --retry-launch are refused for them.'
-      'If the launch reply is lost, re-issue the same command from the same directory on the same host with --retry-launch <operationId> from the error. Never retry as a fresh launch; older hosts require inspecting the workspace first.',
+      'Custom ACP agents from Settings → Agents can be passed to --agent by id or unique name (with or without --surface chat). They open a native chat session and accept --prompt, --model, --effort, and --focus; --surface terminal and --retry-launch are refused for them.',
       'Overhedge: --account <id|email> starts a Claude agent (--agent claude only) under that Orca-managed Claude account: the new chat or terminal is pinned to it before Claude starts, as `orca account migrate` would pin it. The id or full email must match exactly (case-insensitive); an unknown or ambiguous name, or another agent, is refused before anything is created. See `orca account list`.'
     ],
     examples: [

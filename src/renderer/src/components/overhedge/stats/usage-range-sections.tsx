@@ -5,8 +5,7 @@ import { Badge } from '../../ui/badge'
 import { Button } from '../../ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { formatUsageCost } from '../../stats/usage-overview-model'
-import { formatTokens } from '../../stats/usage-formatters'
+import { formatCost, formatTokens } from '../../stats/usage-formatters'
 import { shiftUsageDay } from '#shared/overhedge-usage/usage-range-contract'
 import type { OverhedgeUsageProviderId } from '#shared/overhedge-usage/usage-range-contract'
 import { formatShare, type UsageRangeView } from './usage-range-model'
@@ -68,7 +67,7 @@ export function UsageSummaryCards({
       <SummaryCard
         icon={<Coins className="size-4" />}
         label={t('overhedge.stats.cards.cost', 'Est. cost')}
-        value={formatUsageCost(view.estimatedCostUsd)}
+        value={formatCost(view.estimatedCostUsd, intlLocale)}
         hint={t(
           'overhedge.stats.cards.costHint',
           'API list-price equivalent, not your subscription bill'
@@ -276,7 +275,7 @@ export function UsageProviderRows({
                 value: provider.sessions.toLocaleString(intlLocale)
               })}
             </span>
-            <span>{formatUsageCost(provider.estimatedCostUsd)}</span>
+            <span>{formatCost(provider.estimatedCostUsd, intlLocale)}</span>
           </div>
           <ShareBar share={view.totalTokens > 0 ? provider.totalTokens / view.totalTokens : 0} />
         </div>

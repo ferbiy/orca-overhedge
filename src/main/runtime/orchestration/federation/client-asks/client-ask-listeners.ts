@@ -13,7 +13,7 @@ import { systemPowerGeneration } from '../../../../power/system-power-lifecycle'
 import type { PeerMailClientAsksPull } from '#shared/rpc-contract/orchestration/orchestration-peer-mail-params'
 import { noteClientChatRoster } from '../../../../chat-routing/client-chat-roster' // overhedge
 
-type ClientAskListener = {
+export type ClientAskListener = {
   deviceId: string
   installationId: string
   name: string

@@ -145,7 +145,8 @@ function Chat({ filler = 0 }: { filler?: number }): React.JSX.Element {
           tabId="fixture-tab"
           worktreeId="fixture-workspace"
           groupId="fixture-group"
-          nativeChat={{ sessionId: CHAT, agent: 'claude' }}
+          sessionId={CHAT}
+          agent="claude"
           focused
           colorScheme={undefined}
         />

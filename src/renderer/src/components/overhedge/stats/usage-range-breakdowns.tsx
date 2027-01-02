@@ -1,8 +1,7 @@
 // Overhedge: the "Computers" and "Claude accounts" parts of the Stats & Usage overview.
 import { Badge } from '../../ui/badge'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
-import { formatUsageCost } from '../../stats/usage-overview-model'
-import { formatTokens } from '../../stats/usage-formatters'
+import { formatCost, formatTokens } from '../../stats/usage-formatters'
 import type { UsageRangeNotCounted, UsageRangeView } from './usage-range-model'
 import { UsageSectionHeading } from './usage-range-sections'
 import { boundHostList } from '../../host-picker/bounded-host-list'
@@ -58,7 +57,9 @@ export function UsageHostRows({ view }: { view: UsageRangeView }): React.JSX.Ele
                   </Badge>
                 ) : null}
                 <span>{formatTokens(host.totalTokens, intlLocale)}</span>
-                <span className="w-16 text-right">{formatUsageCost(host.estimatedCostUsd)}</span>
+                <span className="w-16 text-right">
+                  {formatCost(host.estimatedCostUsd, intlLocale)}
+                </span>
               </span>
             </div>
             <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-muted">
@@ -150,7 +151,9 @@ export function UsageAccountRows({
                     })}
                   </span>
                   <span>{formatTokens(row.totalTokens, intlLocale)}</span>
-                  <span className="w-16 text-right">{formatUsageCost(row.estimatedCostUsd)}</span>
+                  <span className="w-16 text-right">
+                    {formatCost(row.estimatedCostUsd, intlLocale)}
+                  </span>
                 </span>
               </div>
               <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-muted">

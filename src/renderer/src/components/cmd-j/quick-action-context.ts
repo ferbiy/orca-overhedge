@@ -58,7 +58,7 @@ export type CmdJQuickActionContext = {
   activeEditorReloadFileId?: string | null
 }
 
-function resolveCmdJActiveGroupId(
+export function resolveCmdJActiveGroupId(
   state: Pick<AppState, 'activeGroupIdByWorktree' | 'groupsByWorktree'>,
   worktreeId: string | null,
   snapshot?: CmdJActiveGroupSnapshot | null

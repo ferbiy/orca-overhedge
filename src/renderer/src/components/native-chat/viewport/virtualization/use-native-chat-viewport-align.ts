@@ -225,7 +225,7 @@ export function useNativeChatViewportAlign({
       finishReaderTakeover()
       virtualizer.setOptions({ ...virtualizer.options, scrollPaddingStart: READING_TOP_ROOM_PX })
       holdJumpDrawnAbove(READING_TOP_ROOM_PX)
-      const key = virtualizer.options.getItemKey(index)
+      const key = String(virtualizer.options.getItemKey(index))
       alignRef.current = { index, edge: 'start', key, arrived: false }
       virtualizer.scrollToIndex(index, { align: 'start', behavior: 'auto' })
     },

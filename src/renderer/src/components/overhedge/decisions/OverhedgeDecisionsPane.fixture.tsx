@@ -81,7 +81,8 @@ function Pane({ scopeKey, height }: { scopeKey: string; height: number }): React
         tabId={chatTab.id}
         worktreeId={WT}
         groupId={`group-${WT}`}
-        nativeChat={{ sessionId: SESSION, agent: 'claude' }}
+        sessionId={SESSION}
+        agent="claude"
         focused
         colorScheme={light ? 'light' : 'dark'}
       />

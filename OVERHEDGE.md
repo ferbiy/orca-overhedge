@@ -2,7 +2,7 @@
 
 The server (`orca-ide`, Ubuntu 24.04, headless `orca serve` from the `orca-ide` .deb) runs patched
 code; from 1.4.273 on the fork also builds an ad-hoc-signed macOS app from the same branch (see
-"macOS app" below). Base: upstream tag `v1.4.327`; the patched code is `overhedge/main`, the
+"macOS app" below). Base: upstream tag `v1.4.330`; the patched code is `overhedge/main`, the
 fork's default branch.
 
 Branches, tags and releases (since 2026-11-26):
@@ -15,14 +15,49 @@ Branches, tags and releases (since 2026-11-26):
 - `overhedge/ci`: the CI workflows and the update tooling (`tools/overhedge/`,
   `docs/overhedge/UPDATE-RUNBOOK.md`). `main` mirrors upstream `main` and is never pushed by us.
 - Tags: `overhedge-port/vX.Y.Z` = the head of each port (linear history on the upstream tag:
-  `overhedge-port/v1.4.327`, `v1.4.323`, `v1.4.322`, `v1.4.319`, `v1.4.316`, `v1.4.311`, `v1.4.295`, `v1.4.291`, `v1.4.287`, `v1.4.285`, `v1.4.282`, `v1.4.280`, `v1.4.278`, `v1.4.273`, `v1.4.266`); `vX.Y.Z-overhedge.<n>` = a GitHub Release
+  `overhedge-port/v1.4.330`, `v1.4.323`, `v1.4.322`, `v1.4.319`, `v1.4.316`, `v1.4.311`, `v1.4.295`, `v1.4.291`, `v1.4.287`, `v1.4.285`, `v1.4.282`, `v1.4.280`, `v1.4.278`, `v1.4.273`, `v1.4.266`); `vX.Y.Z-overhedge.<n>` = a GitHub Release
   (<https://github.com/ferbiy/orca-overhedge/releases>), `<n>` = the server deb's build number;
   `archive/overhedge/<name>` = every former branch (`base-*`, `patch-*`, `patch` for 1.4.251,
   `peers`, `accounts-migration`, `remote-control`, `task-sources`, `status-colors`,
   `task-board`, `chat-send`), so `git log archive/overhedge/patch-273` still works. Branch names
   in the port notes below are the names those branches had at the time.
 
-Port 324 -> 327 (2027-01-02, attended; upstream 326 and 327, there is no 325): the squashed
+Port 328 -> 330 (2027-01-02, attended; upstream 329 and 330): the squashed
+`v1.4.328..overhedge/port-328` diff onto v1.4.330. Upstream 329 rewrote most files mechanically:
+relative imports of `src/shared` became `#shared/*`, and names only their own file uses lost their
+`export`. Both edits were applied first to our side and to the common base (upstream's
+`relative-shared-imports.mjs`, only where 330 has the alias), which left 34 conflicts:
+
+- `README.md`: the fork's README taken whole. Generated files: generated again.
+- `NativeChatPaneHeader.tsx`: upstream builds the buttons from a list with an overflow menu; ours stand
+  before its expand and close buttons.
+- `NativeChatMessageList.tsx`: the loading line moved below the rows; the bookmarks stay where it was.
+- `use-mobile-markdown-tree.ts`: `applyLink` links a settled message; named folders go in as the sixth
+  argument there.
+- `comment-markdown-block-pipeline.tsx`: our named-folders plugin goes into upstream's shared processor.
+- `worker-surface-factory.ts`: `createWorkerChat` takes the chat id reserved for an account pin;
+  `local-worker-start.ts` keeps the account and upstream's `isAway`.
+- `peer-mail-relay.ts`: a shared server's mail carries `teammate` instead of `stripBotIdentity`.
+- `serve-pairing-redaction.ts`: upstream's text, which now names `orca pair` itself.
+- The rest are neighbouring lines; both sides kept.
+
+Port 327 -> 328 (2027-01-02, attended; upstream 328; not released): `v1.4.327..overhedge/port-327` cherry-picked
+onto v1.4.328, 32 conflicts:
+
+- `after-install.sh`: upstream registers its apt or rpm repository on install. Ours does it only with
+  `ORCA_ADD_REPOSITORY=1`: otherwise a plain `apt upgrade` could replace the fork's build.
+- `runtime-path-existence-batch.ts`: upstream's version (#91680) covers ours.
+- Plugins: upstream's `chatApps` (switched off) and our `linkHandlers` stand side by side.
+- RPC groups no longer take `streamingNames`. Methods a teammate may call also say whether a team Member
+  may; ours say `member: false`.
+- Scrolling: `holdPlace` settles the reading hold, and a row that closes does not put a chat that stands
+  still back to following.
+- Updates: a silent download and install on quit are the default since 328 (#87740);
+  `releaseUpdatesEnabled()` keeps both off.
+- `config/method-missing-baseline.txt`, `hand-typed-rpc-reply-baseline.txt` and the allowed folder pairs
+  list the fork's files.
+
+Port 324 -> 327 (2027-01-02, attended; upstream 326 and 327, there is no 325; not released): the squashed
 `v1.4.324..overhedge/port-324` diff (`4f02b334bb`, build 114, never released) cherry-picked onto
 v1.4.327. 25 files conflicted:
 
@@ -818,7 +853,19 @@ Remote Control test. Then the `overhedge/peers` code commits were cherry-picked 
   (checksum, data backup, one previous build kept, relaunch), servers only show it. Upstream's
   updater stays off. See "Fork self-update" below.
 
-## Overlap with upstream (checked against v1.4.327)
+## Overlap with upstream (checked against v1.4.330)
+
+Re-checked for 1.4.330 (2027-01-02): no per-chat Remote Control switch, message bookmarks or plugin
+link handlers in upstream `src` (`remoteControlAtStartup` in `claude-profile-state.ts` is only a name
+it copies between profiles); `contributes.taskSources` still reserved. `moveTarget` is read in
+`structured-agent-session-usage-limit-send.ts` and still has no caller that sets it, so the pins are
+still needed. New next to our account code: a Claude terminal at its limit is continued on another
+account even while a background command runs (#87595), an account keeps its own permission rules and
+plugins on a settings sync (#102544), a manual account pick keeps waiting chats scheduled (#95858).
+**Servers that update themselves** (#96332, #96380, #96540): orcad looks for a release, downloads it
+and restarts onto it once the server is quiet. The schedule only starts on a configured updater and
+`refuseOfficialOrcadUpdates` never configures one, so a fork server does none of it; the "Update
+automatically" switch for servers has no effect here.
 
 Re-checked for 1.4.327 (2027-01-02): no `enableRemoteControl` in upstream `src`;
 `contributes.taskSources` unchanged. Upstream's file links now group a split text run for Find
@@ -3176,7 +3223,7 @@ gh run watch <run-id> -R ferbiy/orca-overhedge --exit-status
 - It runs upstream's `qualified-orcad-template.yml` (the same server-template qualification
   release-cut uses, on GitHub-hosted runners), then builds and packages the deb only. That reusable
   workflow, `node-server-tests.yml` and `.github/actions` are taken from `overhedge/ci`, which is
-  synced to v1.4.327; keep them in step with the base when it moves again.
+  synced to v1.4.330; keep them in step with the base when it moves again.
 - No secrets are needed. The build is unsigned and has telemetry compiled to null.
 - Package version: `<package.json version>+overhedge.<run number>.g<sha10>`, e.g.
   `1.4.324+overhedge.21.g0123456789`. dpkg sorts it above `1.4.324`. The app's own version checks
@@ -3330,8 +3377,7 @@ terminal. A plain `orca serve` under systemd (orca-ide's unit, team-server's) wr
 to the journal at every start. `shouldRedactServeStdout`
 (`cli/runtime/serve/startup/overhedge-serve-pairing-redaction.ts`) now hides it whenever stdout is
 not a terminal, except `--recipe-json` (its caller reads the pairing code from the pipe). The line
-left in the log shows the shape and where to get the link: `Pairing URL:
-orca://pair?code=<hidden: not writing to a terminal>. Run orca pair here ...`. Interactive
+left in the log is upstream's, which names `orca pair` itself since 1.4.330. Interactive
 `orca serve` in a terminal and `orca pair` still print the full link. The JSON readiness line keeps
 every field but `pairing` (`available: false, reason: hidden`). Not changed: a desktop-managed SSH
 or WSL orcad writes its readiness (with the offer) to its private readiness file, which the desktop

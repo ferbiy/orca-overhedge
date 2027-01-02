@@ -151,7 +151,9 @@ function runScript(source, name, r, args = [], env = {}) {
   execFileSync('bash', [script, ...args], { env: { ...process.env, PATH, ...env } })
 }
 
-const install = (r, args, env) => runScript(scriptSource, 'after-install.sh', r, args, env)
+// Overhedge: registration is off unless asked for.
+const install = (r, args, env) =>
+  runScript(scriptSource, 'after-install.sh', r, args, { ORCA_ADD_REPOSITORY: '1', ...env })
 const remove = (r, args) => runScript(removeScriptSource, 'after-remove.sh', r, args)
 const hasLines = (txt, lines) => lines.forEach((l) => expect(txt).toContain(`${l}\n`))
 const modes = (r, rels) => rels.map((rel) => mode(join(r, rel)))
@@ -190,6 +192,12 @@ describe.skipIf(process.platform === 'win32')('repo registration & cleanup lifec
     expect(read(yum, YUM_REPO)).toContain('enabled=0')
     remove(yum, ['0'])
     expect(hasAll(yum, [YUM_REPO, RPM_KEY])).toEqual([false, false])
+  })
+
+  it('overhedge: registers no official repository unless asked for', () => {
+    const r = mkRoot('deb', { dirs: [APT_D] })
+    runScript(scriptSource, 'after-install.sh', r, ['configure'])
+    expect(hasAll(r, [DEB_SRC, DEB_KEY])).toEqual([false, false])
   })
 
   it('honors opt-out, skips duplicate/commented/legacy/custom-key/symlink setups, keeps shared keys', () => {
